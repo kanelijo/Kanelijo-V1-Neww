@@ -38,9 +38,9 @@ export default function Footer() {
                         <h3 className="text-lg font-bold mb-6 text-white">Explore</h3>
                         <ul className="space-y-4">
                             <li><Link href="/rooms" className="text-gray-400 hover:text-blue-500 transition-colors">Find a Room</Link></li>
-                            <li><Link href="/libraries" className="text-gray-400 hover:text-blue-500 transition-colors">Study Spaces</Link></li>
-                            <li><Link href="/shops" className="text-gray-400 hover:text-blue-500 transition-colors">Nearby Shops</Link></li>
-                            <li><Link href="/explore" className="text-gray-400 hover:text-blue-500 transition-colors">City Guides</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-blue-500 transition-colors">Study Spaces</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-blue-500 transition-colors">Nearby Shops</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-blue-500 transition-colors">City Guides</Link></li>
                         </ul>
                     </div>
 
@@ -48,10 +48,10 @@ export default function Footer() {
                     <div>
                         <h3 className="text-lg font-bold mb-6 text-white">For Partners</h3>
                         <ul className="space-y-4">
-                            <li><Link href="/list-property" className="text-gray-400 hover:text-blue-500 transition-colors">List Your Property</Link></li>
-                            <li><Link href="/partner" className="text-gray-400 hover:text-blue-500 transition-colors">Library Partnership</Link></li>
-                            <li><Link href="/vendor" className="text-gray-400 hover:text-blue-500 transition-colors">Become a Vendor</Link></li>
-                            <li><Link href="/trust" className="text-gray-400 hover:text-blue-500 transition-colors">Trust & Safety</Link></li>
+                            <li><Link href="/list-room" className="text-gray-400 hover:text-blue-500 transition-colors">List Your Property</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-blue-500 transition-colors">Library Partnership</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-blue-500 transition-colors">Become a Vendor</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-blue-500 transition-colors">Trust & Safety</Link></li>
                         </ul>
                     </div>
 
@@ -76,8 +76,8 @@ export default function Footer() {
                         © {new Date().getFullYear()} Kanelijo. All rights reserved.
                     </p>
                     <div className="flex gap-6 text-sm">
-                        <Link href="/privacy" className="text-gray-500 hover:text-white transition-colors">Privacy Policy</Link>
-                        <Link href="/terms" className="text-gray-500 hover:text-white transition-colors">Terms of Service</Link>
+                        <Link href="/coming-soon" className="text-gray-500 hover:text-white transition-colors">Privacy Policy</Link>
+                        <Link href="/coming-soon" className="text-gray-500 hover:text-white transition-colors">Terms of Service</Link>
                     </div>
                 </div>
             </div>

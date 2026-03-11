@@ -64,13 +64,13 @@ export default function ListRoomForm() {
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Property Title</label>
-                    <input name="title" required placeholder="e.g., Premium Single Room near MP Nagar" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" />
+                    <input name="title" required placeholder="e.g., Premium Single Room near MP Nagar" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Property Type</label>
-                        <select name="roomType" required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select name="roomType" required className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="Single Room">Single Room</option>
                             <option value="Shared Room">Shared Room</option>
                             <option value="PG / Hostel">PG / Hostel</option>
@@ -79,7 +79,7 @@ export default function ListRoomForm() {
                     </div>
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Who is this for?</label>
-                        <select name="tenantType" required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select name="tenantType" required className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
                             <option value="Boys Only">Boys Only</option>
                             <option value="Girls Only">Girls Only</option>
                             <option value="Anyone (Co-ed)">Anyone (Co-ed)</option>
@@ -97,12 +97,12 @@ export default function ListRoomForm() {
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address</label>
-                    <textarea name="address" required rows={3} placeholder="Complete address including house number and street..." className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"></textarea>
+                    <textarea name="address" required rows={3} placeholder="Complete address including house number and street..." className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"></textarea>
                 </div>
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Famous Landmark</label>
-                    <input name="landmark" placeholder="e.g., Near City Library, Behind BSSS College" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" />
+                    <input name="landmark" placeholder="e.g., Near City Library, Behind BSSS College" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" />
                 </div>
 
                 <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 flex flex-col items-start gap-4">
@@ -138,17 +138,17 @@ export default function ListRoomForm() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Monthly Rent (₹)</label>
-                        <input type="number" name="rentMonthly" required min="500" placeholder="e.g., 4000" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <input type="number" name="rentMonthly" required min="500" placeholder="e.g., 4000" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Security Deposit (₹) <span className="text-gray-400 font-normal">(Optional)</span></label>
-                        <input type="number" name="securityDeposit" placeholder="e.g., 4000" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <input type="number" name="securityDeposit" placeholder="e.g., 4000" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
                     </div>
                 </div>
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Detailed Description</label>
-                    <textarea name="description" rows={4} required placeholder="Describe the room, building, neighborhood, and any strict rules..." className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"></textarea>
+                    <textarea name="description" rows={4} required placeholder="Describe the room, building, neighborhood, and any strict rules..." className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"></textarea>
                 </div>
             </div>
 

@@ -1,6 +1,7 @@
 import { MapPin, Star, Bed, Bath, IndianRupee } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import LikeButton from './LikeButton';
 
 interface RoomCardProps {
     id: string;
@@ -12,10 +13,11 @@ interface RoomCardProps {
     beds: number;
     baths: number;
     imageUrl: string;
+    initialIsSaved?: boolean;
 }
 
 export default function RoomCard({
-    id, title, type, location, price, rating, beds, baths, imageUrl
+    id, title, type, location, price, rating, beds, baths, imageUrl, initialIsSaved = false
 }: RoomCardProps) {
     return (
         <Link href={`/rooms/${id}`} className="group block">
@@ -29,10 +31,12 @@ export default function RoomCard({
                         className="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-500"
                         style={{ backgroundImage: `url(${imageUrl})` }}
                     />
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm">
+                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm z-10">
                         {type}
                     </div>
-                    <div className="absolute top-4 right-4 bg-white/90 backdrop-blur px-2 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1">
+                    {/* The new interactive Like Button (Client Component) */}
+                    <LikeButton roomId={id} initialIsSaved={initialIsSaved} />
+                    <div className="absolute bottom-4 right-4 bg-white/90 backdrop-blur px-2 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1 z-10">
                         <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
                         {rating}
                     </div>

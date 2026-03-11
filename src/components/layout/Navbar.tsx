@@ -1,7 +1,11 @@
+"use client";
+
 import Link from "next/link";
-import { Search, MapPin, User, Menu } from "lucide-react";
+import { Search, MapPin, User, Menu, X } from "lucide-react";
+import { useState } from "react";
 
 export default function Navbar() {
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     return (
         <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-gray-100 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,10 +28,10 @@ export default function Navbar() {
                         <Link href="/rooms" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">
                             Find Rooms
                         </Link>
-                        <Link href="/libraries" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">
+                        <Link href="/coming-soon" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">
                             Libraries
                         </Link>
-                        <Link href="/shops" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">
+                        <Link href="/coming-soon" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">
                             Nearby Shops
                         </Link>
                     </div>
@@ -55,13 +59,98 @@ export default function Navbar() {
 
                     {/* Mobile menu button */}
                     <div className="flex items-center md:hidden">
-                        <button className="text-gray-600 hover:text-gray-900 p-2">
-                            <Menu className="w-6 h-6" />
+                        <button 
+                            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                            className="text-gray-600 hover:text-gray-900 p-2 focus:outline-none"
+                            aria-label="Toggle menu"
+                        >
+                            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                         </button>
                     </div>
 
                 </div>
             </div>
+
+            {/* Mobile Navigation Menu */}
+            {isMobileMenuOpen && (
+                <div className="md:hidden bg-white border-b border-gray-100 shadow-lg absolute w-full top-20 left-0">
+                    <div className="px-4 pt-2 pb-6 space-y-1">
+                        <Link 
+                            href="/" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            Home
+                        </Link>
+                        <Link 
+                            href="/rooms" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            Find Rooms
+                        </Link>
+                        <Link 
+                            href="/coming-soon" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            Libraries
+                        </Link>
+                        <Link 
+                            href="/coming-soon" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            Nearby Shops
+                        </Link>
+                        <Link 
+                            href="/about" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            About
+                        </Link>
+                        <Link 
+                            href="/contact" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            Contact
+                        </Link>
+                        <Link 
+                            href="/help" 
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50"
+                        >
+                            Help & Support
+                        </Link>
+                        
+                        <div className="border-t border-gray-100 my-2 pt-4">
+                            <Link 
+                                href="/login" 
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full text-center px-4 py-3 border border-gray-200 text-gray-900 font-bold rounded-xl hover:bg-gray-50 mb-3"
+                            >
+                                Sign In / Log In
+                            </Link>
+                            <Link 
+                                href="/signup" 
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full text-center px-4 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 mb-3"
+                            >
+                                Sign Up
+                            </Link>
+                            <Link 
+                                href="/list-room" 
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800"
+                            >
+                                List Room
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
         </nav>
     );
 }
