@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Search, MapPin, User, Menu, X } from "lucide-react";
 import { useState } from "react";
 
@@ -14,8 +15,14 @@ export default function Navbar() {
                     {/* Logo */}
                     <div className="flex-shrink-0 flex items-center gap-2">
                         <Link href="/" className="flex items-center gap-2">
-                            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
-                                <MapPin className="text-white w-6 h-6" />
+                            <div className="w-10 h-10 relative flex items-center justify-center rounded-xl overflow-hidden shadow-sm">
+                                <Image 
+                                    src="/logo.png" 
+                                    alt="Kanelijo Logo" 
+                                    fill 
+                                    className="object-contain"
+                                    sizes="40px"
+                                />
                             </div>
                             <span className="text-2xl font-black tracking-tight text-gray-900">
                                 Kanelijo

@@ -39,7 +39,7 @@ export default function SearchFilters() {
         else params.delete('price')
 
         startTransition(() => {
-            router.push(`/rooms?${params.toString()}`)
+            router.push(`/rooms?${params.toString()}`, { scroll: false })
         })
     }
 
@@ -69,46 +69,40 @@ export default function SearchFilters() {
             {/* Room Type */}
             <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-3">Room Type</label>
-                <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
                     {['Single Room', 'Shared Room', 'PG / Hostel', 'Independent Flat'].map((type) => (
-                        <label key={type} className="flex items-center gap-3 cursor-pointer group">
-                            <input
-                                type="radio"
-                                name="roomType"
-                                checked={roomType === type}
-                                onChange={() => setRoomType(roomType === type ? '' : type)}
-                                onClick={() => setRoomType(roomType === type ? '' : type)}
-                                className="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                            />
-                            <span className="text-gray-600 text-sm group-hover:text-gray-900 transition-colors">{type}</span>
-                        </label>
+                        <button
+                            key={type}
+                            onClick={() => setRoomType(roomType === type ? '' : type)}
+                            className={`px-4 py-2 text-sm font-medium rounded-xl transition-all border ${
+                                roomType === type
+                                    ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20'
+                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                            }`}
+                        >
+                            {type}
+                        </button>
                     ))}
-                    {roomType && (
-                        <button onClick={() => setRoomType('')} className="text-xs text-red-500 mt-2 hover:underline">Clear selection</button>
-                    )}
                 </div>
             </div>
 
             {/* Tenant Type */}
             <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-3">Who is this for?</label>
-                <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
                     {['Boys Only', 'Girls Only', 'Anyone (Co-ed)', 'Family'].map((type) => (
-                        <label key={type} className="flex items-center gap-3 cursor-pointer group">
-                            <input
-                                type="radio"
-                                name="tenantType"
-                                checked={tenantType === type}
-                                onChange={() => setTenantType(tenantType === type ? '' : type)}
-                                onClick={() => setTenantType(tenantType === type ? '' : type)}
-                                className="w-4 h-4 text-blue-600 focus:ring-blue-500 border-gray-300"
-                            />
-                            <span className="text-gray-600 text-sm group-hover:text-gray-900 transition-colors">{type}</span>
-                        </label>
+                        <button
+                            key={type}
+                            onClick={() => setTenantType(tenantType === type ? '' : type)}
+                            className={`px-4 py-2 text-sm font-medium rounded-xl transition-all border ${
+                                tenantType === type
+                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                            }`}
+                        >
+                            {type}
+                        </button>
                     ))}
-                    {tenantType && (
-                        <button onClick={() => setTenantType('')} className="text-xs text-red-500 mt-2 hover:underline">Clear selection</button>
-                    )}
                 </div>
             </div>
 
