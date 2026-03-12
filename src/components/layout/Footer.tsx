@@ -11,7 +11,7 @@ export default function Footer() {
                     {/* Brand & About */}
                     <div className="col-span-1">
                         <Link href="/" className="flex items-center gap-2 mb-6">
-                            <div className="w-10 h-10 relative flex items-center justify-center rounded-xl overflow-hidden bg-white shadow-lg shadow-white/10">
+                            <div className="relative w-10 h-10 rounded-xl overflow-hidden">
                                 <Image 
                                     src="/logo.png" 
                                     alt="Kanelijo Logo" 
@@ -20,9 +20,7 @@ export default function Footer() {
                                     sizes="40px"
                                 />
                             </div>
-                            <span className="text-2xl font-black tracking-tight text-white">
-                                Kanelijo
-                            </span>
+                            <span className="text-2xl font-black tracking-tight text-white">Kanelijo</span>
                         </Link>
                         <p className="text-gray-400 leading-relaxed mb-6">
                             Your all-in-one platform to find the perfect room and discover nearby libraries, shops, and amenities.

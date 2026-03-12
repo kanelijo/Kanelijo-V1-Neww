@@ -13,7 +13,7 @@ const premiumRooms = [
 
 export default function FeaturedSlideshow() {
     return (
-        <section className="py-24 bg-gray-50 overflow-hidden relative">
+        <section className="py-12 overflow-hidden relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
                 <div className="text-center max-w-2xl mx-auto">
                     <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">
@@ -33,7 +33,7 @@ export default function FeaturedSlideshow() {
                         <Link 
                             href="/signup" 
                             key={`${room.id}-${idx}`}
-                            className="relative block w-80 h-96 rounded-3xl overflow-hidden flex-shrink-0 group/card shadow-lg hover:shadow-2xl transition-all duration-300"
+                            className="relative block w-64 h-72 rounded-2xl overflow-hidden flex-shrink-0 group/card shadow-lg hover:shadow-2xl transition-all duration-300"
                         >
                             <Image 
                                 src={room.img} 
@@ -57,7 +57,7 @@ export default function FeaturedSlideshow() {
                 </div>
             </div>
             <div className="mt-12 text-center">
-                <Link href="/signup" className="inline-block bg-gray-900 hover:bg-gray-800 text-white font-bold py-4 px-10 rounded-2xl transition-colors">
+                <Link href="/signup" className="inline-block bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-lg shadow-[#E83A30]/20 active:scale-95">
                     Explore All Rooms
                 </Link>
             </div>

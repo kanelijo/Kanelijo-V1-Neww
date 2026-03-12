@@ -6,12 +6,24 @@ import SupportSection from "@/components/home/SupportSection";
 
 export default function Home() {
     return (
-        <div className="flex flex-col min-h-screen">
+        <div className="flex flex-col min-h-screen animated-gradient-bg">
             <HeroSection />
-            <FeaturedSlideshow />
-            <FeaturesHighlight />
-            <ExpansionPlan />
-            <SupportSection />
+
+            {/* Each section is wrapped in a padded container with 3D card elevation */}
+            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-8 pb-16">
+                <div className="section-card overflow-hidden">
+                    <FeaturedSlideshow />
+                </div>
+                <div className="section-card overflow-hidden">
+                    <FeaturesHighlight />
+                </div>
+                <div className="section-card overflow-hidden">
+                    <ExpansionPlan />
+                </div>
+                <div className="section-card overflow-hidden">
+                    <SupportSection />
+                </div>
+            </div>
         </div>
     );
 }

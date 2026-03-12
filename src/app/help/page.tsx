@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Plus, Minus, HeartHandshake, FileQuestion, BookOpen } from 'lucide-react'
 import Image from 'next/image'
+import { Plus, Minus, HeartHandshake, FileQuestion, BookOpen, Coffee } from 'lucide-react'
 
 export default function HelpPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(0)
@@ -31,11 +31,11 @@ export default function HelpPage() {
     ]
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-32">
+        <div className="bg-gray-50 min-h-screen pb-24 pt-28">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Header */}
-                <div className="text-center max-w-3xl mx-auto mb-16">
+                <div className="text-center max-w-3xl mx-auto mb-12">
                     <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-6">
                         Help & Support
                     </h1>
@@ -44,96 +44,87 @@ export default function HelpPage() {
                     </p>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-
-                    {/* Left Column: FAQs & Guides */}
-                    <div className="lg:col-span-2 space-y-8">
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                <FileQuestion className="w-6 h-6 text-blue-600" /> Frequently Asked Questions
-                            </h2>
-                            <div className="space-y-4">
-                                {faqs.map((faq, idx) => (
-                                    <div
-                                        key={idx}
-                                        className={`bg-white border rounded-2xl overflow-hidden transition-all duration-300 ${openFaq === idx ? 'border-blue-200 shadow-md' : 'border-gray-200 hover:border-blue-100'}`}
-                                    >
-                                        <button
-                                            onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                                            className="w-full px-6 py-5 flex items-center justify-between text-left focus:outline-none"
-                                        >
-                                            <span className="font-bold text-gray-900 text-lg pr-4">{faq.q}</span>
-                                            <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${openFaq === idx ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400'}`}>
-                                                {openFaq === idx ? <Minus className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
-                                            </div>
-                                        </button>
-                                        <div
-                                            className={`px-6 pb-6 text-gray-600 leading-relaxed overflow-hidden transition-all duration-300 ${openFaq === idx ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0 pb-0'}`}
-                                        >
-                                            <p className="border-t border-gray-100 pt-4 mt-2">{faq.a}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                {/* ====== SECTION 1: Support & QR Code (TOP) ====== */}
+                <div className="bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 p-8 md:p-12 flex flex-col md:flex-row items-center gap-10 mb-12">
+                    
+                    <div className="flex-1 text-center md:text-left">
+                        <div className="inline-flex items-center gap-2 bg-rose-100 text-rose-600 px-4 py-2 rounded-full font-bold text-sm mb-6">
+                            <HeartHandshake className="w-4 h-4" />
+                            Support Our Mission
                         </div>
-
-                        {/* Resource Cards */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-8">
-                            <div className="bg-blue-600 p-8 rounded-3xl text-white shadow-lg shadow-blue-600/20 hover:-translate-y-1 transition-transform">
-                                <BookOpen className="w-8 h-8 mb-4 text-blue-200" />
-                                <h3 className="text-xl font-bold mb-2">Student Guide</h3>
-                                <p className="text-blue-100 text-sm mb-6">Learn how to spot scams, negotiate rent, and find the best PG in Sehore.</p>
-                                <button className="px-4 py-2 bg-white text-blue-600 font-bold rounded-xl text-sm">Read Guide &rarr;</button>
-                            </div>
-                            <div className="bg-gray-900 p-8 rounded-3xl text-white shadow-lg hover:-translate-y-1 transition-transform">
-                                <BookOpen className="w-8 h-8 mb-4 text-gray-400" />
-                                <h3 className="text-xl font-bold mb-2">Owner Handbook</h3>
-                                <p className="text-gray-400 text-sm mb-6">Tips on taking great photos, writing descriptions, and managing tenants.</p>
-                                <button className="px-4 py-2 bg-gray-800 text-white font-bold rounded-xl text-sm border border-gray-700">Read Guide &rarr;</button>
-                            </div>
-                        </div>
+                        <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">
+                            Help Us Keep Kanelijo Free.
+                        </h2>
+                        <p className="text-gray-600 leading-relaxed mb-8">
+                            Kanelijo is built by a small team dedicated to making student housing easy and transparent. We don't charge brokerage or hidden fees. If our platform helped you, consider supporting us to keep the servers running!
+                        </p>
+                        <button className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-md shadow-[#E83A30]/20 flex items-center justify-center gap-3 w-full md:w-auto mx-auto md:mx-0 active:scale-95">
+                            <Coffee className="w-5 h-5" />
+                            Donate / Pay as you like
+                        </button>
                     </div>
 
-                    {/* Right Column: Donation / Support Us */}
-                    <div className="lg:col-span-1">
-                        <div className="bg-white p-8 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 sticky top-24 text-center">
-                            <div className="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
-                                <HeartHandshake className="w-8 h-8" />
-                            </div>
-                            <h2 className="text-2xl font-black text-gray-900 mb-2">Support Our Mission</h2>
-                            <p className="text-gray-600 text-sm mb-8 leading-relaxed">
-                                Kanelijo is built by a small team dedicated to making student housing easy and transparent. If you love what we do, consider buying us a coffee!
-                            </p>
-
-                            {/* QR Code Container */}
-                            <div className="bg-gray-50 p-6 rounded-2xl border border-gray-200 mb-8 inline-block">
-                                {/* Replace src with actual UPI QR code image when ready */}
-                                <div className="w-48 h-48 bg-white border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center mx-auto relative overflow-hidden group">
-                                    <div className="absolute inset-0 bg-blue-50/80 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <p className="text-blue-800 font-bold text-sm">Scan to Pay via UPI</p>
-                                    </div>
-                                    <Image
-                                        src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=kanelijo@upi&pn=Kanelijo&cu=INR"
-                                        alt="UPI Donation QR Code"
-                                        width={180}
-                                        height={180}
-                                        className="opacity-50 group-hover:opacity-10 transition-opacity" // Dimming placeholder
-                                    />
-                                    {/* Placeholder text for missing real QR */}
-                                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-4 text-center group-hover:hidden">
-                                        <p className="text-xs font-semibold text-gray-500">QR Code<br />Placeholder</p>
-                                    </div>
-                                </div>
-                                <p className="text-xs text-gray-500 font-mono mt-4">UPI: support@kanelijo</p>
-                            </div>
-
-                            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl px-4 py-4 transition-all shadow-md shadow-blue-600/20">
-                                Share Kanelijo with Friends
-                            </button>
+                    <div className="flex-shrink-0 bg-white p-6 rounded-3xl shadow-lg border border-gray-100 flex flex-col items-center">
+                        <div className="relative w-48 h-48 mb-4">
+                            <Image
+                                src="/qr-code.jpeg"
+                                alt="Donation QR Code"
+                                fill
+                                className="object-contain rounded-xl"
+                            />
                         </div>
+                        <p className="text-sm font-bold text-gray-500 text-center">
+                            Scan to Donate via UPI
+                        </p>
                     </div>
-
                 </div>
+
+                {/* Resource Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
+                    <div className="bg-gradient-to-br from-[#E83A30] to-[#F0994E] p-8 rounded-3xl text-white shadow-lg shadow-[#E83A30]/20 hover:-translate-y-1 transition-transform">
+                        <BookOpen className="w-8 h-8 mb-4 text-white/70" />
+                        <h3 className="text-xl font-bold mb-2">Student Guide</h3>
+                        <p className="text-white/80 text-sm mb-6">Learn how to spot scams, negotiate rent, and find the best PG in Sehore.</p>
+                        <button className="px-4 py-2 bg-white text-[#E83A30] font-bold rounded-xl text-sm">Read Guide &rarr;</button>
+                    </div>
+                    <div className="bg-gray-900 p-8 rounded-3xl text-white shadow-lg hover:-translate-y-1 transition-transform">
+                        <BookOpen className="w-8 h-8 mb-4 text-gray-400" />
+                        <h3 className="text-xl font-bold mb-2">Owner Handbook</h3>
+                        <p className="text-gray-400 text-sm mb-6">Tips on taking great photos, writing descriptions, and managing tenants.</p>
+                        <button className="px-4 py-2 bg-gray-800 text-white font-bold rounded-xl text-sm border border-gray-700">Read Guide &rarr;</button>
+                    </div>
+                </div>
+
+                {/* ====== SECTION 2: FAQ (BOTTOM) ====== */}
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <FileQuestion className="w-6 h-6 text-[#E83A30]" /> Frequently Asked Questions
+                    </h2>
+                    <div className="space-y-4">
+                        {faqs.map((faq, idx) => (
+                            <div
+                                key={idx}
+                                className={`bg-white border rounded-2xl overflow-hidden transition-all duration-300 ${openFaq === idx ? 'border-[#E83A30]/30 shadow-md' : 'border-gray-200 hover:border-[#E83A30]/20'}`}
+                            >
+                                <button
+                                    onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
+                                    className="w-full px-6 py-5 flex items-center justify-between text-left focus:outline-none"
+                                >
+                                    <span className="font-bold text-gray-900 text-lg pr-4">{faq.q}</span>
+                                    <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${openFaq === idx ? 'bg-[#E83A30]/10 text-[#E83A30]' : 'bg-gray-100 text-gray-400'}`}>
+                                        {openFaq === idx ? <Minus className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                                    </div>
+                                </button>
+                                <div
+                                    className={`px-6 pb-6 text-gray-600 leading-relaxed overflow-hidden transition-all duration-300 ${openFaq === idx ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0 pb-0'}`}
+                                >
+                                    <p className="border-t border-gray-100 pt-4 mt-2">{faq.a}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
             </div>
         </div>
     )
