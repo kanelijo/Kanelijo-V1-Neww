@@ -1,0 +1,80 @@
+'use client'
+
+import { useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import Image from 'next/image'
+
+interface ImageGalleryProps {
+    images: string[]
+    alt: string
+}
+
+export default function ImageGallery({ images, alt }: ImageGalleryProps) {
+    const [currentIndex, setCurrentIndex] = useState(0)
+
+    const goLeft = (e: React.MouseEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
+    }
+
+    const goRight = (e: React.MouseEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+    }
+
+    const goToSlide = (e: React.MouseEvent, idx: number) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setCurrentIndex(idx)
+    }
+
+    return (
+        <div className="relative h-52 w-full bg-gray-100 overflow-hidden group/gallery">
+            {/* Current Image */}
+            <Image
+                src={images[currentIndex]}
+                alt={`${alt} - Image ${currentIndex + 1}`}
+                fill
+                className="object-cover transition-transform duration-500 group-hover/gallery:scale-105"
+                sizes="(max-width: 768px) 100vw, 400px"
+            />
+
+            {/* Navigation Arrows (visible on hover) */}
+            {images.length > 1 && (
+                <>
+                    <button
+                        onClick={goLeft}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-md flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-opacity z-20 hover:bg-white"
+                    >
+                        <ChevronLeft className="w-4 h-4 text-gray-700" />
+                    </button>
+                    <button
+                        onClick={goRight}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-md flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-opacity z-20 hover:bg-white"
+                    >
+                        <ChevronRight className="w-4 h-4 text-gray-700" />
+                    </button>
+                </>
+            )}
+
+            {/* Dot Indicators */}
+            {images.length > 1 && (
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20">
+                    {images.map((_, idx) => (
+                        <button
+                            key={idx}
+                            onClick={(e) => goToSlide(e, idx)}
+                            className={`w-2 h-2 rounded-full transition-all ${
+                                currentIndex === idx
+                                    ? 'bg-white w-4'
+                                    : 'bg-white/60 hover:bg-white/80'
+                            }`}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    )
+}

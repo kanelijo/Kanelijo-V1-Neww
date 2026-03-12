@@ -1,7 +1,18 @@
-import { MapPin, Star, Bed, Bath, IndianRupee } from "lucide-react";
+import { MapPin, Star, Wifi, Wind, Car, CookingPot, ShowerHead, Tv } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
+import ImageGallery from './ImageGallery';
 import LikeButton from './LikeButton';
+
+const AMENITY_ICONS: Record<string, any> = {
+    'WiFi': Wifi,
+    'AC': Wind,
+    'Parking': Car,
+    'Kitchen': CookingPot,
+    'Attached Bathroom': ShowerHead,
+    'TV': Tv,
+}
+
+const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop"
 
 interface RoomCardProps {
     id: string;
@@ -10,71 +21,87 @@ interface RoomCardProps {
     location: string;
     price: number;
     rating: number;
-    beds: number;
-    baths: number;
     imageUrl: string;
+    images?: string[];
+    amenities?: string[];
     initialIsSaved?: boolean;
 }
 
 export default function RoomCard({
-    id, title, type, location, price, rating, beds, baths, imageUrl, initialIsSaved = false
+    id, title, type, location, price, rating, imageUrl, images, amenities, initialIsSaved = false
 }: RoomCardProps) {
-    return (
-        <Link href={`/rooms/${id}`} className="group block">
-            <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+    // Build the gallery images array (up to 5)
+    const galleryImages = (images && images.length > 0)
+        ? images.slice(0, 5)
+        : [imageUrl || DEFAULT_IMAGE]
 
-                {/* Image Section */}
-                <div className="relative h-56 w-full bg-gray-200 overflow-hidden">
-                    {/* Using standard div with background image for placeholder. 
-              In production with real images, replace with next/image */}
-                    <div
-                        className="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-500"
-                        style={{ backgroundImage: `url(${imageUrl})` }}
-                    />
-                    <div className="absolute top-4 left-4 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm z-10">
+    // Show amenities - use actual data, or show defaults if none exist
+    const displayAmenities = (amenities && amenities.length > 0)
+        ? amenities.slice(0, 4)
+        : ['WiFi', 'AC']
+    const extraAmenityCount = (amenities && amenities.length > 4) ? amenities.length - 4 : 0
+
+    return (
+        <Link href={`/rooms/${id}`} target="_blank" className="group block">
+            <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+
+                {/* Image Gallery Section */}
+                <div className="relative">
+                    <ImageGallery images={galleryImages} alt={title} />
+
+                    {/* Type Badge */}
+                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm z-10">
                         {type}
                     </div>
-                    {/* The new interactive Like Button (Client Component) */}
-                    <LikeButton roomId={id} initialIsSaved={initialIsSaved} />
-                    <div className="absolute bottom-4 right-4 bg-white/90 backdrop-blur px-2 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1 z-10">
-                        <Star className="w-3 h-3 text-yellow-500 fill-yellow-500" />
-                        {rating}
+
+                    {/* Like Button */}
+                    <LikeButton roomId={id} initialIsSaved={initialIsSaved} className="absolute top-3 right-3" />
+
+                    {/* Rating Badge */}
+                    <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1 z-10">
+                        <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
+                        {rating.toFixed(1)}
                     </div>
                 </div>
 
                 {/* Content Section */}
-                <div className="p-5">
-                    <div className="flex items-start justify-between mb-2 gap-2">
-                        <h3 className="font-bold text-lg text-gray-900 line-clamp-1 group-hover:text-blue-600 transition-colors">
-                            {title}
-                        </h3>
-                    </div>
+                <div className="p-4">
+                    <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#E83A30] transition-colors mb-1.5">
+                        {title}
+                    </h3>
 
-                    <div className="flex items-center text-gray-500 text-sm mb-4">
-                        <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
+                    <div className="flex items-center text-gray-500 text-sm mb-3">
+                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 
-                    <div className="flex items-center gap-4 text-sm text-gray-600 mb-5 pb-5 border-b border-gray-100">
-                        <div className="flex items-center gap-1.5">
-                            <Bed className="w-4 h-4 text-gray-400" />
-                            <span>{beds} Beds</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <Bath className="w-4 h-4 text-gray-400" />
-                            <span>{baths} Baths</span>
-                        </div>
+                    {/* Amenities Tags */}
+                    <div className="flex flex-wrap gap-1.5 mb-3 pb-3 border-b border-gray-100">
+                        {displayAmenities.map((amenity) => {
+                            const IconComp = AMENITY_ICONS[amenity]
+                            return (
+                                <span key={amenity} className="inline-flex items-center gap-1 bg-gray-50 text-gray-600 text-xs font-medium px-2.5 py-1 rounded-lg">
+                                    {IconComp && <IconComp className="w-3 h-3" />}
+                                    {amenity}
+                                </span>
+                            )
+                        })}
+                        {extraAmenityCount > 0 && (
+                            <span className="inline-flex items-center bg-gray-50 text-gray-400 text-xs font-medium px-2.5 py-1 rounded-lg">
+                                +{extraAmenityCount} more
+                            </span>
+                        )}
                     </div>
 
+                    {/* Price & View Details */}
                     <div className="flex items-center justify-between">
-                        <div className="flex items-end gap-1">
-                            <IndianRupee className="w-5 h-5 text-gray-900 font-bold" />
-                            <span className="text-xl font-black text-gray-900">{price}</span>
-                            <span className="text-gray-500 text-sm mb-0.5">/month</span>
+                        <div className="flex items-baseline gap-0.5">
+                            <span className="text-lg font-black text-gray-900">₹{price.toLocaleString('en-IN')}</span>
+                            <span className="text-gray-400 text-sm">/month</span>
                         </div>
-                        <div className="text-blue-600 font-semibold text-sm group-hover:underline">
+                        <span className="text-[#E83A30] font-semibold text-sm group-hover:underline">
                             View Details
-                        </div>
+                        </span>
                     </div>
                 </div>
 

@@ -97,6 +97,9 @@ export default function Navbar() {
                     </div>
                 </div>
             )}
+
+            {/* Brand color strip */}
+            <div className="h-[3px] bg-gradient-to-r from-[#E83A30] to-[#F0994E]"></div>
         </nav>
     );
 }

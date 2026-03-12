@@ -1,0 +1,74 @@
+'use client'
+
+import { useState } from 'react'
+import RoomCard from '@/components/rooms/RoomCard'
+
+interface RoomData {
+    id: string
+    title: string
+    type: string
+    location: string
+    price: number
+    rating: number
+    imageUrl: string
+    images: string[]
+    amenities: string[]
+    initialIsSaved: boolean
+}
+
+const ROOMS_PER_PAGE = 10
+
+export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
+    const [visibleCount, setVisibleCount] = useState(ROOMS_PER_PAGE)
+
+    const visibleRooms = rooms.slice(0, visibleCount)
+    const hasMore = visibleCount < rooms.length
+
+    return (
+        <div>
+            <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold text-gray-900">
+                    {rooms.length} {rooms.length === 1 ? 'Room' : 'Rooms'} Found
+                </h2>
+                {rooms.length > ROOMS_PER_PAGE && (
+                    <span className="text-sm text-gray-500">
+                        Showing {Math.min(visibleCount, rooms.length)} of {rooms.length}
+                    </span>
+                )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                {visibleRooms.map((room) => (
+                    <RoomCard
+                        key={room.id}
+                        id={room.id}
+                        title={room.title}
+                        type={room.type}
+                        location={room.location}
+                        price={room.price}
+                        rating={room.rating}
+                        imageUrl={room.imageUrl}
+                        images={room.images}
+                        amenities={room.amenities}
+                        initialIsSaved={room.initialIsSaved}
+                    />
+                ))}
+            </div>
+
+            {/* View More Button */}
+            {hasMore && (
+                <div className="text-center mt-10">
+                    <button
+                        onClick={() => setVisibleCount((prev) => prev + ROOMS_PER_PAGE)}
+                        className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-lg shadow-[#E83A30]/20 active:scale-95"
+                    >
+                        View More Rooms
+                    </button>
+                    <p className="text-sm text-gray-400 mt-3">
+                        {rooms.length - visibleCount} more {rooms.length - visibleCount === 1 ? 'room' : 'rooms'} available
+                    </p>
+                </div>
+            )}
+        </div>
+    )
+}
