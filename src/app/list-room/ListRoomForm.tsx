@@ -1,22 +1,78 @@
 'use client'
 
-import { useState } from 'react'
-import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2 } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon } from 'lucide-react'
 import { submitRoomListing } from './actions'
+import { createClient } from '@/utils/supabase/client'
 
 export default function ListRoomForm() {
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
-    const [locationInput, setLocationInput] = useState('')
+    const [errors, setErrors] = useState<string[]>([])
+
+    // Form data state
+    const [title, setTitle] = useState('')
+    const [roomType, setRoomType] = useState('Single Room')
+    const [tenantType, setTenantType] = useState('Boys Only')
+    const [address, setAddress] = useState('')
+    const [landmark, setLandmark] = useState('')
+    const [rentMonthly, setRentMonthly] = useState('')
+    const [securityDeposit, setSecurityDeposit] = useState('')
+    const [description, setDescription] = useState('')
+    const [amenities, setAmenities] = useState<string[]>([])
+
+    // Image upload state
+    const [imageFiles, setImageFiles] = useState<File[]>([])
+    const [imagePreviews, setImagePreviews] = useState<string[]>([])
+    const [uploadProgress, setUploadProgress] = useState(0)
+    const fileInputRef = useRef<HTMLInputElement>(null)
+    const cameraInputRef = useRef<HTMLInputElement>(null)
 
     // Geolocation state
-    const [latitude, setLatitude] = useState<string>('')
-    const [longitude, setLongitude] = useState<string>('')
+    const [latitude, setLatitude] = useState('')
+    const [longitude, setLongitude] = useState('')
     const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
 
-    const nextStep = () => setStep((s) => Math.min(s + 1, 4))
-    const prevStep = () => setStep((s) => Math.max(s - 1, 1))
+    // ---- STEP VALIDATION ----
+    const validateStep = (currentStep: number): boolean => {
+        const stepErrors: string[] = []
 
+        if (currentStep === 1) {
+            if (!title.trim()) stepErrors.push('Property title is required')
+            if (!roomType) stepErrors.push('Property type is required')
+            if (!tenantType) stepErrors.push('Tenant type is required')
+        }
+
+        if (currentStep === 2) {
+            if (!address.trim()) stepErrors.push('Full address is required')
+            if (!latitude || !longitude) stepErrors.push('Please use "Current Location" to pinpoint your property on the map. This is mandatory.')
+        }
+
+        if (currentStep === 3) {
+            if (!rentMonthly || parseInt(rentMonthly) < 500) stepErrors.push('Monthly rent is required (minimum ₹500)')
+            if (!description.trim()) stepErrors.push('Description is required')
+        }
+
+        if (currentStep === 4) {
+            if (amenities.length === 0) stepErrors.push('Please select at least one facility/amenity.')
+            if (imageFiles.length < 5) stepErrors.push(`Please add exactly 5 images of the room. You have added ${imageFiles.length} so far.`)
+        }
+
+        setErrors(stepErrors)
+        return stepErrors.length === 0
+    }
+
+    const nextStep = () => {
+        if (validateStep(step)) {
+            setStep((s) => Math.min(s + 1, 4))
+        }
+    }
+    const prevStep = () => {
+        setErrors([])
+        setStep((s) => Math.max(s - 1, 1))
+    }
+
+    // ---- GEOLOCATION ----
     const handleGetLocation = () => {
         setLocationStatus('loading')
         if ('geolocation' in navigator) {
@@ -26,8 +82,7 @@ export default function ListRoomForm() {
                     setLongitude(position.coords.longitude.toString())
                     setLocationStatus('success')
                 },
-                (error) => {
-                    console.error('Error getting location:', error)
+                () => {
                     setLocationStatus('error')
                 },
                 { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
@@ -37,12 +92,123 @@ export default function ListRoomForm() {
         }
     }
 
-    return (
-        <form action={submitRoomListing} onSubmit={() => setIsSubmitting(true)} className="flex flex-col gap-6">
+    // ---- IMAGE HANDLING ----
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || [])
+        if (files.length === 0) return
 
-            {/* Hidden Inputs for Geolocation */}
-            <input type="hidden" name="latitude" value={latitude} />
-            <input type="hidden" name="longitude" value={longitude} />
+        const remaining = 5 - imageFiles.length
+        const newFiles = files.slice(0, remaining)
+
+        // Generate previews
+        newFiles.forEach((file) => {
+            const reader = new FileReader()
+            reader.onloadend = () => {
+                setImagePreviews((prev) => [...prev, reader.result as string])
+            }
+            reader.readAsDataURL(file)
+        })
+
+        setImageFiles((prev) => [...prev, ...newFiles])
+
+        // Reset the input so the same file can be re-selected
+        e.target.value = ''
+    }
+
+    const removeImage = (index: number) => {
+        setImageFiles((prev) => prev.filter((_, i) => i !== index))
+        setImagePreviews((prev) => prev.filter((_, i) => i !== index))
+    }
+
+    // ---- AMENITY TOGGLE ----
+    const toggleAmenity = (amenity: string) => {
+        setAmenities((prev) =>
+            prev.includes(amenity)
+                ? prev.filter((a) => a !== amenity)
+                : [...prev, amenity]
+        )
+    }
+
+    // ---- FORM SUBMISSION ----
+    const handleSubmit = async () => {
+        // Final validation for the current step (Step 4)
+        if (!validateStep(4)) {
+            return
+        }
+
+        // Deep validation of all steps to be safe
+        if (!title.trim() || !address.trim() || !rentMonthly || !description.trim() || !latitude || !longitude) {
+            setErrors(['Please go back and complete all required fields (marked with *) including location and photos.'])
+            return
+        }
+
+        setIsSubmitting(true)
+        setErrors([])
+
+        try {
+            // 1. Upload images to Supabase Storage
+            let imageUrls: string[] = []
+
+            if (imageFiles.length > 0) {
+                const supabase = createClient()
+                setUploadProgress(0)
+
+                for (let i = 0; i < imageFiles.length; i++) {
+                    const file = imageFiles[i]
+                    const fileExt = file.name.split('.').pop()
+                    const fileName = `${Date.now()}-${i}.${fileExt}`
+                    const filePath = `listings/${fileName}`
+
+                    const { data, error } = await supabase.storage
+                        .from('room-images')
+                        .upload(filePath, file)
+
+                    if (error) {
+                        console.error('Upload error:', error)
+                        setErrors([`Failed to upload image ${i + 1}: ${error.message}`])
+                        setIsSubmitting(false)
+                        return
+                    }
+
+                    // Get the public URL
+                    const { data: urlData } = supabase.storage
+                        .from('room-images')
+                        .getPublicUrl(data.path)
+
+                    imageUrls.push(urlData.publicUrl)
+                    setUploadProgress(Math.round(((i + 1) / imageFiles.length) * 100))
+                }
+            }
+
+            // 2. Submit the form data
+            const result = await submitRoomListing({
+                title,
+                description,
+                roomType,
+                tenantType,
+                rentMonthly: parseInt(rentMonthly, 10),
+                securityDeposit: parseInt(securityDeposit, 10) || 0,
+                address,
+                landmark,
+                latitude: latitude ? parseFloat(latitude) : null,
+                longitude: longitude ? parseFloat(longitude) : null,
+                amenities,
+                images: imageUrls,
+            })
+
+            if (result?.error) {
+                setErrors([result.error])
+                setIsSubmitting(false)
+            }
+            // If successful, the server action will redirect
+        } catch (err) {
+            setErrors(['Something went wrong. Please try again.'])
+            setIsSubmitting(false)
+        }
+    }
+
+    return (
+        <div className="flex flex-col gap-6">
 
             {/* Step Indicators */}
             <div className="flex items-center justify-between mb-8 px-4 relative">
@@ -56,21 +222,39 @@ export default function ListRoomForm() {
                 ))}
             </div>
 
+            {/* Validation Errors */}
+            {errors.length > 0 && (
+                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+                    {errors.map((err, idx) => (
+                        <p key={idx} className="text-red-600 text-sm font-medium">{err}</p>
+                    ))}
+                </div>
+            )}
+
             {/* STEP 1: Basics */}
-            <div className={step === 1 ? "space-y-6 animate-in slide-in-from-right-8 duration-300" : "hidden"}>
+            <div className={step === 1 ? "space-y-6" : "hidden"}>
                 <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
                     <Home className="w-6 h-6 text-blue-600" /> Basic Information
                 </h2>
 
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Property Title</label>
-                    <input name="title" required placeholder="e.g., Premium Single Room near MP Nagar" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" />
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Property Title <span className="text-red-500">*</span></label>
+                    <input
+                        value={title}
+                        onChange={(e) => setTitle(e.target.value)}
+                        placeholder="e.g., Premium Single Room near MP Nagar"
+                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                    />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Property Type</label>
-                        <select name="roomType" required className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Property Type <span className="text-red-500">*</span></label>
+                        <select
+                            value={roomType}
+                            onChange={(e) => setRoomType(e.target.value)}
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
                             <option value="Single Room">Single Room</option>
                             <option value="Shared Room">Shared Room</option>
                             <option value="PG / Hostel">PG / Hostel</option>
@@ -78,8 +262,12 @@ export default function ListRoomForm() {
                         </select>
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Who is this for?</label>
-                        <select name="tenantType" required className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Who is this for? <span className="text-red-500">*</span></label>
+                        <select
+                            value={tenantType}
+                            onChange={(e) => setTenantType(e.target.value)}
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
                             <option value="Boys Only">Boys Only</option>
                             <option value="Girls Only">Girls Only</option>
                             <option value="Anyone (Co-ed)">Anyone (Co-ed)</option>
@@ -90,19 +278,30 @@ export default function ListRoomForm() {
             </div>
 
             {/* STEP 2: Location */}
-            <div className={step === 2 ? "space-y-6 animate-in slide-in-from-right-8 duration-300" : "hidden"}>
+            <div className={step === 2 ? "space-y-6" : "hidden"}>
                 <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
                     <MapPin className="w-6 h-6 text-blue-600" /> Location Details
                 </h2>
 
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address</label>
-                    <textarea name="address" required rows={3} placeholder="Complete address including house number and street..." className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"></textarea>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address <span className="text-red-500">*</span></label>
+                    <textarea
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
+                        rows={3}
+                        placeholder="Complete address including house number and street..."
+                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"
+                    ></textarea>
                 </div>
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Famous Landmark</label>
-                    <input name="landmark" placeholder="e.g., Near City Library, Behind BSSS College" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" />
+                    <input
+                        value={landmark}
+                        onChange={(e) => setLandmark(e.target.value)}
+                        placeholder="e.g., Near City Library, Behind BSSS College"
+                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                    />
                 </div>
 
                 <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 flex flex-col items-start gap-4">
@@ -130,46 +329,159 @@ export default function ListRoomForm() {
             </div>
 
             {/* STEP 3: Pricing & Description */}
-            <div className={step === 3 ? "space-y-6 animate-in slide-in-from-right-8 duration-300" : "hidden"}>
+            <div className={step === 3 ? "space-y-6" : "hidden"}>
                 <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
                     <Building2 className="w-6 h-6 text-blue-600" /> Pricing & Description
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Monthly Rent (₹)</label>
-                        <input type="number" name="rentMonthly" required min="500" placeholder="e.g., 4000" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Monthly Rent (₹) <span className="text-red-500">*</span></label>
+                        <input
+                            type="number"
+                            value={rentMonthly}
+                            onChange={(e) => setRentMonthly(e.target.value)}
+                            min="500"
+                            placeholder="e.g., 4000"
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
                     </div>
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Security Deposit (₹) <span className="text-gray-400 font-normal">(Optional)</span></label>
-                        <input type="number" name="securityDeposit" placeholder="e.g., 4000" className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <input
+                            type="number"
+                            value={securityDeposit}
+                            onChange={(e) => setSecurityDeposit(e.target.value)}
+                            placeholder="e.g., 4000"
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Detailed Description</label>
-                    <textarea name="description" rows={4} required placeholder="Describe the room, building, neighborhood, and any strict rules..." className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"></textarea>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Detailed Description <span className="text-red-500">*</span></label>
+                    <textarea
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        rows={4}
+                        placeholder="Describe the room, building, neighborhood, and any strict rules..."
+                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"
+                    ></textarea>
                 </div>
             </div>
 
-            {/* STEP 4: Amenities */}
-            <div className={step === 4 ? "space-y-6 animate-in slide-in-from-right-8 duration-300" : "hidden"}>
+            {/* STEP 4: Amenities & Images */}
+            <div className={step === 4 ? "space-y-6" : "hidden"}>
                 <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6 text-blue-600" /> Facilities Included
+                    <CheckCircle2 className="w-6 h-6 text-blue-600" /> Facilities & Photos
                 </h2>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pb-4">
-                    {['Wi-Fi', 'AC', 'Cooler', 'Geyser', 'RO Water', 'Food Included', 'Attached Bath', 'Study Table', 'Parking', 'Washing Machine', 'Balcony', 'Tiffin Service'].map((amenity) => (
-                        <label key={amenity} className="flex items-center gap-3 p-3 border border-gray-200 rounded-xl hover:bg-blue-50 hover:border-blue-200 cursor-pointer transition-colors group">
-                            <input type="checkbox" name="amenities" value={amenity} className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 border-gray-300 group-hover:border-blue-500" />
-                            <span className="text-gray-700 font-medium text-sm">{amenity}</span>
-                        </label>
-                    ))}
+                {/* Amenities Checkboxes */}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-3">Facilities Included <span className="text-red-500">*</span></label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        {['Wi-Fi', 'AC', 'Cooler', 'Geyser', 'RO Water', 'Food Included', 'Attached Bath', 'Study Table', 'Parking', 'Washing Machine', 'Balcony', 'Tiffin Service'].map((amenity) => (
+                            <button
+                                key={amenity}
+                                type="button"
+                                onClick={() => toggleAmenity(amenity)}
+                                className={`flex items-center gap-2 p-3 border rounded-xl text-sm font-medium transition-all ${
+                                    amenities.includes(amenity)
+                                        ? 'bg-blue-50 border-blue-300 text-blue-700'
+                                        : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                                }`}
+                            >
+                                <div className={`w-4 h-4 rounded border flex items-center justify-center ${amenities.includes(amenity) ? 'bg-blue-600 border-blue-600' : 'border-gray-300'}`}>
+                                    {amenities.includes(amenity) && <CheckCircle2 className="w-3 h-3 text-white" />}
+                                </div>
+                                {amenity}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
-                <div className="bg-orange-50 p-4 rounded-xl border border-orange-100 text-sm text-orange-800">
-                    <span className="font-bold">Note:</span> Photo uploads will be enabled in the next phase from your dashboard. For now, please publish to save your basic listing!
+                {/* Image Upload */}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-3">Room Photos <span className="text-red-500">*</span> <span className="text-gray-400 font-normal">(Exactly 5 photos required)</span></label>
+
+                    {/* Image Previews */}
+                    {imagePreviews.length > 0 && (
+                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mb-4">
+                            {imagePreviews.map((preview, idx) => (
+                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group">
+                                    <img src={preview} alt={`Room photo ${idx + 1}`} className="w-full h-full object-cover" />
+                                    <button
+                                        type="button"
+                                        onClick={() => removeImage(idx)}
+                                        className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                    >
+                                        <X className="w-3 h-3" />
+                                    </button>
+                                    {idx === 0 && (
+                                        <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Cover</span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Upload Buttons */}
+                    {imageFiles.length < 5 && (
+                        <div className="flex gap-3">
+                            {/* Upload from Gallery */}
+                            <button
+                                type="button"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer"
+                            >
+                                <Upload className="w-8 h-8" />
+                                <span className="text-sm font-medium">Upload Photos</span>
+                            </button>
+
+                            {/* Capture from Camera */}
+                            <button
+                                type="button"
+                                onClick={() => cameraInputRef.current?.click()}
+                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer"
+                            >
+                                <Camera className="w-8 h-8" />
+                                <span className="text-sm font-medium">Take Photo</span>
+                            </button>
+
+                            {/* Hidden file inputs */}
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={handleImageSelect}
+                                className="hidden"
+                            />
+                            <input
+                                ref={cameraInputRef}
+                                type="file"
+                                accept="image/*"
+                                capture="environment"
+                                onChange={handleImageSelect}
+                                className="hidden"
+                            />
+                        </div>
+                    )}
+
+                    <p className="text-xs text-gray-400 mt-2">
+                        {imageFiles.length}/5 photos added. First photo will be the cover image.
+                    </p>
                 </div>
+
+                {/* Upload Progress */}
+                {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
+                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                        <p className="text-sm font-medium text-blue-700 mb-2">Uploading photos... {uploadProgress}%</p>
+                        <div className="w-full bg-blue-200 rounded-full h-2">
+                            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Form Controls */}
@@ -193,7 +505,8 @@ export default function ListRoomForm() {
                     </button>
                 ) : (
                     <button
-                        type="submit"
+                        type="button"
+                        onClick={handleSubmit}
                         disabled={isSubmitting}
                         className="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl px-8 py-3 transition-shadow shadow-md shadow-blue-600/20 disabled:opacity-50 flex items-center gap-2"
                     >
@@ -201,6 +514,6 @@ export default function ListRoomForm() {
                     </button>
                 )}
             </div>
-        </form>
+        </div>
     )
 }

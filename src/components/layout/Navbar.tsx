@@ -57,6 +57,7 @@ export default function Navbar() {
                         </Link>
                         <Link
                             href="/list-room"
+                            target="_blank"
                             className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-medium rounded-full hover:opacity-90 transition-all shadow-sm"
                         >
                             List Room
@@ -92,7 +93,7 @@ export default function Navbar() {
                         <div className="border-t border-gray-100 my-2 pt-4">
                             <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 border border-gray-200 text-gray-900 font-bold rounded-xl hover:bg-gray-50 mb-3">Sign In / Log In</Link>
                             <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90 mb-3">Sign Up</Link>
-                            <Link href="/list-room" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">List Room</Link>
+                            <Link href="/list-room" target="_blank" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">List Room</Link>
                         </div>
                     </div>
                 </div>
