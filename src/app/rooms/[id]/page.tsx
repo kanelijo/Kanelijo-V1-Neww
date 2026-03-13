@@ -12,7 +12,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     // 1. Fetch Room Data with Owner Profile
     const { data: room, error } = await supabase
         .from('rooms')
-        .select('*, profiles(full_name, phone)')
+        .select('*, profiles(full_name, phone, profile_image)')
         .eq('id', params.id)
         .single()
 
@@ -163,9 +163,9 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 <h3 className="text-lg font-black text-gray-900 mb-6 uppercase tracking-wider text-center">Owner Contact</h3>
                                 
                                 <div className="flex flex-col items-center justify-center text-center pb-6 border-b border-gray-100">
-                                    <div className="w-20 h-20 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-full p-1 mb-3">
-                                        <div className="w-full h-full bg-white rounded-full flex items-center justify-center overflow-hidden">
-                                            <User className="w-10 h-10 text-gray-400" />
+                                    <div className="w-20 h-20 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-full p-1 mb-3 shadow-sm">
+                                        <div className="w-full h-full bg-white rounded-full flex items-center justify-center overflow-hidden bg-cover bg-center relative" style={{backgroundImage: `url(${room.profiles?.profile_image || ''})`}}>
+                                            {!room.profiles?.profile_image && <User className="w-10 h-10 text-gray-400" />}
                                         </div>
                                     </div>
                                     <h3 className="text-xl font-bold text-gray-900">
@@ -194,9 +194,11 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
 
                                 <ContactOwnerButton 
                                     roomId={room.id}
+                                    ownerId={room.owner_id}
                                     isLoggedIn={!!user}
                                     ownerName={room.profiles?.full_name || "Owner"}
                                     ownerPhone={room.profiles?.phone || ""}
+                                    ownerImage={room.profiles?.profile_image}
                                 />
                             </div>
                             

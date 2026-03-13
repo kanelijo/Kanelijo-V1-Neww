@@ -1,0 +1,38 @@
+'use server'
+
+import { headers } from 'next/headers'
+import { createClient } from '@/utils/supabase/server'
+import { redirect } from 'next/navigation'
+
+export async function signUpAction(formData: FormData) {
+    const origin = headers().get('origin')
+    const email = formData.get('email') as string
+    const password = formData.get('password') as string
+    const role = formData.get('role') as string
+    const phone = formData.get('phone') as string
+    const full_name = formData.get('full_name') as string
+
+    const supabase = createClient()
+
+    // Pass role, phone and full_name to Supabase user metadata so the database trigger
+    // can automatically populate the 'profiles' row created upon auth.users INSERT.
+    const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+            emailRedirectTo: `${origin}/auth/callback`,
+            data: {
+                role: role,
+                phone: phone,
+                full_name: full_name,
+            }
+        },
+    })
+
+    if (error) {
+        console.error('Signup error:', error.message)
+        return redirect(`/signup?message=${encodeURIComponent(error.message)}`)
+    }
+
+    return redirect(`/login?message=${encodeURIComponent('Check your email to continue sign in process')}`)
+}

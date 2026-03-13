@@ -1,0 +1,96 @@
+'use server'
+
+import { createClient } from '@/utils/supabase/server'
+import { revalidatePath } from 'next/cache'
+
+export async function updateProfile(formData: FormData) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const full_name = formData.get('full_name') as string
+    const phone = formData.get('phone') as string
+    const profile_image = formData.get('profile_image') as string
+
+    const { error } = await supabase
+        .from('profiles')
+        .update({
+            full_name,
+            phone,
+            ...(profile_image ? { profile_image } : {})
+        })
+        .eq('id', user.id)
+
+    if (error) {
+        throw new Error(error.message)
+    }
+
+    revalidatePath('/dashboard')
+    revalidatePath('/rooms')
+    revalidatePath('/')
+    
+    return { success: true }
+}
+
+export async function deleteRoom(roomId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const { error } = await supabase
+        .from('rooms')
+        .delete()
+        .eq('id', roomId)
+        .eq('owner_id', user.id)
+
+    if (error) throw new Error(error.message)
+    
+    revalidatePath('/dashboard')
+    revalidatePath('/rooms')
+    
+    return { success: true }
+}
+
+export async function updateRoomStatus(roomId: string, status: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const { error } = await supabase
+        .from('rooms')
+        .update({ status })
+        .eq('id', roomId)
+        .eq('owner_id', user.id)
+
+    if (error) throw new Error(error.message)
+    
+    revalidatePath('/dashboard')
+    revalidatePath('/rooms')
+    revalidatePath(`/rooms/${roomId}`)
+    
+    return { success: true }
+}
+
+export async function updateRoomDetails(roomId: string, data: any) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const { error } = await supabase
+        .from('rooms')
+        .update(data)
+        .eq('id', roomId)
+        .eq('owner_id', user.id)
+
+    if (error) throw new Error(error.message)
+    
+    revalidatePath('/dashboard')
+    revalidatePath('/rooms')
+    revalidatePath(`/rooms/${roomId}`)
+    
+    return { success: true }
+}

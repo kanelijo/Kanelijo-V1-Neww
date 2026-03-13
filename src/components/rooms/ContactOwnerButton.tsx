@@ -3,19 +3,24 @@
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Phone, MessageCircle, Info, X, Shield, Lock } from 'lucide-react'
+import { logInquiry } from './actions'
 
 interface ContactOwnerButtonProps {
     roomId: string;
+    ownerId: string;
     isLoggedIn: boolean;
     ownerName: string;
     ownerPhone: string;
+    ownerImage?: string;
 }
 
 export default function ContactOwnerButton({
     roomId,
+    ownerId,
     isLoggedIn,
     ownerName,
-    ownerPhone
+    ownerPhone,
+    ownerImage
 }: ContactOwnerButtonProps) {
     const router = useRouter()
     const searchParams = useSearchParams()
@@ -25,10 +30,11 @@ export default function ContactOwnerButton({
     useEffect(() => {
         if (isLoggedIn && searchParams.get('action') === 'contact') {
             setIsModalOpen(true)
+            logInquiry(roomId, ownerId).catch(console.error)
             // Optional: clean up URL after opening
             window.history.replaceState(null, '', `/rooms/${roomId}`)
         }
-    }, [isLoggedIn, searchParams, roomId])
+    }, [isLoggedIn, searchParams, roomId, ownerId])
 
     const handleContactClick = () => {
         if (!isLoggedIn) {
@@ -36,6 +42,7 @@ export default function ContactOwnerButton({
             router.push(`/login?redirect=/rooms/${roomId}?action=contact`)
         } else {
             setIsModalOpen(true)
+            logInquiry(roomId, ownerId).catch(console.error)
         }
     }
 
@@ -82,10 +89,12 @@ export default function ContactOwnerButton({
                         
                         {/* Body */}
                         <div className="p-6 flex flex-col items-center text-center">
-                            <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mb-3">
-                                <span className="text-3xl font-black text-[#E83A30]">
-                                    {ownerName.charAt(0).toUpperCase()}
-                                </span>
+                            <div className="w-20 h-20 bg-orange-100 border-2 border-white shadow-md rounded-full flex items-center justify-center mb-3 overflow-hidden bg-cover bg-center" style={{backgroundImage: `url(${ownerImage || ''})`}}>
+                                {!ownerImage && (
+                                    <span className="text-3xl font-black text-[#E83A30]">
+                                        {ownerName.charAt(0).toUpperCase()}
+                                    </span>
+                                )}
                             </div>
                             <h4 className="text-xl font-bold text-gray-900">{ownerName}</h4>
                             <div className="flex items-center text-sm font-medium text-green-600 mt-1 mb-6 bg-green-50 px-3 py-1 rounded-full">
