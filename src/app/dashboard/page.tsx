@@ -64,6 +64,15 @@ export default async function Dashboard({
         if (savedRoomsData) {
             rooms = savedRoomsData.map((item: any) => item.rooms).filter(Boolean)
         }
+
+        // Fetch inquiries sent by this student
+        const { data: sentInquiries } = await supabase
+            .from('inquiries')
+            .select('*, room:rooms(title, address, images, owner_id)')
+            .eq('student_id', user.id)
+            .order('created_at', { ascending: false })
+
+        if (sentInquiries) inquiries = sentInquiries
     }
 
     return (

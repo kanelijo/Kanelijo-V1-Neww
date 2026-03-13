@@ -131,19 +131,17 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                     )}
                 </button>
 
-                {isOwner && (
-                    <button 
-                        onClick={() => setActiveTab('inquiries')}
-                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'inquiries' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
-                    >
-                        <span className="flex items-center gap-3"><MessageSquare className="w-5 h-5" /> Inquiries</span>
-                        {inquiries.length > 0 && (
-                            <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'inquiries' ? 'bg-[#E83A30] text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
-                                {inquiries.length}
-                            </span>
-                        )}
-                    </button>
-                )}
+                <button 
+                    onClick={() => setActiveTab('inquiries')}
+                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'inquiries' ? 'bg-gray-900 text-white shadow-lg scale-[1.02]' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                >
+                    <span className="flex items-center gap-3"><MessageSquare className="w-5 h-5" /> {isOwner ? 'Inquiries' : 'Inquiries Sent'}</span>
+                    {inquiries.length > 0 && (
+                        <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'inquiries' ? 'bg-[#E83A30] text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
+                            {inquiries.length}
+                        </span>
+                    )}
+                </button>
             </div>
 
             {/* Main Content Area */}
@@ -283,8 +281,8 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                                 </div>
                                                 
                                                 <div className="flex items-center gap-2">
-                                                    <a href={`/rooms/${room.id}`} target="_blank" className="px-3 py-1.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">View</a>
-                                                    {isOwner && (
+                                                    <a href={`/rooms/${room.id}`} className="px-3 py-1.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">View</a>
+                                                    {isOwner ? (
                                                         <>
                                                             <button 
                                                                 onClick={() => setEditingRoom(room)}
@@ -299,6 +297,13 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                                                 <Trash2 className="w-4 h-4" /> Delete
                                                             </button>
                                                         </>
+                                                    ) : (
+                                                        <button 
+                                                            className="px-3 py-1.5 text-sm font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center gap-1"
+                                                            disabled
+                                                        >
+                                                            <Shield className="w-4 h-4" /> Saved
+                                                        </button>
                                                     )}
                                                 </div>
                                             </div>
@@ -311,40 +316,63 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 )}
 
 
-                {/* --- INQUIRIES TAB (Owners Only) --- */}
-                {isOwner && activeTab === 'inquiries' && (
-                    <div className="animate-in fade-in duration-300">
+                {/* --- INQUIRIES TAB --- */}
+                {activeTab === 'inquiries' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                         {inquiries.length === 0 ? (
                             <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
                                 <MessageSquare className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-gray-900">No Inquiries Yet</h3>
-                                <p className="text-gray-500 font-medium mt-2">When students click "Contact Owner" on your listings, they will appear here.</p>
+                                <h3 className="text-xl font-bold text-gray-900">{isOwner ? 'No Inquiries Yet' : 'No Inquiries Sent'}</h3>
+                                <p className="text-gray-500 font-medium mt-2">
+                                    {isOwner 
+                                        ? 'When students click "Contact Owner" on your listings, they will appear here.' 
+                                        : 'Start exploring rooms and contact owners to see your inquiries here.'
+                                    }
+                                </p>
                             </div>
                         ) : (
                             <div className="grid grid-cols-1 gap-4">
                                 {inquiries.map(inq => (
-                                    <div key={inq.id} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-start sm:items-center gap-4 hover:shadow-md transition-shadow cursor-default">
-                                        <div className="w-14 h-14 rounded-full bg-gray-100 border border-gray-200 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.student?.profile_image || 'https://via.placeholder.com/150'})`}} />
-                                        <div className="flex-1">
-                                            <p className="text-xs font-bold text-gray-500 mb-1">
-                                                Inquired about: <span className="text-blue-600">{inq.room?.title}</span>
-                                            </p>
-                                            <h4 className="text-lg font-bold text-gray-900">{inq.student?.full_name || 'A Student'}</h4>
-                                            <div className="flex items-center gap-4 mt-2">
-                                                <a href={`tel:${inq.student?.phone}`} className="text-sm font-bold text-[#E83A30] flex items-center gap-1 hover:underline">
-                                                    📞 {inq.student?.phone || 'No phone provided'}
-                                                </a>
-                                                 <a 
-                                                    href={`https://wa.me/91${inq.student?.phone}`}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="text-sm font-bold text-green-600 flex items-center gap-1 hover:underline"
-                                                >
-                                                    WhatsApp
-                                                </a>
-                                            </div>
-                                        </div>
-                                        <div className="text-xs font-bold text-gray-400 self-start sm:self-center">
+                                    <div key={inq.id} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-start sm:items-center gap-4 hover:shadow-md transition-all hover:scale-[1.01] cursor-default">
+                                        {isOwner ? (
+                                            <>
+                                                <div className="w-14 h-14 rounded-full bg-gray-100 border border-gray-200 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.student?.profile_image || 'https://via.placeholder.com/150'})`}} />
+                                                <div className="flex-1">
+                                                    <p className="text-xs font-bold text-gray-500 mb-1">
+                                                        Inquired about: <span className="text-blue-600">{inq.room?.title}</span>
+                                                    </p>
+                                                    <h4 className="text-lg font-bold text-gray-900">{inq.student?.full_name || 'A Student'}</h4>
+                                                    <div className="flex items-center gap-4 mt-2">
+                                                        <a href={`tel:${inq.student?.phone}`} className="text-sm font-bold text-[#E83A30] flex items-center gap-1 hover:underline">
+                                                            📞 {inq.student?.phone || 'No phone provided'}
+                                                        </a>
+                                                        <a 
+                                                            href={`https://wa.me/91${inq.student?.phone}`}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="text-sm font-bold text-green-600 flex items-center gap-1 hover:underline"
+                                                        >
+                                                            WhatsApp
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className="w-16 h-16 rounded-2xl bg-gray-100 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.room?.images?.[0] || 'https://via.placeholder.com/150'})`}} />
+                                                <div className="flex-1">
+                                                    <p className="text-xs font-black text-blue-600 uppercase tracking-wider mb-1">Inquiry Sent</p>
+                                                    <h4 className="text-lg font-bold text-gray-900">{inq.room?.title}</h4>
+                                                    <p className="text-sm text-gray-500 font-medium">{inq.room?.address}</p>
+                                                </div>
+                                                <div className="hidden sm:block">
+                                                    <a href={`/rooms/${inq.room_id}`} className="px-4 py-2 bg-gray-50 text-gray-700 font-bold rounded-xl border border-gray-100 hover:bg-gray-100 transition-colors">
+                                                        View Room
+                                                    </a>
+                                                </div>
+                                            </>
+                                        )}
+                                        <div className="text-xs font-bold text-gray-400 self-start sm:self-center bg-gray-50 px-3 py-1 rounded-full">
                                             {new Date(inq.created_at).toLocaleDateString()}
                                         </div>
                                     </div>
