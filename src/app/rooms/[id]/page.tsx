@@ -1,9 +1,10 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
-import { MapPin, Phone, IndianRupee, Shield, CheckCircle2, User } from 'lucide-react'
-import LikeButton from '@/components/rooms/LikeButton'
 import Link from 'next/link'
+import { MapPin, IndianRupee, Shield, CheckCircle2, User, ChevronLeft, Zap } from 'lucide-react'
+import LikeButton from '@/components/rooms/LikeButton'
+import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
+import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
@@ -19,7 +20,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
         notFound()
     }
 
-    // 2. Fetch User Save State
+    // 2. Fetch User Save State & Login Status
     const { data: { user } } = await supabase.auth.getUser()
     let initialIsSaved = false
     if (user) {
@@ -35,168 +36,180 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     const defaultImage = "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop"
     const images = room.images && room.images.length > 0 ? room.images : [defaultImage]
 
+    // Animation classes for a premium feel
+    const blockStyle = "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:-translate-y-1 animate-in fade-in slide-in-from-bottom-8"
+
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-24 font-sans">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="bg-gray-50 min-h-screen pb-24 pt-12 md:pt-24 font-sans">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                 
                 {/* Back Button */}
-                <div className="mb-6">
-                    <Link href="/rooms" className="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-2">
-                        &larr; Back to Search
+                <div>
+                    <Link href="/rooms" className="text-[#E83A30] hover:text-[#c42e25] font-semibold flex items-center gap-1 transition-colors w-max">
+                        <ChevronLeft className="w-5 h-5" /> Back to Search
                     </Link>
                 </div>
 
-                {/* Hero / Header Section */}
-                <div className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 mb-8 relative">
-                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 relative">
-                        <div className="flex-1">
-                            <div className="inline-block px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full mb-4 uppercase tracking-wide">
-                                {room.room_type}
-                            </div>
-                            <h1 className="text-3xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight leading-tight">
-                                {room.title}
-                            </h1>
-                            <div className="flex items-center text-gray-600 font-medium gap-2">
-                                <MapPin className="w-5 h-5 text-gray-400 flex-shrink-0" />
-                                <span>{room.landmark ? `${room.landmark}, ${room.address}` : room.address}</span>
-                            </div>
-                        </div>
+                {/* Main Content Grid */}
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                    
+                    {/* Left/Main Column */}
+                    <div className="xl:col-span-2 space-y-8">
                         
-                        <div className="flex flex-col items-start md:items-end justify-start min-w-[200px]">
-                            <div className="absolute top-0 right-0 md:relative">
-                                {/* Using custom className to override the absolute positioning from original LikeButton */}
-                                <div className="absolute top-2 right-2 md:top-auto md:right-auto md:relative scale-125 z-10 transition-transform origin-top-right">
-                                     <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative" />
+                        {/* Header Info Block */}
+                        <div className={`${blockStyle} relative`}>
+                            <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
+                                <div className="flex-1">
+                                    <div className="inline-block px-3 py-1 bg-orange-100 text-[#E83A30] text-xs font-black rounded-lg mb-3 uppercase tracking-wider">
+                                        {room.room_type}
+                                    </div>
+                                    <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-3 tracking-tight leading-tight">
+                                        {room.title}
+                                    </h1>
+                                    <div className="flex items-start text-gray-600 font-medium gap-2">
+                                        <MapPin className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
+                                        <span>{room.landmark ? `${room.landmark}, ${room.address}` : room.address}</span>
+                                    </div>
+                                </div>
+                                
+                                <div className="flex flex-col items-start md:items-end justify-start min-w-[200px]">
+                                    <div className="absolute top-6 right-6 md:relative md:top-auto md:right-auto z-10 transition-transform hover:scale-110">
+                                         <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative" />
+                                    </div>
+                                    <div className="mt-8 md:mt-4">
+                                        <div className="text-3xl md:text-4xl font-black text-gray-900 bg-clip-text text-transparent bg-gradient-to-r from-[#E83A30] to-[#F0994E] flex items-center">
+                                            <IndianRupee className="w-7 h-7 md:w-8 md:h-8 mr-1 text-[#E83A30]" />
+                                            {room.rent_monthly}
+                                        </div>
+                                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest block text-left md:text-right mt-1">/ month</span>
+                                    </div>
+                                    <div className="mt-3 flex items-center gap-2">
+                                        <div className="bg-gray-100 px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 border border-gray-200">
+                                            Deposit: ₹{room.security_deposit || 0}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            <div className="text-4xl font-black text-gray-900 text-left md:text-right mt-12 md:mt-2">
-                                <span className="text-xl md:text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center">
-                                    <IndianRupee className="w-6 h-6 md:w-8 md:h-8 mr-1 text-blue-600" />
-                                    {room.rent_monthly}
-                                </span>
-                                <span className="text-sm font-medium text-gray-500 line-through">/ month</span>
-                            </div>
-                            <p className="text-xs text-green-600 font-bold mt-2 bg-green-50 px-2 py-1 rounded">No Brokerage</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Main Content Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    
-                    {/* Left Column (Images, Desc, Amenities) */}
-                    <div className="lg:col-span-2 space-y-8">
-                        {/* Image Gallery */}
-                        <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-100 p-2">
-                             <div className="aspect-[16/9] w-full relative rounded-2xl overflow-hidden mb-2">
-                                <Image 
-                                    src={images[0]} 
-                                    alt="Room Main Image" 
-                                    fill 
-                                    className="object-cover" 
-                                />
-                             </div>
-                             {images.length > 1 && (
-                                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                     {images.slice(1, 5).map((img: string, idx: number) => (
-                                         <div key={idx} className="aspect-[4/3] relative rounded-xl overflow-hidden">
-                                             <Image src={img} alt={`Room Image ${idx+2}`} fill className="object-cover hover:scale-105 transition-transform" />
-                                         </div>
-                                     ))}
-                                 </div>
-                             )}
                         </div>
 
-                        {/* Description */}
-                        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100">
-                            <h2 className="text-2xl font-bold text-gray-900 mb-6">About this Property</h2>
-                            <p className="text-gray-600 leading-relaxed whitespace-pre-wrap text-lg">
+                        {/* Image Gallery Block */}
+                        <div className={`${blockStyle} !p-4 md:!p-6`}>
+                            <RoomDetailGallery images={images} />
+                        </div>
+
+                        {/* Property Description & Rules */}
+                        <div className={blockStyle}>
+                            <h2 className="text-2xl font-black text-gray-900 mb-5 relative inline-block">
+                                About this Property
+                                <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
+                            </h2>
+                            <p className="text-gray-600 leading-relaxed whitespace-pre-wrap text-base font-medium mt-6">
                                 {room.description || "No description provided by the owner."}
                             </p>
+
+                            {room.rules && (
+                                <div className="mt-8 pt-8 border-t border-gray-100">
+                                    <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                        <Shield className="w-5 h-5 text-orange-500" /> House Rules
+                                    </h3>
+                                    <p className="text-gray-600 leading-relaxed whitespace-pre-wrap font-medium">
+                                        {room.rules}
+                                    </p>
+                                </div>
+                            )}
                         </div>
 
                         {/* Amenities */}
-                        <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100">
-                            <h2 className="text-2xl font-bold text-gray-900 mb-6">Amenities Included</h2>
+                        <div className={blockStyle}>
+                            <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
+                                Amenities Included
+                                <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
+                            </h2>
                             {room.amenities && room.amenities.length > 0 ? (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6 mt-6">
                                     {room.amenities.map((amenity: string, idx: number) => (
-                                        <div key={idx} className="flex items-center gap-3 text-gray-700 font-medium">
-                                            <CheckCircle2 className="w-5 h-5 text-green-500" />
-                                            {amenity}
+                                        <div key={idx} className="flex items-center gap-3 text-gray-800 font-bold bg-gray-50 px-4 py-3 rounded-xl border border-gray-100 transition-colors hover:border-orange-200 hover:bg-orange-50/50">
+                                            <CheckCircle2 className="w-5 h-5 text-[#E83A30]" />
+                                            <span className="text-sm">{amenity}</span>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <p className="text-gray-500">No specific amenities listed.</p>
+                                <p className="text-gray-500 mt-6 font-medium">No specific amenities listed.</p>
                             )}
                         </div>
-                        
-                         {/* House Rules */}
-                         {room.rules && (
-                            <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-gray-100">
-                                <h2 className="text-2xl font-bold text-gray-900 mb-6">House Rules</h2>
-                                <p className="text-gray-600 leading-relaxed whitespace-pre-wrap">
-                                    {room.rules}
+
+                        {/* Nearby Places */}
+                        <div className={blockStyle}>
+                            <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
+                                Nearby Places
+                                <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
+                            </h2>
+                            <div className="bg-orange-50/50 border border-orange-100 p-6 rounded-xl mt-6">
+                                <p className="text-gray-600 font-medium">
+                                    Landmark: <span className="font-bold text-gray-900">{room.landmark || "Not provided"}</span>
                                 </p>
+                                <p className="text-sm text-gray-500 mt-2">More dynamic nearby places (Libraries, Coaching Centers, Gyms) will be visible here soon.</p>
                             </div>
-                        )}
+                        </div>
                     </div>
 
-                    {/* Right Column (Sidebar) */}
-                    <div className="lg:col-span-1 space-y-6">
-                        
-                        {/* Owner Card */}
-                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-blue-100 sticky top-24">
-                            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
-                                <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                    <User className="w-8 h-8 text-blue-600" />
-                                </div>
-                                <div>
+                    {/* Right Column (Sidebar / Owner Info) */}
+                    <div className="xl:col-span-1">
+                        <div className="sticky top-28 space-y-6">
+                            
+                            {/* Owner Info Card */}
+                            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 animate-in fade-in slide-in-from-right-8 duration-700">
+                                <h3 className="text-lg font-black text-gray-900 mb-6 uppercase tracking-wider text-center">Owner Contact</h3>
+                                
+                                <div className="flex flex-col items-center justify-center text-center pb-6 border-b border-gray-100">
+                                    <div className="w-20 h-20 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-full p-1 mb-3">
+                                        <div className="w-full h-full bg-white rounded-full flex items-center justify-center overflow-hidden">
+                                            <User className="w-10 h-10 text-gray-400" />
+                                        </div>
+                                    </div>
                                     <h3 className="text-xl font-bold text-gray-900">
                                         {room.profiles?.full_name || "Verified Owner"}
                                     </h3>
-                                    <div className="flex items-center text-sm text-gray-500 font-medium mt-1">
-                                        <Shield className="w-4 h-4 text-green-500 mr-1" />
+                                    <div className="flex items-center text-sm font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full mt-2">
+                                        <Shield className="w-4 h-4 mr-1" />
                                         Identity Verified
                                     </div>
                                 </div>
-                            </div>
-                            
-                            <div className="space-y-4 mb-8">
-                                <div className="flex justify-between items-center text-sm">
-                                    <span className="text-gray-500">Security Deposit</span>
-                                    <span className="font-bold text-gray-900">₹{room.security_deposit || 0}</span>
+                                
+                                <div className="space-y-4 py-6">
+                                    <div className="flex justify-between items-center text-sm">
+                                        <span className="text-gray-500 font-medium">Room Type</span>
+                                        <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">{room.room_type}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-sm">
+                                        <span className="text-gray-500 font-medium">Deposit</span>
+                                        <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">₹{room.security_deposit || 0}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center text-sm">
+                                        <span className="text-gray-500 font-medium flex items-center gap-1"><Zap className="w-4 h-4" /> Electricity Bill</span>
+                                        <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">Extra (As per usage)</span>
+                                    </div>
                                 </div>
-                                <div className="flex justify-between items-center text-sm">
-                                    <span className="text-gray-500">Preferred Tenant</span>
-                                    <span className="font-bold text-gray-900">{room.tenant_type}</span>
-                                </div>
-                            </div>
 
-                            <a 
-                                href={`tel:${room.profiles?.phone || ''}`}
-                                className="w-full py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 mb-4"
-                            >
-                                <Phone className="w-5 h-5" /> 
-                                {user ? (room.profiles?.phone ? "Call Owner" : "Number Hidden") : "Log in to Call"}
-                            </a>
+                                <ContactOwnerButton 
+                                    roomId={room.id}
+                                    isLoggedIn={!!user}
+                                    ownerName={room.profiles?.full_name || "Owner"}
+                                    ownerPhone={room.profiles?.phone || ""}
+                                />
+                            </div>
                             
-                            {!user && (
-                                <p className="text-xs text-center text-gray-500 font-medium">
-                                    You must be logged in to contact the owner.
-                                </p>
-                            )}
-                            
-                            <div className="bg-blue-50 p-4 rounded-xl mt-6">
-                                <p className="text-xs text-blue-800 font-medium text-center">
-                                    Kanelijo never charges brokerage. Contact owners directly!
+                            {/* Trust Banner */}
+                            <div className="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-2xl shadow-md text-center text-white animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
+                                <Shield className="w-8 h-8 mx-auto mb-3 text-[#F0994E]" />
+                                <h4 className="font-bold mb-2">Kanelijo Protection</h4>
+                                <p className="text-xs text-gray-300 font-medium leading-relaxed">
+                                    We verify room details, but always visit the property before making any payment. We never charge brokerage fees.
                                 </p>
                             </div>
                         </div>
-
                     </div>
-                    
                 </div>
             </div>
         </div>

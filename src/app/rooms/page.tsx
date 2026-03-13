@@ -1,3 +1,7 @@
+
+
+
+
 import { createClient } from '@/utils/supabase/server'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
