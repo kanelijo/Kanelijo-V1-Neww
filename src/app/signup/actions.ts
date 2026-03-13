@@ -1,11 +1,11 @@
 'use server'
 
-import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { getURL } from '@/utils/get-url'
 
 export async function signUpAction(formData: FormData) {
-    const origin = headers().get('origin')
+    const baseUrl = getURL()
     const email = formData.get('email') as string
     const password = formData.get('password') as string
     const role = formData.get('role') as string
@@ -20,7 +20,7 @@ export async function signUpAction(formData: FormData) {
         email,
         password,
         options: {
-            emailRedirectTo: `${origin}/auth/callback`,
+            emailRedirectTo: `${baseUrl}auth/callback?next=/dashboard`,
             data: {
                 role: role,
                 phone: phone,
