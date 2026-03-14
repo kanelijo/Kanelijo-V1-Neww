@@ -12,8 +12,8 @@ export default function ListRoomForm() {
 
     // Form data state
     const [title, setTitle] = useState('')
-    const [roomType, setRoomType] = useState('Single Room')
-    const [tenantType, setTenantType] = useState('Boys Only')
+    const [roomType, setRoomType] = useState('')
+    const [tenantType, setTenantType] = useState('')
     const [address, setAddress] = useState('')
     const [landmark, setLandmark] = useState('')
     const [rentMonthly, setRentMonthly] = useState('')
@@ -39,8 +39,8 @@ export default function ListRoomForm() {
 
         if (currentStep === 1) {
             if (!title.trim()) stepErrors.push('Property title is required')
-            if (!roomType) stepErrors.push('Property type is required')
-            if (!tenantType) stepErrors.push('Tenant type is required')
+            if (!roomType) stepErrors.push('Property type must be selected')
+            if (!tenantType) stepErrors.push('Tenant type must be selected')
         }
 
         if (currentStep === 2) {
@@ -253,12 +253,14 @@ export default function ListRoomForm() {
                         <select
                             value={roomType}
                             onChange={(e) => setRoomType(e.target.value)}
-                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] ${!roomType ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
+                            required
                         >
-                            <option value="Single Room">Single Room</option>
-                            <option value="Shared Room">Shared Room</option>
-                            <option value="PG / Hostel">PG / Hostel</option>
-                            <option value="Independent Flat">Independent Flat</option>
+                            <option value="" disabled hidden>Select Room Type</option>
+                            <option value="Single Room" className="text-gray-900">Single Room</option>
+                            <option value="Shared Room" className="text-gray-900">Shared Room</option>
+                            <option value="PG / Hostel" className="text-gray-900">PG / Hostel</option>
+                            <option value="Independent Flat" className="text-gray-900">Independent Flat</option>
                         </select>
                     </div>
                     <div>
@@ -266,12 +268,14 @@ export default function ListRoomForm() {
                         <select
                             value={tenantType}
                             onChange={(e) => setTenantType(e.target.value)}
-                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] ${!tenantType ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
+                            required
                         >
-                            <option value="Boys Only">Boys Only</option>
-                            <option value="Girls Only">Girls Only</option>
-                            <option value="Anyone (Co-ed)">Anyone (Co-ed)</option>
-                            <option value="Family">Family Only</option>
+                            <option value="" disabled hidden>Select Target Tenant</option>
+                            <option value="Boys Only" className="text-gray-900">Boys Only</option>
+                            <option value="Girls Only" className="text-gray-900">Girls Only</option>
+                            <option value="Anyone (Co-ed)" className="text-gray-900">Anyone (Co-ed)</option>
+                            <option value="Family" className="text-gray-900">Family Only</option>
                         </select>
                     </div>
                 </div>

@@ -59,18 +59,18 @@ export default function HeroSection() {
                     {/* Call to Action Button */}
                     <div className="flex justify-center mb-8">
                         <Link 
-                            href="/signup"
+                            href="/rooms"
                             className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white text-lg px-10 py-4 rounded-full font-bold transition-all shadow-xl shadow-[#E83A30]/30 flex items-center justify-center gap-3 hover:scale-105 active:scale-95"
                         >
                             <Search className="w-6 h-6" />
-                            Find Room
+                            Explore Rooms
                         </Link>
                     </div>
 
                     {/* Quick Category Chips */}
                     <div className="flex flex-wrap justify-center gap-3 text-sm font-medium">
                         <span className="text-gray-500 mr-1 flex items-center">Popular:</span>
-                        <Link href="/rooms" className="flex items-center gap-2 bg-white/70 backdrop-blur-sm hover:bg-white text-gray-700 px-4 py-2 rounded-full border border-gray-200/60 transition-colors shadow-sm hover:border-[#E83A30]/30 hover:text-[#E83A30]">
+                        <Link href="/rooms?q=college" className="flex items-center gap-2 bg-white/70 backdrop-blur-sm hover:bg-white text-gray-700 px-4 py-2 rounded-full border border-gray-200/60 transition-colors shadow-sm hover:border-[#E83A30]/30 hover:text-[#E83A30]">
                             <Building2 className="w-4 h-4 text-[#E83A30]" />
                             Rooms near Colleges
                         </Link>

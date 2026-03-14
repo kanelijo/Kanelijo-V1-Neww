@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Search, User, Menu, X } from "lucide-react";
+import { Search, User, Menu, X, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const { user, loading } = useAuth();
     return (
         <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-gray-100 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -48,17 +50,28 @@ export default function Navbar() {
                             <Search className="w-5 h-5" />
                         </button>
                         <div className="h-6 w-px bg-gray-200"></div>
+                        
+                        {!loading && user ? (
+                            <Link
+                                href="/dashboard"
+                                className="flex items-center gap-2 text-gray-700 font-bold hover:text-[#E83A30] transition-colors"
+                            >
+                                <LayoutDashboard className="w-5 h-5" />
+                                Dashboard
+                            </Link>
+                        ) : (
+                            <Link
+                                href="/login"
+                                className="flex items-center gap-2 text-gray-700 font-medium hover:text-[#E83A30] transition-colors"
+                            >
+                                <User className="w-5 h-5" />
+                                Sign In
+                            </Link>
+                        )}
+                        
                         <Link
-                            href="/login"
-                            className="flex items-center gap-2 text-gray-700 font-medium hover:text-[#E83A30] transition-colors"
-                        >
-                            <User className="w-5 h-5" />
-                            Sign In
-                        </Link>
-                        <Link
-                            href="/list-room"
-                            target="_blank"
-                            className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-medium rounded-full hover:opacity-90 transition-all shadow-sm"
+                            href={user ? "/list-room" : "/login?redirect=/list-room"}
+                            className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-full hover:opacity-90 transition-all shadow-sm"
                         >
                             List Room
                         </Link>
@@ -91,9 +104,15 @@ export default function Navbar() {
                         <Link href="/help" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Help & Support</Link>
                         
                         <div className="border-t border-gray-100 my-2 pt-4">
-                            <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 border border-gray-200 text-gray-900 font-bold rounded-xl hover:bg-gray-50 mb-3">Sign In / Log In</Link>
-                            <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90 mb-3">Sign Up</Link>
-                            <Link href="/list-room" target="_blank" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">List Room</Link>
+                            {!loading && user ? (
+                                <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-100 text-gray-900 font-bold rounded-xl hover:bg-gray-200 mb-3 border border-gray-200">Go to Dashboard</Link>
+                            ) : (
+                                <>
+                                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 border border-gray-200 text-gray-900 font-bold rounded-xl hover:bg-gray-50 mb-3">Sign In / Log In</Link>
+                                    <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90 mb-3">Sign Up</Link>
+                                </>
+                            )}
+                            <Link href={user ? "/list-room" : "/login?redirect=/list-room"} onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">List Room</Link>
                         </div>
                     </div>
                 </div>

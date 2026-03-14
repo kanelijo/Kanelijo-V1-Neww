@@ -29,7 +29,7 @@ export default function Footer() {
                             <a href="https://youtube.com/@kanelijo?si=7RLFus1GKYQcwMvY" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-red-600 hover:text-white transition-all">
                                 <Youtube className="w-4 h-4" />
                             </a>
-                            <a href="#" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-pink-600 hover:text-white transition-all">
+                            <a href="https://www.instagram.com/kanelijo?igsh=NGRiMGFhMjE4cDNy" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-pink-600 hover:text-white transition-all">
                                 <Instagram className="w-4 h-4" />
                             </a>
                             <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-green-500 hover:text-white transition-all">
@@ -38,24 +38,27 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    {/* Explore Column */}
-                    <div className="hidden md:block">
-                        <h3 className="text-base font-bold mb-4 text-white">Explore</h3>
-                        <ul className="space-y-3">
-                            <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Find Room</Link></li>
-                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Study Spaces</Link></li>
-                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Nearby Shops</Link></li>
-                        </ul>
-                    </div>
+                    {/* Links Grid */}
+                    <div className="col-span-1 md:col-span-2 grid grid-cols-2 gap-8">
+                        {/* Explore Column */}
+                        <div>
+                            <h3 className="text-base font-bold mb-4 text-white">Explore</h3>
+                            <ul className="space-y-3">
+                                <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Find Room</Link></li>
+                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Study Spaces</Link></li>
+                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Nearby Shops</Link></li>
+                            </ul>
+                        </div>
 
-                    {/* For Partners Column */}
-                    <div className="hidden md:block">
-                        <h3 className="text-base font-bold mb-4 text-white">For Partners</h3>
-                        <ul className="space-y-3">
-                            <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">List Your Property</Link></li>
-                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Trust & Safety</Link></li>
-                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Join the Team</Link></li>
-                        </ul>
+                        {/* For Partners Column */}
+                        <div>
+                            <h3 className="text-base font-bold mb-4 text-white">For Partners</h3>
+                            <ul className="space-y-3">
+                                <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">List Your Property</Link></li>
+                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Trust & Safety</Link></li>
+                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Join the Team</Link></li>
+                            </ul>
+                        </div>
                     </div>
 
                 </div>
