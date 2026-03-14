@@ -2,10 +2,16 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { getURL } from '@/utils/get-url'
+import { headers } from 'next/headers'
 
 export async function signUpAction(formData: FormData) {
-    const baseUrl = getURL()
+    // Derive the base URL from the incoming request headers.
+    // Works for localhost in dev and your real domain in production — no env vars needed!
+    const headersList = headers()
+    const host = headersList.get('host') || 'localhost:3000'
+    const protocol = host.startsWith('localhost') ? 'http' : 'https'
+    const baseUrl = `${protocol}://${host}/`
+
     const email = formData.get('email') as string
     const password = formData.get('password') as string
     const role = formData.get('role') as string
@@ -34,6 +40,6 @@ export async function signUpAction(formData: FormData) {
         return redirect(`/signup?message=${encodeURIComponent(error.message)}`)
     }
 
-    // Redirect to the OTP verification screen instead of the login page
+    // Redirect to the OTP verification screen
     return redirect(`/verify-otp?email=${encodeURIComponent(email)}`)
 }
