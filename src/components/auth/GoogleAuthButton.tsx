@@ -1,8 +1,6 @@
 'use client'
 
 import { createClient } from '@/utils/supabase/client'
-import { getURL } from '@/utils/get-url'
-import Image from 'next/image'
 
 interface GoogleAuthButtonProps {
     text?: string
@@ -10,16 +8,17 @@ interface GoogleAuthButtonProps {
 
 export default function GoogleAuthButton({ text = "Continue with Google" }: GoogleAuthButtonProps) {
     const supabase = createClient()
-    const baseUrl = getURL()
 
     const handleGoogleLogin = async () => {
-        // This directs them to Google, and upon success, redirects them to our callback.
-        // If they sign up for the first time, our ProfileCompletionGate will automatically
-        // trap them to get their phone number and role because those will be null.
+        // Derive the redirect URL from the current page's origin.
+        // This means: in dev → http://localhost:3000, in prod → your real domain.
+        // No environment variables needed!
+        const origin = window.location.origin
+        
         await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: `${baseUrl}auth/callback?next=/dashboard`,
+                redirectTo: `${origin}/auth/callback?next=/dashboard`,
             },
         })
     }
@@ -43,3 +42,4 @@ export default function GoogleAuthButton({ text = "Continue with Google" }: Goog
         </button>
     )
 }
+
