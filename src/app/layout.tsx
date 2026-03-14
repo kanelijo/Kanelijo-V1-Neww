@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import ProfileCompletionGate from "@/components/auth/ProfileCompletionGate";
 
 export const metadata: Metadata = {
     title: "Kanelijo | Discover Rooms & Amenities",
@@ -23,11 +24,13 @@ export default function RootLayout({
     return (
         <html lang="en">
             <body className={`${poppins.className} antialiased flex flex-col min-h-screen animated-gradient-bg`}>
-                <Navbar />
-                <main className="flex-grow pt-20">
-                    {children}
-                </main>
-                <Footer />
+                <ProfileCompletionGate>
+                    <Navbar />
+                    <main className="flex-grow pt-20">
+                        {children}
+                    </main>
+                    <Footer />
+                </ProfileCompletionGate>
             </body>
         </html>
     );

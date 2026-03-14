@@ -7,6 +7,8 @@ import BackButton from '@/components/ui/BackButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 import StarRating from '@/components/rooms/StarRating'
+import ShareButton from '@/components/rooms/ShareButton'
+import RoomMap from '@/components/maps/RoomMap'
 
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
@@ -105,8 +107,14 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 </div>
                                 
                                 <div className="flex flex-col items-start md:items-end justify-start min-w-[200px]">
-                                    <div className="absolute top-6 right-6 md:relative md:top-auto md:right-auto z-10 transition-transform hover:scale-110">
-                                         <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative" />
+                                    <div className="absolute top-6 right-6 md:relative md:top-auto md:right-auto z-10 flex gap-3">
+                                         <ShareButton 
+                                             title={room.title}
+                                             text={`Check out this ${room.room_type} in ${room.address.split(',')[0]} on Kanelijo!`}
+                                             url={`/rooms/${room.id}`}
+                                             variant="icon"
+                                         />
+                                         <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative transition-transform hover:scale-110" />
                                     </div>
                                     <div className="mt-8 md:mt-4">
                                         <div className="text-3xl md:text-4xl font-black text-gray-900 bg-clip-text text-transparent bg-gradient-to-r from-[#E83A30] to-[#F0994E] flex items-center">
@@ -184,6 +192,19 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 <p className="text-sm text-gray-500 mt-2">More dynamic nearby places (Libraries, Coaching Centers, Gyms) will be visible here soon.</p>
                             </div>
                         </div>
+
+                        {/* Interactive Location Map */}
+                        {(room.latitude && room.longitude) ? (
+                            <div className={`${blockStyle} !p-4`}>
+                                <h2 className="text-2xl font-black text-gray-900 mb-6 px-2 relative inline-block">
+                                    Location
+                                    <span className="absolute -bottom-2 left-2 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
+                                </h2>
+                                <div className="w-full h-80 rounded-xl overflow-hidden shadow-inner border border-gray-100">
+                                    <RoomMap rooms={[room]} interactive={false} zoom={15} />
+                                </div>
+                            </div>
+                        ) : null}
 
                         {/* Rate This Room */}
                         <div className={blockStyle}>

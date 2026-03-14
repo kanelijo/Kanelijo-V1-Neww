@@ -1,0 +1,158 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/utils/supabase/client'
+import { Phone, UserCircle2, ArrowRight } from 'lucide-react'
+import Image from 'next/image'
+
+export default function CompleteProfilePage() {
+    const [phone, setPhone] = useState('')
+    const [role, setRole] = useState<'student' | 'owner'>('student')
+    const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState<string | null>(null)
+    const router = useRouter()
+    const supabase = createClient()
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setError(null)
+        setIsLoading(true)
+
+        try {
+            // Validate phone
+            if (phone.length < 10) {
+                throw new Error("Please enter a valid phone number")
+            }
+
+            const { data: { user } } = await supabase.auth.getUser()
+            if (!user) {
+                router.push('/login')
+                return
+            }
+
+            // Update profile
+            const { error: updateError } = await supabase
+                .from('profiles')
+                .update({ phone, role })
+                .eq('id', user.id)
+
+            if (updateError) throw updateError
+
+            // Success, redirect to home or dashboard
+            if (role === 'owner') {
+                router.push('/dashboard')
+            } else {
+                router.push('/rooms')
+            }
+
+        } catch (err: any) {
+            setError(err.message || 'Failed to update profile')
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 font-sans">
+            <div className="max-w-md w-full">
+                {/* Branding */}
+                <div className="flex justify-center mb-8">
+                    <div className="relative w-16 h-16 rounded-2xl overflow-hidden shadow-sm">
+                        <Image 
+                            src="/logo.png" 
+                            alt="Kanelijo Logo" 
+                            fill 
+                            className="object-contain"
+                        />
+                    </div>
+                </div>
+
+                <div className="bg-white rounded-3xl p-8 shadow-xl shadow-gray-200/50 border border-gray-100 animate-in slide-in-from-bottom-8 duration-500">
+                    <div className="text-center mb-8">
+                        <h2 className="text-2xl font-black text-gray-900 mb-2">Complete Your Profile</h2>
+                        <p className="text-gray-500 font-medium text-sm">
+                            You logged in via Google! Just two more details needed so owners and students can connect with you.
+                        </p>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        
+                        {/* Phone Number Box */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-bold text-gray-700 block">Phone Number</label>
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                    <Phone className="h-5 w-5 text-gray-400" />
+                                </div>
+                                <span className="absolute inset-y-0 left-10 flex items-center text-gray-500 font-medium pl-1">
+                                    +91 |
+                                </span>
+                                <input
+                                    type="tel"
+                                    required
+                                    value={phone}
+                                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                                    className="block w-full pl-[5.5rem] pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-medium focus:ring-2 focus:ring-[#E83A30]/20 focus:border-[#E83A30] transition-colors"
+                                    placeholder="9876543210"
+                                />
+                            </div>
+                            <p className="text-xs text-gray-400 font-medium mt-1">We need this strictly for room inquiries.</p>
+                        </div>
+
+                        {/* Role Selection */}
+                        <div className="space-y-3">
+                            <label className="text-sm font-bold text-gray-700 block">I am a...</label>
+                            <div className="grid grid-cols-2 gap-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setRole('student')}
+                                    className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all ${
+                                        role === 'student' 
+                                            ? 'border-[#E83A30] bg-orange-50 text-[#E83A30]' 
+                                            : 'border-gray-100 bg-white text-gray-500 hover:border-gray-200'
+                                    }`}
+                                >
+                                    <UserCircle2 className={`w-8 h-8 mb-2 ${role === 'student' ? 'text-[#E83A30]' : 'text-gray-400'}`} />
+                                    <span className="font-bold text-sm">Student</span>
+                                </button>
+                                
+                                <button
+                                    type="button"
+                                    onClick={() => setRole('owner')}
+                                    className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all ${
+                                        role === 'owner' 
+                                            ? 'border-gray-900 bg-gray-50 text-gray-900' 
+                                            : 'border-gray-100 bg-white text-gray-500 hover:border-gray-200'
+                                    }`}
+                                >
+                                    <UserCircle2 className={`w-8 h-8 mb-2 ${role === 'owner' ? 'text-gray-900' : 'text-gray-400'}`} />
+                                    <span className="font-bold text-sm">Owner</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        {error && (
+                            <div className="p-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm font-medium text-center">
+                                {error}
+                            </div>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={isLoading || phone.length < 10}
+                            className={`w-full flex items-center justify-center py-4 px-4 rounded-xl text-white font-bold text-base transition-all ${
+                                isLoading || phone.length < 10
+                                    ? 'bg-gray-300 cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 shadow-lg shadow-[#E83A30]/25 active:scale-[0.98]'
+                            }`}
+                        >
+                            {isLoading ? 'Saving...' : 'Finish Setup'}
+                            {!isLoading && <ArrowRight className="ml-2 w-5 h-5" />}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    )
+}

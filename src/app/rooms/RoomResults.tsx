@@ -2,6 +2,8 @@
 
 import { useState } from 'react'
 import RoomCard from '@/components/rooms/RoomCard'
+import RoomMap from '@/components/maps/RoomMap'
+import { Map, List } from 'lucide-react'
 
 interface RoomData {
     id: string
@@ -20,24 +22,49 @@ const ROOMS_PER_PAGE = 10
 
 export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
     const [visibleCount, setVisibleCount] = useState(ROOMS_PER_PAGE)
+    const [viewMode, setViewMode] = useState<'list' | 'map'>('list')
 
     const visibleRooms = rooms.slice(0, visibleCount)
     const hasMore = visibleCount < rooms.length
 
     return (
         <div>
-            <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">
-                    {rooms.length} {rooms.length === 1 ? 'Room' : 'Rooms'} Found
-                </h2>
-                {rooms.length > ROOMS_PER_PAGE && (
-                    <span className="text-sm text-gray-500">
-                        Showing {Math.min(visibleCount, rooms.length)} of {rooms.length}
-                    </span>
-                )}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-900">
+                        {rooms.length} {rooms.length === 1 ? 'Room' : 'Rooms'} Found
+                    </h2>
+                    {rooms.length > ROOMS_PER_PAGE && viewMode === 'list' && (
+                        <span className="text-sm text-gray-500">
+                            Showing {Math.min(visibleCount, rooms.length)} of {rooms.length}
+                        </span>
+                    )}
+                </div>
+
+                {/* View Toggle */}
+                <div className="bg-white p-1 rounded-xl shadow-sm border border-gray-100 flex items-center">
+                    <button
+                        onClick={() => setViewMode('list')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'list' ? 'bg-gray-900 text-white shadow-md' : 'text-gray-500 hover:text-gray-900'}`}
+                    >
+                        <List className="w-4 h-4" /> List
+                    </button>
+                    <button
+                        onClick={() => setViewMode('map')}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'map' ? 'bg-[#E83A30] text-white shadow-md' : 'text-gray-500 hover:text-[#E83A30]'}`}
+                    >
+                        <Map className="w-4 h-4" /> Map
+                    </button>
+                </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {viewMode === 'map' ? (
+                <div className="w-full h-[600px] rounded-2xl overflow-hidden shadow-lg border border-gray-200">
+                    <RoomMap rooms={rooms} />
+                </div>
+            ) : (
+                <>
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 {visibleRooms.map((room) => (
                     <RoomCard
                         key={room.id}
@@ -67,7 +94,9 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                     <p className="text-sm text-gray-400 mt-3">
                         {rooms.length - visibleCount} more {rooms.length - visibleCount === 1 ? 'room' : 'rooms'} available
                     </p>
-                </div>
+                        </div>
+                    )}
+                </>
             )}
         </div>
     )

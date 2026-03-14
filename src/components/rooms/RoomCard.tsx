@@ -2,6 +2,7 @@ import { MapPin, Star, Wifi, Wind, Car, CookingPot, ShowerHead, Tv } from "lucid
 import Link from "next/link";
 import ImageGallery from './ImageGallery';
 import LikeButton from './LikeButton';
+import ShareButton from './ShareButton';
 
 const AMENITY_ICONS: Record<string, any> = {
     'WiFi': Wifi,
@@ -54,8 +55,15 @@ export default function RoomCard({
                         {type}
                     </div>
 
-                    {/* Like Button */}
-                    <LikeButton roomId={id} initialIsSaved={initialIsSaved} className="absolute top-3 right-3" />
+                    {/* Like Button & Share Button */}
+                    <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
+                        <LikeButton roomId={id} initialIsSaved={initialIsSaved} />
+                        <ShareButton 
+                            title={title} 
+                            text={`Check out this ${type.toLowerCase()} in ${location} on Kanelijo for ₹${price.toLocaleString('en-IN')}/month!`} 
+                            url={`/rooms/${id}`}
+                        />
+                    </div>
 
                     {/* Rating Badge */}
                     <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1 z-10">
