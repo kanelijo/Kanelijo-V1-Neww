@@ -57,7 +57,7 @@ export default function RoomCard({
 
                     {/* Like Button & Share Button */}
                     <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
-                        <LikeButton roomId={id} initialIsSaved={initialIsSaved} />
+                        <LikeButton roomId={id} initialIsSaved={initialIsSaved} className="relative" />
                         <ShareButton 
                             title={title} 
                             text={`Check out this ${type.toLowerCase()} in ${location} on Kanelijo for ₹${price.toLocaleString('en-IN')}/month!`} 

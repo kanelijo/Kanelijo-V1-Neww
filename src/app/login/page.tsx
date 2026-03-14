@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { MapPin, Mail, Lock } from 'lucide-react'
 import BackButton from '@/components/ui/BackButton'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 
 export default function Login({
     searchParams,
@@ -69,9 +70,21 @@ export default function Login({
                     <div className="bg-white p-8 rounded-[2rem] shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col justify-center min-h-[500px]">
                         <h2 className="text-2xl font-black text-gray-900 mb-8 text-center tracking-tight">Log In</h2>
 
-                        <form className="flex-1 flex flex-col w-full justify-center gap-4 text-gray-700" action={signIn}>
-                            <div>
-                                <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="email">
+                        <div className="w-full flex flex-col gap-6">
+                            <GoogleAuthButton />
+
+                            <div className="relative">
+                                <div className="absolute inset-0 flex items-center">
+                                    <div className="w-full border-t border-gray-200"></div>
+                                </div>
+                                <div className="relative flex justify-center text-sm">
+                                    <span className="px-2 bg-white text-gray-500 font-bold">OR CONTINUE WITH EMAIL</span>
+                                </div>
+                            </div>
+
+                            <form className="flex-1 flex flex-col w-full justify-center gap-4 text-gray-700" action={signIn}>
+                                <div>
+                                    <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="email">
                                     Email
                                 </label>
                                 <div className="relative">
@@ -111,13 +124,15 @@ export default function Login({
                                 </p>
                             )}
 
-                            <div className="mt-6 text-center text-sm text-gray-500 font-medium">
+                            </form>
+
+                            <div className="mt-2 text-center text-sm text-gray-500 font-medium">
                                 Don't have an account?{' '}
                                 <Link href="/signup" className="text-[#E83A30] font-bold hover:underline">
                                     Sign up
                                 </Link>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>

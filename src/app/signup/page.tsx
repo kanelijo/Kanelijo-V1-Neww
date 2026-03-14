@@ -6,6 +6,7 @@ import { MapPin, Mail, Lock, User as UserIcon, Phone } from 'lucide-react'
 import { signUpAction } from './actions'
 import { useSearchParams } from 'next/navigation'
 import BackButton from '@/components/ui/BackButton'
+import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 
 function SignupForm() {
     const searchParams = useSearchParams()
@@ -180,6 +181,19 @@ export default function Signup() {
 
             <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100">
                 <h2 className="text-2xl font-black text-gray-900 mb-6 text-center">Create your account</h2>
+
+                <div className="w-full flex flex-col gap-6 mb-6">
+                    <GoogleAuthButton text="Sign up with Google" />
+
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-200"></div>
+                        </div>
+                        <div className="relative flex justify-center text-sm">
+                            <span className="px-2 bg-white text-gray-500 font-bold">OR SIGN UP WITH EMAIL</span>
+                        </div>
+                    </div>
+                </div>
 
                 <Suspense fallback={<div className="h-64 flex items-center justify-center text-gray-400">Loading signup...</div>}>
                     <SignupForm />

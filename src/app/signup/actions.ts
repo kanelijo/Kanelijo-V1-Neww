@@ -34,5 +34,6 @@ export async function signUpAction(formData: FormData) {
         return redirect(`/signup?message=${encodeURIComponent(error.message)}`)
     }
 
-    return redirect(`/login?message=${encodeURIComponent('Check your email to continue sign in process')}`)
+    // Redirect to the OTP verification screen instead of the login page
+    return redirect(`/verify-otp?email=${encodeURIComponent(email)}`)
 }
