@@ -25,15 +25,15 @@ export default function Footer() {
                         <p className="text-gray-400 leading-relaxed mb-4 text-sm">
                             Your all-in-one platform to find the perfect room and discover nearby amenities.
                         </p>
-                        <div className="flex gap-3">
-                            <a href="https://youtube.com/@kanelijo?si=7RLFus1GKYQcwMvY" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-red-600 hover:text-white transition-all">
-                                <Youtube className="w-4 h-4" />
+                        <div className="flex flex-wrap gap-3">
+                            <a href="https://youtube.com/@kanelijo?si=7RLFus1GKYQcwMvY" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-gray-400 hover:bg-red-600 hover:text-white transition-all text-sm font-bold border border-gray-700 hover:border-transparent shadow-sm">
+                                <Youtube className="w-4 h-4" /> YouTube
                             </a>
-                            <a href="https://www.instagram.com/kanelijo?igsh=NGRiMGFhMjE4cDNy" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-pink-600 hover:text-white transition-all">
-                                <Instagram className="w-4 h-4" />
+                            <a href="https://www.instagram.com/kanelijo?igsh=NGRiMGFhMjE4cDNy" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-gray-400 hover:bg-gradient-to-tr hover:from-purple-500 hover:via-pink-500 hover:to-orange-500 hover:text-white transition-all text-sm font-bold border border-gray-700 hover:border-transparent shadow-sm">
+                                <Instagram className="w-4 h-4" /> Instagram
                             </a>
-                            <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 hover:bg-green-500 hover:text-white transition-all">
-                                <MessageCircle className="w-4 h-4" />
+                            <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-4 py-2 rounded-full bg-gray-800 text-gray-400 hover:bg-green-500 hover:text-white transition-all text-sm font-bold border border-gray-700 hover:border-transparent shadow-sm">
+                                <MessageCircle className="w-4 h-4" /> WhatsApp
                             </a>
                         </div>
                     </div>

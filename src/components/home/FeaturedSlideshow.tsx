@@ -1,17 +1,37 @@
 import Link from "next/link";
 import Image from "next/image";
 import { IndianRupee, MapPin } from "lucide-react";
+import { createClient } from "@/utils/supabase/server";
 
 const premiumRooms = [
-    { id: 1, title: "Luxury Suite in Awadhpuri", location: "Bhopal", price: 12000, img: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop" },
-    { id: 2, title: "Modern Studio Flat", location: "Indore", price: 15000, img: "https://images.unsplash.com/photo-1502672260266-1c1de2d9d000?q=80&w=2080&auto=format&fit=crop" },
-    { id: 3, title: "Cozy Furnished PG", location: "Sehore", price: 6500, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=2069&auto=format&fit=crop" },
-    { id: 4, title: "Premium Boys Hostel", location: "Bhopal", price: 8000, img: "https://images.unsplash.com/photo-1522771731478-44eb10e52fce?q=80&w=2070&auto=format&fit=crop" },
-    { id: 5, title: "Elegant 1BHK Apartment", location: "Indore", price: 18000, img: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?q=80&w=2070&auto=format&fit=crop" },
-    { id: 6, title: "Peaceful Study Room", location: "Ichhawar", price: 4000, img: "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=2069&auto=format&fit=crop" },
+    { id: '1', title: "Luxury Suite in Awadhpuri", location: "Bhopal", price: 12000, img: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop" },
+    { id: '2', title: "Modern Studio Flat", location: "Indore", price: 15000, img: "https://images.unsplash.com/photo-1502672260266-1c1de2d9d000?q=80&w=2080&auto=format&fit=crop" },
+    { id: '3', title: "Cozy Furnished PG", location: "Sehore", price: 6500, img: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=2069&auto=format&fit=crop" }
 ];
 
-export default function FeaturedSlideshow() {
+export default async function FeaturedSlideshow() {
+    const supabase = createClient();
+    
+    // Fetch latest active rooms from DB
+    const { data: dbRooms } = await supabase
+        .from('rooms')
+        .select('id, title, address, rent_monthly, images')
+        .eq('status', 'Available')
+        .order('created_at', { ascending: false })
+        .limit(6);
+        
+    // Format DB rooms to match the expected format
+    const mappedRooms = dbRooms?.map(r => ({
+        id: r.id,
+        title: r.title,
+        location: r.address?.split(',')[0] || 'Unknown',
+        price: r.rent_monthly,
+        img: r.images && r.images.length > 0 ? r.images[0] : "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop"
+    })) || [];
+    
+    // Fallback to dummy data if not enough real rooms exist
+    const displayRooms = mappedRooms.length > 2 ? mappedRooms : premiumRooms;
+
     return (
         <section className="py-12 overflow-hidden relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
@@ -29,9 +49,9 @@ export default function FeaturedSlideshow() {
             {/* The animation classes will be added to global css */}
             <div className="flex space-x-6 overflow-hidden relative w-full group">
                 <div className="flex space-x-6 animate-marquee group-hover:[animation-play-state:paused] whitespace-nowrap">
-                    {[...premiumRooms, ...premiumRooms].map((room, idx) => (
+                    {[...displayRooms, ...displayRooms].map((room, idx) => (
                         <Link 
-                            href="/signup" 
+                            href={`/rooms/${room.id}`} 
                             key={`${room.id}-${idx}`}
                             className="relative block w-64 h-72 rounded-2xl overflow-hidden flex-shrink-0 group/card shadow-lg hover:shadow-2xl transition-all duration-300"
                         >
@@ -57,7 +77,7 @@ export default function FeaturedSlideshow() {
                 </div>
             </div>
             <div className="mt-12 text-center">
-                <Link href="/signup" className="inline-block bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-lg shadow-[#E83A30]/20 active:scale-95">
+                <Link href="/rooms" className="inline-block bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-10 rounded-2xl transition-all shadow-lg shadow-[#E83A30]/20 active:scale-95">
                     Explore All Rooms
                 </Link>
             </div>

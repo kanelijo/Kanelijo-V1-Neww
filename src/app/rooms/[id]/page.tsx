@@ -1,10 +1,12 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, IndianRupee, Shield, CheckCircle2, User, ChevronLeft, Zap } from 'lucide-react'
+import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap } from 'lucide-react'
 import LikeButton from '@/components/rooms/LikeButton'
+import BackButton from '@/components/ui/BackButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
+import StarRating from '@/components/rooms/StarRating'
 
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
@@ -33,6 +35,29 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
         if (saveState) initialIsSaved = true
     }
 
+    // 3. Fetch Room Ratings
+    const { data: ratingsData } = await supabase
+        .from('room_ratings')
+        .select('rating, user_id')
+        .eq('room_id', room.id)
+
+    let averageRating = 0
+    let totalRatings = 0
+    let userRating = null
+
+    if (ratingsData && ratingsData.length > 0) {
+        totalRatings = ratingsData.length
+        const sum = ratingsData.reduce((acc, curr) => acc + curr.rating, 0)
+        averageRating = sum / totalRatings
+        
+        if (user) {
+            const userRatingObj = ratingsData.find(r => r.user_id === user.id)
+            if (userRatingObj) {
+                userRating = userRatingObj.rating
+            }
+        }
+    }
+
     const defaultImage = "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop"
     const images = room.images && room.images.length > 0 ? room.images : [defaultImage]
 
@@ -44,10 +69,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                 
                 {/* Back Button */}
-                <div>
-                    <Link href="/rooms" className="text-[#E83A30] hover:text-[#c42e25] font-semibold flex items-center gap-1 transition-colors w-max">
-                        <ChevronLeft className="w-5 h-5" /> Back to Search
-                    </Link>
+                <div className="relative mb-2">
+                     <BackButton className="relative top-0 left-0 hover:translate-x-0 group" label="Back to Search" />
                 </div>
 
                 {/* Main Content Grid */}
@@ -66,6 +89,15 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-3 tracking-tight leading-tight">
                                         {room.title}
                                     </h1>
+                                    
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <StarRating roomId={room.id} initialRating={averageRating} readOnly size="sm" showLabel={false} />
+                                        <span className="text-sm font-bold text-gray-600">
+                                            {averageRating > 0 ? averageRating.toFixed(1) : 'New'} 
+                                            <span className="text-gray-400 font-medium ml-1">({totalRatings} review{totalRatings !== 1 ? 's' : ''})</span>
+                                        </span>
+                                    </div>
+
                                     <div className="flex items-start text-gray-600 font-medium gap-2">
                                         <MapPin className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
                                         <span>{room.landmark ? `${room.landmark}, ${room.address}` : room.address}</span>
@@ -150,6 +182,34 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     Landmark: <span className="font-bold text-gray-900">{room.landmark || "Not provided"}</span>
                                 </p>
                                 <p className="text-sm text-gray-500 mt-2">More dynamic nearby places (Libraries, Coaching Centers, Gyms) will be visible here soon.</p>
+                            </div>
+                        </div>
+
+                        {/* Rate This Room */}
+                        <div className={blockStyle}>
+                            <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
+                                Rate this Room
+                                <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
+                            </h2>
+                            <div className="bg-gray-50 border border-gray-100 p-6 rounded-xl mt-6 flex flex-col items-center justify-center text-center">
+                                {user ? (
+                                    <>
+                                        <p className="text-gray-900 font-bold mb-4">How was your experience?</p>
+                                        <StarRating 
+                                            roomId={room.id} 
+                                            userId={user.id} 
+                                            initialRating={userRating} 
+                                            size="lg" 
+                                        />
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-gray-500 font-medium mb-4">Sign in to leave a rating and help other students.</p>
+                                        <Link href={`/login?redirect=/rooms/${room.id}`} className="px-6 py-2.5 bg-gray-900 text-white font-bold rounded-xl transition-all hover:scale-105 active:scale-95 shadow-md">
+                                            Sign In to Rate
+                                        </Link>
+                                    </>
+                                )}
                             </div>
                         </div>
                     </div>

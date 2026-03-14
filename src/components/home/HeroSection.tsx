@@ -59,11 +59,11 @@ export default function HeroSection() {
                     {/* Call to Action Button */}
                     <div className="flex justify-center mb-8">
                         <Link 
-                            href="/rooms"
+                            href="/signup"
                             className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white text-lg px-10 py-4 rounded-full font-bold transition-all shadow-xl shadow-[#E83A30]/30 flex items-center justify-center gap-3 hover:scale-105 active:scale-95"
                         >
                             <Search className="w-6 h-6" />
-                            Explore Rooms
+                            Explore
                         </Link>
                     </div>
 

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { MapPin, Mail, Lock, User as UserIcon, Phone } from 'lucide-react'
 import { signUpAction } from './actions'
 import { useSearchParams } from 'next/navigation'
+import BackButton from '@/components/ui/BackButton'
 
 function SignupForm() {
     const searchParams = useSearchParams()
@@ -163,7 +164,8 @@ function SignupForm() {
 export default function Signup() {
 
     return (
-        <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-10 pb-20">
+        <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-10 pb-20 relative">
+            <BackButton />
 
             <div className="flex justify-center mb-6">
                 <Link href="/" className="flex items-center gap-2">

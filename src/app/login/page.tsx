@@ -3,6 +3,7 @@ import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { MapPin, Mail, Lock } from 'lucide-react'
+import BackButton from '@/components/ui/BackButton'
 
 export default function Login({
     searchParams,
@@ -30,7 +31,8 @@ export default function Login({
     }
 
     return (
-        <div className="flex-1 flex flex-col w-full justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+        <div className="flex-1 flex flex-col w-full justify-center max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 relative">
+            <BackButton />
             <div className="grid lg:grid-cols-2 gap-10 items-center">
                 {/* Left side content (branding, matches signup) */}
                 <div className="hidden lg:flex flex-col gap-6 pr-10">

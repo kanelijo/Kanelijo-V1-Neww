@@ -251,7 +251,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                     ? "Start earning by listing your first room on Kanelijo today." 
                                     : "Explore rooms and tap the heart icon to save them here."}
                                 </p>
-                                <a href={isOwner ? "/list-room" : "/rooms"} className="inline-block px-6 py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors">
+                                <a href={isOwner ? "/list-room" : "/rooms"} className="inline-block px-8 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95">
                                     {isOwner ? "+ List a Room" : "Find Rooms"}
                                 </a>
                             </div>
@@ -366,7 +366,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                                     <p className="text-sm text-gray-500 font-medium">{inq.room?.address}</p>
                                                 </div>
                                                 <div className="hidden sm:block">
-                                                    <a href={`/rooms/${inq.room_id}`} className="px-4 py-2 bg-gray-50 text-gray-700 font-bold rounded-xl border border-gray-100 hover:bg-gray-100 transition-colors">
+                                                    <a href={`/rooms/${inq.room_id}`} className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] shadow-md shadow-[#E83A30]/20 text-white font-bold rounded-xl hover:opacity-90 transition-all inline-block hover:scale-105 active:scale-95">
                                                         View Room
                                                     </a>
                                                 </div>
