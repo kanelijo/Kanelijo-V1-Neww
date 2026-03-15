@@ -43,7 +43,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
         <div className="flex flex-col gap-2">
             {/* Main Display Area */}
             <div 
-                className="relative w-full aspect-[4/3] sm:aspect-[16/9] rounded-2xl overflow-hidden group shadow-sm bg-gray-100"
+                className="relative w-full aspect-[4/3] sm:aspect-[16/9] rounded-lg overflow-hidden group shadow-sm bg-gray-100"
                 onMouseEnter={() => setIsAutoPlaying(false)}
                 onMouseLeave={() => !isFullscreen && setIsAutoPlaying(true)}
             >
@@ -102,7 +102,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                         <button 
                             key={idx}
                             onClick={() => handleThumbnailClick(idx)}
-                            className={`relative h-20 w-28 flex-shrink-0 rounded-xl overflow-hidden transition-all duration-300 ${
+                            className={`relative h-20 w-28 flex-shrink-0 rounded-md overflow-hidden transition-all duration-300 ${
                                 currentIndex === idx ? 'ring-2 ring-blue-600 ring-offset-2 opacity-100' : 'opacity-60 hover:opacity-100'
                             }`}
                         >

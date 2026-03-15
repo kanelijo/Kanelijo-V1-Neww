@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus } from './actions'
@@ -20,7 +21,14 @@ interface DashboardClientProps {
 
 export default function DashboardClient({ userEmail, profile, rooms, inquiries, isOwner, message }: DashboardClientProps) {
     const supabase = createClient()
-    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings' | 'messages'>('profile')
+    const searchParams = useSearchParams()
+    
+    // Support deep-linking via ?tab=messages from the notification bell
+    const urlTab = searchParams.get('tab')
+    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', 'messages']
+    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings' | 'messages'
+    
+    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings' | 'messages'>(initialTab)
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')

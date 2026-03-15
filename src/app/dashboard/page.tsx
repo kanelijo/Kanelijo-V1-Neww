@@ -76,39 +76,9 @@ export default async function Dashboard({
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen">
-            {/* Top Dashboard Header */}
-            <div className="bg-white border-b border-gray-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-3xl font-black text-gray-900 tracking-tight">Your Dashboard</h1>
-                        <p className="text-gray-500 font-medium mt-1">
-                            {isOwner ? 'Manage your profile, listings, and inquiries.' : 'Manage your profile and saved properties.'}
-                        </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        {isOwner ? (
-                            <Link href="/list-room" className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl shadow-lg shadow-orange-600/20 hover:opacity-90 transition-opacity">
-                                + List Room
-                            </Link>
-                        ) : (
-                            <Link href="/rooms" className="px-5 py-2.5 bg-blue-600 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 hover:opacity-90 transition-opacity flex items-center gap-2">
-                                <Heart className="w-5 h-5 fill-current" /> Find Rooms
-                            </Link>
-                        )}
-                        <form action="/auth/signout" method="post">
-                            <button className="flex items-center gap-2 px-5 py-2.5 text-gray-700 bg-gray-100 font-bold border border-gray-200 rounded-xl hover:bg-gray-200 transition-colors">
-                                <LogOut className="w-5 h-5" />
-                                Logout
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
+        <div className="bg-gray-50 min-h-screen pt-20">
             {/* Main Content Area */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                 <DashboardClient 
                     userEmail={user.email || ""}
                     profile={profile || {}}

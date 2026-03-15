@@ -5,10 +5,15 @@ import Image from "next/image";
 import { Search, User, Menu, X, LayoutDashboard } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import dynamic from "next/dynamic";
+
+// Lazy-load the bell so it only renders client-side when user is logged in
+const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false })
 
 export default function Navbar() {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const { user, loading } = useAuth();
+
     return (
         <nav className="fixed top-0 w-full bg-white/80 backdrop-blur-md border-b border-gray-100 z-50">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,20 +50,24 @@ export default function Navbar() {
                     </div>
 
                     {/* Right Side Actions */}
-                    <div className="hidden md:flex items-center space-x-4">
+                    <div className="hidden md:flex items-center space-x-3">
                         <button className="p-2 text-gray-400 hover:text-[#E83A30] transition-colors">
                             <Search className="w-5 h-5" />
                         </button>
                         <div className="h-6 w-px bg-gray-200"></div>
                         
                         {!loading && user ? (
-                            <Link
-                                href="/dashboard"
-                                className="flex items-center gap-2 text-gray-700 font-bold hover:text-[#E83A30] transition-colors"
-                            >
-                                <LayoutDashboard className="w-5 h-5" />
-                                Dashboard
-                            </Link>
+                            <>
+                                {/* Notification Bell - only for logged in users */}
+                                <NotificationBell userId={user.id} />
+                                <Link
+                                    href="/dashboard"
+                                    className="flex items-center gap-2 text-gray-700 font-bold hover:text-[#E83A30] transition-colors"
+                                >
+                                    <LayoutDashboard className="w-5 h-5" />
+                                    Dashboard
+                                </Link>
+                            </>
                         ) : (
                             <Link
                                 href="/login"
@@ -77,8 +86,9 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    {/* Mobile menu button */}
-                    <div className="flex items-center md:hidden">
+                    {/* Mobile Right Side: Bell + Hamburger */}
+                    <div className="flex items-center gap-1 md:hidden">
+                        {!loading && user && <NotificationBell userId={user.id} />}
                         <button 
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                             className="text-gray-600 hover:text-gray-900 p-2 focus:outline-none"
