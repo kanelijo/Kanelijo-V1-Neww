@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 
 const typingWords = ["Room", "Library", "Coaching", "School", "Family Rooms"];
 
-export default function HeroSection() {
+export function TypewriterAnimation() {
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
     const [displayedText, setDisplayedText] = useState("");
     const [isDeleting, setIsDeleting] = useState(false);
@@ -42,30 +42,36 @@ export default function HeroSection() {
     }, [displayedText, isDeleting, currentWordIndex]);
 
     return (
+        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E83A30] to-[#F0994E] inline-block min-w-[120px] md:min-w-[200px]">
+            {displayedText}
+            <span className="animate-blink text-[#E83A30]">|</span>
+        </span>
+    );
+}
+
+
+export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
+
+    return (
         <div className="relative pt-16 pb-10 lg:pt-20 lg:pb-14 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
                 <div className="max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-6xl font-black tracking-tight text-gray-900 mb-2 leading-tight">
-                        <span className="font-lobster text-gray-800">Find the perfect</span> <br />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E83A30] to-[#F0994E] inline-block min-w-[120px] md:min-w-[200px]">
-                            {displayedText}
-                            <span className="animate-blink text-[#E83A30]">|</span>
-                        </span>
+                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-2">
+                        <span className="font-serif italic font-medium text-3xl md:text-4xl lg:text-5xl text-gray-600 tracking-tight block mb-2 align-bottom">Find the perfect</span>
+                        <TypewriterAnimation />
                     </h1>
-                    
-                    {/* Tagline */}
-                    <p className="text-[#002147] font-black text-lg md:text-xl tracking-widest mb-8 uppercase opacity-90">
+                    <p className="text-violet-700 font-medium text-base md:text-xl tracking-[0.2em] uppercase mb-8 opacity-90">
                         Kanelijo Kane Kane Lijo...
                     </p>
-
-                    <p className="mt-4 text-lg md:text-xl text-gray-600 leading-relaxed mb-8 max-w-2xl mx-auto font-medium">
+                    
+                    <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
                         Kanelijo helps students and professionals find the best rooms with all nearby amenities like libraries, coaching centers, and shops right at your fingertips.
                     </p>
 
                     {/* Call to Action Button */}
                     <div className="flex justify-center mb-8">
                         <Link 
-                            href="/signup"
+                            href={isLoggedIn ? "/rooms" : "/signup"}
                             className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white text-lg px-10 py-4 rounded-full font-bold transition-all shadow-xl shadow-[#E83A30]/30 flex items-center justify-center gap-3 hover:scale-105 active:scale-95"
                         >
                             <Search className="w-6 h-6" />

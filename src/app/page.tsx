@@ -3,11 +3,15 @@ import FeaturedSlideshow from "@/components/home/FeaturedSlideshow";
 import FeaturesHighlight from "@/components/home/FeaturesHighlight";
 import ExpansionPlan from "@/components/home/ExpansionPlan";
 import SupportSection from "@/components/home/SupportSection";
+import { createClient } from "@/utils/supabase/server";
 
-export default function Home() {
+export default async function Home() {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+
     return (
         <div className="flex flex-col min-h-screen animated-gradient-bg">
-            <HeroSection />
+            <HeroSection isLoggedIn={!!user} />
 
             {/* Each section is wrapped in a padded container with 3D card elevation */}
             <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-8 pb-16">

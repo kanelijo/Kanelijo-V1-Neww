@@ -126,10 +126,29 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 />
             )}
             
+            {/* Mobile Header (Hidden on Desktop) */}
+            <div className="md:hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 mb-6 flex items-center justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                    <h1 className="text-xl font-black text-gray-900 leading-tight">
+                        Welcome, <br/><span className="text-[#E83A30] truncate block">{fullName || userEmail.split('@')[0]}</span>
+                    </h1>
+                </div>
+                <div className="flex-shrink-0">
+                    {isOwner ? (
+                        <Link href="/list-room" className="px-4 py-2 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
+                            <Plus className="w-4 h-4" /> List Room
+                        </Link>
+                    ) : (
+                        <Link href="/rooms" className="px-4 py-2 bg-gray-900 text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
+                            <Search className="w-4 h-4" /> Explore
+                        </Link>
+                    )}
+                </div>
+            </div>
             {/* Sidebar Tabs */}
             <div className="w-full md:w-72 flex-shrink-0 space-y-2">
-                {/* Main Action Button (List Room / Find Rooms) */}
-                <div className="mb-6">
+                {/* Main Action Button (List Room / Find Rooms) - Hidden on mobile, shown in top header instead */}
+                <div className="hidden md:block mb-6">
                     {isOwner ? (
                         <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-black rounded-2xl shadow-lg shadow-orange-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
                             <Plus className="w-6 h-6" /> List New Room
@@ -194,8 +213,8 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                     </span>
                 </button>
 
-                {/* Logout Button */}
-                <div className="pt-6 mt-4 border-t border-gray-100">
+                {/* Logout Button (Desktop only, mobile version is at the absolute bottom) */}
+                <div className="hidden md:block pt-6 mt-4 border-t border-gray-100">
                     <form action="/auth/signout" method="post">
                         <button 
                             type="submit"
@@ -209,8 +228,8 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
 
             {/* Dashboard Workspace */}
             <div className="flex-grow p-4 md:p-8">
-                {/* Functional Header */}
-                <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                {/* Functional Header (Hidden on Mobile) */}
+                <div className="hidden md:flex bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8 flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-2xl font-black text-gray-900">
                             Welcome back, <span className="text-[#E83A30]">{fullName || userEmail.split('@')[0]}</span>!
@@ -219,23 +238,6 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                     </div>
                     
                     <div className="flex items-center gap-3">
-                        {isOwner ? (
-                            <Link 
-                                href="/list-room"
-                                className="px-6 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-2xl hover:opacity-90 transition-all shadow-sm flex items-center gap-2"
-                            >
-                                <Plus className="w-5 h-5" />
-                                List New Room
-                            </Link>
-                        ) : (
-                            <Link 
-                                href="/rooms"
-                                className="px-6 py-3 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gray-800 transition-all shadow-sm flex items-center gap-2"
-                            >
-                                <Search className="w-5 h-5" />
-                                Find Rooms
-                            </Link>
-                        )}
                         <button 
                             onClick={() => supabase.auth.signOut().then(() => window.location.href = '/')}
                             className="p-3 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all"
@@ -478,6 +480,18 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {activeTab === 'messages' && (
                     <MessagesTab userId={profile.id} />
                 )}
+
+                {/* Mobile Logout Button (At the very bottom of the workspace) */}
+                <div className="md:hidden mt-12 bg-white rounded-3xl p-4 shadow-sm border border-gray-100 text-center">
+                    <form action="/auth/signout" method="post">
+                        <button 
+                            type="submit"
+                            className="w-full flex justify-center items-center gap-3 px-5 py-3.5 text-red-500 font-bold hover:bg-red-50 rounded-xl transition-all"
+                        >
+                            <LogOut className="w-5 h-5" /> Sign Out
+                        </button>
+                    </form>
+                </div>
             </div>
 
             {/* Modals */}
