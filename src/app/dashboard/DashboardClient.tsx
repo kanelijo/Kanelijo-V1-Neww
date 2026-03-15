@@ -338,63 +338,49 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
 
                 {/* --- INQUIRIES TAB --- */}
                 {activeTab === 'inquiries' && (
-                    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="animate-in fade-in duration-300">
                         {inquiries.length === 0 ? (
-                            <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
-                                <MessageSquare className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-gray-900">{isOwner ? 'No Inquiries Yet' : 'No Inquiries Sent'}</h3>
-                                <p className="text-gray-500 font-medium mt-2">
+                            <div className="bg-white p-12 rounded-2xl shadow-sm border border-gray-100 text-center">
+                                <MessageSquare className="w-12 h-12 text-gray-200 mx-auto mb-3" />
+                                <h3 className="text-base font-bold text-gray-900">{isOwner ? 'No Inquiries Yet' : 'No Inquiries Sent'}</h3>
+                                <p className="text-sm text-gray-400 font-medium mt-1">
                                     {isOwner 
-                                        ? 'When students click "Contact Owner" on your listings, they will appear here.' 
-                                        : 'Start exploring rooms and contact owners to see your inquiries here.'
+                                        ? 'Inquiries from students will appear here.' 
+                                        : 'Contact owners from room pages to see them here.'
                                     }
                                 </p>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 gap-4">
+                            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-50 overflow-hidden">
                                 {inquiries.map(inq => (
-                                    <div key={inq.id} className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 flex items-start sm:items-center gap-4 hover:shadow-md transition-all hover:scale-[1.01] cursor-default">
+                                    <div key={inq.id} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
                                         {isOwner ? (
                                             <>
-                                                <div className="w-14 h-14 rounded-full bg-gray-100 border border-gray-200 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.student?.profile_image || 'https://via.placeholder.com/150'})`}} />
-                                                <div className="flex-1">
-                                                    <p className="text-xs font-bold text-gray-500 mb-1">
-                                                        Inquired about: <span className="text-blue-600">{inq.room?.title}</span>
-                                                    </p>
-                                                    <h4 className="text-lg font-bold text-gray-900">{inq.student?.full_name || 'A Student'}</h4>
-                                                    <div className="flex items-center gap-4 mt-2">
-                                                        <a href={`tel:${inq.student?.phone}`} className="text-sm font-bold text-[#E83A30] flex items-center gap-1 hover:underline">
-                                                            📞 {inq.student?.phone || 'No phone provided'}
-                                                        </a>
-                                                        <a 
-                                                            href={`https://wa.me/91${inq.student?.phone}`}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="text-sm font-bold text-green-600 flex items-center gap-1 hover:underline"
-                                                        >
-                                                            WhatsApp
-                                                        </a>
-                                                    </div>
+                                                <div className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.student?.profile_image || ''})`}} />
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-bold text-gray-900 leading-tight truncate">{inq.student?.full_name || 'A Student'}</p>
+                                                    <p className="text-xs text-gray-400 truncate">{inq.room?.title}</p>
+                                                </div>
+                                                <div className="flex items-center gap-2 flex-shrink-0">
+                                                    {inq.student?.phone && (
+                                                        <>
+                                                            <a href={`tel:${inq.student.phone}`} className="text-xs font-bold text-[#E83A30] hover:underline">Call</a>
+                                                            <a href={`https://wa.me/91${inq.student.phone}`} target="_blank" rel="noreferrer" className="text-xs font-bold text-green-600 hover:underline">WhatsApp</a>
+                                                        </>
+                                                    )}
                                                 </div>
                                             </>
                                         ) : (
                                             <>
-                                                <div className="w-16 h-16 rounded-2xl bg-gray-100 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.room?.images?.[0] || 'https://via.placeholder.com/150'})`}} />
-                                                <div className="flex-1">
-                                                    <p className="text-xs font-black text-blue-600 uppercase tracking-wider mb-1">Inquiry Sent</p>
-                                                    <h4 className="text-lg font-bold text-gray-900">{inq.room?.title}</h4>
-                                                    <p className="text-sm text-gray-500 font-medium">{inq.room?.address}</p>
+                                                <div className="w-9 h-9 rounded-lg bg-gray-100 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.room?.images?.[0] || ''})`}} />
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-bold text-gray-900 truncate">{inq.room?.title}</p>
+                                                    <p className="text-xs text-gray-400 truncate">{inq.room?.address}</p>
                                                 </div>
-                                                <div className="hidden sm:block">
-                                                    <a href={`/rooms/${inq.room_id}`} className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] shadow-md shadow-[#E83A30]/20 text-white font-bold rounded-xl hover:opacity-90 transition-all inline-block hover:scale-105 active:scale-95">
-                                                        View Room
-                                                    </a>
-                                                </div>
+                                                <a href={`/rooms/${inq.room_id}`} className="text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0">View</a>
                                             </>
                                         )}
-                                        <div className="text-xs font-bold text-gray-400 self-start sm:self-center bg-gray-50 px-3 py-1 rounded-full">
-                                            {new Date(inq.created_at).toLocaleDateString()}
-                                        </div>
+                                        <span className="text-[10px] text-gray-300 font-medium flex-shrink-0 ml-1">{new Date(inq.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
                                     </div>
                                 ))}
                             </div>

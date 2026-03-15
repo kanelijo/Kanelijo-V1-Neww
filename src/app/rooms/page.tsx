@@ -70,11 +70,14 @@ export default async function RoomsPage({
         type: room.room_type,
         location: room.landmark ? `${room.landmark}, ${room.address}` : room.address,
         price: room.rent_monthly,
+        rent_monthly: room.rent_monthly,
         rating: 5.0,
         imageUrl: room.images && room.images.length > 0 ? room.images[0] : "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop",
         images: room.images || [],
         amenities: room.amenities || [],
         initialIsSaved: savedRoomIds.has(room.id),
+        latitude: room.latitude || null,
+        longitude: room.longitude || null,
     })) || []
 
     return (

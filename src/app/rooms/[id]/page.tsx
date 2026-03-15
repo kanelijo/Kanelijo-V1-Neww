@@ -298,10 +298,6 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                         <span className="text-gray-500 font-medium">Deposit</span>
                                         <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">₹{room.security_deposit || 0}</span>
                                     </div>
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-gray-500 font-medium flex items-center gap-1"><Zap className="w-4 h-4" /> Electricity Bill</span>
-                                        <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">Extra (As per usage)</span>
-                                    </div>
                                 </div>
 
                                 <RequestBookButton 

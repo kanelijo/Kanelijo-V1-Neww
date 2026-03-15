@@ -2,9 +2,8 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { Send, ArrowLeft, Home, Shield } from 'lucide-react'
+import { Send, ArrowLeft, Shield } from 'lucide-react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 
 export default function ChatThread({ 
@@ -24,11 +23,13 @@ export default function ChatThread({
     const [otherProfile, setOtherProfile] = useState<any>(null)
     const [room, setRoom] = useState<any>(null)
     const [loading, setLoading] = useState(true)
+    const [isSending, setIsSending] = useState(false)
     
     const messagesEndRef = useRef<HTMLDivElement>(null)
+    const inputRef = useRef<HTMLInputElement>(null)
 
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
+        messagesEndRef.current?.scrollIntoView({ behavior })
     }
 
     useEffect(() => {
@@ -37,59 +38,58 @@ export default function ChatThread({
 
     useEffect(() => {
         const loadChatData = async () => {
-            // Fetch other user profile
-            const { data: profile } = await supabase
-                .from('profiles')
-                .select('*')
-                .eq('id', otherUserId)
-                .single()
-            if (profile) setOtherProfile(profile)
+            const [profileResult, roomResult, msgsResult] = await Promise.all([
+                supabase.from('profiles').select('*').eq('id', otherUserId).single(),
+                supabase.from('rooms').select('id, title, images').eq('id', roomId).single(),
+                supabase
+                    .from('messages')
+                    .select('*')
+                    .eq('room_id', roomId)
+                    .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${currentUser.id})`)
+                    .order('created_at', { ascending: true })
+            ])
 
-            // Fetch room context
-            const { data: roomData } = await supabase
-                .from('rooms')
-                .select('*')
-                .eq('id', roomId)
-                .single()
-            if (roomData) setRoom(roomData)
-
-            // Fetch messages
-            const { data: msgs } = await supabase
-                .from('messages')
-                .select('*')
-                .eq('room_id', roomId)
-                .or(`and(sender_id.eq.${currentUser.id},receiver_id.eq.${otherUserId}),and(sender_id.eq.${otherUserId},receiver_id.eq.${currentUser.id})`)
-                .order('created_at', { ascending: true })
+            if (profileResult.data) setOtherProfile(profileResult.data)
+            if (roomResult.data) setRoom(roomResult.data)
             
-            if (msgs) {
-                setMessages(msgs)
-                // Mark unread as read
-                const unreadIds = msgs.filter((m: any) => m.receiver_id === currentUser.id && !m.read).map((m: any) => m.id)
+            if (msgsResult.data) {
+                setMessages(msgsResult.data)
+                // Mark received unread messages as read
+                const unreadIds = msgsResult.data
+                    .filter((m: any) => m.receiver_id === currentUser.id && !m.read)
+                    .map((m: any) => m.id)
                 if (unreadIds.length > 0) {
-                    await supabase.from('messages').update({ read: true }).in('id', unreadIds)
+                    supabase.from('messages').update({ read: true }).in('id', unreadIds).then()
                 }
             }
             setLoading(false)
+            // Scroll to bottom instantly after initial load
+            setTimeout(() => scrollToBottom('instant'), 100)
         }
 
         loadChatData()
 
         // Realtime Subscription
-        const channel = supabase.channel(`chat_${roomId}`)
+        const channel = supabase
+            .channel(`chat_${roomId}_${currentUser.id}`)
             .on('postgres_changes', { 
                 event: 'INSERT', 
                 schema: 'public', 
                 table: 'messages',
                 filter: `room_id=eq.${roomId}`
             }, (payload) => {
-                const newMsg = payload.new
-                // Only add if it belongs to this conversation pair
-                if (
+                const newMsg = payload.new as any
+                const isThisConversation = 
                     (newMsg.sender_id === currentUser.id && newMsg.receiver_id === otherUserId) ||
                     (newMsg.sender_id === otherUserId && newMsg.receiver_id === currentUser.id)
-                ) {
-                    setMessages(prev => [...prev, newMsg])
-                    // Mark as read if received while open
+                
+                if (isThisConversation) {
+                    // Only add incoming messages from the OTHER user via realtime
+                    // (our own sent messages are added optimistically)
+                    if (newMsg.sender_id === otherUserId) {
+                        setMessages(prev => [...prev, newMsg])
+                    }
+                    // Mark as read immediately if received
                     if (newMsg.receiver_id === currentUser.id) {
                         supabase.from('messages').update({ read: true }).eq('id', newMsg.id).then()
                     }
@@ -102,111 +102,182 @@ export default function ChatThread({
         }
     }, [otherUserId, roomId, currentUser.id])
 
-    const handleSendMessage = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!newMessage.trim()) return
+    const handleSend = async (e?: React.FormEvent) => {
+        e?.preventDefault()
+        const trimmed = newMessage.trim()
+        if (!trimmed || isSending) return
 
-        const messageToSend = newMessage.trim()
-        setNewMessage('') // Optimistic clear
+        // OPTIMISTIC UPDATE - add message instantly to UI
+        const optimisticMsg = {
+            id: `optimistic-${Date.now()}`,
+            sender_id: currentUser.id,
+            receiver_id: otherUserId,
+            room_id: roomId,
+            content: trimmed,
+            created_at: new Date().toISOString(),
+            read: false,
+            optimistic: true
+        }
 
+        setMessages(prev => [...prev, optimisticMsg])
+        setNewMessage('')
+        inputRef.current?.focus()
+
+        setIsSending(true)
         const { error } = await supabase
             .from('messages')
             .insert({
                 sender_id: currentUser.id,
                 receiver_id: otherUserId,
                 room_id: roomId,
-                content: messageToSend
+                content: trimmed
             })
+        setIsSending(false)
 
         if (error) {
-            console.error('Failed to send message:', error)
-            alert('Failed to send message.')
+            // Remove optimistic message on failure
+            setMessages(prev => prev.filter(m => m.id !== optimisticMsg.id))
+            alert('Failed to send message. Check your connection.')
         }
     }
 
-    if (loading) return <div className="min-h-screen bg-gray-50 flex items-center justify-center animate-pulse font-bold text-gray-400">Loading chat...</div>
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault()
+            handleSend()
+        }
+    }
+
+    if (loading) {
+        return (
+            <div className="fixed inset-0 bg-white flex flex-col items-center justify-center gap-3 z-50">
+                <div className="w-8 h-8 rounded-full border-3 border-gray-200 border-t-gray-900 animate-spin"></div>
+                <p className="text-gray-500 font-medium text-sm">Loading chat...</p>
+            </div>
+        )
+    }
 
     return (
-        <div className="bg-gray-50 min-h-screen flex flex-col">
-            {/* Header */}
-            <div className="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
-                <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <button onClick={() => router.back()} className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors">
-                            <ArrowLeft className="w-5 h-5 text-gray-600" />
-                        </button>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-gray-200 border border-gray-100 overflow-hidden bg-cover bg-center" style={{backgroundImage: `url(${otherProfile?.profile_image || ''})`}}>
-                            </div>
-                            <div>
-                                <h1 className="font-bold text-gray-900">{otherProfile?.full_name || 'Kanelijo User'}</h1>
-                                {otherProfile?.role === 'owner' && (
-                                    <span className="text-[10px] uppercase font-black tracking-wider text-green-600 border border-green-200 bg-green-50 px-2 py-0.5 rounded-full flex items-center inline-flex">
-                                        <Shield className="w-3 h-3 mr-1" /> Verified Owner
-                                    </span>
-                                )}
-                            </div>
+        <div className="fixed inset-0 bg-gray-50 flex flex-col z-50 overflow-hidden">
+            
+            {/* ── Chat Header ── */}
+            <div className="bg-white border-b border-gray-100 shadow-sm flex-shrink-0">
+                <div className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-3">
+                    <button 
+                        onClick={() => router.back()} 
+                        className="p-2 -ml-2 hover:bg-gray-100 rounded-full transition-colors flex-shrink-0"
+                        aria-label="Go back"
+                    >
+                        <ArrowLeft className="w-5 h-5 text-gray-700" />
+                    </button>
+
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                        <div 
+                            className="w-9 h-9 rounded-full bg-gray-200 border border-gray-100 flex-shrink-0 bg-cover bg-center"
+                            style={{ backgroundImage: `url(${otherProfile?.profile_image || ''})` }}
+                        />
+                        <div className="min-w-0">
+                            <p className="font-bold text-gray-900 text-sm leading-tight truncate">
+                                {otherProfile?.full_name || 'Kanelijo User'}
+                            </p>
+                            {otherProfile?.role === 'owner' && (
+                                <span className="text-[10px] font-bold text-green-600 flex items-center gap-0.5">
+                                    <Shield className="w-3 h-3" /> Verified Owner
+                                </span>
+                            )}
                         </div>
                     </div>
+
                     {room && (
-                        <Link href={`/rooms/${room.id}`} className="hidden sm:flex items-center justify-end gap-3 text-right group hover:opacity-80 transition-opacity">
-                            <div className="max-w-[150px]">
-                                <p className="text-xs font-black text-[#E83A30] uppercase">Property</p>
-                                <p className="text-sm font-bold text-gray-900 truncate">{room.title}</p>
+                        <Link 
+                            href={`/rooms/${room.id}`}
+                            className="flex items-center gap-2 flex-shrink-0 text-right hover:opacity-80 transition-opacity"
+                        >
+                            <div className="text-right hidden xs:block">
+                                <p className="text-[10px] font-black text-[#E83A30] uppercase">Room</p>
+                                <p className="text-xs font-bold text-gray-700 truncate max-w-[90px]">{room.title}</p>
                             </div>
-                            <div className="w-12 h-12 rounded-lg bg-gray-200 overflow-hidden">
-                                <Image src={room.images?.[0] || '/placeholder.png'} alt={room.title} width={48} height={48} className="object-cover w-full h-full" />
-                            </div>
+                            {room.images?.[0] && (
+                                <div 
+                                    className="w-9 h-9 rounded-lg bg-gray-200 bg-cover bg-center flex-shrink-0 overflow-hidden"
+                                    style={{ backgroundImage: `url(${room.images[0]})` }}
+                                />
+                            )}
                         </Link>
                     )}
                 </div>
             </div>
 
-            {/* Chat Area */}
-            <div className="flex-1 max-w-4xl mx-auto w-full p-4 overflow-y-auto pb-32">
+            {/* ── Messages Area ── */}
+            <div className="flex-1 overflow-y-auto px-4 py-4 max-w-2xl w-full mx-auto">
                 {messages.length === 0 ? (
-                    <div className="text-center py-20 text-gray-500 font-medium">
-                        Send a message to start the conversation securely on Kanelijo.
+                    <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 gap-2">
+                        <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-2">
+                            <Send className="w-5 h-5 text-gray-400 -rotate-45" />
+                        </div>
+                        <p className="font-bold text-gray-700">Start the conversation</p>
+                        <p className="text-sm">Messages are private between you and this person.</p>
                     </div>
                 ) : (
-                    <div className="space-y-4">
+                    <div className="space-y-1 pb-2">
                         {messages.map((msg, index) => {
                             const isMe = msg.sender_id === currentUser.id
+                            const prevMsg = messages[index - 1]
+                            const showTimestamp = !prevMsg || 
+                                (new Date(msg.created_at).getTime() - new Date(prevMsg.created_at).getTime()) > 5 * 60 * 1000
+
                             return (
-                                <div key={msg.id || index} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                                    <div className={`max-w-[75%] sm:max-w-[60%] px-4 py-3 rounded-2xl shadow-sm ${isMe ? 'bg-gradient-to-br from-[#E83A30] to-[#F0994E] text-white rounded-tr-sm' : 'bg-white border border-gray-200 text-gray-900 rounded-tl-sm'}`}>
-                                        <p className="whitespace-pre-wrap word-break flex-wrap text-sm leading-relaxed">{msg.content}</p>
+                                <div key={msg.id}>
+                                    {showTimestamp && (
+                                        <div className="flex justify-center my-3">
+                                            <span className="text-[10px] text-gray-400 bg-gray-100 px-3 py-1 rounded-full font-medium">
+                                                {new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                            </span>
+                                        </div>
+                                    )}
+                                    <div className={`flex ${isMe ? 'justify-end' : 'justify-start'} mb-0.5`}>
+                                        <div className={`
+                                            max-w-[78%] px-4 py-2.5 text-sm leading-relaxed
+                                            ${isMe 
+                                                ? 'bg-gray-900 text-white rounded-2xl rounded-br-sm' 
+                                                : 'bg-white text-gray-900 rounded-2xl rounded-bl-sm border border-gray-100 shadow-sm'
+                                            }
+                                            ${msg.optimistic ? 'opacity-75' : ''}
+                                        `}>
+                                            {msg.content}
+                                        </div>
                                     </div>
-                                    <span className="text-[10px] text-gray-400 font-medium mt-1 mx-1">
-                                        {new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                                    </span>
                                 </div>
                             )
                         })}
-                        <div ref={messagesEndRef} />
+                        <div ref={messagesEndRef} className="h-1" />
                     </div>
                 )}
             </div>
 
-            {/* Input Area */}
-            <div className="bg-white border-t border-gray-200 fixed bottom-0 w-full">
-                <div className="max-w-4xl mx-auto px-4 py-4">
-                    <form onSubmit={handleSendMessage} className="flex items-center gap-3 bg-gray-50 p-2 rounded-full border border-gray-200 shadow-inner">
+            {/* ── Message Input ── */}
+            <div className="bg-white border-t border-gray-100 flex-shrink-0 safe-area-pb">
+                <div className="max-w-2xl mx-auto px-3 py-3">
+                    <div className="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-full pr-1.5 pl-4 focus-within:border-gray-400 transition-colors">
                         <input
+                            ref={inputRef}
                             type="text"
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
+                            onKeyDown={handleKeyDown}
                             placeholder="Type a message..."
-                            className="flex-1 bg-transparent px-4 py-2 outline-none text-gray-900"
+                            className="flex-1 bg-transparent py-2.5 text-sm outline-none text-gray-900 placeholder:text-gray-400 min-w-0"
+                            autoComplete="off"
                         />
                         <button 
-                            type="submit" 
-                            disabled={!newMessage.trim()}
-                            className="w-10 h-10 rounded-full bg-gray-900 text-white flex items-center justify-center disabled:opacity-50 hover:bg-black transition-colors flex-shrink-0 shadow-md"
+                            onClick={() => handleSend()}
+                            disabled={!newMessage.trim() || isSending}
+                            className="w-9 h-9 rounded-full bg-gray-900 text-white flex items-center justify-center disabled:opacity-40 hover:bg-black transition-all active:scale-95 flex-shrink-0 shadow-sm"
+                            aria-label="Send message"
                         >
-                            <Send className="w-5 h-5 -ml-0.5" />
+                            <Send className="w-4 h-4 -rotate-45 ml-0.5" />
                         </button>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>
