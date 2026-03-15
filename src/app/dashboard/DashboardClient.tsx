@@ -2,13 +2,14 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar } from 'lucide-react'
+import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus } from './actions'
 import EditRoomModal from './EditRoomModal'
 import BookingsTab from '@/components/dashboard/BookingsTab'
 import MessagesTab from '@/components/dashboard/MessagesTab'
 import Image from 'next/image'
+import Link from 'next/link' // Added Link import
 
 interface DashboardClientProps {
     userEmail: string;
@@ -117,9 +118,31 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
 
     return (
         <div className="flex flex-col md:flex-row gap-8">
+            {editingRoom && (
+                <EditRoomModal 
+                    room={editingRoom} 
+                    onClose={() => setEditingRoom(null)} 
+                    onUpdate={() => window.location.reload()} 
+                />
+            )}
             
             {/* Sidebar Tabs */}
-            <div className="w-full md:w-64 flex-shrink-0 space-y-2">
+            <div className="w-full md:w-72 flex-shrink-0 space-y-2">
+                {/* Main Action Button (List Room / Find Rooms) */}
+                <div className="mb-6">
+                    {isOwner ? (
+                        <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-black rounded-2xl shadow-lg shadow-orange-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
+                            <Plus className="w-6 h-6" /> List New Room
+                        </Link>
+                    ) : (
+                        <Link href="/rooms" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
+                            <Heart className="w-6 h-6 fill-current" /> Find Rooms
+                        </Link>
+                    )}
+                </div>
+
+                <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-5 mb-2">Main Menu</div>
+
                 <button 
                     onClick={() => setActiveTab('profile')}
                     className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'profile' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
@@ -170,10 +193,60 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                         <MessageSquare className="w-5 h-5" /> Inbox
                     </span>
                 </button>
+
+                {/* Logout Button */}
+                <div className="pt-6 mt-4 border-t border-gray-100">
+                    <form action="/auth/signout" method="post">
+                        <button 
+                            type="submit"
+                            className="w-full flex items-center gap-3 px-5 py-3.5 text-gray-500 font-bold hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all"
+                        >
+                            <LogOut className="w-5 h-5" /> Logout
+                        </button>
+                    </form>
+                </div>
             </div>
 
-            {/* Main Content Area */}
-            <div className="flex-1 w-full max-w-4xl">
+            {/* Dashboard Workspace */}
+            <div className="flex-grow p-4 md:p-8">
+                {/* Functional Header */}
+                <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-2xl font-black text-gray-900">
+                            Welcome back, <span className="text-[#E83A30]">{fullName || userEmail.split('@')[0]}</span>!
+                        </h1>
+                        <p className="text-gray-500 text-sm">Manage your account and activities here.</p>
+                    </div>
+                    
+                    <div className="flex items-center gap-3">
+                        {isOwner ? (
+                            <Link 
+                                href="/list-room"
+                                className="px-6 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-2xl hover:opacity-90 transition-all shadow-sm flex items-center gap-2"
+                            >
+                                <Plus className="w-5 h-5" />
+                                List New Room
+                            </Link>
+                        ) : (
+                            <Link 
+                                href="/rooms"
+                                className="px-6 py-3 bg-gray-900 text-white font-bold rounded-2xl hover:bg-gray-800 transition-all shadow-sm flex items-center gap-2"
+                            >
+                                <Search className="w-5 h-5" />
+                                Find Rooms
+                            </Link>
+                        )}
+                        <button 
+                            onClick={() => supabase.auth.signOut().then(() => window.location.href = '/')}
+                            className="p-3 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all"
+                            title="Sign Out"
+                        >
+                            <LogOut className="w-6 h-6" />
+                        </button>
+                    </div>
+                </div>
+
+                <div className="max-w-6xl mx-auto">
                 
                 {saveMessage && (
                     <div className="mb-6 p-4 bg-green-50 text-green-800 border border-green-200 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 font-medium">
@@ -409,16 +482,17 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
 
             {/* Modals */}
             {editingRoom && (
-                <EditRoomModal
-                    room={editingRoom}
+                <EditRoomModal 
+                    room={editingRoom} 
                     onClose={() => setEditingRoom(null)}
-                    onSuccess={(updatedRoom) => {
+                    onUpdate={(updatedRoom: any) => {
+                        // Logic to update local rooms state if needed, or refresh page
                         setEditingRoom(null)
-                        setSaveMessage('Room updated successfully!')
-                        setTimeout(() => setSaveMessage(''), 3000)
+                        window.location.reload()
                     }}
                 />
             )}
+            </div>
         </div>
     )
 }

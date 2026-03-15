@@ -78,12 +78,21 @@ export default function Navbar() {
                             </Link>
                         )}
                         
-                        <Link
-                            href={user ? "/list-room" : "/login?redirect=/list-room"}
-                            className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-full hover:opacity-90 transition-all shadow-sm"
-                        >
-                            List Room
-                        </Link>
+                        {user?.role === 'owner' ? (
+                            <Link
+                                href="/list-room"
+                                className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-full hover:opacity-90 transition-all shadow-sm active:scale-95"
+                            >
+                                List Room
+                            </Link>
+                        ) : (
+                            <Link
+                                href="/rooms"
+                                className="px-5 py-2.5 bg-gray-900 text-white font-bold rounded-full hover:bg-[#E83A30] transition-all shadow-sm active:scale-95"
+                            >
+                                Explore Rooms
+                            </Link>
+                        )}
                     </div>
 
                     {/* Mobile Right Side: Bell + Hamburger */}
@@ -113,16 +122,21 @@ export default function Navbar() {
                         <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Contact</Link>
                         <Link href="/help" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Help & Support</Link>
                         
-                        <div className="border-t border-gray-100 my-2 pt-4">
+                        <div className="border-t border-gray-100 my-2 pt-4 space-y-3">
                             {!loading && user ? (
-                                <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-100 text-gray-900 font-bold rounded-xl hover:bg-gray-200 mb-3 border border-gray-200">Go to Dashboard</Link>
+                                <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-100 text-gray-900 font-bold rounded-xl hover:bg-gray-200 border border-gray-200">Go to Dashboard</Link>
                             ) : (
                                 <>
-                                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 border border-gray-200 text-gray-900 font-bold rounded-xl hover:bg-gray-50 mb-3">Sign In / Log In</Link>
-                                    <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90 mb-3">Sign Up</Link>
+                                    <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 border border-gray-200 text-gray-900 font-bold rounded-xl hover:bg-gray-50">Sign In / Log In</Link>
+                                    <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90">Sign Up</Link>
                                 </>
                             )}
-                            <Link href={user ? "/list-room" : "/login?redirect=/list-room"} onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">List Room</Link>
+                            
+                            {user?.role === 'owner' ? (
+                                <Link href="/list-room" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90">List Room</Link>
+                            ) : (
+                                <Link href="/rooms" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">Find Rooms</Link>
+                            )}
                         </div>
                     </div>
                 </div>

@@ -8,10 +8,10 @@ import { createClient } from '@/utils/supabase/client'
 interface EditRoomModalProps {
     room: any;
     onClose: () => void;
-    onSuccess: (updatedRoom: any) => void;
+    onUpdate: (updatedRoom: any) => void;
 }
 
-export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModalProps) {
+export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModalProps) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [uploadProgress, setUploadProgress] = useState(0)
     const [error, setError] = useState('')
@@ -138,7 +138,7 @@ export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModa
             await updateRoomDetails(room.id, updatePayload)
             
             // Mark as success and bubble up
-            onSuccess({ ...room, ...updatePayload })
+            onUpdate({ ...room, ...updatePayload })
         } catch (err: any) {
             setError(err.message || 'Something went wrong while saving.')
             setIsSubmitting(false)

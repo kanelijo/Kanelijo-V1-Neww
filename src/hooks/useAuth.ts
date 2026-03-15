@@ -12,7 +12,20 @@ export function useAuth() {
         // Fetch initial session
         const getSession = async () => {
             const { data: { session } } = await supabase.auth.getSession()
-            setUser(session?.user ?? null)
+            const authUser = session?.user ?? null
+            
+            if (authUser) {
+                // Fetch profile with role
+                const { data: profile } = await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', authUser.id)
+                    .single()
+                
+                setUser({ ...authUser, role: profile?.role })
+            } else {
+                setUser(null)
+            }
             setLoading(false)
         }
 
@@ -20,8 +33,18 @@ export function useAuth() {
 
         // Listen for changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
-            (_event, session) => {
-                setUser(session?.user ?? null)
+            async (_event, session) => {
+                const authUser = session?.user ?? null
+                if (authUser) {
+                    const { data: profile } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', authUser.id)
+                        .single()
+                    setUser({ ...authUser, role: profile?.role })
+                } else {
+                    setUser(null)
+                }
                 setLoading(false)
             }
         )

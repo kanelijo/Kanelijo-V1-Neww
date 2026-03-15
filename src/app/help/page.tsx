@@ -2,7 +2,24 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Plus, Minus, HeartHandshake, FileQuestion, BookOpen, Coffee } from 'lucide-react'
+import {
+    Search,
+    BookOpen,
+    MessageCircle,
+    Shield,
+    Phone,
+    Mail,
+    ChevronDown,
+    ChevronUp,
+    FileQuestion,
+    ArrowRight,
+    FileText,
+    Plus,
+    Minus,
+    HeartHandshake,
+    Coffee
+} from 'lucide-react'
+import Link from 'next/link'
 
 export default function HelpPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(0)
@@ -79,23 +96,35 @@ export default function HelpPage() {
                     </div>
                 </div>
 
-                {/* Resource Cards */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-12">
-                    <div className="bg-gradient-to-br from-[#E83A30] to-[#F0994E] p-8 rounded-3xl text-white shadow-lg shadow-[#E83A30]/20 hover:-translate-y-1 transition-transform">
-                        <BookOpen className="w-8 h-8 mb-4 text-white/70" />
-                        <h3 className="text-xl font-bold mb-2">Student Guide</h3>
-                        <p className="text-white/80 text-sm mb-6">Learn how to spot scams, negotiate rent, and find the best PG in Sehore.</p>
-                        <button className="px-4 py-2 bg-white text-[#E83A30] font-bold rounded-xl text-sm">Read Guide &rarr;</button>
+                {/* Resources Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
+                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                        <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
+                            <BookOpen className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-3">Student Guide</h3>
+                        <p className="text-gray-600 mb-6">
+                            Master the art of finding PGs in Sehore. Learn how to spot scams, negotiate rent, and find the best locations.
+                        </p>
+                        <Link href="/help/student-guide" className="inline-flex items-center text-blue-600 font-bold hover:gap-2 transition-all">
+                            Read Guide <ArrowRight className="w-4 h-4 ml-1" />
+                        </Link>
                     </div>
-                    <div className="bg-gray-900 p-8 rounded-3xl text-white shadow-lg hover:-translate-y-1 transition-transform">
-                        <BookOpen className="w-8 h-8 mb-4 text-gray-400" />
-                        <h3 className="text-xl font-bold mb-2">Owner Handbook</h3>
-                        <p className="text-gray-400 text-sm mb-6">Tips on taking great photos, writing descriptions, and managing tenants.</p>
-                        <button className="px-4 py-2 bg-gray-800 text-white font-bold rounded-xl text-sm border border-gray-700">Read Guide &rarr;</button>
+
+                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                        <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mb-6">
+                            <FileText className="w-6 h-6" />
+                        </div>
+                        <h3 className="text-2xl font-bold text-gray-900 mb-3">Owner Handbook</h3>
+                        <p className="text-gray-600 mb-6">
+                            Everything you need to know about managing your property, from taking great photos to managing tenants.
+                        </p>
+                        <Link href="/help/owner-handbook" className="inline-flex items-center text-orange-600 font-bold hover:gap-2 transition-all">
+                            Read Handbook <ArrowRight className="w-4 h-4 ml-1" />
+                        </Link>
                     </div>
                 </div>
-
-                {/* ====== SECTION 2: FAQ (BOTTOM) ====== */}
+{/* ====== SECTION 2: FAQ (BOTTOM) ====== */}
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                         <FileQuestion className="w-6 h-6 text-[#E83A30]" /> Frequently Asked Questions

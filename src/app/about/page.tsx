@@ -1,9 +1,15 @@
+"use client";
+
 import Link from 'next/link'
 import { MapPin, Users, Shield, Target } from 'lucide-react'
+import { useAuth } from '@/hooks/useAuth'
 
 export default function AboutPage() {
+    const { user } = useAuth();
+    
     return (
         <div className="bg-gray-50 min-h-screen pb-24 pt-32">
+            {/* ... rest of the JSX ... */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Header */}
@@ -78,9 +84,15 @@ export default function AboutPage() {
                         <Link href="/rooms" className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition-colors">
                             Explore Rooms
                         </Link>
-                        <Link href="/list-room" className="px-8 py-4 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors">
-                            List a Property
-                        </Link>
+                        {user?.role === 'owner' ? (
+                            <Link href="/list-room" className="px-8 py-4 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors">
+                                List a Property
+                            </Link>
+                        ) : (
+                            <Link href="/contact" className="px-8 py-4 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors">
+                                Contact Us
+                            </Link>
+                        )}
                     </div>
                 </div>
 

@@ -82,8 +82,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                     {/* Left/Main Column */}
                     <div className="xl:col-span-2 space-y-8">
                         
-                        {/* Header Info Block */}
-                        <div className={`${blockStyle} relative`}>
+                        {/* Header Info Block - Removed box for cleaner look */}
+                        <div className="relative py-2">
                             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                 <div className="flex-1">
                                     <div className="inline-block px-3 py-1 bg-orange-100 text-[#E83A30] text-xs font-black rounded-lg mb-3 uppercase tracking-wider">
@@ -225,14 +225,14 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                         </div>
 
                         {/* Interactive Location Map */}
-                        {(room.latitude && room.longitude) ? (
+                        {(room.latitude || room.address) ? (
                             <div className={`${blockStyle} !p-4`}>
                                 <h2 className="text-2xl font-black text-gray-900 mb-6 px-2 relative inline-block">
                                     Location
                                     <span className="absolute -bottom-2 left-2 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
                                 </h2>
                                 <div className="w-full h-80 rounded-xl overflow-hidden shadow-inner border border-gray-100">
-                                    <RoomMap rooms={[room]} interactive={false} zoom={15} />
+                                    <RoomMap rooms={[room]} interactive={true} zoom={15} />
                                 </div>
                             </div>
                         ) : null}

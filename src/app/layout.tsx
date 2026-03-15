@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Poppins, Lobster } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ProfileCompletionGate from "@/components/auth/ProfileCompletionGate";
-
-export const metadata: Metadata = {
-    title: "Kanelijo | Discover Rooms & Amenities",
-    description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
-};
 
 const poppins = Poppins({
     subsets: ["latin"],
     weight: ["400", "500", "600", "700", "800", "900"],
     variable: "--font-poppins",
 });
+
+const lobster = Lobster({
+    weight: "400",
+    subsets: ["latin"],
+    variable: "--font-lobster",
+});
+
+export const metadata: Metadata = {
+    title: "Kanelijo | Discover Rooms & Amenities",
+    description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
+};
 
 export default function RootLayout({
     children,
@@ -23,7 +29,7 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-            <body className={`${poppins.className} antialiased flex flex-col min-h-screen animated-gradient-bg`}>
+            <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen bg-gray-50`}>
                 <ProfileCompletionGate>
                     <Navbar />
                     <main className="flex-grow pt-20">

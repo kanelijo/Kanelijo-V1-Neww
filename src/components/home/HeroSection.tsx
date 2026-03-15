@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, Building2, BookOpen, Coffee } from "lucide-react";
 import { useState, useEffect } from "react";
 
-const typingWords = ["Room", "Park", "Library", "College", "School", "Cafe"];
+const typingWords = ["Room", "Library", "Coaching", "School", "Family Rooms"];
 
 export default function HeroSection() {
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
@@ -42,17 +42,23 @@ export default function HeroSection() {
     }, [displayedText, isDeleting, currentWordIndex]);
 
     return (
-        <div className="relative pt-24 pb-10 lg:pt-28 lg:pb-14 overflow-hidden">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-                <div className="text-center max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-6xl font-black tracking-tight text-gray-900 mb-6 leading-tight">
-                        Find the perfect <br />
+        <div className="relative pt-16 pb-10 lg:pt-20 lg:pb-14 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
+                <div className="max-w-4xl mx-auto">
+                    <h1 className="text-4xl md:text-6xl font-black tracking-tight text-gray-900 mb-2 leading-tight">
+                        <span className="font-lobster text-gray-800">Find the perfect</span> <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E83A30] to-[#F0994E] inline-block min-w-[120px] md:min-w-[200px]">
                             {displayedText}
                             <span className="animate-blink text-[#E83A30]">|</span>
                         </span>
                     </h1>
-                    <p className="mt-4 text-lg md:text-xl text-gray-600 leading-relaxed mb-8 max-w-2xl mx-auto">
+                    
+                    {/* Tagline */}
+                    <p className="text-[#002147] font-black text-lg md:text-xl tracking-widest mb-8 uppercase opacity-90">
+                        Kanelijo Kane Kane Lijo...
+                    </p>
+
+                    <p className="mt-4 text-lg md:text-xl text-gray-600 leading-relaxed mb-8 max-w-2xl mx-auto font-medium">
                         Kanelijo helps students and professionals find the best rooms with all nearby amenities like libraries, coaching centers, and shops right at your fingertips.
                     </p>
 
