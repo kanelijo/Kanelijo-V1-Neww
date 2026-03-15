@@ -6,6 +6,7 @@ import LikeButton from '@/components/rooms/LikeButton'
 import BackButton from '@/components/ui/BackButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
+import RequestBookButton from '@/components/rooms/RequestBookButton'
 import StarRating from '@/components/rooms/StarRating'
 import ShareButton from '@/components/rooms/ShareButton'
 import RoomMap from '@/components/maps/RoomMap'
@@ -302,6 +303,13 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                         <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">Extra (As per usage)</span>
                                     </div>
                                 </div>
+
+                                <RequestBookButton 
+                                    roomId={room.id}
+                                    ownerId={room.owner_id}
+                                    isLoggedIn={!!user}
+                                    monthlyRent={room.rent_monthly}
+                                />
 
                                 <ContactOwnerButton 
                                     roomId={room.id}

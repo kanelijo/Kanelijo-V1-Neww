@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Phone, MessageCircle, Info, X, Shield, Lock } from 'lucide-react'
+import { Phone, MessageCircle, Info, X, Shield, Lock, Mail } from 'lucide-react'
 import { logInquiry } from './actions'
 
 interface ContactOwnerButtonProps {
@@ -104,7 +104,7 @@ export default function ContactOwnerButton({
                             <div className="w-full space-y-3">
                                 <a 
                                     href={`tel:${ownerPhone}`}
-                                    className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors flex items-center justify-center gap-2"
+                                    className="w-full py-3.5 bg-gray-100 text-gray-900 font-bold rounded-xl hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
                                 >
                                     <Phone className="w-5 h-5" /> Call {ownerPhone}
                                 </a>
@@ -112,10 +112,16 @@ export default function ContactOwnerButton({
                                     href={`https://wa.me/91${ownerPhone}?text=Hi%2C%20I%20am%20interested%20in%20your%20room%20listed%20on%20Kanelijo.`}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="w-full py-3.5 bg-green-500 text-white font-bold rounded-xl hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
+                                    className="w-full py-3.5 bg-green-50 text-green-700 font-bold rounded-xl border border-green-200 hover:bg-green-100 transition-colors flex items-center justify-center gap-2"
                                 >
-                                    <MessageCircle className="w-5 h-5" /> WhatsApp Message
+                                    <MessageCircle className="w-5 h-5" /> WhatsApp
                                 </a>
+                                <button
+                                    onClick={() => router.push(`/messages/${ownerId}?room=${roomId}`)}
+                                    className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors flex items-center justify-center gap-2"
+                                >
+                                    <Mail className="w-5 h-5" /> Message in App
+                                </button>
                             </div>
                         </div>
                         
