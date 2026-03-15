@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, Building2, BookOpen, Coffee } from "lucide-react";
 import { useState, useEffect } from "react";
 
-const typingWords = ["Room", "Library", "Coaching", "School", "Family Rooms"];
+const typingWords = ["Rooms", "Libraries", "Coachings", "Schools", "Family Rooms"];
 
 export function TypewriterAnimation() {
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
@@ -65,7 +65,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </p>
                     
                     <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-                        Find the best rooms and nearby amenities like libraries, coaching centers, and shops—all in one place.
+                        Built by students, for students. Find the best rooms and nearby amenities like libraries, coaching centers, and shops—all in one place.
                     </p>
 
                     {/* Call to Action Button */}
