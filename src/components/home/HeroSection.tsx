@@ -60,7 +60,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         <span className="font-serif italic font-medium text-3xl md:text-4xl lg:text-5xl text-gray-600 tracking-tight block mb-2 align-bottom">Find the perfect</span>
                         <TypewriterAnimation />
                     </h1>
-                    <p className="text-violet-700 font-medium text-base md:text-xl tracking-[0.2em] uppercase mb-8 opacity-90">
+                    <p className="text-slate-600 font-medium text-lg md:text-2xl tracking-wide mb-8 opacity-90">
                         Kanelijo Kane Kane Lijo...
                     </p>
                     
