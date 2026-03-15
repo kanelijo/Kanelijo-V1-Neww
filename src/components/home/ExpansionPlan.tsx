@@ -1,12 +1,11 @@
 import Image from "next/image";
 
 const locations = [
-    { name: "Sehore", status: "Active Now", img: "https://images.unsplash.com/photo-1596422846543-75c6fc197f0a?q=80&w=2000&auto=format&fit=crop" },
-    { name: "Bhopal", status: "Coming Soon", img: "https://images.unsplash.com/photo-1587474260584-136574528ed5?q=80&w=2070&auto=format&fit=crop" },
-    { name: "Indore", status: "Coming Soon", img: "https://images.unsplash.com/photo-1601296200639-89349ce76a48?q=80&w=2070&auto=format&fit=crop" },
-    { name: "Ichhawar", status: "Coming Soon", img: "https://images.unsplash.com/photo-1506462945848-ac8ea6f609cc?q=80&w=2072&auto=format&fit=crop" },
-    { name: "Ashta", status: "Coming Soon", img: "https://images.unsplash.com/photo-1449844908441-8829872d2607?q=80&w=2070&auto=format&fit=crop" },
-    { name: "Kotri", status: "Coming Soon", img: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=2070&auto=format&fit=crop" }
+    { name: "Sehore", status: "Active Now", img: "/images/cities/sehore.jpeg" },
+    { name: "Bhopal", status: "Coming Soon", img: "/images/cities/bhopal.jpeg" },
+    { name: "Indore", status: "Coming Soon", img: "/images/cities/indore.jpeg" },
+    { name: "Ashta", status: "Coming Soon", img: "/images/cities/Ashta.jpeg" },
+    { name: "Kothri", status: "Coming Soon", img: "/images/cities/kothri.jpeg" }
 ];
 
 export default function ExpansionPlan() {

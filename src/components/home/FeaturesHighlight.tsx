@@ -9,7 +9,7 @@ export default function FeaturesHighlight() {
                         Why Choose Kanelijo?
                     </h2>
                     <p className="text-lg text-gray-600 leading-relaxed font-medium">
-                        We are revolutionizing how students and professionals find accommodation in Sehore by making the process transparent, safe, and entirely free of hidden charges. We bring premium living to your fingertips.
+                        Transparent, safe, and free of hidden charges. We bring premium living to your fingertips.
                     </p>
                 </div>
 
@@ -22,7 +22,7 @@ export default function FeaturesHighlight() {
                         </div>
                         <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Zero Brokerage</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Connect directly with property owners. We never charge a middleman fee or sneaky brokerage. What you see is what you pay.
+                            Connect directly with property owners. No middleman fees or brokerage. What you see is what you pay.
                         </p>
                     </div>
 
@@ -33,7 +33,7 @@ export default function FeaturesHighlight() {
                         </div>
                         <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Verified Listings</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Every single property and owner passes our strict safety and identity verification process to ensure absolute security.
+                            Every property and owner passes strict verification for your absolute safety and security.
                         </p>
                     </div>
 
@@ -44,7 +44,7 @@ export default function FeaturesHighlight() {
                         </div>
                         <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Smart Filters</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Find exactly what you crave. Filter by strict budgets, specific room types, premium amenities, and ideal tenant preferences.
+                            Filter by budget, room types, amenities, and tenant preferences to find your ideal space.
                         </p>
                     </div>
 
@@ -55,7 +55,7 @@ export default function FeaturesHighlight() {
                         </div>
                         <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Student First</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Built by students, for students. We deeply understand the struggles of finding a good room in a new city, and we fixed it.
+                            Built by students, for students. We understand the struggle of finding a good room, and we fixed it.
                         </p>
                     </div>
 

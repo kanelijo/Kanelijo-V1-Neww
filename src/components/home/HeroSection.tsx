@@ -65,7 +65,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </p>
                     
                     <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-                        Kanelijo helps students and professionals find the best rooms with all nearby amenities like libraries, coaching centers, and shops right at your fingertips.
+                        Find the best rooms and nearby amenities like libraries, coaching centers, and shops—all in one place.
                     </p>
 
                     {/* Call to Action Button */}
