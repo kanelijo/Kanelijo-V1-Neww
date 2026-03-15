@@ -12,7 +12,8 @@ function OTPForm() {
     const searchParams = useSearchParams()
     const emailToVerify = searchParams.get('email')
 
-    const [otp, setOtp] = useState(['', '', '', '', '', ''])
+    // Updated to 8 digits
+    const [otp, setOtp] = useState(['', '', '', '', '', '', '', ''])
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const inputRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -35,8 +36,8 @@ function OTPForm() {
         newOtp[index] = value
         setOtp(newOtp)
 
-        // Move to next input automatically if there's a value
-        if (value && index < 5 && inputRefs.current[index + 1]) {
+        // Move to next input automatically if there's a value (max index is 7)
+        if (value && index < 7 && inputRefs.current[index + 1]) {
             inputRefs.current[index + 1]?.focus()
         }
     }
@@ -50,7 +51,8 @@ function OTPForm() {
 
     const handlePaste = (e: React.ClipboardEvent) => {
         e.preventDefault()
-        const pastedData = e.clipboardData.getData('text').slice(0, 6).replace(/\D/g, '')
+        // Updated to grab 8 digits
+        const pastedData = e.clipboardData.getData('text').slice(0, 8).replace(/\D/g, '')
         
         if (pastedData) {
             const newOtp = [...otp]
@@ -59,8 +61,8 @@ function OTPForm() {
             }
             setOtp(newOtp)
             
-            // Focus last input or next empty input
-            const nextFocusIndex = Math.min(pastedData.length, 5)
+            // Focus last input or next empty input (max index is 7)
+            const nextFocusIndex = Math.min(pastedData.length, 7)
             inputRefs.current[nextFocusIndex]?.focus()
         }
     }
@@ -69,8 +71,8 @@ function OTPForm() {
         e.preventDefault()
         const token = otp.join('')
         
-        if (token.length !== 6) {
-            setError("Please enter all 6 digits.")
+        if (token.length !== 8) {
+            setError("Please enter all 8 digits.")
             return
         }
 
@@ -96,7 +98,7 @@ function OTPForm() {
 
         } catch (err: any) {
             setError(err.message || "Invalid code. Please try again.")
-            setOtp(['', '', '', '', '', ''])
+            setOtp(['', '', '', '', '', '', '', ''])
             inputRefs.current[0]?.focus()
         } finally {
             setIsLoading(false)
@@ -111,7 +113,7 @@ function OTPForm() {
                 </div>
             )}
 
-            <div className="flex justify-between gap-2 max-w-xs mx-auto">
+            <div className="flex justify-center gap-1 sm:gap-2 max-w-sm sm:max-w-md mx-auto">
                 {otp.map((digit, index) => (
                     <input
                         key={index}
@@ -123,16 +125,16 @@ function OTPForm() {
                         onChange={(e) => handleChange(index, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(index, e)}
                         onPaste={handlePaste}
-                        className="w-12 h-14 text-center text-2xl font-black text-gray-900 bg-gray-50 border border-gray-200 rounded-xl focus:border-[#E83A30] focus:ring-2 focus:ring-[#E83A30]/20 focus:bg-white transition-all outline-none md:w-14 w-full"
+                        className="w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black text-gray-900 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl focus:border-[#E83A30] focus:ring-2 focus:ring-[#E83A30]/20 focus:bg-white transition-all outline-none"
                     />
                 ))}
             </div>
 
             <button
                 type="submit"
-                disabled={isLoading || otp.join('').length < 6}
+                disabled={isLoading || otp.join('').length < 8}
                 className={`w-full flex items-center justify-center py-4 px-4 rounded-xl text-white font-bold text-base transition-all ${
-                    isLoading || otp.join('').length < 6
+                    isLoading || otp.join('').length < 8
                         ? 'bg-gray-300 cursor-not-allowed'
                         : 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 shadow-lg shadow-[#E83A30]/25 active:scale-[0.98]'
                 }`}
@@ -146,7 +148,7 @@ function OTPForm() {
 
 export default function VerifyOtpPage() {
     return (
-        <div className="min-h-screen flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 bg-gray-50 relative">
+        <div className="min-h-screen flex flex-col justify-center py-12 px-2 sm:px-6 lg:px-8 bg-gray-50 relative">
             <BackButton />
             <div className="sm:mx-auto sm:w-full sm:max-w-md">
                 <div className="flex justify-center mb-6">
@@ -157,14 +159,14 @@ export default function VerifyOtpPage() {
                     </Link>
                 </div>
 
-                <div className="bg-white py-10 px-6 sm:px-12 shadow-xl shadow-gray-200/50 rounded-3xl border border-gray-100 animate-in slide-in-from-bottom-6 duration-500">
+                <div className="bg-white py-10 px-4 sm:px-10 shadow-xl shadow-gray-200/50 rounded-3xl border border-gray-100 animate-in slide-in-from-bottom-6 duration-500">
                     <div className="mx-auto w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-6">
                         <MailCheck className="w-6 h-6 text-[#E83A30]" />
                     </div>
                     
                     <h2 className="text-center text-2xl font-black text-gray-900 mb-2">Check your email</h2>
                     <p className="text-center text-sm text-gray-500 font-medium mb-8">
-                        We sent a 6-digit confirmation code to your email. Enter it below to verify your account.
+                        We sent an 8-digit confirmation code to your email. Enter it below to verify your account.
                     </p>
 
                     <Suspense fallback={<div className="text-center text-gray-400">Loading code verifier...</div>}>

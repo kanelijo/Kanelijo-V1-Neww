@@ -16,6 +16,7 @@ export async function submitRoomListing(formData: {
     longitude: number | null
     amenities: string[]
     images: string[]
+    nearbyPlaces: { name: string, category: string, distance: string }[]
 }) {
     const supabase = createClient()
 
@@ -47,6 +48,7 @@ export async function submitRoomListing(formData: {
                 longitude: formData.longitude,
                 amenities: formData.amenities,
                 images: formData.images,
+                nearby_places: formData.nearbyPlaces,
             }
         ])
         .select()

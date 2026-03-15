@@ -1,7 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap } from 'lucide-react'
+import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book } from 'lucide-react'
 import LikeButton from '@/components/rooms/LikeButton'
 import BackButton from '@/components/ui/BackButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
@@ -189,7 +189,37 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 <p className="text-gray-600 font-medium">
                                     Landmark: <span className="font-bold text-gray-900">{room.landmark || "Not provided"}</span>
                                 </p>
-                                <p className="text-sm text-gray-500 mt-2">More dynamic nearby places (Libraries, Coaching Centers, Gyms) will be visible here soon.</p>
+                                
+                                {room.nearby_places && room.nearby_places.length > 0 ? (
+                                    <div className="mt-6">
+                                        <h3 className="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wider">Owner Added Ecosystem</h3>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            {room.nearby_places.map((place: any, idx: number) => {
+                                                let Icon = MapPin
+                                                if (place.category === 'library') Icon = BookOpen
+                                                else if (place.category === 'school') Icon = GraduationCap
+                                                else if (place.category === 'shop') Icon = ShoppingBag
+                                                else if (place.category === 'hospital') Icon = HeartPulse
+                                                else if (place.category === 'transport') Icon = Bus
+                                                else if (place.category === 'coaching') Icon = Book
+                                                
+                                                return (
+                                                    <div key={idx} className="flex items-center gap-3 bg-white p-3 rounded-xl border border-orange-100 shadow-sm transition-all hover:shadow-md hover:border-orange-300">
+                                                        <div className="bg-orange-100 p-2.5 rounded-lg text-orange-600 border border-orange-200">
+                                                            <Icon className="w-5 h-5 flex-shrink-0" />
+                                                        </div>
+                                                        <div>
+                                                            <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">{place.name}</p>
+                                                            <p className="text-xs text-gray-500 capitalize">{place.category} • {place.distance}</p>
+                                                        </div>
+                                                    </div>
+                                                )
+                                            })}
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <p className="text-sm text-gray-500 mt-2">No additional nearby places listed by the owner.</p>
+                                )}
                             </div>
                         </div>
 

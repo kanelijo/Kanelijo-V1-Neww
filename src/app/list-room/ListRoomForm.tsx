@@ -21,6 +21,12 @@ export default function ListRoomForm() {
     const [description, setDescription] = useState('')
     const [amenities, setAmenities] = useState<string[]>([])
 
+    // Nearby Ecosystem state
+    const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string}[]>([])
+    const [newPlaceName, setNewPlaceName] = useState('')
+    const [newPlaceCategory, setNewPlaceCategory] = useState('library')
+    const [newPlaceDistance, setNewPlaceDistance] = useState('')
+
     // Image upload state
     const [imageFiles, setImageFiles] = useState<File[]>([])
     const [imagePreviews, setImagePreviews] = useState<string[]>([])
@@ -129,6 +135,18 @@ export default function ListRoomForm() {
         )
     }
 
+    // ---- NEARBY PLACES ----
+    const addNearbyPlace = () => {
+        if (!newPlaceName.trim() || !newPlaceDistance.trim() || !newPlaceCategory) return
+        setNearbyPlaces(prev => [...prev, { name: newPlaceName.trim(), category: newPlaceCategory, distance: newPlaceDistance.trim() }])
+        setNewPlaceName('')
+        setNewPlaceDistance('')
+    }
+    
+    const removeNearbyPlace = (index: number) => {
+        setNearbyPlaces(prev => prev.filter((_, i) => i !== index))
+    }
+
     // ---- FORM SUBMISSION ----
     const handleSubmit = async () => {
         // Final validation for the current step (Step 4)
@@ -194,6 +212,7 @@ export default function ListRoomForm() {
                 longitude: longitude ? parseFloat(longitude) : null,
                 amenities,
                 images: imageUrls,
+                nearbyPlaces,
             })
 
             if (result?.error) {
@@ -329,6 +348,74 @@ export default function ListRoomForm() {
                         {locationStatus === 'success' && <span className="text-green-600 text-sm font-medium flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Location Saved</span>}
                         {locationStatus === 'error' && <span className="text-red-600 text-sm font-medium">Please allow location access</span>}
                     </div>
+                </div>
+
+                <div className="pt-6 border-t border-gray-100">
+                    <h3 className="text-lg font-bold text-gray-900 mb-2">Nearby Ecosystem <span className="text-gray-400 font-normal text-sm">(Optional)</span></h3>
+                    <p className="text-sm text-gray-500 mb-4">Help students find you by adding nearby libraries, schools, hospitals, or stops.</p>
+                    
+                    {nearbyPlaces.length > 0 && (
+                        <div className="flex flex-col gap-2 mb-4">
+                            {nearbyPlaces.map((place, idx) => (
+                                <div key={idx} className="flex items-center justify-between bg-white border border-gray-200 p-3 rounded-xl shadow-sm">
+                                    <div className="flex items-center gap-3">
+                                        <div className="bg-blue-50 p-2 rounded-lg">
+                                            <MapPin className="w-4 h-4 text-blue-600" />
+                                        </div>
+                                        <div>
+                                            <p className="font-bold text-gray-900 text-sm">{place.name}</p>
+                                            <p className="text-xs text-gray-500 capitalize">{place.category} • {place.distance}</p>
+                                        </div>
+                                    </div>
+                                    <button type="button" onClick={() => removeNearbyPlace(idx)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div className="sm:col-span-4">
+                            <select
+                                value={newPlaceCategory}
+                                onChange={(e) => setNewPlaceCategory(e.target.value)}
+                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            >
+                                <option value="library">Library</option>
+                                <option value="school">School / College</option>
+                                <option value="coaching">Coaching Center</option>
+                                <option value="shop">Shop / Store</option>
+                                <option value="hospital">Hospital</option>
+                                <option value="transport">Bus / Metro Stop</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div className="sm:col-span-5">
+                            <input
+                                value={newPlaceName}
+                                onChange={(e) => setNewPlaceName(e.target.value)}
+                                placeholder="e.g., Central Library"
+                                className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                        <div className="sm:col-span-3">
+                            <input
+                                value={newPlaceDistance}
+                                onChange={(e) => setNewPlaceDistance(e.target.value)}
+                                placeholder="e.g., 500m or 5 min"
+                                className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            />
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={addNearbyPlace}
+                        disabled={!newPlaceName.trim() || !newPlaceDistance.trim()}
+                        className="mt-3 w-full sm:w-auto bg-blue-50 text-blue-600 font-bold px-4 py-2.5 rounded-xl border border-blue-200 hover:bg-blue-100 transition-colors text-sm disabled:opacity-50"
+                    >
+                        + Add Place
+                    </button>
                 </div>
             </div>
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { X, Upload, Camera, CheckCircle2, Building2 } from 'lucide-react'
+import { X, Upload, Camera, CheckCircle2, Building2, MapPin, Edit3 } from 'lucide-react'
 import { updateRoomDetails } from './actions'
 import { createClient } from '@/utils/supabase/client'
 
@@ -20,6 +20,12 @@ export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModa
     const [rentMonthly, setRentMonthly] = useState(room.rent_monthly.toString())
     const [description, setDescription] = useState(room.description || '')
     const [status, setStatus] = useState(room.status || 'Available')
+
+    // Nearby Places Data
+    const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string}[]>(room.nearby_places || [])
+    const [newPlaceName, setNewPlaceName] = useState('')
+    const [newPlaceCategory, setNewPlaceCategory] = useState('library')
+    const [newPlaceDistance, setNewPlaceDistance] = useState('')
 
     // Images Data
     const [existingImages, setExistingImages] = useState<string[]>(room.images || [])
@@ -48,6 +54,17 @@ export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModa
 
         setNewImageFiles((prev) => [...prev, ...newFiles])
         e.target.value = ''
+    }
+
+    const addNearbyPlace = () => {
+        if (!newPlaceName.trim() || !newPlaceDistance.trim() || !newPlaceCategory) return
+        setNearbyPlaces(prev => [...prev, { name: newPlaceName.trim(), category: newPlaceCategory, distance: newPlaceDistance.trim() }])
+        setNewPlaceName('')
+        setNewPlaceDistance('')
+    }
+
+    const removeNearbyPlace = (index: number) => {
+        setNearbyPlaces(prev => prev.filter((_, i) => i !== index))
     }
 
     const removeExistingImage = (index: number) => {
@@ -114,7 +131,8 @@ export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModa
                 rent_monthly: parseInt(rentMonthly),
                 description,
                 status,
-                images: finalImageUrls
+                images: finalImageUrls,
+                nearby_places: nearbyPlaces
             }
 
             await updateRoomDetails(room.id, updatePayload)
@@ -186,6 +204,73 @@ export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModa
                                 rows={4}
                                 className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium resize-none"
                             ></textarea>
+                        </div>
+
+                        <div className="pt-4 border-t border-gray-100">
+                            <label className="block text-sm font-bold text-gray-700 mb-2">Nearby Ecosystem (Optional)</label>
+                            
+                            {nearbyPlaces.length > 0 && (
+                                <div className="flex flex-col gap-2 mb-4">
+                                    {nearbyPlaces.map((place, idx) => (
+                                        <div key={idx} className="flex items-center justify-between bg-white border border-gray-200 p-3 rounded-xl shadow-sm">
+                                            <div className="flex items-center gap-3">
+                                                <div className="bg-blue-50 p-2 rounded-lg">
+                                                    <MapPin className="w-4 h-4 text-blue-600" />
+                                                </div>
+                                                <div>
+                                                    <p className="font-bold text-gray-900 text-sm">{place.name}</p>
+                                                    <p className="text-xs text-gray-500 capitalize">{place.category} • {place.distance}</p>
+                                                </div>
+                                            </div>
+                                            <button type="button" onClick={() => removeNearbyPlace(idx)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <div className="sm:col-span-4">
+                                    <select
+                                        value={newPlaceCategory}
+                                        onChange={(e) => setNewPlaceCategory(e.target.value)}
+                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                                    >
+                                        <option value="library">Library</option>
+                                        <option value="school">School/College</option>
+                                        <option value="coaching">Coaching</option>
+                                        <option value="shop">Shop/Store</option>
+                                        <option value="hospital">Hospital</option>
+                                        <option value="transport">Transport</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div className="sm:col-span-4">
+                                    <input
+                                        value={newPlaceName}
+                                        onChange={(e) => setNewPlaceName(e.target.value)}
+                                        placeholder="Place name"
+                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                                    />
+                                </div>
+                                <div className="sm:col-span-4">
+                                    <input
+                                        value={newPlaceDistance}
+                                        onChange={(e) => setNewPlaceDistance(e.target.value)}
+                                        placeholder="eg. 500m"
+                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                                    />
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={addNearbyPlace}
+                                disabled={!newPlaceName.trim() || !newPlaceDistance.trim()}
+                                className="mt-2 text-sm bg-blue-50 text-blue-600 font-bold px-4 py-2 rounded-xl border border-blue-200 hover:bg-blue-100 transition-colors disabled:opacity-50"
+                            >
+                                + Add Place
+                            </button>
                         </div>
 
                         <div className="pt-4 border-t border-gray-100">
@@ -280,4 +365,3 @@ export default function EditRoomModal({ room, onClose, onSuccess }: EditRoomModa
         </div>
     )
 }
-import { Edit3 } from 'lucide-react'
