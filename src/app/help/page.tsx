@@ -31,7 +31,7 @@ export default function HelpPage() {
         },
         {
             q: "Is Kanelijo free to use?",
-            a: "Yes! Kanelijo is completely free for students to browse and contact owners. For owners, listing your first 3 properties is currently 100% free."
+            a: "Yes! Kanelijo is completely free for students to browse and contact owners. For owners, you can list your first 2 properties directly on the platform for free."
         },
         {
             q: "How do I contact an owner?",
@@ -73,7 +73,7 @@ export default function HelpPage() {
                             Help Us Keep Kanelijo Free.
                         </h2>
                         <p className="text-gray-600 leading-relaxed mb-8">
-                            Kanelijo is built by a small team dedicated to making student housing easy and transparent. We don't charge brokerage or hidden fees. If our platform helped you, consider supporting us to keep the servers running!
+                            Kanelijo is built by a small team dedicated to making student housing easy and transparent. We allow owners to list 2 rooms freely. If our platform helped you, consider supporting us to keep the servers running!
                         </p>
                         <button className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-md shadow-[#E83A30]/20 flex items-center justify-center gap-3 w-full md:w-auto mx-auto md:mx-0 active:scale-95">
                             <Coffee className="w-5 h-5" />

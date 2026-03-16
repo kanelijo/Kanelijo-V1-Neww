@@ -18,7 +18,7 @@ export default function ExpansionPlan() {
                             Our Expansion Plan
                         </h2>
                         <p className="text-lg text-gray-600 leading-relaxed">
-                            We are currently operating at full force in Sehore, but our vision doesn't stop here. Kanelijo is rapidly expanding to bring zero-brokerage, verified rooms to cities all across Central India.
+                            We are currently operating at full force in Sehore, but our vision doesn't stop here. Kanelijo is rapidly expanding to bring verified, premium rooms to cities all across Central India.
                         </p>
                     </div>
                     <div className="bg-blue-100 text-blue-800 px-6 py-3 rounded-2xl font-bold flex-shrink-0">

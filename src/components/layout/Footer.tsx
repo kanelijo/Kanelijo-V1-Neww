@@ -55,8 +55,8 @@ export default function Footer() {
                             <h3 className="text-base font-bold mb-4 text-white">For Partners</h3>
                             <ul className="space-y-3">
                                 <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">List Your Property</Link></li>
-                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Trust & Safety</Link></li>
-                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Join the Team</Link></li>
+                                <li><a href="/trust-and-safety" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Trust & Safety</a></li>
+                                <li><a href="/join" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Join the Team</a></li>
                             </ul>
                         </div>
                     </div>

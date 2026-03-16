@@ -122,7 +122,7 @@ export default function ContactOwnerButton({
                         {/* Footer Warning */}
                         <div className="bg-gray-50 p-4 border-t border-gray-100 flex items-start gap-2 text-xs text-gray-500">
                             <Info className="w-4 h-4 flex-shrink-0 text-gray-400" />
-                            <p>Never pay any amount upfront before physically visiting the property and verifying the owner. Kanelijo does not charge brokerage.</p>
+                            <p>Never pay any amount upfront before physically visiting the property and verifying the owner.</p>
                         </div>
                     </div>
                 </div>
