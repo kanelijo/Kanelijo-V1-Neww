@@ -4,6 +4,8 @@ import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import ProfileCompletionGate from "@/components/auth/ProfileCompletionGate";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const poppins = Poppins({
     subsets: ["latin"],
@@ -18,8 +20,11 @@ const lobster = Lobster({
 });
 
 export const metadata: Metadata = {
-    title: "Kanelijo | Discover Rooms & Amenities",
+    title: "Kanelijo Kane kane lijo..",
     description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
+    icons: {
+        icon: "/logo.png"
+    }
 };
 
 export default function RootLayout({
@@ -37,6 +42,8 @@ export default function RootLayout({
                     </main>
                     <Footer />
                 </ProfileCompletionGate>
+                <Analytics />
+                <SpeedInsights />
             </body>
         </html>
     );
