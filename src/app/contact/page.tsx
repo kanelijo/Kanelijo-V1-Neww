@@ -1,4 +1,4 @@
-import { Mail, Phone, MapPin, Send } from 'lucide-react'
+import { Mail, Phone, MapPin, Send, MessageCircle } from 'lucide-react'
 
 export default function ContactPage() {
     return (
@@ -18,18 +18,39 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
 
                     {/* Contact Info Sidebar */}
-                    <div className="lg:col-span-1 space-y-8">
-                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                    <div className="lg:col-span-1 space-y-6">
+                        <div className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100">
                             <h3 className="text-xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Contact Details</h3>
 
                             <div className="space-y-6">
                                 <div className="flex items-start gap-4">
-                                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                        <Mail className="w-5 h-5 text-blue-600" />
+                                    <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center flex-shrink-0">
+                                        <Mail className="w-5 h-5 text-[#E83A30]" />
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-900">Email Us</p>
-                                        <a href="mailto:support@kanelijo.com" className="text-gray-600 hover:text-blue-600 transition-colors">support@kanelijo.com</a>
+                                        <p className="font-semibold text-gray-900">Main Email</p>
+                                        <a href="mailto:kannelijo@gmail.com" className="text-gray-600 hover:text-[#E83A30] transition-colors">kannelijo@gmail.com</a>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-4">
+                                    <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center flex-shrink-0">
+                                        <Mail className="w-5 h-5 text-[#E83A30]" />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-gray-900">Team Support</p>
+                                        <a href="mailto:onlyteam43@gmail.com" className="text-gray-600 hover:text-[#E83A30] transition-colors">onlyteam43@gmail.com</a>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-4">
+                                    <div className="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center flex-shrink-0">
+                                        <MessageCircle className="w-5 h-5 text-green-600" />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-gray-900">WhatsApp</p>
+                                        <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer" className="text-gray-600 hover:text-green-600 transition-colors">+91 91799 60232</a>
+                                        <p className="text-xs text-gray-400 mt-1">Usually replies within hours</p>
                                     </div>
                                 </div>
 
@@ -38,19 +59,18 @@ export default function ContactPage() {
                                         <Phone className="w-5 h-5 text-blue-600" />
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-900">Call Us</p>
-                                        <a href="tel:+919876543210" className="text-gray-600 hover:text-blue-600 transition-colors">+91 98765 43210</a>
-                                        <p className="text-xs text-gray-400 mt-1">Mon-Fri, 9am - 6pm (IST)</p>
+                                        <p className="font-semibold text-gray-900">Phone</p>
+                                        <a href="tel:+919179960232" className="text-gray-600 hover:text-blue-600 transition-colors">+91 91799 60232</a>
                                     </div>
                                 </div>
 
                                 <div className="flex items-start gap-4">
-                                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center flex-shrink-0">
-                                        <MapPin className="w-5 h-5 text-blue-600" />
+                                    <div className="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center flex-shrink-0">
+                                        <MapPin className="w-5 h-5 text-[#E83A30]" />
                                     </div>
                                     <div>
-                                        <p className="font-semibold text-gray-900">Office</p>
-                                        <p className="text-gray-600">Kanelijo HQ<br />Main Market Road<br />Sehore, MP 466001</p>
+                                        <p className="font-semibold text-gray-900">Address</p>
+                                        <p className="text-gray-600">Kanelijo<br />Sehore, Madhya Pradesh<br />466115</p>
                                     </div>
                                 </div>
                             </div>
@@ -59,42 +79,43 @@ export default function ContactPage() {
 
                     {/* Contact Form */}
                     <div className="lg:col-span-2">
-                        <div className="bg-white p-8 md:p-12 rounded-3xl shadow-sm border border-gray-100">
+                        <div className="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100">
                             <h2 className="text-2xl font-bold text-gray-900 mb-8">Send us a message</h2>
 
                             <form className="space-y-6">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div>
                                         <label className="block text-sm font-semibold text-gray-700 mb-2">First Name</label>
-                                        <input type="text" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" placeholder="John" />
+                                        <input type="text" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors" placeholder="Rahul" />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
-                                        <input type="text" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" placeholder="Doe" />
+                                        <input type="text" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors" placeholder="Sharma" />
                                     </div>
                                 </div>
 
                                 <div>
                                     <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-                                    <input type="email" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" placeholder="john@example.com" />
+                                    <input type="email" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors" placeholder="rahul@example.com" />
                                 </div>
 
                                 <div>
                                     <label className="block text-sm font-semibold text-gray-700 mb-2">Subject</label>
-                                    <select className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors">
+                                    <select className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors">
                                         <option>General Inquiry</option>
-                                        <option>Reporting a Property</option>
-                                        <option>Payment Issue</option>
+                                        <option>Report a Property or User</option>
+                                        <option>Listing Help</option>
+                                        <option>Join the Team</option>
                                         <option>Feature Request</option>
                                     </select>
                                 </div>
 
                                 <div>
                                     <label className="block text-sm font-semibold text-gray-700 mb-2">Message</label>
-                                    <textarea rows={5} className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none" placeholder="How can we help you?"></textarea>
+                                    <textarea rows={5} className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors resize-none" placeholder="How can we help you?" />
                                 </div>
 
-                                <button type="button" className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl px-4 py-4 transition-all shadow-md shadow-blue-600/20 flex items-center justify-center gap-2">
+                                <button type="button" className="w-full bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-4 transition-all shadow-md flex items-center justify-center gap-2">
                                     <Send className="w-5 h-5" /> Send Message
                                 </button>
                             </form>

@@ -117,7 +117,7 @@ export default function TrustAndSafetyPage() {
                     <div className="bg-gray-900 rounded-2xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
                         <div className="text-center md:text-left">
                             <p className="text-white font-medium leading-relaxed">
-                                Seen something suspicious? Got scammed? We take every report seriously. Reach us at <a href="mailto:safety@kanelijo.com" className="text-[#E83A30] font-bold hover:underline">safety@kanelijo.com</a>. For urgent safety issues, WhatsApp us directly — we respond rapidly.
+                                Seen something suspicious? Got scammed? We take every report seriously. Reach us at <a href="mailto:kannelijo@gmail.com" className="text-[#E83A30] font-bold hover:underline">kannelijo@gmail.com</a> or <a href="mailto:onlyteam43@gmail.com" className="text-[#E83A30] font-bold hover:underline">onlyteam43@gmail.com</a>. For urgent issues, WhatsApp us — we respond rapidly.
                             </p>
                         </div>
                         <a 
