@@ -7,7 +7,6 @@ import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus } from './actions'
 import EditRoomModal from './EditRoomModal'
 import BookingsTab from '@/components/dashboard/BookingsTab'
-import BookingsTab from '@/components/dashboard/BookingsTab'
 import Image from 'next/image'
 import Link from 'next/link' // Added Link import
 
