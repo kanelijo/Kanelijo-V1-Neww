@@ -241,7 +241,10 @@ export default function JoinTeamPage() {
                                 style={{ top: `${topPercent}%` }}
                             >
                                 <div className={`flex ${isRight ? 'justify-end' : 'justify-start'} px-4 md:px-0`}
-                                    style={{ paddingLeft: isMobile ? '90px' : '', paddingRight: isRight && !isMobile ? '15%' : '', paddingLeft2: !isRight && !isMobile ? '15%' : '' }}
+                                    style={{
+                                        paddingLeft: isMobile ? '90px' : (!isRight && !isMobile ? '15%' : ''),
+                                        paddingRight: (isRight && !isMobile) ? '15%' : ''
+                                    }}
                                 >
                                     <div
                                         className="relative bg-white rounded-3xl p-6 md:p-8 border border-gray-100 w-full max-w-xs md:max-w-sm"
