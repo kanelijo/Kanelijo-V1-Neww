@@ -20,10 +20,10 @@ const lobster = Lobster({
 });
 
 export const metadata: Metadata = {
-    title: "Kanelijo Kane kane lijo..",
+    title: "Kanelijo | Discover Rooms & Amenities",
     description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
     icons: {
-        icon: "/logo.png"
+        icon: "/favicon-round.png"
     }
 };
 

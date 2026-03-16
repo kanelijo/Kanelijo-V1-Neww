@@ -56,9 +56,11 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
         <div className="relative pt-16 pb-10 lg:pt-20 lg:pb-14 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
                 <div className="max-w-4xl mx-auto">
-                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-2">
+                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-2 flex flex-col items-center">
                         <span className="font-serif italic font-medium text-3xl md:text-4xl lg:text-5xl text-gray-600 tracking-tight block mb-2 align-bottom">Find the perfect</span>
-                        <TypewriterAnimation />
+                        <div className="h-[48px] md:h-[60px] lg:h-[88px] flex items-center justify-center w-full">
+                            <TypewriterAnimation />
+                        </div>
                     </h1>
                     <p className="text-slate-600 font-medium text-lg md:text-2xl tracking-wide mb-8 opacity-90">
                         Kanelijo Kane Kane Lijo...
