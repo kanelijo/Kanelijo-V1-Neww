@@ -164,17 +164,24 @@ export default function ListRoomForm() {
         setErrors([])
 
         try {
-            // 1. Upload images to Cloudinary directly from the frontend
+            // 1. Upload images to Cloudinary via Signed Upload
             let imageUrls: string[] = []
 
             if (imageFiles.length > 0) {
                 setUploadProgress(0)
 
-                const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-                const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+                // 1a. Fetch signature from our backend
+                const signRes = await fetch('/api/cloudinary-sign');
+                if (!signRes.ok) {
+                    setErrors(['Failed to securely contact image server. Check configuration.']);
+                    setIsSubmitting(false);
+                    return;
+                }
+                
+                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
 
-                if (!cloudName || !uploadPreset) {
-                    setErrors(['Server Configuration Error: Cloudinary is not configured. Please contact support.']);
+                if (!cloudName || !apiKey || !signature || !timestamp) {
+                    setErrors(['Server Configuration Error: Missing Cloudinary keys.']);
                     setIsSubmitting(false);
                     return;
                 }
@@ -184,8 +191,10 @@ export default function ListRoomForm() {
                     
                     const uploadData = new FormData();
                     uploadData.append('file', file);
-                    uploadData.append('upload_preset', uploadPreset);
-                    uploadData.append('folder', 'kanelijo-rooms');
+                    uploadData.append('api_key', apiKey);
+                    uploadData.append('timestamp', timestamp);
+                    uploadData.append('signature', signature);
+                    uploadData.append('folder', folder);
 
                     try {
                         const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
