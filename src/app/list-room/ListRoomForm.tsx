@@ -164,37 +164,52 @@ export default function ListRoomForm() {
         setErrors([])
 
         try {
-            // 1. Upload images to Supabase Storage
+            // 1. Upload images to Cloudinary directly from the frontend
             let imageUrls: string[] = []
 
             if (imageFiles.length > 0) {
-                const supabase = createClient()
                 setUploadProgress(0)
+
+                const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+                const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
+
+                if (!cloudName || !uploadPreset) {
+                    setErrors(['Server Configuration Error: Cloudinary is not configured. Please contact support.']);
+                    setIsSubmitting(false);
+                    return;
+                }
 
                 for (let i = 0; i < imageFiles.length; i++) {
                     const file = imageFiles[i]
-                    const fileExt = file.name.split('.').pop()
-                    const fileName = `${Date.now()}-${i}.${fileExt}`
-                    const filePath = `listings/${fileName}`
+                    
+                    const uploadData = new FormData();
+                    uploadData.append('file', file);
+                    uploadData.append('upload_preset', uploadPreset);
+                    uploadData.append('folder', 'kanelijo-rooms');
 
-                    const { data, error } = await supabase.storage
-                        .from('room-images')
-                        .upload(filePath, file)
+                    try {
+                        const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                            method: 'POST',
+                            body: uploadData,
+                        });
 
-                    if (error) {
-                        console.error('Upload error:', error)
+                        const uploadResult = await res.json();
+
+                        if (!res.ok) {
+                            throw new Error(uploadResult.error?.message || 'Upload failed');
+                        }
+
+                        // Optimize URL to serve WEBP format and limit dimensions for performance
+                        const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
+                        
+                        imageUrls.push(optimizedUrl)
+                        setUploadProgress(Math.round(((i + 1) / imageFiles.length) * 100))
+                    } catch (error: any) {
+                        console.error('Cloudinary Upload error:', error)
                         setErrors([`Failed to upload image ${i + 1}: ${error.message}`])
                         setIsSubmitting(false)
                         return
                     }
-
-                    // Get the public URL
-                    const { data: urlData } = supabase.storage
-                        .from('room-images')
-                        .getPublicUrl(data.path)
-
-                    imageUrls.push(urlData.publicUrl)
-                    setUploadProgress(Math.round(((i + 1) / imageFiles.length) * 100))
                 }
             }
 

@@ -116,12 +116,6 @@ export default function ContactOwnerButton({
                                 >
                                     <MessageCircle className="w-5 h-5" /> WhatsApp
                                 </a>
-                                <button
-                                    onClick={() => router.push(`/messages/${ownerId}?room=${roomId}`)}
-                                    className="w-full py-3.5 bg-gray-900 text-white font-bold rounded-xl hover:bg-black transition-colors flex items-center justify-center gap-2"
-                                >
-                                    <Mail className="w-5 h-5" /> Message in App
-                                </button>
                             </div>
                         </div>
                         

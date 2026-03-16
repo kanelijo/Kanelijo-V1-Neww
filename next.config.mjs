@@ -19,6 +19,12 @@ const nextConfig = {
                 hostname: 'sybyxiwwdxqpspxsuniq.supabase.co',
                 port: '',
                 pathname: '/**',
+            },
+            {
+                protocol: 'https',
+                hostname: 'res.cloudinary.com',
+                port: '',
+                pathname: '/**',
             }
         ],
     },

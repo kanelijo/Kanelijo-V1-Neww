@@ -7,7 +7,7 @@ import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus } from './actions'
 import EditRoomModal from './EditRoomModal'
 import BookingsTab from '@/components/dashboard/BookingsTab'
-import MessagesTab from '@/components/dashboard/MessagesTab'
+import BookingsTab from '@/components/dashboard/BookingsTab'
 import Image from 'next/image'
 import Link from 'next/link' // Added Link import
 
@@ -24,12 +24,12 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
     const supabase = createClient()
     const searchParams = useSearchParams()
     
-    // Support deep-linking via ?tab=messages from the notification bell
+    // Support deep-linking via ?tab=bookings from the notification bell
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', 'messages']
-    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings' | 'messages'
+    const validTabs = ['profile', 'properties', 'inquiries', 'bookings']
+    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings'
     
-    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings' | 'messages'>(initialTab)
+    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings'>(initialTab)
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -201,15 +201,6 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 >
                     <span className="flex items-center gap-3">
                         <Calendar className="w-5 h-5" /> {isOwner ? 'Booking Requests' : 'My Bookings'}
-                    </span>
-                </button>
-
-                <button 
-                    onClick={() => setActiveTab('messages')}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'messages' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
-                >
-                    <span className="flex items-center gap-3">
-                        <MessageSquare className="w-5 h-5" /> Inbox
                     </span>
                 </button>
 
@@ -474,11 +465,6 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {/* --- BOOKINGS TAB --- */}
                 {activeTab === 'bookings' && (
                     <BookingsTab isOwner={isOwner} userId={profile.id} />
-                )}
-
-                {/* --- MESSAGES TAB --- */}
-                {activeTab === 'messages' && (
-                    <MessagesTab userId={profile.id} />
                 )}
 
                 {/* Mobile Logout Button (At the very bottom of the workspace) */}

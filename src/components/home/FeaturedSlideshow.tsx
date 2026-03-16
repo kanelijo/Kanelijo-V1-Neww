@@ -8,22 +8,24 @@ export default async function FeaturedSlideshow() {
     
     // Fetch real rooms — prioritize those with images and ordered by newest
     const { data: dbRooms } = await supabase
-        .from('rooms')
-        .select('id, title, address, landmark, rent_monthly, images, room_type')
+        .from('rooms_with_ratings')
+        .select('id, title, address, landmark, rent_monthly, images, room_type, average_rating, total_ratings')
         .eq('status', 'Available')
         .not('images', 'is', null)
-        .order('created_at', { ascending: false })
+        .order('average_rating', { ascending: false })
+        .order('total_ratings', { ascending: false })
         .limit(8);
 
     const displayRooms = (dbRooms || [])
-        .filter(r => r.images && r.images.length > 0)
         .map(r => ({
             id: r.id,
             title: r.title,
             location: r.landmark || r.address?.split(',')[0] || 'India',
             price: r.rent_monthly,
             type: r.room_type,
-            img: r.images[0]
+            img: r.images[0],
+            rating: typeof r.average_rating === 'number' ? Number((r.average_rating || 0).toFixed(1)) : 0,
+            reviews: r.total_ratings || 0
         }))
 
     if (displayRooms.length === 0) return null // Hide section if no real rooms yet
@@ -59,7 +61,15 @@ export default async function FeaturedSlideshow() {
                             />
                             {/* Gradient */}
                             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-16 flex flex-col justify-end">
-                                <span className="text-[10px] font-bold text-orange-300 uppercase tracking-wider mb-1">{room.type}</span>
+                                <div className="flex items-center justify-between mb-1">
+                                    <span className="text-[10px] font-bold text-orange-300 uppercase tracking-wider">{room.type}</span>
+                                    {room.rating > 0 && (
+                                        <div className="flex items-center bg-black/40 px-1.5 py-0.5 rounded text-[10px] font-bold text-yellow-400">
+                                            <Star className="w-3 h-3 fill-current mr-0.5" />
+                                            {room.rating} <span className="text-gray-300 ml-0.5 font-medium">({room.reviews})</span>
+                                        </div>
+                                    )}
+                                </div>
                                 <h3 className="text-white font-bold text-sm mb-1 leading-tight" style={{whiteSpace: 'normal'}}>{room.title}</h3>
                                 <div className="flex items-center text-gray-300 mb-2 text-xs">
                                     <MapPin className="w-3 h-3 mr-1" />

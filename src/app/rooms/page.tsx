@@ -15,7 +15,7 @@ export default async function RoomsPage({
     const supabase = createClient()
 
     // 1. Build the base query
-    let query = supabase.from('rooms').select('*').order('created_at', { ascending: false })
+    let query = supabase.from('rooms_with_ratings').select('*').order('created_at', { ascending: false })
 
     // 2. Apply Filters from URL Search Params
     const q = searchParams.q as string
@@ -71,7 +71,7 @@ export default async function RoomsPage({
         location: room.landmark ? `${room.landmark}, ${room.address}` : room.address,
         price: room.rent_monthly,
         rent_monthly: room.rent_monthly,
-        rating: 5.0,
+        rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
         imageUrl: room.images && room.images.length > 0 ? room.images[0] : "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop",
         images: room.images || [],
         amenities: room.amenities || [],
