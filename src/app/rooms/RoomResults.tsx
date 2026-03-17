@@ -1,9 +1,23 @@
 'use client'
 
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import RoomCard from '@/components/rooms/RoomCard'
-import RoomMap from '@/components/maps/RoomMap'
 import { Map, List } from 'lucide-react'
+
+// Dynamically import the map — Leaflet is huge (~400KB) and should only load
+// when the user actually switches to Map view. This is the main TBT fix.
+const RoomMap = dynamic(() => import('@/components/maps/RoomMap'), {
+    ssr: false,
+    loading: () => (
+        <div className="w-full h-full bg-gray-100 flex items-center justify-center rounded-2xl">
+            <div className="flex flex-col items-center gap-3 text-gray-400">
+                <div className="w-10 h-10 border-4 border-gray-200 border-t-[#E83A30] rounded-full animate-spin" />
+                <span className="text-sm font-medium">Loading map…</span>
+            </div>
+        </div>
+    )
+})
 
 interface RoomData {
     id: string

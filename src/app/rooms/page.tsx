@@ -1,7 +1,6 @@
 
 
-
-
+import { Suspense } from 'react'
 import { createClient } from '@/utils/supabase/server'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
@@ -99,9 +98,18 @@ export default async function RoomsPage({
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-[-30px]">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
 
-                    {/* Left Sidebar: Filters */}
+                    {/* Left Sidebar: Filters — wrapped in Suspense to prevent CLS from useSearchParams */}
                     <aside className="w-full lg:w-80 flex-shrink-0 z-10">
-                        <SearchFilters />
+                        <Suspense fallback={
+                            <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 w-full lg:w-80 h-96 animate-pulse">
+                                <div className="h-6 w-24 bg-gray-200 rounded mb-6" />
+                                <div className="space-y-4">
+                                    {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-xl" />)}
+                                </div>
+                            </div>
+                        }>
+                            <SearchFilters />
+                        </Suspense>
                     </aside>
 
                     {/* Right Side: Results */}
