@@ -166,8 +166,16 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                             {interactive && (
                                 <Popup className="premium-popup" autoPanPadding={[20, 20]}>
                                     <div className="w-48 overflow-hidden rounded-xl border-none p-0 m-0">
-                                        <div className="relative h-28 w-full bg-gray-100">
-                                            <img src={image} alt={room.title} className="w-full h-full object-cover" />
+                                        <div className="relative h-28 w-full bg-gray-100 overflow-hidden">
+                                            <img 
+                                                src={image} 
+                                                alt={room.title} 
+                                                className="absolute inset-0 w-full h-full object-cover"
+                                                width={192}
+                                                height={112}
+                                                loading="lazy"
+                                                decoding="async"
+                                            />
                                             <div className="absolute top-2 left-2 bg-white/90 px-2 py-0.5 rounded text-xs font-bold text-gray-900 shadow-sm">
                                                 {room.room_type || room.type}
                                             </div>

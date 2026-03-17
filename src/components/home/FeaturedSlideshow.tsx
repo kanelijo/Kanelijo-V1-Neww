@@ -57,7 +57,9 @@ export default async function FeaturedSlideshow() {
                                 alt={room.title}
                                 fill
                                 className="object-cover group-hover/card:scale-105 transition-transform duration-700"
-                                unoptimized
+                                sizes="256px"
+                                priority={idx === 0}
+                                loading={idx === 0 ? undefined : "lazy"}
                             />
                             {/* Gradient */}
                             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-16 flex flex-col justify-end">
