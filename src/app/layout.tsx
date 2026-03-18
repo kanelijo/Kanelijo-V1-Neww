@@ -25,7 +25,8 @@ export const metadata: Metadata = {
     description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
     icons: {
         icon: "/favicon-round.png"
-    }
+    },
+    manifest: "/manifest.json",
 };
 
 export default function RootLayout({
