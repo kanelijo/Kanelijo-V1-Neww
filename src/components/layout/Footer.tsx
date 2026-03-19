@@ -69,8 +69,8 @@ export default function Footer() {
                     <p className="text-gray-500 text-xs">© {new Date().getFullYear()} Kanelijo. All rights reserved.</p>
                     <div className="flex justify-center gap-4 text-xs pt-1">
                         <Link href="/contact" className="text-gray-500 hover:text-white transition-colors">Contact Us</Link>
-                        <Link href="/coming-soon" className="text-gray-500 hover:text-white transition-colors">Privacy Policy</Link>
-                        <Link href="/coming-soon" className="text-gray-500 hover:text-white transition-colors">Terms of Service</Link>
+                        <Link href="/privacy" className="text-gray-500 hover:text-white transition-colors">Privacy Policy</Link>
+                        <Link href="/terms" className="text-gray-500 hover:text-white transition-colors">Terms of Service</Link>
                     </div>
                 </div>
             </div>

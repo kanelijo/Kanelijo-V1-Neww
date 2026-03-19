@@ -1,6 +1,47 @@
-import { Mail, Phone, MapPin, Send, MessageCircle } from 'lucide-react'
+'use client'
+
+import { useState } from 'react'
+import { Mail, Phone, MapPin, Send, MessageCircle, CheckCircle2 } from 'lucide-react'
+import { createClient } from '@/utils/supabase/client'
 
 export default function ContactPage() {
+    const [firstName, setFirstName] = useState('')
+    const [lastName, setLastName] = useState('')
+    const [email, setEmail] = useState('')
+    const [subject, setSubject] = useState('General Inquiry')
+    const [message, setMessage] = useState('')
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isSuccess, setIsSuccess] = useState(false)
+    const [error, setError] = useState('')
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!firstName || !email || !message) {
+            setError('Please fill in all required fields.')
+            return
+        }
+        setError('')
+        setIsSubmitting(true)
+
+        try {
+            const supabase = createClient()
+            const { error: insertError } = await supabase.from('contact_messages').insert({
+                first_name: firstName.trim(),
+                last_name: lastName.trim() || null,
+                email: email.trim(),
+                subject,
+                message: message.trim(),
+            })
+
+            if (insertError) throw insertError
+            setIsSuccess(true)
+        } catch (err: any) {
+            setError(err.message || 'Something went wrong. Please try again.')
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
     return (
         <div className="bg-gray-50 min-h-screen pb-24 pt-32">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -82,43 +123,120 @@ export default function ContactPage() {
                         <div className="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100">
                             <h2 className="text-2xl font-bold text-gray-900 mb-8">Send us a message</h2>
 
-                            <form className="space-y-6">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">First Name</label>
-                                        <input type="text" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors" placeholder="Rahul" />
+                            {isSuccess ? (
+                                <div className="flex flex-col items-center justify-center py-16 text-center">
+                                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-5">
+                                        <CheckCircle2 className="w-10 h-10 text-green-600" />
                                     </div>
-                                    <div>
-                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
-                                        <input type="text" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors" placeholder="Sharma" />
+                                    <h3 className="text-2xl font-black text-gray-900 mb-2">Message Sent!</h3>
+                                    <p className="text-gray-500 font-medium max-w-sm">
+                                        Thank you for reaching out. We'll get back to you at <strong>{email}</strong> within 24–48 hours.
+                                    </p>
+                                    <button
+                                        onClick={() => { setIsSuccess(false); setFirstName(''); setLastName(''); setEmail(''); setSubject('General Inquiry'); setMessage('') }}
+                                        className="mt-8 px-6 py-3 bg-gray-100 text-gray-700 font-bold rounded-xl hover:bg-gray-200 transition-colors"
+                                    >
+                                        Send Another Message
+                                    </button>
+                                </div>
+                            ) : (
+                                <form className="space-y-6" onSubmit={handleSubmit}>
+                                    {error && (
+                                        <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm font-semibold">
+                                            {error}
+                                        </div>
+                                    )}
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                                First Name <span className="text-red-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                required
+                                                value={firstName}
+                                                onChange={e => setFirstName(e.target.value)}
+                                                className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                                                placeholder="Rahul"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
+                                            <input
+                                                type="text"
+                                                value={lastName}
+                                                onChange={e => setLastName(e.target.value)}
+                                                className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                                                placeholder="Sharma"
+                                            />
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
-                                    <input type="email" className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors" placeholder="rahul@example.com" />
-                                </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Email Address <span className="text-red-500">*</span>
+                                        </label>
+                                        <input
+                                            type="email"
+                                            required
+                                            value={email}
+                                            onChange={e => setEmail(e.target.value)}
+                                            className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                                            placeholder="rahul@example.com"
+                                        />
+                                    </div>
 
-                                <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Subject</label>
-                                    <select className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors">
-                                        <option>General Inquiry</option>
-                                        <option>Report a Property or User</option>
-                                        <option>Listing Help</option>
-                                        <option>Join the Team</option>
-                                        <option>Feature Request</option>
-                                    </select>
-                                </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">Subject</label>
+                                        <select
+                                            value={subject}
+                                            onChange={e => setSubject(e.target.value)}
+                                            className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                                        >
+                                            <option>General Inquiry</option>
+                                            <option>Report a Property or User</option>
+                                            <option>Listing Help</option>
+                                            <option>Join the Team</option>
+                                            <option>Feature Request</option>
+                                        </select>
+                                    </div>
 
-                                <div>
-                                    <label className="block text-sm font-semibold text-gray-700 mb-2">Message</label>
-                                    <textarea rows={5} className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors resize-none" placeholder="How can we help you?" />
-                                </div>
+                                    <div>
+                                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                                            Message <span className="text-red-500">*</span>
+                                        </label>
+                                        <textarea
+                                            rows={5}
+                                            required
+                                            value={message}
+                                            onChange={e => setMessage(e.target.value)}
+                                            className="w-full bg-gray-50 border border-gray-200 text-gray-900 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors resize-none"
+                                            placeholder="How can we help you?"
+                                        />
+                                    </div>
 
-                                <button type="button" className="w-full bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-4 transition-all shadow-md flex items-center justify-center gap-2">
-                                    <Send className="w-5 h-5" /> Send Message
-                                </button>
-                            </form>
+                                    <button
+                                        type="submit"
+                                        disabled={isSubmitting}
+                                        className="w-full bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-4 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                                    >
+                                        {isSubmitting ? (
+                                            <>
+                                                <svg className="animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                </svg>
+                                                Sending...
+                                            </>
+                                        ) : (
+                                            <>
+                                                <Send className="w-5 h-5" /> Send Message
+                                            </>
+                                        )}
+                                    </button>
+                                </form>
+                            )}
                         </div>
                     </div>
 
