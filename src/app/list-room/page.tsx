@@ -28,9 +28,9 @@ export default async function ListRoomPage() {
         ]);
     }
 
-    // Role check — only owners can list rooms
+    // Role check — students must complete identity verification first
     if (profile && profile.role !== 'owner') {
-        redirect('/dashboard?message=Only Room Owners can list properties. You are registered as a Student / Seeker.');
+        redirect('/become-a-host');
     }
 
     return (
