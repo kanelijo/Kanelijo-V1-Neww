@@ -7,6 +7,7 @@ import { signUpAction } from './actions'
 import { useSearchParams } from 'next/navigation'
 import BackButton from '@/components/ui/BackButton'
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
+import SubmitButton from '@/components/ui/SubmitButton'
 
 function SignupForm() {
     const searchParams = useSearchParams()
@@ -142,9 +143,12 @@ function SignupForm() {
                 </div>
             </div>
 
-            <button className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-3.5 mt-2 transition-all shadow-lg flex items-center justify-center gap-2">
+            <SubmitButton 
+                className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-3.5 mt-2 shadow-lg w-full sm:w-auto"
+                pendingText="Creating Account..."
+            >
                 Create Account
-            </button>
+            </SubmitButton>
 
             {message && (
                 <p className="mt-2 p-4 bg-orange-50 text-[#E83A30] text-center rounded-xl text-sm font-bold border border-orange-100">
