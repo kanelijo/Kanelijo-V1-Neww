@@ -60,6 +60,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                                 fill 
                                 className="object-cover"
                                 priority={idx === 0}
+                                sizes="(max-width: 768px) 100vw, 1200px"
                             />
                         </div>
                     ))}
@@ -106,7 +107,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                                 currentIndex === idx ? 'ring-2 ring-blue-600 ring-offset-2 opacity-100' : 'opacity-60 hover:opacity-100'
                             }`}
                         >
-                            <Image src={src} alt={`Thumb ${idx + 1}`} fill className="object-cover" />
+                            <Image src={src} alt={`Thumb ${idx + 1}`} fill className="object-cover" sizes="150px" />
                         </button>
                     ))}
                 </div>
@@ -133,6 +134,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                             alt={`Fullscreen ${currentIndex + 1}`} 
                             fill 
                             className="object-contain"
+                            sizes="100vw"
                         />
                     </div>
 

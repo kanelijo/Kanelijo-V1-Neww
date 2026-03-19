@@ -29,6 +29,8 @@ export const metadata: Metadata = {
     manifest: "/manifest.json",
 };
 
+import NextTopLoader from 'nextjs-toploader';
+
 export default function RootLayout({
     children,
 }: Readonly<{
@@ -37,6 +39,7 @@ export default function RootLayout({
     return (
         <html lang="en">
             <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen bg-gray-50`}>
+                <NextTopLoader color="#E83A30" showSpinner={false} />
                 <ProfileCompletionGate>
                     <Navbar />
                     <main className="flex-grow pt-20">

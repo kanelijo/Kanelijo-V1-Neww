@@ -30,15 +30,24 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
         setCurrentIndex(idx)
     }
 
+    // Helper to force aggressive compression on Cloudinary URLs for the grid
+    const getOptimizedUrl = (url: string) => {
+        if (url.includes('cloudinary.com')) {
+            // Replace any existing transformations with our aggressive grid transformations
+            return url.replace(/\/upload\/(v\d+|[^\/]+)\//, '/upload/f_auto,q_auto:low,w_600/')
+        }
+        return url
+    }
+
     return (
         <div className="relative h-52 w-full bg-gray-100 overflow-hidden group/gallery">
             {/* Current Image */}
-            <Image
-                src={images[currentIndex]}
+            <img
+                src={getOptimizedUrl(images[currentIndex])}
                 alt={`${alt} - Image ${currentIndex + 1}`}
-                fill
-                className="object-cover transition-transform duration-500 group-hover/gallery:scale-105"
-                sizes="(max-width: 768px) 100vw, 400px"
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover/gallery:scale-105"
             />
 
             {/* Navigation Arrows (visible on hover) */}
