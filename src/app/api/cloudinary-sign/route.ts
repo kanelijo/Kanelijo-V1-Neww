@@ -5,7 +5,7 @@ import crypto from 'crypto';
 export const revalidate = 0;
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(request: Request) {
   const timestamp = Math.round(Date.now() / 1000);
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
@@ -16,8 +16,10 @@ export async function GET() {
     );
   }
 
+  const { searchParams } = new URL(request.url);
+  const folder = searchParams.get('folder') || 'kanelijo-rooms';
+
   // Parameters to sign — must be in alphabetical order
-  const folder = 'kanelijo-rooms';
   const stringToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto.createHash('sha1').update(stringToSign).digest('hex');
 

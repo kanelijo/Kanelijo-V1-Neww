@@ -81,16 +81,16 @@ export default function Navbar() {
                         {user?.role === 'owner' ? (
                             <Link
                                 href="/list-room"
-                                className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-full hover:opacity-90 transition-all shadow-sm active:scale-95"
+                                className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-full hover:opacity-90 transition-all shadow-sm active:scale-95 truncate"
                             >
                                 List Room
                             </Link>
                         ) : (
                             <Link
-                                href="/rooms"
-                                className="px-5 py-2.5 bg-gray-900 text-white font-bold rounded-full hover:bg-[#E83A30] transition-all shadow-sm active:scale-95"
+                                href="/become-a-host"
+                                className="px-5 py-2.5 bg-gray-900 text-white font-bold rounded-full hover:bg-gray-800 transition-all shadow-sm border border-gray-700 active:scale-95 truncate"
                             >
-                                Explore Rooms
+                                Become a Host
                             </Link>
                         )}
                     </div>
@@ -135,7 +135,7 @@ export default function Navbar() {
                             {user?.role === 'owner' ? (
                                 <Link href="/list-room" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90">List Room</Link>
                             ) : (
-                                <Link href="/rooms" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">Find Rooms</Link>
+                                <Link href="/become-a-host" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">Become a Host</Link>
                             )}
                         </div>
                     </div>
