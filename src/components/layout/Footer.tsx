@@ -76,12 +76,6 @@ export default function Footer() {
                             <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Contact</h3>
                             <ul className="space-y-2.5">
                                 <li><Link href="/contact" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Contact Us</Link></li>
-                                <li>
-                                    <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer"
-                                        className="text-gray-400 hover:text-green-400 transition-colors text-xs sm:text-sm">
-                                        WhatsApp
-                                    </a>
-                                </li>
                                 <li><Link href="/privacy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Privacy Policy</Link></li>
                                 <li><Link href="/terms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Terms of Service</Link></li>
                             </ul>

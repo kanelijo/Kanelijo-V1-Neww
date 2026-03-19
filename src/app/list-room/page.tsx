@@ -28,6 +28,11 @@ export default async function ListRoomPage() {
         ]);
     }
 
+    // Role check — only owners can list rooms
+    if (profile && profile.role !== 'owner') {
+        redirect('/dashboard?message=Only Room Owners can list properties. You are registered as a Student / Seeker.');
+    }
+
     return (
         <div className="min-h-screen bg-gray-50 pt-24 pb-12 relative">
             <BackButton />
