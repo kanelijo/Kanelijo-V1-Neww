@@ -25,14 +25,13 @@ export async function upgradeToHost(data: {
                 role: 'owner',
                 phone: data.phoneNumber,
                 document_type: data.documentType,
-                document_url: data.documentUrl,
-                updated_at: new Date().toISOString()
+                document_url: data.documentUrl
             })
             .eq('id', user.id)
 
         if (updateError) {
             console.error('Failed to upgrade user role:', updateError)
-            return { error: 'Failed to save your host profile. Please try again.' }
+            return { error: `Database Error: ${updateError.message}` }
         }
 
         // 3. Revalidate the entire app so the Navbar updates to 'List Room' instantly

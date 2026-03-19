@@ -78,21 +78,16 @@ export default function Navbar() {
                             </Link>
                         )}
                         
-                        {user?.role === 'owner' ? (
-                            <Link
-                                href="/list-room"
-                                className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-full hover:opacity-90 transition-all shadow-sm active:scale-95 truncate"
-                            >
-                                List Room
-                            </Link>
-                        ) : (
-                            <Link
-                                href="/become-a-host"
-                                className="px-5 py-2.5 bg-gray-900 text-white font-bold rounded-full hover:bg-gray-800 transition-all shadow-sm border border-gray-700 active:scale-95 truncate"
-                            >
-                                Become a Host
-                            </Link>
-                        )}
+                        <Link
+                            href={!user ? '/login' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
+                            className={`px-5 py-2.5 text-white font-bold rounded-full transition-all shadow-sm active:scale-95 truncate ${
+                                user?.role === 'owner' 
+                                ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90' 
+                                : 'bg-gray-900 hover:bg-gray-800 border border-gray-700'
+                            }`}
+                        >
+                            List Room
+                        </Link>
                     </div>
 
                     {/* Mobile Right Side: Bell + Hamburger */}
@@ -132,11 +127,15 @@ export default function Navbar() {
                                 </>
                             )}
                             
-                            {user?.role === 'owner' ? (
-                                <Link href="/list-room" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl hover:opacity-90">List Room</Link>
-                            ) : (
-                                <Link href="/become-a-host" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-3 bg-gray-900 text-white font-bold rounded-xl hover:bg-gray-800">Become a Host</Link>
-                            )}
+                            <Link 
+                                href={!user ? '/login' : user.role === 'owner' ? '/list-room' : '/become-a-host'} 
+                                onClick={() => setIsMobileMenuOpen(false)} 
+                                className={`block w-full text-center px-4 py-3 text-white font-bold rounded-xl ${
+                                    user?.role === 'owner' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90' : 'bg-gray-900 hover:bg-gray-800'
+                                }`}
+                            >
+                                List Room
+                            </Link>
                         </div>
                     </div>
                 </div>
