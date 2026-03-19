@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { MessageSquarePlus, X, CheckCircle2, ChevronDown } from 'lucide-react'
+import { MessageSquarePlus, X, CheckCircle2 } from 'lucide-react'
 
 const types = [
-    { value: 'bug', label: '🐛 Bug Report', desc: 'Something is broken' },
-    { value: 'feature', label: '✨ Feature Request', desc: 'I have an idea' },
-    { value: 'general', label: '💬 General Feedback', desc: 'General thoughts' },
+    { value: 'bug', emoji: '🐛', label: 'Bug Report' },
+    { value: 'feature', emoji: '✨', label: 'Feature Request' },
+    { value: 'general', emoji: '💬', label: 'General Feedback' },
 ]
 
 export default function FeedbackWidget() {
@@ -18,12 +18,22 @@ export default function FeedbackWidget() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSuccess, setIsSuccess] = useState(false)
     const [error, setError] = useState('')
+    const [isNearFooter, setIsNearFooter] = useState(false)
+    const footerRef = useRef<Element | null>(null)
 
-    const handleOpen = () => {
-        setIsOpen(true)
-        setIsSuccess(false)
-        setError('')
-    }
+    // Hide near footer using IntersectionObserver
+    useEffect(() => {
+        const footer = document.querySelector('footer')
+        if (!footer) return
+        footerRef.current = footer
+
+        const observer = new IntersectionObserver(
+            ([entry]) => setIsNearFooter(entry.isIntersecting),
+            { threshold: 0.1 }
+        )
+        observer.observe(footer)
+        return () => observer.disconnect()
+    }, [])
 
     const handleClose = () => {
         if (isSubmitting) return
@@ -33,6 +43,7 @@ export default function FeedbackWidget() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (!message.trim()) { setError('Please write your feedback!'); return }
+        if (!email.trim()) { setError('Please enter your email address.'); return }
         setError('')
         setIsSubmitting(true)
         try {
@@ -40,14 +51,14 @@ export default function FeedbackWidget() {
             const { error: dbError } = await supabase.from('feedback').insert({
                 type,
                 message: message.trim(),
-                email: email.trim() || null,
+                email: email.trim(),
             })
             if (dbError) throw dbError
             setIsSuccess(true)
             setMessage('')
             setEmail('')
             setType('general')
-            setTimeout(() => setIsOpen(false), 2500)
+            setTimeout(() => { setIsOpen(false); setIsSuccess(false) }, 2500)
         } catch (err: any) {
             setError(err.message || 'Something went wrong.')
         } finally {
@@ -55,16 +66,19 @@ export default function FeedbackWidget() {
         }
     }
 
+    // Don't render near footer
+    if (isNearFooter) return null
+
     return (
-        <div className="fixed bottom-6 right-6 z-[500] flex flex-col items-end gap-3">
+        <div className="fixed bottom-6 right-4 sm:right-6 z-[500] flex flex-col items-end gap-3">
             {/* Popup Panel */}
             {isOpen && (
-                <div className="bg-white rounded-2xl shadow-2xl shadow-gray-900/20 border border-gray-100 w-80 overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">
+                <div className="bg-white rounded-2xl shadow-2xl shadow-gray-900/20 border border-gray-100 w-[calc(100vw-2rem)] sm:w-80 overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">
                     {/* Header */}
                     <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] px-5 py-4 flex items-center justify-between">
                         <div>
                             <p className="text-white font-bold text-base">Share Feedback</p>
-                            <p className="text-white/70 text-xs font-medium">Help us improve Kanelijo</p>
+                            <p className="text-white/70 text-xs font-medium">Your input helps us grow 🙏</p>
                         </div>
                         <button
                             onClick={handleClose}
@@ -81,7 +95,7 @@ export default function FeedbackWidget() {
                                 <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
                                     <CheckCircle2 className="w-7 h-7 text-green-600" />
                                 </div>
-                                <p className="font-bold text-gray-900">Thanks for your feedback!</p>
+                                <p className="font-bold text-gray-900">Thanks a lot! 🎉</p>
                                 <p className="text-sm text-gray-500 mt-1">We genuinely read every single one.</p>
                             </div>
                         ) : (
@@ -97,8 +111,8 @@ export default function FeedbackWidget() {
                                                 onClick={() => setType(t.value)}
                                                 className={`flex flex-col items-center p-2 rounded-xl border-2 text-xs font-bold transition-all ${type === t.value ? 'border-[#E83A30] bg-orange-50 text-[#E83A30]' : 'border-gray-100 text-gray-500 hover:border-gray-200'}`}
                                             >
-                                                <span className="text-base leading-none mb-0.5">{t.label.split(' ')[0]}</span>
-                                                <span>{t.label.split(' ').slice(1).join(' ')}</span>
+                                                <span className="text-base leading-none mb-0.5">{t.emoji}</span>
+                                                <span className="text-center leading-tight">{t.label}</span>
                                             </button>
                                         ))}
                                     </div>
@@ -118,14 +132,17 @@ export default function FeedbackWidget() {
                                     />
                                 </div>
 
-                                {/* Optional Email */}
+                                {/* Email - now required */}
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Your Email (optional)</label>
+                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">
+                                        Your Email <span className="text-red-500">*</span>
+                                    </label>
                                     <input
                                         type="email"
+                                        required
                                         value={email}
                                         onChange={e => setEmail(e.target.value)}
-                                        placeholder="For a reply (optional)"
+                                        placeholder="so we can follow up with you"
                                         className="w-full bg-gray-50 border border-gray-200 text-gray-900 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
                                     />
                                 </div>
@@ -152,13 +169,14 @@ export default function FeedbackWidget() {
 
             {/* Floating Trigger Button */}
             <button
-                onClick={isOpen ? handleClose : handleOpen}
-                className={`group flex items-center gap-2 pl-4 pr-5 py-3 rounded-full shadow-lg font-bold text-sm transition-all ${isOpen ? 'bg-gray-700 text-white' : 'bg-gray-900 text-white hover:bg-black hover:scale-105'}`}
+                onClick={isOpen ? handleClose : () => { setIsOpen(true); setIsSuccess(false); setError('') }}
+                aria-label="Give feedback"
+                className={`group flex items-center gap-2 px-4 py-3 rounded-2xl shadow-lg font-bold text-sm transition-all active:scale-95 ${isOpen ? 'bg-gray-700 text-white pr-5' : 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white hover:shadow-xl hover:shadow-[#E83A30]/30 hover:scale-105'}`}
             >
                 {isOpen ? (
-                    <><ChevronDown className="w-4 h-4" /> Close</>
+                    <><X className="w-4 h-4" /> Close</>
                 ) : (
-                    <><MessageSquarePlus className="w-4 h-4 group-hover:scale-110 transition-transform" /> Feedback</>
+                    <><MessageSquarePlus className="w-5 h-5 group-hover:rotate-12 transition-transform" /> Feedback</>
                 )}
             </button>
         </div>

@@ -185,7 +185,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                                             <p className="text-gray-500 text-xs mb-2 line-clamp-1">{room.address || room.location}</p>
                                             <div className="flex justify-between items-center">
                                                 <span className="font-black text-gray-900 text-sm">₹{(room.rent_monthly || room.price || 0).toLocaleString('en-IN')}</span>
-                                                <Link href={`/rooms/${room.id}`} target="_blank" className="text-xs font-bold text-[#E83A30] hover:underline">View →</Link>
+                                                <Link href={`/rooms/${room.id}`} className="text-xs font-bold text-[#E83A30] hover:underline">View →</Link>
                                             </div>
                                         </div>
                                     </div>

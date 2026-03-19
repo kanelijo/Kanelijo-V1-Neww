@@ -43,7 +43,7 @@ export default function RoomCard({
     const extraAmenityCount = (amenities && amenities.length > 4) ? amenities.length - 4 : 0
 
     return (
-        <Link href={`/rooms/${id}`} target="_blank" className="group block">
+        <Link href={`/rooms/${id}`} className="group block">
             <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
 
                 {/* Image Gallery Section */}
