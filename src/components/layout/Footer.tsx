@@ -6,16 +6,16 @@ export default function Footer() {
     return (
         <footer className="bg-gray-900 text-white mt-auto pt-12 pb-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-10">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-10">
 
                     {/* Brand & About */}
-                    <div className="col-span-1">
+                    <div className="md:col-span-1">
                         <Link href="/" className="flex items-center gap-2 mb-4">
                             <div className="relative w-10 h-10 rounded-xl overflow-hidden">
-                                <Image 
-                                    src="/logo.png" 
-                                    alt="Kanelijo Logo" 
-                                    fill 
+                                <Image
+                                    src="/logo.png"
+                                    alt="Kanelijo Logo"
+                                    fill
                                     className="object-contain"
                                     sizes="40px"
                                 />
@@ -38,43 +38,49 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    {/* Links Grid */}
-                    <div className="col-span-1 md:col-span-2 grid grid-cols-2 gap-8">
-                        {/* Explore Column */}
-                        <div>
-                            <h3 className="text-base font-bold mb-4 text-white">Explore</h3>
-                            <ul className="space-y-3">
-                                <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Find Room</Link></li>
-                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Study Spaces</Link></li>
-                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Nearby Shops</Link></li>
-                            </ul>
-                        </div>
+                    {/* Explore Column */}
+                    <div>
+                        <h3 className="text-base font-bold mb-4 text-white">Explore</h3>
+                        <ul className="space-y-3">
+                            <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Find Room</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Study Spaces</Link></li>
+                            <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Nearby Shops</Link></li>
+                        </ul>
+                    </div>
 
-                        {/* For Partners Column */}
-                        <div>
-                            <h3 className="text-base font-bold mb-4 text-white">For Partners</h3>
-                            <ul className="space-y-3">
-                                <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">List Your Property</Link></li>
-                                <li><Link href="/trust-and-safety" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Trust & Safety</Link></li>
-                                <li><Link href="/join" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Join the Team</Link></li>
-                            </ul>
-                        </div>
+                    {/* For Partners Column */}
+                    <div>
+                        <h3 className="text-base font-bold mb-4 text-white">For Partners</h3>
+                        <ul className="space-y-3">
+                            <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">List Your Property</Link></li>
+                            <li><Link href="/trust-and-safety" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Trust & Safety</Link></li>
+                            <li><Link href="/join" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Join the Team</Link></li>
+                        </ul>
+                    </div>
+
+                    {/* Contact & Legal Column */}
+                    <div>
+                        <h3 className="text-base font-bold mb-4 text-white">Contact & Legal</h3>
+                        <ul className="space-y-3">
+                            <li><Link href="/contact" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Contact Us</Link></li>
+                            <li>
+                                <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-green-400 transition-colors text-sm">
+                                    WhatsApp Support
+                                </a>
+                            </li>
+                            <li><Link href="/privacy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Privacy Policy</Link></li>
+                            <li><Link href="/terms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-sm">Terms of Service</Link></li>
+                        </ul>
                     </div>
 
                 </div>
 
-                {/* Bottom Section - Minimal */}
+                {/* Bottom Bar */}
                 <div className="border-t border-gray-800 pt-4 text-center space-y-1">
                     <p className="text-gray-500 text-xs">Sehore, Madhya Pradesh</p>
                     <p className="text-gray-500 text-xs">© {new Date().getFullYear()} Kanelijo. All rights reserved.</p>
-                    <div className="flex justify-center gap-4 text-xs pt-1">
-                        <Link href="/contact" className="text-gray-500 hover:text-white transition-colors">Contact Us</Link>
-                        <Link href="/privacy" className="text-gray-500 hover:text-white transition-colors">Privacy Policy</Link>
-                        <Link href="/terms" className="text-gray-500 hover:text-white transition-colors">Terms of Service</Link>
-                    </div>
                 </div>
             </div>
         </footer>
     );
 }
-
