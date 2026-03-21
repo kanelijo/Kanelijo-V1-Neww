@@ -9,7 +9,6 @@ import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 import RequestBookButton from '@/components/rooms/RequestBookButton'
 import StarRating from '@/components/rooms/StarRating'
 import ShareButton from '@/components/rooms/ShareButton'
-import RoomMap from '@/components/maps/RoomMap'
 
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
@@ -224,18 +223,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             </div>
                         </div>
 
-                        {/* Interactive Location Map */}
-                        {(room.latitude || room.address) ? (
-                            <div className={`${blockStyle} !p-4`}>
-                                <h2 className="text-2xl font-black text-gray-900 mb-6 px-2 relative inline-block">
-                                    Location
-                                    <span className="absolute -bottom-2 left-2 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
-                                </h2>
-                                <div className="w-full h-80 rounded-xl overflow-hidden shadow-inner border border-gray-100">
-                                    <RoomMap rooms={[room]} interactive={true} zoom={15} />
-                                </div>
-                            </div>
-                        ) : null}
+
 
                         {/* Rate This Room */}
                         <div className={blockStyle}>

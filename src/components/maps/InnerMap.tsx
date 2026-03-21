@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import React, { useEffect, useState, Fragment } from 'react'
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
@@ -82,8 +82,12 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
         const resolveAll = async () => {
             const resolved = await Promise.all(
                 rooms.map(async (room) => {
-                    if (room.latitude && room.longitude) {
-                        return { ...room, _lat: parseFloat(room.latitude), _lng: parseFloat(room.longitude) }
+                    if (room.latitude != null && room.longitude != null) {
+                        const lat = parseFloat(room.latitude)
+                        const lng = parseFloat(room.longitude)
+                        if (!isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng)) {
+                            return { ...room, _lat: lat, _lng: lng }
+                        }
                     }
                     // Try to geocode from address
                     if (room.address || room.location) {
@@ -95,7 +99,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
             )
 
             if (!cancelled) {
-                const valid = resolved.filter(Boolean) as any[]
+                const valid = resolved.filter((r: any) => r !== null && !isNaN(r._lat) && !isNaN(r._lng) && isFinite(r._lat) && isFinite(r._lng)) as any[]
                 setResolvedRooms(valid)
 
                 // Center on the first resolved room if we have one
@@ -158,7 +162,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                 const image = room.images && room.images.length > 0 ? room.images[0] : defaultImg
 
                 return (
-                    <div key={room.id}>
+                    <Fragment key={room.id}>
                         <Marker
                             position={[room._lat, room._lng]}
                             icon={interactive ? createPriceIcon(room.rent_monthly || room.price || 0, isPremium) : DefaultIcon}
@@ -212,7 +216,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                                 </Marker>
                             )
                         })}
-                    </div>
+                    </Fragment>
                 )
             })}
         </MapContainer>
