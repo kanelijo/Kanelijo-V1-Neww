@@ -10,6 +10,43 @@ import RequestBookButton from '@/components/rooms/RequestBookButton'
 import StarRating from '@/components/rooms/StarRating'
 import ShareButton from '@/components/rooms/ShareButton'
 import RoomMap from '@/components/maps/RoomMap'
+import { Metadata, ResolvingMetadata } from 'next'
+
+// --- SEO: Dynamic Metadata for Google Search ---
+export async function generateMetadata(
+    { params }: { params: { id: string } },
+    parent: ResolvingMetadata
+): Promise<Metadata> {
+    const supabase = createClient()
+    const { data: room } = await supabase
+        .from('rooms')
+        .select('title, landmark, address, room_type, rent_monthly, images')
+        .eq('id', params.id)
+        .single()
+
+    if (!room) return { title: 'Room Not Found | Kanelijo' }
+
+    const previousImages = (await parent).openGraph?.images || []
+    const roomImage = room.images && room.images.length > 0 ? room.images[0] : null
+    const description = `Find this ${room.room_type} at ${room.landmark || room.address}. Rent: ₹${room.rent_monthly?.toLocaleString('en-IN')}/mo. Book verified rooms on Kanelijo.`
+
+    return {
+        title: `${room.title} | ${room.room_type} in Sehore | Kanelijo`,
+        description,
+        openGraph: {
+            title: room.title,
+            description,
+            images: roomImage ? [roomImage, ...previousImages] : previousImages,
+            type: 'article',
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: room.title,
+            description,
+            images: roomImage ? [roomImage] : [],
+        },
+    }
+}
 
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
@@ -67,8 +104,41 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     // Animation classes for a premium feel
     const blockStyle = "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:-translate-y-1 animate-in fade-in slide-in-from-bottom-8"
 
+    // JSON-LD Structured Data for Google Rich Snippets
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: room.title,
+        image: images[0],
+        description: `Rent a ${room.room_type} at ${room.landmark || room.address}.`,
+        sku: room.id,
+        brand: {
+            '@type': 'Brand',
+            name: 'Kanelijo'
+        },
+        offers: {
+            '@type': 'Offer',
+            url: `https://kanelijo.com/rooms/${room.id}`,
+            priceCurrency: 'INR',
+            price: room.rent_monthly || room.price || 0,
+            availability: 'https://schema.org/InStock',
+            itemCondition: 'https://schema.org/NewCondition'
+        },
+        aggregateRating: averageRating > 0 ? {
+            '@type': 'AggregateRating',
+            ratingValue: averageRating,
+            reviewCount: totalRatings
+        } : undefined
+    }
+
     return (
         <div className="bg-gray-50 min-h-screen pb-24 pt-12 md:pt-24 font-sans">
+            {/* Add JSON-LD to the page */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            />
+            
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
                 
                 {/* Back Button */}
