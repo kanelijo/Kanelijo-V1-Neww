@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon } from 'lucide-react'
 import { submitRoomListing } from './actions'
 import { createClient } from '@/utils/supabase/client'
+import LocationPickerMap from '@/components/maps/LocationPickerMap'
 
 export default function ListRoomForm() {
     const [step, setStep] = useState(1)
@@ -351,27 +352,33 @@ export default function ListRoomForm() {
                     />
                 </div>
 
-                <div className="p-5 bg-blue-50 rounded-2xl border border-blue-100 flex flex-col items-start gap-4">
-                    <div className="flex items-start gap-3">
-                        <MapPin className="w-6 h-6 text-blue-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                            <h4 className="font-bold text-gray-900">Pinpoint on Map</h4>
-                            <p className="text-sm text-gray-600 mt-1">Help students find your room by grabbing your exact GPS coordinates right now.</p>
-                        </div>
+                <div className="flex flex-col gap-3">
+                    <div className="flex items-center justify-between">
+                        <label className="block text-sm font-semibold text-gray-700">Pinpoint Exact Location <span className="text-red-500">*</span></label>
+                        {latitude && longitude ? (
+                            <span className="text-green-600 text-xs font-bold flex items-center gap-1 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Coordinates Saved
+                            </span>
+                        ) : (
+                            <span className="text-orange-500 text-xs font-bold flex items-center gap-1 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-200">
+                                <MapPin className="w-3.5 h-3.5" /> Needs Location
+                            </span>
+                        )}
                     </div>
-
-                    <div className="w-full flex items-center justify-between">
-                        <button
-                            type="button"
-                            onClick={handleGetLocation}
-                            className="bg-white border text-sm font-bold border-gray-200 text-gray-800 px-4 py-2.5 rounded-xl hover:bg-gray-50 transition-colors flex items-center gap-2"
-                        >
-                            {locationStatus === 'loading' ? 'Locating...' : 'Use Current Location'}
-                        </button>
-
-                        {locationStatus === 'success' && <span className="text-green-600 text-sm font-medium flex items-center gap-1"><CheckCircle2 className="w-4 h-4" /> Location Saved</span>}
-                        {locationStatus === 'error' && <span className="text-red-600 text-sm font-medium">Please allow location access</span>}
+                    
+                    <div className="w-full h-[400px]">
+                        <LocationPickerMap 
+                            latitude={latitude} 
+                            longitude={longitude} 
+                            onLocationSelect={(lat, lng) => {
+                                setLatitude(lat)
+                                setLongitude(lng)
+                                setLocationStatus('success')
+                            }} 
+                            className="w-full h-full"
+                        />
                     </div>
+                    <p className="text-xs text-gray-500 font-medium">Mapbox automatically finds you. You can drag the red pin to perfectly align with your building.</p>
                 </div>
 
                 <div className="pt-6 border-t border-gray-100">
