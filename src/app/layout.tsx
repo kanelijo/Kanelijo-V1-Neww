@@ -23,7 +23,25 @@ const lobster = Lobster({
 
 export const metadata: Metadata = {
     title: "Kanelijo | Discover Rooms & Amenities",
-    description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
+    description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers easily. Verified listings for students and professionals.",
+    keywords: ["rooms for rent", "pg near me", "hostels", "libraries", "sehore rooms", "kanelijo", "student housing"],
+    metadataBase: new URL('https://kanelijo.com'),
+    alternates: {
+        canonical: '/',
+    },
+    openGraph: {
+        title: "Kanelijo | Discover Rooms & Amenities",
+        description: "Find the best rooms and nearby amenities like libraries, shops, and coaching centers.",
+        url: 'https://kanelijo.com',
+        siteName: 'Kanelijo',
+        locale: 'en_IN',
+        type: 'website',
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: "Kanelijo | Discover Rooms & Amenities",
+        description: "Find the best rooms and nearby amenities.",
+    },
     icons: {
         icon: "/favicon-round.png"
     },
