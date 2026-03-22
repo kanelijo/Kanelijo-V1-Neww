@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useEffect, useState, Fragment, useRef } from 'react'
-import Map, { Marker, Popup, NavigationControl } from 'react-map-gl'
-import type { MapRef } from 'react-map-gl'
+import Map, { Marker, Popup, NavigationControl } from 'react-map-gl/mapbox'
+import type { MapRef } from 'react-map-gl/mapbox'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import Link from 'next/link'
 import { IndianRupee, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, MapPin } from 'lucide-react'
