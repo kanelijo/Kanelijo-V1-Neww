@@ -138,7 +138,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                     latitude: mapCenter[0],
                     zoom: mapZoom
                 }}
-                mapStyle="mapbox://styles/mapbox/dark-v11"
+                mapStyle="mapbox://styles/mapbox/satellite-streets-v12"
                 interactive={interactive}
                 scrollZoom={interactive}
                 dragPan={interactive}

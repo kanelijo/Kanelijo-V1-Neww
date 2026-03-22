@@ -5,6 +5,7 @@ import Map, { Marker, NavigationControl, GeolocateControl } from 'react-map-gl/m
 import type { MapRef, MarkerDragEvent } from 'react-map-gl/mapbox'
 import { MapPin } from 'lucide-react'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import AddressAutocomplete from './AddressAutocomplete'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
@@ -94,7 +95,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 mapboxAccessToken={MAPBOX_TOKEN}
                 {...viewState}
                 onMove={evt => setViewState(evt.viewState)}
-                mapStyle="mapbox://styles/mapbox/streets-v12" // Standard street view is clearer for picking a house than dark mode
+                mapStyle="mapbox://styles/mapbox/satellite-streets-v12" // Upgraded for exact street and rooftop visibility
                 onLoad={onMapLoad}
             >
                 <GeolocateControl 
@@ -106,6 +107,18 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                     positionOptions={{ enableHighAccuracy: true }}
                 />
                 <NavigationControl position="bottom-right" />
+
+                {/* Search Bar Overlay */}
+                <div className="absolute top-4 left-4 right-16 z-20">
+                    <AddressAutocomplete 
+                        onLocationSelect={(lat, lng, _placeName) => {
+                            setMarkerPos({ latitude: lat, longitude: lng })
+                            setViewState({ latitude: lat, longitude: lng, zoom: 16 })
+                            onLocationSelect(lat.toString(), lng.toString())
+                        }}
+                        placeholder="Search for your city, street, or mohalla..."
+                    />
+                </div>
 
                 {(latitude || markerPos.latitude !== defaultCenter.lat) && (
                     <Marker

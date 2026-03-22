@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import RoomCard from '@/components/rooms/RoomCard'
+import InnerMap from '@/components/maps/InnerMap'
+import { Map as MapIcon, List } from 'lucide-react'
 
 
 interface RoomData {
@@ -16,12 +18,15 @@ interface RoomData {
     images: string[]
     amenities: string[]
     initialIsSaved: boolean
+    latitude?: number | null
+    longitude?: number | null
 }
 
 const ROOMS_PER_PAGE = 10
 
 export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
     const [visibleCount, setVisibleCount] = useState(ROOMS_PER_PAGE)
+    const [showMap, setShowMap] = useState(false)
 
     const visibleRooms = rooms.slice(0, visibleCount)
     const hasMore = visibleCount < rooms.length
@@ -41,26 +46,36 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                {visibleRooms.map((room) => (
-                    <RoomCard
-                        key={room.id}
-                        id={room.id}
-                        title={room.title}
-                        type={room.type}
-                        location={room.location}
-                        price={room.price}
-                        rating={room.rating}
-                        imageUrl={room.imageUrl}
-                        images={room.images}
-                        amenities={room.amenities}
-                        initialIsSaved={room.initialIsSaved}
+            {showMap ? (
+                <div className="fixed inset-0 top-[80px] z-40 bg-white">
+                    <InnerMap 
+                        rooms={rooms}
+                        interactive={true}
+                        zoom={12}
                     />
-                ))}
-            </div>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    {visibleRooms.map((room) => (
+                        <RoomCard
+                            key={room.id}
+                            id={room.id}
+                            title={room.title}
+                            type={room.type}
+                            location={room.location}
+                            price={room.price}
+                            rating={room.rating}
+                            imageUrl={room.imageUrl}
+                            images={room.images}
+                            amenities={room.amenities}
+                            initialIsSaved={room.initialIsSaved}
+                        />
+                    ))}
+                </div>
+            )}
 
             {/* View More Button */}
-            {hasMore && (
+            {hasMore && !showMap && (
                 <div className="text-center mt-10">
                     <button
                         onClick={() => setVisibleCount((prev) => prev + ROOMS_PER_PAGE)}
@@ -73,6 +88,20 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                     </p>
                 </div>
             )}
+
+            {/* Floating Map Toggle */}
+            <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-50">
+                <button
+                    onClick={() => setShowMap(!showMap)}
+                    className="bg-gray-900 hover:bg-black text-white px-6 py-3.5 rounded-full font-bold shadow-2xl flex items-center gap-2 hover:scale-105 transition-all text-sm shadow-gray-900/30 border border-gray-700 backdrop-blur-sm"
+                >
+                    {showMap ? (
+                        <><List className="w-5 h-5" /> Show List</>
+                    ) : (
+                        <><MapIcon className="w-5 h-5" /> Show Map</>
+                    )}
+                </button>
+            </div>
         </div>
     )
 }
