@@ -44,7 +44,7 @@ export default async function ShopsPage() {
                         <Store className="w-16 h-16 text-gray-200 mx-auto mb-4" />
                         <h3 className="text-xl font-bold text-gray-900 mb-2">No Shops Listed Yet</h3>
                         <p className="text-gray-500 max-w-sm mx-auto mb-6">Boost your student customer base by listing your local shop here.</p>
-                        <Link href="/list-room" className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">
+                        <Link href="/list-shop" className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">
                             List Your Shop
                         </Link>
                     </div>

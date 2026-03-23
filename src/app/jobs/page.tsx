@@ -28,7 +28,7 @@ export default async function JobsPage() {
                     <div>
                         <h1 className="text-3xl md:text-4xl font-black text-gray-900 flex items-center gap-3 mb-2">
                             <Briefcase className="w-8 h-8 text-blue-600" />
-                            Student Gigs
+                            Find Jobs
                         </h1>
                         <p className="text-gray-500 font-medium">Find part-time work, tutoring opportunities, and local gigs specifically for students.</p>
                     </div>
@@ -45,7 +45,7 @@ export default async function JobsPage() {
                         <Briefcase className="w-16 h-16 text-gray-200 mx-auto mb-4" />
                         <h3 className="text-xl font-bold text-gray-900 mb-2">No Jobs Listed Yet</h3>
                         <p className="text-gray-500 max-w-sm mx-auto mb-6">Looking for a student employee or private tutor? Post your requirement here.</p>
-                        <Link href="/list-room" className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">
+                        <Link href="/post-job" className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">
                             Post a Job
                         </Link>
                     </div>

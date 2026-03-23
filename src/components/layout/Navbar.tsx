@@ -48,7 +48,7 @@ export default function Navbar() {
                             Nearby Shops
                         </Link>
                         <Link href="/jobs" className="text-gray-600 hover:text-[#E83A30] font-medium transition-colors">
-                            Student Gigs
+                            Find Jobs
                         </Link>
                     </div>
 
@@ -116,7 +116,7 @@ export default function Navbar() {
                         <Link href="/rooms" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Find Rooms</Link>
                         <Link href="/libraries" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Libraries</Link>
                         <Link href="/shops" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Nearby Shops</Link>
-                        <Link href="/jobs" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Student Gigs</Link>
+                        <Link href="/jobs" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Find Jobs</Link>
                         <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">About</Link>
                         <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Contact</Link>
                         <Link href="/help" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-3 rounded-md text-base font-medium text-gray-900 hover:bg-gray-50">Help & Support</Link>
