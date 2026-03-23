@@ -83,9 +83,8 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                     setMapCenter([valid[0]._lat, valid[0]._lng])
                     setMapZoom(15)
                 } else if (valid.length > 1) {
-                    const avgLat = valid.reduce((s, r) => s + r._lat, 0) / valid.length
-                    const avgLng = valid.reduce((s, r) => s + r._lng, 0) / valid.length
-                    setMapCenter([avgLat, avgLng])
+                    // Force map focal point on Sehore city center to gracefully handle any wildly distant legacy coordinates
+                    setMapCenter([23.2032, 77.0844])
                 }
                 setLoading(false)
             }

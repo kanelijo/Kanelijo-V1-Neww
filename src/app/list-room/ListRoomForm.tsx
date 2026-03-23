@@ -73,6 +73,9 @@ export default function ListRoomForm() {
     }
 
     const nextStep = () => {
+        if (step === 2 && newPlaceName.trim() && newPlaceDistance.trim()) {
+            addNearbyPlace()
+        }
         if (validateStep(step)) {
             setStep((s) => Math.min(s + 1, 4))
         }
