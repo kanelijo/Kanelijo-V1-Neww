@@ -7,6 +7,7 @@ import { ArrowRight, MailCheck } from 'lucide-react'
 import BackButton from '@/components/ui/BackButton'
 import Link from 'next/link'
 import Image from 'next/image'
+import { triggerWelcomeEmailAction } from './actions'
 
 function OTPForm() {
     const searchParams = useSearchParams()
@@ -92,6 +93,9 @@ function OTPForm() {
             })
 
             if (verifyError) throw verifyError
+
+            // Fire the welcome email payload asynchronously without blocking the UI
+            triggerWelcomeEmailAction(emailToVerify).catch(console.error)
 
             // OTP valid! Redirect to dashboard (or rooms if student)
             router.push('/dashboard')
