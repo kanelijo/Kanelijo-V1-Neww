@@ -1,7 +1,18 @@
 import { createClient } from '@/utils/supabase/server';
-import ShopCard from '@/components/shops/ShopCard';
-import { Store } from 'lucide-react';
+import { Metadata } from 'next';
 import Link from 'next/link';
+import { Store } from 'lucide-react';
+import ShopCard from '@/components/shops/ShopCard';
+
+export const metadata: Metadata = {
+    title: 'Best Tiffins, Groceries & Shops | Kanelijo Sehore',
+    description: 'Discover highly-rated tiffin centers, bookstores, laundry services, and essential student shops near you.',
+    openGraph: {
+        title: 'Best Student Tiffins & Shops | Kanelijo Sehore',
+        description: 'Discover highly-rated tiffin centers, bookstores, laundry services, and essential student shops instantly.',
+        images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+    }
+}
 import BackButton from '@/components/ui/BackButton';
 
 export const dynamic = 'force-dynamic';

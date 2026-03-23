@@ -2,7 +2,18 @@ import { createClient } from '@/utils/supabase/server';
 import JobCard from '@/components/jobs/JobCard';
 import { Briefcase } from 'lucide-react';
 import Link from 'next/link';
+import { Metadata } from 'next';
 import BackButton from '@/components/ui/BackButton';
+
+export const metadata: Metadata = {
+    title: 'Find Student Jobs & Gigs | Kanelijo Sehore',
+    description: 'Explore part-time tutoring gigs, local shop jobs, and freelance opportunities specifically curated for students.',
+    openGraph: {
+        title: 'Find Student Jobs & Gigs in Sehore | Kanelijo',
+        description: 'Explore part-time tutoring gigs, local shop jobs, and freelance opportunities. Get hired today.',
+        images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+    }
+}
 
 export const dynamic = 'force-dynamic';
 

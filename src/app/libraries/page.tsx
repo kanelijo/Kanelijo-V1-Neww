@@ -1,8 +1,19 @@
 import { createClient } from '@/utils/supabase/server';
+import { Metadata } from 'next';
 import LibraryCard from '@/components/libraries/LibraryCard';
 import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import BackButton from '@/components/ui/BackButton';
+
+export const metadata: Metadata = {
+    title: 'Top Student Libraries in Sehore | Kanelijo',
+    description: 'Find premium isolated study zones, focus libraries, and reading rooms equipped with AC, Wi-Fi, and RO water in Sehore.',
+    openGraph: {
+        title: 'Top Student Libraries in Sehore | Kanelijo',
+        description: 'Find premium isolated study zones, focus libraries, and reading rooms fully equipped with AC and fast Wi-Fi.',
+        images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+    }
+}
 
 export const dynamic = 'force-dynamic';
 

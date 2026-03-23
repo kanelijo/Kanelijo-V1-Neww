@@ -2,13 +2,16 @@ import { MetadataRoute } from 'next'
 import { createClient } from '@/utils/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = 'https://kanelijo.com'
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://team.kanelijo.com'
     const supabase = createClient()
 
-    // Static pages
+    // 1. Static Pages
     const routes = [
         '',
         '/rooms',
+        '/libraries',
+        '/shops',
+        '/jobs',
         '/about',
         '/contact',
         '/help',
@@ -21,22 +24,38 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: route === '' ? 1 : 0.8,
     }))
 
-    // Dynamic Rooms
+    // 2. Dynamic Deep-Link Ecosystem Routes
     try {
-        const { data: rooms } = await supabase
-            .from('rooms')
-            .select('id, updated_at')
-            .eq('status', 'Available')
+        const [roomsReq, libsReq, shopsReq] = await Promise.all([
+            supabase.from('rooms').select('id, created_at'),
+            supabase.from('libraries').select('id, created_at'),
+            supabase.from('shops').select('id, created_at')
+        ]);
 
-        const roomRoutes = (rooms || []).map(room => ({
+        const roomRoutes = (roomsReq.data || []).map(room => ({
             url: `${baseUrl}/rooms/${room.id}`,
-            lastModified: new Date(room.updated_at),
+            lastModified: new Date(room.created_at),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+        }))
+
+        const libRoutes = (libsReq.data || []).map(lib => ({
+            url: `${baseUrl}/libraries/${lib.id}`,
+            lastModified: new Date(lib.created_at),
             changeFrequency: 'weekly' as const,
             priority: 0.6,
         }))
 
-        return [...routes, ...roomRoutes]
+        const shopRoutes = (shopsReq.data || []).map(shop => ({
+            url: `${baseUrl}/shops/${shop.id}`,
+            lastModified: new Date(shop.created_at),
+            changeFrequency: 'weekly' as const,
+            priority: 0.6,
+        }))
+
+        return [...routes, ...roomRoutes, ...libRoutes, ...shopRoutes]
     } catch (error) {
-        return routes
+        // Fallback to static routes if database connectivity lags during build
+        return routes 
     }
 }

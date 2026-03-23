@@ -1,10 +1,21 @@
 
 
 import { Suspense } from 'react'
+import { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
 import { Frown } from 'lucide-react'
+
+export const metadata: Metadata = {
+    title: 'Find Premium Rooms & PGs | Kanelijo Sehore',
+    description: 'Search through verified rooms, PGs, and flats tailored for students and professionals in Sehore.',
+    openGraph: {
+        title: 'Find your perfect student room on Kanelijo',
+        description: 'Discover Sehore’s best rooms, tiffins, libraries, and student gigs in one place.',
+        images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+    }
+}
 
 export default async function RoomsPage({
     searchParams,
