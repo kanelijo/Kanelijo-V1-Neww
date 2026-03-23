@@ -132,7 +132,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-6 md:pt-12 font-sans">
+        <div className="bg-gray-50 min-h-screen pb-24 pt-2 md:pt-8 font-sans">
             {/* Add JSON-LD to the page */}
             <script
                 type="application/ld+json"
