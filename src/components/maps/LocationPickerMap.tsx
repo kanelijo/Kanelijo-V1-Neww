@@ -97,6 +97,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 onMove={evt => setViewState(evt.viewState)}
                 mapStyle="mapbox://styles/mapbox/satellite-streets-v12" // Upgraded for exact street and rooftop visibility
                 onLoad={onMapLoad}
+                style={{ width: '100%', height: '100%' }}
             >
                 <GeolocateControl 
                     ref={geoControlRef as any}
