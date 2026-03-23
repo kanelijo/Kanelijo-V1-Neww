@@ -1,7 +1,8 @@
 import { Resend } from 'resend';
 import ListingPublishedEmail from '@/emails/ListingPublishedEmail';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Provide a dummy key to prevent static builder crashes in CI/CD without env variables.
+const resend = new Resend(process.env.RESEND_API_KEY || 're_123456789');
 const SENDER_EMAIL = 'hello@team.kanelijo.com';
 
 export async function sendListingPublishedEmail(

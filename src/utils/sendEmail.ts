@@ -1,8 +1,8 @@
 import { Resend } from 'resend';
 import WelcomeEmail from '@/emails/WelcomeEmail';
 
-// Assert the API key exists, otherwise let it fail gracefully
-const resend = new Resend(process.env.RESEND_API_KEY);
+// Assert the API key exists, otherwise provide a dummy key so Vercel's static builder doesn't crash on instantiation
+const resend = new Resend(process.env.RESEND_API_KEY || 're_123456789');
 const SENDER_EMAIL = 'hello@team.kanelijo.com';
 
 export async function sendWelcomeEmail(toEmail: string, userFirstname: string) {
