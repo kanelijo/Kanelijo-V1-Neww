@@ -1,0 +1,71 @@
+import { createClient } from '@/utils/supabase/server';
+import LibraryCard from '@/components/libraries/LibraryCard';
+import { BookOpen } from 'lucide-react';
+import Link from 'next/link';
+import BackButton from '@/components/ui/BackButton';
+
+export const dynamic = 'force-dynamic';
+
+export default async function LibrariesPage() {
+    const supabase = createClient();
+
+    // Fetch libraries
+    const { data: libraries, error } = await supabase
+        .from('libraries')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    return (
+        <div className="min-h-screen bg-gray-50 pt-20 pb-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <div className="mb-6 mt-2">
+                    <BackButton label="Home" />
+                </div>
+
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <h1 className="text-3xl md:text-4xl font-black text-gray-900 flex items-center gap-3 mb-2">
+                            <BookOpen className="w-8 h-8 text-[#F0994E]" />
+                            Top Libraries
+                        </h1>
+                        <p className="text-gray-500 font-medium">Find the perfect silent space to conquer your syllabus natively in Sehore.</p>
+                    </div>
+                </div>
+
+                {error && (
+                    <div className="p-4 bg-red-50 text-red-600 rounded-xl border border-red-100 font-medium">
+                        Failed to load libraries: {error.message}
+                    </div>
+                )}
+
+                {!error && (!libraries || libraries.length === 0) ? (
+                    <div className="text-center py-20 bg-white rounded-3xl border border-gray-100 shadow-sm">
+                        <BookOpen className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+                        <h3 className="text-xl font-bold text-gray-900 mb-2">No Libraries Listed Yet</h3>
+                        <p className="text-gray-500 max-w-sm mx-auto mb-6">Be the first library owner to list your premium seating facilities on Kanelijo.</p>
+                        <Link href="/list-room" className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">
+                            List Your Business
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {libraries?.map((lib) => (
+                            <LibraryCard
+                                key={lib.id}
+                                id={lib.id}
+                                title={lib.title}
+                                location={lib.landmark ? `${lib.landmark}, ${lib.address}` : lib.address}
+                                monthly_fee={lib.monthly_fee}
+                                seating_capacity={lib.seating_capacity}
+                                imageUrl={lib.images?.[0] || ''}
+                                images={lib.images}
+                                amenities={lib.amenities}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
