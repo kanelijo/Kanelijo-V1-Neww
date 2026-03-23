@@ -205,10 +205,14 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                             
                             {/* Nearby places markers */}
                             {rooms.length === 1 && room.nearby_places && room.nearby_places.length > 0 && room.nearby_places.map((place: any, index: number) => {
-                                const radius = 0.002 // Rough distance offset for visual
+                                // Use exact coordinates if saved, otherwise fallback to radial distribution for backward-compatibility
+                                const radius = 0.002 // Rough distance offset for visual fallback
                                 const angle = (Math.PI * 2 * index) / room.nearby_places.length
-                                const pLat = room._lat + radius * Math.cos(angle)
-                                const pLng = room._lng + radius * Math.sin(angle)
+                                const fallbackLat = room._lat + radius * Math.cos(angle)
+                                const fallbackLng = room._lng + radius * Math.sin(angle)
+                                
+                                const pLat = place.lat && !isNaN(parseFloat(place.lat)) ? parseFloat(place.lat) : fallbackLat
+                                const pLng = place.lng && !isNaN(parseFloat(place.lng)) ? parseFloat(place.lng) : fallbackLng
                                 
                                 return (
                                     <Fragment key={`nearby-${index}`}>

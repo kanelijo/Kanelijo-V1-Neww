@@ -24,11 +24,13 @@ export default function ListRoomForm() {
     const [amenities, setAmenities] = useState<string[]>([])
 
     // Nearby Ecosystem state
-    const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string}[]>([])
+    const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string, lat?: string, lng?: string}[]>([])
     const [newPlaceName, setNewPlaceName] = useState('')
     const [newPlaceCategory, setNewPlaceCategory] = useState('library')
     const [newPlaceDistance, setNewPlaceDistance] = useState('')
     const [showNearbyMap, setShowNearbyMap] = useState(false)
+    const [newPlaceLat, setNewPlaceLat] = useState<string>('')
+    const [newPlaceLng, setNewPlaceLng] = useState<string>('')
 
     // Image upload state
     const [imageFiles, setImageFiles] = useState<File[]>([])
@@ -140,9 +142,11 @@ export default function ListRoomForm() {
     // ---- NEARBY PLACES ----
     const addNearbyPlace = () => {
         if (!newPlaceName.trim() || !newPlaceDistance.trim() || !newPlaceCategory) return
-        setNearbyPlaces(prev => [...prev, { name: newPlaceName.trim(), category: newPlaceCategory, distance: newPlaceDistance.trim() }])
+        setNearbyPlaces(prev => [...prev, { name: newPlaceName.trim(), category: newPlaceCategory, distance: newPlaceDistance.trim(), lat: newPlaceLat, lng: newPlaceLng }])
         setNewPlaceName('')
         setNewPlaceDistance('')
+        setNewPlaceLat('')
+        setNewPlaceLng('')
         setShowNearbyMap(false)
     }
     
@@ -455,6 +459,8 @@ export default function ListRoomForm() {
                                 latitude={latitude} 
                                 longitude={longitude} 
                                 onLocationSelect={(lat, lng) => {
+                                    setNewPlaceLat(lat);
+                                    setNewPlaceLng(lng);
                                     if (latitude && longitude) {
                                         const distKm = calculateDistance(parseFloat(latitude), parseFloat(longitude), parseFloat(lat), parseFloat(lng));
                                         if (distKm < 1) {
