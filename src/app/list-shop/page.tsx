@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import BackButton from '@/components/ui/BackButton';
+import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 
 export default async function ListShopPage() {
     const supabase = createClient();
@@ -24,14 +25,21 @@ export default async function ListShopPage() {
         const { data: { user } } = await supabaseServer.auth.getUser();
         if (!user) return;
 
-        await supabaseServer.from('shops').insert({
+        const { data: newShop, error } = await supabaseServer.from('shops').insert({
             owner_id: user.id,
             title,
             description,
             shop_type,
             price_range,
             address
-        });
+        }).select().single();
+
+        if (!error && newShop && user.email) {
+            const fullName = user.user_metadata?.full_name || 'Owner'
+            const firstName = fullName.split(' ')[0]
+            const listingUrl = `https://team.kanelijo.com/shops/${newShop.id}`
+            sendListingPublishedEmail(user.email, firstName, 'Shop', title, listingUrl).catch(console.error)
+        }
 
         redirect('/shops');
     }
@@ -40,7 +48,7 @@ export default async function ListShopPage() {
         <div className="min-h-screen bg-gray-50 pt-20 pb-20">
             <div className="max-w-3xl mx-auto px-4">
                 <div className="mb-6">
-                    <BackButton label="Back to Shops" overridePath="/shops" />
+                    <BackButton label="Back to Shops" />
                 </div>
                 
                 <h1 className="text-3xl font-black text-gray-900 mb-6">List Your Shop</h1>

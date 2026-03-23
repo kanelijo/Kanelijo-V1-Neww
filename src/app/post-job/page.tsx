@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import BackButton from '@/components/ui/BackButton';
+import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 
 export default async function PostJobPage() {
     const supabase = createClient();
@@ -24,14 +25,21 @@ export default async function PostJobPage() {
         const { data: { user } } = await supabaseServer.auth.getUser();
         if (!user) return;
 
-        await supabaseServer.from('jobs').insert({
+        const { data: newJob, error } = await supabaseServer.from('jobs').insert({
             employer_id: user.id,
             title,
             description,
             job_type,
             salary_info,
             contact_phone
-        });
+        }).select().single();
+
+        if (!error && newJob && user.email) {
+            const fullName = user.user_metadata?.full_name || 'Employer'
+            const firstName = fullName.split(' ')[0]
+            const listingUrl = `https://team.kanelijo.com/jobs` // Jobs don't have individual dynamic routes yet
+            sendListingPublishedEmail(user.email, firstName, 'Job', title, listingUrl).catch(console.error)
+        }
 
         redirect('/jobs');
     }
@@ -40,7 +48,7 @@ export default async function PostJobPage() {
         <div className="min-h-screen bg-gray-50 pt-20 pb-20">
             <div className="max-w-3xl mx-auto px-4">
                 <div className="mb-6">
-                    <BackButton label="Back to Jobs" overridePath="/jobs" />
+                    <BackButton label="Back to Jobs" />
                 </div>
                 
                 <h1 className="text-3xl font-black text-gray-900 mb-6">Post a Student Gig</h1>

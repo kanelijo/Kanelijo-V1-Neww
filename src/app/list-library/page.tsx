@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import BackButton from '@/components/ui/BackButton';
+import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 
 export default async function ListLibraryPage() {
     const supabase = createClient();
@@ -24,14 +25,21 @@ export default async function ListLibraryPage() {
         const { data: { user } } = await supabaseServer.auth.getUser();
         if (!user) return;
 
-        await supabaseServer.from('libraries').insert({
+        const { data: newLibrary, error } = await supabaseServer.from('libraries').insert({
             owner_id: user.id,
             title,
             description,
             monthly_fee,
             seating_capacity,
             address
-        });
+        }).select().single();
+
+        if (!error && newLibrary && user.email) {
+            const fullName = user.user_metadata?.full_name || 'Owner'
+            const firstName = fullName.split(' ')[0]
+            const listingUrl = `https://team.kanelijo.com/libraries/${newLibrary.id}`
+            sendListingPublishedEmail(user.email, firstName, 'Library', title, listingUrl).catch(console.error)
+        }
 
         redirect('/libraries');
     }
@@ -40,7 +48,7 @@ export default async function ListLibraryPage() {
         <div className="min-h-screen bg-gray-50 pt-20 pb-20">
             <div className="max-w-3xl mx-auto px-4">
                 <div className="mb-6">
-                    <BackButton label="Back to Libraries" overridePath="/libraries" />
+                    <BackButton label="Back to Libraries" />
                 </div>
                 
                 <h1 className="text-3xl font-black text-gray-900 mb-6 flex items-center gap-3">

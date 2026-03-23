@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
 
 export async function submitRoomListing(formData: {
     title: string
@@ -57,6 +58,14 @@ export async function submitRoomListing(formData: {
     if (error) {
         console.error('Supabase Insert Error:', error)
         return { error: `Failed to publish listing: ${error.message}` }
+    }
+
+    // Fire email asynchronously
+    if (user.email) {
+        const fullName = user.user_metadata?.full_name || 'Owner'
+        const firstName = fullName.split(' ')[0]
+        const listingUrl = `https://team.kanelijo.com/rooms/${data.id}`
+        sendListingPublishedEmail(user.email, firstName, 'Room', formData.title, listingUrl).catch(console.error)
     }
 
     // 3. Redirect to the newly created room
