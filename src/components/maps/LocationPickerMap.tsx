@@ -130,7 +130,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                     >
                         <div className="relative group cursor-grab active:cursor-grabbing">
                             {/* Marker Pin */}
-                            <div className="w-10 h-10 -mt-5 -ml-5 text-[#E83A30] drop-shadow-lg">
+                            <div className="w-10 h-10 text-[#E83A30] drop-shadow-lg">
                                 <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
                                 </svg>

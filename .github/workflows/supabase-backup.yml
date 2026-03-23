@@ -1,0 +1,47 @@
+name: Kanelijo Daily Database Backup
+
+on:
+  schedule:
+    - cron: '0 2 * * *' # Runs exactly at 2:00 AM UTC every day
+  workflow_dispatch: # Allows manual triggering from GitHub UI
+
+jobs:
+  backup-supabase:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Fetch and Export Supabase Data
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          # Create a backup folder
+          mkdir -p database-backups
+          
+          # Current Date for filename
+          DATE=$(date +"%Y-%m-%d")
+          
+          # Using curl to fetch raw JSON from the PostgREST API using the Service Role Key (bypasses RLS)
+          curl -s "${SUPABASE_URL}/rest/v1/rooms?select=*" \
+          -H "apikey: ${SUPABASE_SERVICE_KEY}" \
+          -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}" > database-backups/rooms_$DATE.json
+
+          curl -s "${SUPABASE_URL}/rest/v1/profiles?select=*" \
+          -H "apikey: ${SUPABASE_SERVICE_KEY}" \
+          -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}" > database-backups/profiles_$DATE.json
+
+      - name: Commit Backups to Repo
+        run: |
+          git config --local user.email "kanelijo-backup@actions.github.com"
+          git config --local user.name "Kanelijo Backup Bot"
+          git add database-backups/
+          git commit -m "chore: automated daily database backup"
+          git push

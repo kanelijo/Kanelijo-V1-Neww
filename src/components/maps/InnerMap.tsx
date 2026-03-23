@@ -63,7 +63,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                     if (room.latitude != null && room.longitude != null) {
                         const lat = parseFloat(room.latitude)
                         const lng = parseFloat(room.longitude)
-                        if (!isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng)) {
+                        if (!isNaN(lat) && !isNaN(lng) && isFinite(lat) && isFinite(lng) && (lat !== 0 || lng !== 0)) {
                             return { ...room, _lat: lat, _lng: lng }
                         }
                     }

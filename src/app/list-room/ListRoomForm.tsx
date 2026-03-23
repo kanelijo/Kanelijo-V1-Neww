@@ -5,6 +5,7 @@ import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camer
 import { submitRoomListing } from './actions'
 import { createClient } from '@/utils/supabase/client'
 import LocationPickerMap from '@/components/maps/LocationPickerMap'
+import { calculateDistance } from '@/utils/distance'
 
 export default function ListRoomForm() {
     const [step, setStep] = useState(1)
@@ -27,6 +28,7 @@ export default function ListRoomForm() {
     const [newPlaceName, setNewPlaceName] = useState('')
     const [newPlaceCategory, setNewPlaceCategory] = useState('library')
     const [newPlaceDistance, setNewPlaceDistance] = useState('')
+    const [showNearbyMap, setShowNearbyMap] = useState(false)
 
     // Image upload state
     const [imageFiles, setImageFiles] = useState<File[]>([])
@@ -57,7 +59,6 @@ export default function ListRoomForm() {
 
         if (currentStep === 3) {
             if (!rentMonthly || parseInt(rentMonthly) < 500) stepErrors.push('Monthly rent is required (minimum ₹500)')
-            if (!description.trim()) stepErrors.push('Description is required')
         }
 
         if (currentStep === 4) {
@@ -142,6 +143,7 @@ export default function ListRoomForm() {
         setNearbyPlaces(prev => [...prev, { name: newPlaceName.trim(), category: newPlaceCategory, distance: newPlaceDistance.trim() }])
         setNewPlaceName('')
         setNewPlaceDistance('')
+        setShowNearbyMap(false)
     }
     
     const removeNearbyPlace = (index: number) => {
@@ -439,6 +441,34 @@ export default function ListRoomForm() {
                             />
                         </div>
                     </div>
+
+                    <div className="flex items-center justify-between mt-3 mb-2">
+                        <button type="button" onClick={() => setShowNearbyMap(!showNearbyMap)} className={`text-sm font-bold flex items-center gap-1 transition-colors ${showNearbyMap ? 'text-[#E83A30]' : 'text-blue-600 hover:text-blue-700'}`}>
+                            <MapPin className="w-4 h-4" /> 
+                            {showNearbyMap ? 'Hide Map' : 'Pin on Map to Auto-Calculate Distance'}
+                        </button>
+                    </div>
+
+                    {showNearbyMap && (
+                        <div className="w-full h-[300px] mb-4 rounded-xl overflow-hidden border border-gray-200">
+                            <LocationPickerMap 
+                                latitude={latitude} 
+                                longitude={longitude} 
+                                onLocationSelect={(lat, lng) => {
+                                    if (latitude && longitude) {
+                                        const distKm = calculateDistance(parseFloat(latitude), parseFloat(longitude), parseFloat(lat), parseFloat(lng));
+                                        if (distKm < 1) {
+                                            setNewPlaceDistance(`${Math.round(distKm * 1000)}m away`);
+                                        } else {
+                                            setNewPlaceDistance(`${distKm.toFixed(1)} km away`);
+                                        }
+                                    }
+                                }} 
+                                className="w-full h-full"
+                            />
+                        </div>
+                    )}
+
                     <button
                         type="button"
                         onClick={addNearbyPlace}
@@ -481,7 +511,7 @@ export default function ListRoomForm() {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Detailed Description <span className="text-red-500">*</span></label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Detailed Description <span className="text-gray-400 font-normal">(Optional)</span></label>
                     <textarea
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
@@ -502,7 +532,7 @@ export default function ListRoomForm() {
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-3">Facilities Included <span className="text-red-500">*</span></label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {['Wi-Fi', 'AC', 'Cooler', 'Geyser', 'RO Water', 'Food Included', 'Attached Bath', 'Study Table', 'Parking', 'Washing Machine', 'Balcony', 'Tiffin Service'].map((amenity) => (
+                        {['Wi-Fi', 'AC', 'Fan', 'Cooler', 'Geyser', 'RO Water', 'Food Included', 'Attached Bath', 'Study Table', 'Parking', 'Washing Machine', 'Balcony', 'Tiffin Service'].map((amenity) => (
                             <button
                                 key={amenity}
                                 type="button"
@@ -583,7 +613,6 @@ export default function ListRoomForm() {
                                 ref={cameraInputRef}
                                 type="file"
                                 accept="image/*"
-                                capture="environment"
                                 onChange={handleImageSelect}
                                 className="hidden"
                             />
