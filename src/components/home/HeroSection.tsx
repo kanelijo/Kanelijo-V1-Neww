@@ -53,7 +53,7 @@ export function TypewriterAnimation() {
 export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
 
     return (
-        <div className="relative pt-16 pb-10 lg:pt-20 lg:pb-14 overflow-hidden">
+        <div className="relative pt-6 pb-10 md:pt-10 lg:pt-12 lg:pb-14 overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center">
                 <div className="max-w-4xl mx-auto">
                     <h1 className="text-4xl md:text-5xl lg:text-7xl font-black text-gray-900 leading-[1.1] mb-2 flex flex-col items-center">

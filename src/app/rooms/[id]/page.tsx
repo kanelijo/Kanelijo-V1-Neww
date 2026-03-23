@@ -132,17 +132,17 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-12 md:pt-24 font-sans">
+        <div className="bg-gray-50 min-h-screen pb-24 pt-6 md:pt-12 font-sans">
             {/* Add JSON-LD to the page */}
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 md:space-y-8">
                 
                 {/* Back Button */}
-                <div className="relative mb-2">
+                <div className="relative mb-0 mt-2">
                      <BackButton className="relative top-0 left-0 hover:translate-x-0 group" label="Back to Search" />
                 </div>
 
