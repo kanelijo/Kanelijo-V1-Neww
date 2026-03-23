@@ -158,7 +158,7 @@ export default function ListRoomForm() {
         }
 
         // Deep validation of all steps to be safe
-        if (!title.trim() || !address.trim() || !rentMonthly || !description.trim() || !latitude || !longitude) {
+        if (!title.trim() || !address.trim() || !rentMonthly || !latitude || !longitude) {
             setErrors(['Please go back and complete all required fields (marked with *) including location and photos.'])
             return
         }

@@ -23,7 +23,7 @@ const getCategoryIcon = (category: string) => {
 
 async function geocodeAddress(address: string): Promise<[number, number] | null> {
     try {
-        const query = encodeURIComponent(address + ', India')
+        const query = encodeURIComponent(address.toLowerCase().includes('sehore') ? address + ', India' : address + ', Sehore, Madhya Pradesh, India')
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}&limit=1`, {
             headers: { 'Accept-Language': 'en', 'User-Agent': 'Kanelijo/1.0' }
         })
