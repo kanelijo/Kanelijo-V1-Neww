@@ -43,7 +43,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
         <div className="flex flex-col gap-2">
             {/* Main Display Area */}
             <div 
-                className="relative w-full aspect-[4/3] sm:aspect-[16/9] rounded-lg overflow-hidden group shadow-sm bg-gray-100"
+                className="relative w-full h-[300px] sm:h-[450px] rounded-md overflow-hidden group shadow-sm bg-gray-100"
                 onMouseEnter={() => setIsAutoPlaying(false)}
                 onMouseLeave={() => !isFullscreen && setIsAutoPlaying(true)}
             >

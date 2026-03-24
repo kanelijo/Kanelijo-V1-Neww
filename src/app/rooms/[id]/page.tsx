@@ -132,7 +132,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-2 md:pt-8 font-sans">
+        <div className="bg-gray-50 min-h-screen pb-24 pt-0 md:pt-4 font-sans">
             {/* Add JSON-LD to the page */}
             <script
                 type="application/ld+json"
@@ -159,7 +159,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     <div className="inline-block px-3 py-1 bg-orange-100 text-[#E83A30] text-xs font-black rounded-lg mb-3 uppercase tracking-wider">
                                         {room.room_type}
                                     </div>
-                                    <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-3 tracking-tight leading-tight">
+                                    <h1 className="text-2xl md:text-3xl font-black text-gray-900 mb-3 tracking-tight leading-tight">
                                         {room.title}
                                     </h1>
                                     
@@ -188,8 +188,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                          <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative transition-transform hover:scale-110" />
                                     </div>
                                     <div className="mt-8 md:mt-4">
-                                        <div className="text-3xl md:text-4xl font-black text-gray-900 bg-clip-text text-transparent bg-gradient-to-r from-[#E83A30] to-[#F0994E] flex items-center">
-                                            <IndianRupee className="w-7 h-7 md:w-8 md:h-8 mr-1 text-[#E83A30]" />
+                                        <div className="text-2xl md:text-3xl font-black text-gray-900 bg-clip-text text-transparent bg-gradient-to-r from-[#E83A30] to-[#F0994E] flex items-center">
+                                            <IndianRupee className="w-6 h-6 md:w-7 md:h-7 mr-1 text-[#E83A30]" />
                                             {room.rent_monthly}
                                         </div>
                                         <span className="text-sm font-bold text-gray-400 uppercase tracking-widest block text-left md:text-right mt-1">/ month</span>
@@ -301,7 +301,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
                             </h2>
                             <p className="text-gray-500 font-medium mb-6">Explore the neighborhood and precise location.</p>
-                            <div className="h-[400px] w-full rounded-2xl overflow-hidden shadow-inner isolate z-0 border border-gray-200">
+                            <div className="h-[300px] w-full rounded-lg overflow-hidden shadow-inner isolate z-0 border border-gray-200">
                                 <RoomMap 
                                     rooms={[room]} 
                                     interactive={true} 
@@ -344,7 +344,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                         <div className="sticky top-28 space-y-6">
                             
                             {/* Owner Info Card */}
-                            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-lg shadow-gray-200/50 border border-gray-100 animate-in fade-in slide-in-from-right-8 duration-700">
+                            <div className="bg-white p-4 md:p-6 rounded-lg shadow-lg shadow-gray-200/50 border border-gray-100 animate-in fade-in slide-in-from-right-8 duration-700">
                                 <h3 className="text-lg font-black text-gray-900 mb-6 uppercase tracking-wider text-center">Owner Contact</h3>
                                 
                                 <div className="flex flex-col items-center justify-center text-center pb-6 border-b border-gray-100">

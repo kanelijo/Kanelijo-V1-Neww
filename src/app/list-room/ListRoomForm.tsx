@@ -622,6 +622,7 @@ export default function ListRoomForm() {
                                 ref={cameraInputRef}
                                 type="file"
                                 accept="image/*"
+                                capture="environment"
                                 onChange={handleImageSelect}
                                 className="hidden"
                             />
