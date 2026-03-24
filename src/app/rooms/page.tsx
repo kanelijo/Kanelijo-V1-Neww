@@ -94,7 +94,7 @@ export default async function RoomsPage({
         <div className="bg-gray-50 min-h-screen pb-24">
 
             {/* Header Area */}
-            <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] pt-28 pb-14 px-4">
+            <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] pt-10 pb-14 px-4">
                 <div className="max-w-7xl mx-auto text-center">
                     <h1 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
                         Find Your Perfect Room

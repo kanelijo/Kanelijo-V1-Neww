@@ -64,7 +64,6 @@ export default function RootLayout({
                     <main className="flex-grow pt-20">
                         {children}
                     </main>
-                    <Footer />
                 </ProfileCompletionGate>
                 <AppPromoBanner />
                 <FeedbackWidget />

@@ -102,7 +102,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 <GeolocateControl 
                     ref={geoControlRef as any}
                     position="top-right" 
-                    trackUserLocation={true}
+                    trackUserLocation={false}
                     showAccuracyCircle={false}
                     onGeolocate={handleGeolocate}
                     positionOptions={{ enableHighAccuracy: true }}
