@@ -86,7 +86,7 @@ export default function Footer() {
 
                 {/* Bottom Bar */}
                 <div className="border-t border-gray-800 pt-4 flex flex-col sm:flex-row items-center justify-between gap-1 text-gray-600 text-xs">
-                    <p>© {new Date().getFullYear()} Kanelijo. All rights reserved.</p>
+                    <p>Made with 💖 Team43 | © {new Date().getFullYear()} Kanelijo.</p>
                     <p>Sehore, Madhya Pradesh, 466115</p>
                 </div>
 

@@ -15,6 +15,11 @@ export default function AppPromoBanner() {
         const dismissed = localStorage.getItem('kanelijo_app_banner_dismissed');
         if (!dismissed) {
             setIsVisible(true);
+            // Auto hide after 10 seconds per user request
+            const timer = setTimeout(() => {
+                setIsVisible(false);
+            }, 10000);
+            return () => clearTimeout(timer);
         }
     }, []);
 

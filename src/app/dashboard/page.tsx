@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { LogOut, Heart } from 'lucide-react'
 import DashboardClient from './DashboardClient'
+import FeedbackWidget from "@/components/layout/FeedbackWidget"
 
 export default async function Dashboard({
     searchParams,
@@ -90,8 +91,9 @@ export default async function Dashboard({
             </div>
 
             <div className="pb-12 text-center text-gray-400 font-medium text-sm flex items-center justify-center gap-1">
-                Made with <span className="text-[#E83A30]">❤️</span> by Kanelijo
+                Made with 💖 Team43 | Kanelijo
             </div>
+            <FeedbackWidget />
         </div>
     )
 }

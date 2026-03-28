@@ -12,6 +12,10 @@ export async function sendWelcomeEmail(toEmail: string, userFirstname: string) {
     }
 
     try {
+        console.log(`\n\n🟢 [RESEND STARTED] Attempting to send Welcome Email to: ${toEmail}`);
+        console.log(`🔑 Using API Key starting with: ${process.env.RESEND_API_KEY.substring(0, 5)}...`);
+        console.log(`📧 Sending From: ${SENDER_EMAIL}\n`);
+
         const { data, error } = await resend.emails.send({
             from: `Kanelijo <${SENDER_EMAIL}>`,
             to: [toEmail],
@@ -20,9 +24,11 @@ export async function sendWelcomeEmail(toEmail: string, userFirstname: string) {
         });
 
         if (error) {
-            console.error('Resend Error:', error);
+            console.error('🚨 [RESEND FAILED] Error:', error);
             return { data: null, error };
         }
+
+        console.log(`✅ [RESEND SUCCESS] Welcome Email delivered to ${toEmail}. ID:`, data?.id);
 
         return { data, error: null };
     } catch (error) {

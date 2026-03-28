@@ -13,7 +13,7 @@ const AMENITY_ICONS: Record<string, any> = {
     'TV': Tv,
 }
 
-const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop"
+const DEFAULT_IMAGE = "/images/default_room.png"
 
 interface RoomCardProps {
     id: string;

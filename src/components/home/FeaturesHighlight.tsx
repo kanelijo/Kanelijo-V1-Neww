@@ -20,9 +20,9 @@ export default function FeaturesHighlight() {
                         <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-600/30 group-hover:scale-110 transition-transform">
                             <IndianRupee className="w-7 h-7 text-white" />
                         </div>
-                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Free Starter Listings</h3>
+                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Free Listings for Owners</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Owners can list their first 2 rooms absolutely free. Connect directly with students effortlessly.
+                            Are you a property owner? List your first 2 rooms completely on us! Start connecting directly with amazing students today.
                         </p>
                     </div>
 
@@ -31,9 +31,9 @@ export default function FeaturesHighlight() {
                         <div className="w-14 h-14 bg-gradient-to-br from-[#E83A30] to-[#F0994E] rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-orange-600/30 group-hover:scale-110 transition-transform">
                             <ShieldCheck className="w-7 h-7 text-white" />
                         </div>
-                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Verified Listings</h3>
+                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">100% Verified Homes</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Every property and owner passes strict verification for your absolute safety and security.
+                            We personally verify every owner and property in person. Sleep peacefully knowing you're stepping into a safe, trusted space.
                         </p>
                     </div>
 
@@ -42,9 +42,9 @@ export default function FeaturesHighlight() {
                         <div className="w-14 h-14 bg-purple-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-purple-600/30 group-hover:scale-110 transition-transform">
                             <SearchCheck className="w-7 h-7 text-white" />
                         </div>
-                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Smart Filters</h3>
+                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">No Endless Scrolling</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Filter by budget, room types, amenities, and tenant preferences to find your ideal space.
+                            Tell us exactly what you want—budget, AC, Wi-Fi. We cut the noise and show you the perfect matches instantly.
                         </p>
                     </div>
 
@@ -53,9 +53,9 @@ export default function FeaturesHighlight() {
                         <div className="w-14 h-14 bg-emerald-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-emerald-600/30 group-hover:scale-110 transition-transform">
                             <HeartHandshake className="w-7 h-7 text-white" />
                         </div>
-                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Student First</h3>
+                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Built by Students</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Built by students, for students. We understand the struggle of finding a good room, and we fixed it.
+                            We've been in your shoes. We built Kanelijo to solve the exact headaches we faced when hunting for a decent room.
                         </p>
                     </div>
 

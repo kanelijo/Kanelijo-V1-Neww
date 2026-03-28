@@ -82,7 +82,7 @@ export default async function RoomsPage({
         price: room.rent_monthly,
         rent_monthly: room.rent_monthly,
         rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
-        imageUrl: room.images && room.images.length > 0 ? room.images[0] : "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop",
+        imageUrl: room.images && room.images.length > 0 ? room.images[0] : "/images/default_room.png",
         images: room.images || [],
         amenities: room.amenities || [],
         initialIsSaved: savedRoomIds.has(room.id),

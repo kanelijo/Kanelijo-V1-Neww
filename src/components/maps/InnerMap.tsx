@@ -147,7 +147,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
 
                 {resolvedRooms.map((room) => {
                     const isPremium = room.rent_monthly > 10000
-                    const defaultImg = "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=400"
+                    const defaultImg = "/images/default_room.png"
                     const image = room.images && room.images.length > 0 ? room.images[0] : defaultImg
                     const price = room.rent_monthly || room.price || 0
                     const priceText = price >= 1000 ? (price/1000).toFixed(1) + 'k' : price

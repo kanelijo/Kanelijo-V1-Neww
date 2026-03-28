@@ -20,7 +20,7 @@ export async function generateMetadata(
     const supabase = createClient()
     const { data: room } = await supabase
         .from('rooms')
-        .select('title, landmark, address, room_type, rent_monthly, images')
+        .select('title, landmark, address, room_type, rent_monthly, images, amenities')
         .eq('id', params.id)
         .single()
 
@@ -28,7 +28,12 @@ export async function generateMetadata(
 
     const previousImages = (await parent).openGraph?.images || []
     const roomImage = room.images && room.images.length > 0 ? room.images[0] : null
-    const description = `Find this ${room.room_type} at ${room.landmark || room.address}. Rent: ₹${room.rent_monthly?.toLocaleString('en-IN')}/mo. Book verified rooms on Kanelijo.`
+    
+    const amenitiesText = room.amenities && room.amenities.length > 0 
+        ? ` Includes: ${room.amenities.slice(0, 3).join(', ')}.` 
+        : '';
+        
+    const description = `🏠 ${room.title} is a premium ${room.room_type} located at ${room.landmark || room.address}. Monthly rent is exactly ₹${room.rent_monthly?.toLocaleString('en-IN')}.${amenitiesText} Book instantly on Kanelijo!`
 
     return {
         title: `${room.title} | ${room.room_type} in Sehore | Kanelijo`,
@@ -98,7 +103,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
         }
     }
 
-    const defaultImage = "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?q=80&w=2070&auto=format&fit=crop"
+    const defaultImage = "/images/default_room.png"
     const images = room.images && room.images.length > 0 ? room.images : [defaultImage]
 
     // Animation classes for a premium feel

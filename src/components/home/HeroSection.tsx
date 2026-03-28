@@ -67,7 +67,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </p>
                     
                     <p className="text-gray-600 text-lg md:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
-                        Built by students, for students. Find the best rooms and nearby amenities like libraries, coaching centers, and shops—all in one place.
+                        We know the struggle of finding a good place. We built Kanelijo to help you find a room that actually feels like home, surrounded by the best libraries and coachings in Sehore.
                     </p>
 
                     {/* Call to Action Button */}

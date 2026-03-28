@@ -5,6 +5,7 @@ import ExpansionPlan from "@/components/home/ExpansionPlan";
 import SupportSection from "@/components/home/SupportSection";
 import { createClient } from "@/utils/supabase/server";
 import Footer from "@/components/layout/Footer";
+import FeedbackWidget from "@/components/layout/FeedbackWidget";
 
 export default async function Home() {
     const supabase = createClient();
@@ -30,6 +31,7 @@ export default async function Home() {
                 </div>
             </div>
             <Footer />
+            <FeedbackWidget />
         </div>
     );
 }
