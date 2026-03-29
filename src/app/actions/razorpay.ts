@@ -88,3 +88,32 @@ export async function upgradeHostCredits(userId: string) {
         return { success: false };
     }
 }
+
+// Officially Upgrade the Shop or Library profile to Sponsored status
+export async function upgradePremiumStatus(userId: string, targetType: 'library' | 'shop') {
+    const { createClient } = await import('@/utils/supabase/server');
+    const supabase = createClient();
+    
+    try {
+        const updateField = targetType === 'library' ? { is_premium_library: true } : { is_premium_shop: true };
+        const amount = targetType === 'library' ? 99 : 29;
+        
+        await supabase
+            .from('profiles')
+            .update(updateField)
+            .eq('id', userId);
+            
+        // Analytics log payment here
+        await supabase.from('payments').insert([{
+            user_id: userId,
+            amount: amount,
+            payment_type: `premium_${targetType}`,
+            status: 'success'
+        }]);
+        
+        return { success: true };
+    } catch (err) {
+        console.error("Premium upgrade error:", err);
+        return { success: false };
+    }
+}

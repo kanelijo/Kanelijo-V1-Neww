@@ -21,10 +21,18 @@ export default async function ShopsPage() {
     const supabase = createClient();
 
     // Fetch shops
-    const { data: shops, error } = await supabase
+    // Fetch shops with owner premium status
+    const { data: rawShops, error } = await supabase
         .from('shops')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('*, profiles!owner_id(is_premium_shop)');
+
+    // Sort shops: Premium first, then by newest
+    const shops = rawShops?.sort((a, b) => {
+        const aPremium = a.profiles?.is_premium_shop ? 1 : 0;
+        const bPremium = b.profiles?.is_premium_shop ? 1 : 0;
+        if (aPremium !== bPremium) return bPremium - aPremium;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
 
     return (
         <div className="min-h-screen bg-gray-50 pt-20 pb-20">
@@ -42,6 +50,25 @@ export default async function ShopsPage() {
                         </h1>
                         <p className="text-gray-500 font-medium">Discover top-rated Tiffin Centers, Bookstores, and Groceries near you.</p>
                     </div>
+                </div>
+
+                <div className="mb-8">
+                    <Link href="/premium-sponsor?type=shop">
+                        <div className="bg-gradient-to-r from-gray-900 via-black to-gray-900 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl hover:scale-[1.01] transition-transform group cursor-pointer border border-gray-800">
+                            <div>
+                                <span className="bg-white/10 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3 inline-block font-mono text-yellow-500 border border-yellow-500/30">Business Growth</span>
+                                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight mb-2 flex items-center gap-2">
+                                    Supercharge your Shop Sales <span className="text-2xl">⚡</span>
+                                </h2>
+                                <p className="text-gray-400 font-medium max-w-xl">Get verified and Sponsored on Kanelijo. For just ₹29 lifetime, we will bypass the algorithm and rank your shop instantly at the top of the feed to hundreds of daily students.</p>
+                            </div>
+                            <div className="shrink-0">
+                                <span className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 font-black px-6 py-4 rounded-2xl shadow-lg group-hover:shadow-xl shadow-yellow-500/20 group-hover:shadow-yellow-500/40 group-active:scale-95 transition-all text-lg flex items-center gap-2">
+                                    Upgrade to Premium
+                                </span>
+                            </div>
+                        </div>
+                    </Link>
                 </div>
 
                 {error && (
@@ -71,6 +98,7 @@ export default async function ShopsPage() {
                                 price_range={shop.price_range}
                                 imageUrl={shop.images?.[0] || ''}
                                 images={shop.images}
+                                is_premium={shop.profiles?.is_premium_shop}
                             />
                         ))}
                     </div>

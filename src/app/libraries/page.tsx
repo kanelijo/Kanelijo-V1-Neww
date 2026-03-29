@@ -21,10 +21,18 @@ export default async function LibrariesPage() {
     const supabase = createClient();
 
     // Fetch libraries
-    const { data: libraries, error } = await supabase
+    // Fetch libraries with owner premium status
+    const { data: rawLibraries, error } = await supabase
         .from('libraries')
-        .select('*')
-        .order('created_at', { ascending: false });
+        .select('*, profiles!owner_id(is_premium_library)');
+
+    // Sort libraries: Premium first, then by newest
+    const libraries = rawLibraries?.sort((a, b) => {
+        const aPremium = a.profiles?.is_premium_library ? 1 : 0;
+        const bPremium = b.profiles?.is_premium_library ? 1 : 0;
+        if (aPremium !== bPremium) return bPremium - aPremium;
+        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
 
     return (
         <div className="min-h-screen bg-gray-50 pt-20 pb-20">
@@ -42,6 +50,23 @@ export default async function LibrariesPage() {
                         </h1>
                         <p className="text-gray-500 font-medium">Find the perfect silent space to conquer your syllabus natively in Sehore.</p>
                     </div>
+                </div>
+
+                <div className="mb-8">
+                    <Link href="/premium-sponsor?type=library">
+                        <div className="bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl shadow-orange-500/20 hover:scale-[1.01] transition-transform group cursor-pointer border border-yellow-400">
+                            <div>
+                                <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3 inline-block">For Business Owners</span>
+                                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight mb-2">Claim the #1 Spot on Kanelijo.</h2>
+                                <p className="text-white/90 font-medium max-w-xl">Upgrade your Library to a Sponsored Listing today. Secure the absolute highest ranking on this page with a glowing Gold Badge for a one-time fee of ₹99.</p>
+                            </div>
+                            <div className="shrink-0">
+                                <span className="bg-white text-orange-600 font-black px-6 py-4 rounded-2xl shadow-lg group-hover:shadow-xl group-active:scale-95 transition-all text-lg flex items-center gap-2">
+                                    Become Sponsored
+                                </span>
+                            </div>
+                        </div>
+                    </Link>
                 </div>
 
                 {error && (
@@ -72,6 +97,7 @@ export default async function LibrariesPage() {
                                 imageUrl={lib.images?.[0] || ''}
                                 images={lib.images}
                                 amenities={lib.amenities}
+                                is_premium={lib.profiles?.is_premium_library}
                             />
                         ))}
                     </div>

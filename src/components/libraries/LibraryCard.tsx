@@ -22,10 +22,11 @@ interface LibraryCardProps {
     imageUrl: string;
     images?: string[];
     amenities?: string[];
+    is_premium?: boolean;
 }
 
 export default function LibraryCard({
-    id, title, location, monthly_fee, seating_capacity, imageUrl, images, amenities
+    id, title, location, monthly_fee, seating_capacity, imageUrl, images, amenities, is_premium
 }: LibraryCardProps) {
     // Build the gallery images array (up to 5)
     const galleryImages = (images && images.length > 0)
@@ -47,9 +48,16 @@ export default function LibraryCard({
                     <ImageGallery images={galleryImages} alt={title} />
 
                     {/* Type Badge */}
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm z-10 flex items-center gap-1.5">
-                        <BookOpen className="w-3.5 h-3.5 text-[#F0994E]" />
-                        Library
+                    <div className="absolute top-3 left-3 flex flex-col gap-2 z-10">
+                        {is_premium && (
+                            <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-3 py-1 rounded-full text-xs font-black shadow-lg shadow-yellow-500/30 flex items-center gap-1.5 uppercase tracking-widest border border-yellow-300">
+                                🔥 Sponsored
+                            </span>
+                        )}
+                        <div className="bg-white/90 backdrop-blur px-3 py-1 w-fit rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1.5 border border-white/20">
+                            <BookOpen className="w-3.5 h-3.5 text-[#F0994E]" />
+                            Library
+                        </div>
                     </div>
 
                     {/* Share Button */}
