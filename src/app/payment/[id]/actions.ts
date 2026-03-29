@@ -47,9 +47,9 @@ export async function processTestUnlock(roomId: string) {
     const ownerPhone = ownerProfile?.phone
 
     if (ownerPhone) {
-         // Temporarily using your new template 'kanelijo_taste'
+         // Temporarily using universal 'hello_world' because 'kanelijo_taste' is In Review
          console.log("Triggering WhatsApp to Owner:", ownerPhone)
-         await sendWhatsAppMessage(ownerPhone, 'kanelijo_taste', [])
+         await sendWhatsAppMessage(ownerPhone, 'hello_world', [])
     } else {
         console.log("Owner does not have a phone number on file.")
     }
