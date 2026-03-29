@@ -93,3 +93,65 @@ export async function submitRoomListing(formData: {
     // 3. Redirect to the newly created room
     redirect(`/rooms/${data.id}`)
 }
+
+export async function fetchNearbyEcosystem(lat: number, lng: number) {
+    const supabase = createClient()
+    
+    // Fetch strictly verified data
+    const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
+    const { data: shops } = await supabase.from('shops').select('id, title, shop_type, latitude, longitude')
+    
+    const results: any[] = []
+    
+    // Haversine calculation to find places within 3km
+    function calculateServerDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
+        const R = 6371; // km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+    }
+
+    if (libraries) {
+        for (const lib of libraries) {
+            if (lib.latitude && lib.longitude) {
+                const dist = calculateServerDistance(lat, lng, lib.latitude, lib.longitude)
+                if (dist <= 3) {
+                    results.push({
+                        id: lib.id,
+                        name: lib.title,
+                        category: 'library',
+                        distance: dist < 1 ? `${Math.round(dist * 1000)}m away` : `${Math.round(dist * 10) / 10}km away`,
+                        distValue: dist, // for sorting
+                        lat: lib.latitude.toString(),
+                        lng: lib.longitude.toString()
+                    })
+                }
+            }
+        }
+    }
+
+    if (shops) {
+        for (const shop of shops) {
+            if (shop.latitude && shop.longitude) {
+                const dist = calculateServerDistance(lat, lng, shop.latitude, shop.longitude)
+                if (dist <= 3) {
+                    results.push({
+                        id: shop.id,
+                        name: shop.title,
+                        category: shop.shop_type || 'shop',
+                        distance: dist < 1 ? `${Math.round(dist * 1000)}m away` : `${Math.round(dist * 10) / 10}km away`,
+                        distValue: dist, // for sorting
+                        lat: shop.latitude.toString(),
+                        lng: shop.longitude.toString()
+                    })
+                }
+            }
+        }
+    }
+
+    // Sort by closest first and return top 5
+    return results.sort((a, b) => a.distValue - b.distValue).slice(0, 5)
+}

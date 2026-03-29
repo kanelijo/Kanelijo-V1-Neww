@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon } from 'lucide-react'
-import { submitRoomListing } from './actions'
+import { useState, useRef, useEffect } from 'react'
+import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle } from 'lucide-react'
+import { submitRoomListing, fetchNearbyEcosystem } from './actions'
 import { createClient } from '@/utils/supabase/client'
 import LocationPickerMap from '@/components/maps/LocationPickerMap'
 import { calculateDistance } from '@/utils/distance'
@@ -31,6 +31,10 @@ export default function ListRoomForm() {
     const [showNearbyMap, setShowNearbyMap] = useState(false)
     const [newPlaceLat, setNewPlaceLat] = useState<string>('')
     const [newPlaceLng, setNewPlaceLng] = useState<string>('')
+    
+    // Auto-Ecosystem tracking
+    const [autoDetectedPlaces, setAutoDetectedPlaces] = useState<any[]>([])
+    const [isDetectingPlaces, setIsDetectingPlaces] = useState(false)
 
     // Image upload state
     const [imageFiles, setImageFiles] = useState<File[]>([])
@@ -103,6 +107,48 @@ export default function ListRoomForm() {
         } else {
             setLocationStatus('error')
         }
+    }
+
+    // ---- AUTO-DETECT SHARED KANELIJO MAP ----
+    useEffect(() => {
+        if (latitude && longitude && step === 2) {
+            const detectGeospatial = async () => {
+                setIsDetectingPlaces(true);
+                try {
+                    const places = await fetchNearbyEcosystem(parseFloat(latitude), parseFloat(longitude));
+                    
+                    // Filter out places already in `nearbyPlaces` list
+                    const filteredPlaces = places.filter(
+                        (p: any) => !nearbyPlaces.some(existing => existing.name === p.name)
+                    );
+                    
+                    setAutoDetectedPlaces(filteredPlaces);
+                } catch (error) {
+                    console.error("Geospatial fetch failed:", error);
+                } finally {
+                    setIsDetectingPlaces(false);
+                }
+            };
+            
+            // 1.2 second debounce so map dragging doesn't spam the server
+            const timer = setTimeout(() => detectGeospatial(), 1200);
+            return () => clearTimeout(timer);
+        }
+    }, [latitude, longitude, step, nearbyPlaces.length]);
+
+    const addAutoDetectedPlace = (place: any) => {
+        if (nearbyPlaces.some(p => p.name === place.name)) return;
+        
+        setNearbyPlaces(prev => [...prev, {
+            name: place.name,
+            category: place.category,
+            distance: place.distance,
+            lat: place.lat,
+            lng: place.lng
+        }]);
+        
+        // Remove from suggested list visually
+        setAutoDetectedPlaces(prev => prev.filter(p => p.id !== place.id));
     }
 
     // ---- IMAGE HANDLING ----
@@ -390,13 +436,51 @@ export default function ListRoomForm() {
                     <p className="text-xs text-gray-500 font-medium">Mapbox automatically finds you. You can drag the red pin to perfectly align with your building.</p>
                 </div>
 
-                <div className="pt-6 border-t border-gray-100">
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">Nearby Ecosystem <span className="text-gray-400 font-normal text-sm">(Optional)</span></h3>
-                    <p className="text-sm text-gray-500 mb-4">Help students find you by adding nearby libraries, schools, hospitals, or stops.</p>
-                    
-                    {nearbyPlaces.length > 0 && (
-                        <div className="flex flex-col gap-2 mb-4">
-                            {nearbyPlaces.map((place, idx) => (
+                    <div className="pt-6 border-t border-gray-100">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">Nearby Ecosystem <span className="text-gray-400 font-normal text-sm">(Optional)</span></h3>
+                        <p className="text-sm text-gray-500 mb-4">Help students find you by adding nearby verified Kanelijo libraries or shops.</p>
+
+                        {/* Kanelijo Auto-Magic Ecosystem Discovery */}
+                        {isDetectingPlaces && (
+                            <div className="flex items-center gap-2 mb-4 p-4 bg-orange-50/50 border border-orange-100 rounded-xl text-orange-600 text-sm font-bold animate-pulse">
+                                <Sparkles className="w-4 h-4" /> Scanning Kanelijo Database for nearby Verified Ecosystems...
+                            </div>
+                        )}
+
+                        {!isDetectingPlaces && autoDetectedPlaces.length > 0 && (
+                            <div className="mb-6 p-4 bg-gradient-to-r from-orange-50/80 to-yellow-50/80 border border-orange-200/60 rounded-xl">
+                                <div className="flex items-center gap-2 mb-3 text-orange-700 font-bold text-sm">
+                                    <Sparkles className="w-4 h-4 text-orange-500" />
+                                    We found verified businesses near your pinned location!
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    {autoDetectedPlaces.map((place) => (
+                                        <div key={place.id} className="flex items-center justify-between bg-white border border-gray-100 p-2.5 rounded-lg shadow-sm hover:border-orange-200 transition-colors">
+                                            <div className="flex items-center gap-2.5">
+                                                <div className="bg-orange-100 p-1.5 rounded-md">
+                                                    <MapPin className="w-3.5 h-3.5 text-orange-600" />
+                                                </div>
+                                                <div>
+                                                    <p className="font-bold text-gray-900 text-sm leading-tight">{place.name}</p>
+                                                    <p className="text-[11px] text-gray-500 capitalize leading-none mt-0.5">{place.category} • {place.distance}</p>
+                                                </div>
+                                            </div>
+                                            <button 
+                                                type="button" 
+                                                onClick={() => addAutoDetectedPlace(place)}
+                                                className="text-orange-600 hover:bg-orange-50 p-1.5 rounded-lg transition-colors font-bold text-xs flex items-center gap-1 active:scale-95 border border-orange-100 bg-white"
+                                            >
+                                                <PlusCircle className="w-3.5 h-3.5" /> Add
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {nearbyPlaces.length > 0 && (
+                            <div className="flex flex-col gap-2 mb-4">
+                                {nearbyPlaces.map((place, idx) => (
                                 <div key={idx} className="flex items-center justify-between bg-white border border-gray-200 p-3 rounded-xl shadow-sm">
                                     <div className="flex items-center gap-3">
                                         <div className="bg-blue-50 p-2 rounded-lg">

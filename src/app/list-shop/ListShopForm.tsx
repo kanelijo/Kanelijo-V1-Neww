@@ -15,6 +15,28 @@ export default function ListShopForm() {
     // Map Coordinates
     const [latitude, setLatitude] = useState<string>('');
     const [longitude, setLongitude] = useState<string>('');
+    const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+    const handleGetLocation = () => {
+        setLocationStatus('loading');
+        if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setLatitude(position.coords.latitude.toString());
+                    setLongitude(position.coords.longitude.toString());
+                    setLocationStatus('success');
+                },
+                () => {
+                    setLocationStatus('error');
+                    setError("Failed to get your location. Please check browser permissions and allow location access.");
+                },
+                { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+            );
+        } else {
+            setLocationStatus('error');
+            setError("Geolocation is not supported by your browser.");
+        }
+    };
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -106,14 +128,22 @@ export default function ListShopForm() {
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#E83A30] outline-none mb-4" 
                 />
 
-                <div className="bg-orange-50/50 p-4 rounded-xl border border-orange-100 mt-2 mb-4">
+                <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 mt-2 mb-4">
                     <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-[#E83A30] mt-0.5 flex-shrink-0" />
-                        <div>
+                        <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                        <div className="w-full">
                             <h4 className="font-bold text-gray-900 text-sm">Pinpoint on Map</h4>
-                            <p className="text-gray-500 text-xs mt-1">
-                                Drop the pin exactly on your shop's location. This allows students to navigate directly to your register.
+                            <p className="text-gray-500 text-xs mt-1 mb-3">
+                                Click the button below to accurately pinpoint your current GPS location, or manually drag the map to your shop's register.
                             </p>
+                            <button
+                                type="button"
+                                onClick={handleGetLocation}
+                                className="w-full bg-blue-600 text-white font-bold px-4 py-2.5 rounded-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2 text-sm shadow-sm"
+                            >
+                                {locationStatus === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
+                                {locationStatus === 'loading' ? 'Locating you...' : 'Use Current Location'}
+                            </button>
                         </div>
                     </div>
                 </div>
