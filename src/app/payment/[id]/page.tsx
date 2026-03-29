@@ -34,7 +34,7 @@ export default function PaymentPlaceholderPage({ params }: { params: { id: strin
                 </form>
 
                 <p className="mt-6 text-xs text-gray-400">
-                    PhonePe Payment Gateway orchestration is actively under construction. This button simulates a successful API callback!
+                    Razorpay Payment Gateway orchestration is actively under construction. This button simulates a successful API callback!
                 </p>
             </div>
             
