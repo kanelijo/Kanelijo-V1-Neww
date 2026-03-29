@@ -47,10 +47,9 @@ export async function processTestUnlock(roomId: string) {
     const ownerPhone = ownerProfile?.phone
 
     if (ownerPhone) {
-         // Temporarily using Meta's default 'hello_world' template just to test the connection.
-         // We will swap this out for your custom template name!
+         // Temporarily using your new template 'kanelijo_taste'
          console.log("Triggering WhatsApp to Owner:", ownerPhone)
-         await sendWhatsAppMessage(ownerPhone, 'hello_world', [])
+         await sendWhatsAppMessage(ownerPhone, 'kanelijo_taste', [])
     } else {
         console.log("Owner does not have a phone number on file.")
     }
