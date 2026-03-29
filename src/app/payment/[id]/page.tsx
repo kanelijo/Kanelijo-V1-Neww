@@ -31,7 +31,8 @@ export default function PaymentPlaceholderPage({ params }: { params: { id: strin
         
         try {
             // 2. Safely ping our Next.js Servers to generate an official Order ID using our Secret Keys
-            const order = await createRazorpayOrder(9, `unlock_${params.id}`)
+            // Note: Razorpay STRICTLY limits the receipt string to 40 characters. A Supabase UUID is 36 chars.
+            const order = await createRazorpayOrder(9, params.id)
             
             // 3. Configure the Checkout Modal!
             const options = {
