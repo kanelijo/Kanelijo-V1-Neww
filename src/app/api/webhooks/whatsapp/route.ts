@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 
+export const dynamic = 'force-dynamic';
+
 // GET is strictly used by Meta to Verify the Webhook URL during setup
 export async function GET(request: Request) {
     const url = new URL(request.url);
