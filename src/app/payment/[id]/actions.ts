@@ -54,6 +54,5 @@ export async function processTestUnlock(roomId: string) {
         console.log("Owner does not have a phone number on file.")
     }
 
-    // 4. Redirect back to Room to perfectly trigger the Green "Unlocked!" UI state
-    redirect(`/rooms/${roomId}?unlocked=success`)
+    return { success: true }
 }
