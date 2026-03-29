@@ -10,7 +10,7 @@ export async function GET(request: Request) {
     const token = url.searchParams.get('hub.verify_token');
     const challenge = url.searchParams.get('hub.challenge');
 
-    const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN;
+    const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'kanelijo_team43_webhook_secret';
 
     if (mode === 'subscribe' && token === VERIFY_TOKEN) {
         console.log('✅ [WEBHOOK VERIFIED] Meta successfully connected to Kanelijo.');
