@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import ListRoomForm from './ListRoomForm';
+import UpgradeToHostPack from './UpgradeToHostPack';
 import BackButton from '@/components/ui/BackButton';
 
 export default async function ListRoomPage() {
@@ -33,19 +34,32 @@ export default async function ListRoomPage() {
         redirect('/become-a-host');
     }
 
+    const hasCredits = (profile?.host_room_credits || 0) > 0;
+
     return (
         <div className="min-h-screen bg-gray-50 pt-24 pb-12 relative">
             <BackButton />
-            <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-8 text-center">
-                    <h1 className="text-3xl font-black text-gray-900 tracking-tight">List Your Room</h1>
-                    <p className="text-gray-500 mt-2">Fill out the details to get your property seen by hundreds of students.</p>
-                </div>
+            
+            {hasCredits ? (
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="mb-8 text-center">
+                        <h1 className="text-3xl font-black text-gray-900 tracking-tight">List Your Room</h1>
+                        <p className="text-gray-500 mt-2">
+                            Fill out the details to get your property seen by hundreds of students. <br/>
+                            <strong className="text-orange-500">Credits available: {profile.host_room_credits}</strong>
+                        </p>
+                    </div>
 
-                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-                    <ListRoomForm />
+                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                        <ListRoomForm />
+                    </div>
                 </div>
-            </div>
+            ) : (
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <UpgradeToHostPack userId={user.id} />
+                </div>
+            )}
+            
         </div>
     );
 }

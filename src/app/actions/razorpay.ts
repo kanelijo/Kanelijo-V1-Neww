@@ -53,3 +53,38 @@ export async function verifyRazorpaySignature(
         return false;
     }
 }
+
+// Officially Upgrade the Host profile by adding +3 credits
+export async function upgradeHostCredits(userId: string) {
+    const { createClient } = await import('@/utils/supabase/server');
+    const supabase = createClient();
+    
+    try {
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('host_room_credits')
+            .eq('id', userId)
+            .single();
+            
+        if (profile) {
+            await supabase
+                .from('profiles')
+                .update({ 
+                    host_room_credits: (profile.host_room_credits || 0) + 3 
+                })
+                .eq('id', userId);
+                
+            // Analytics log payment here
+            await supabase.from('payments').insert([{
+                user_id: userId,
+                amount: 49,
+                payment_type: 'host_pack',
+                status: 'success'
+            }]);
+        }
+        return { success: true };
+    } catch (err) {
+        console.error("Upgrade error:", err);
+        return { success: false };
+    }
+}

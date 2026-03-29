@@ -31,7 +31,29 @@ export async function submitRoomListing(formData: {
         throw new Error('You must be logged in to post a property.')
     }
 
-    // 2. Insert into Supabase 'rooms' table
+    // 2. Enforce Host Starter Pack Premium Credits
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('host_room_credits')
+        .eq('id', user.id)
+        .single()
+
+    if (!profile || (profile.host_room_credits || 0) <= 0) {
+        throw new Error('Insufficient credits. Please upgrade to the Premium Host Starter Pack first.')
+    }
+
+    // Deduct 1 credit instantly
+    const { error: creditError } = await supabase
+        .from('profiles')
+        .update({ host_room_credits: profile.host_room_credits - 1 })
+        .eq('id', user.id)
+
+    if (creditError) {
+        console.error('Credit Deduction Error:', creditError)
+        return { error: 'Payment logic error while deduplicating credits.' }
+    }
+
+    // 3. Insert into Supabase 'rooms' table
     const { data, error } = await supabase
         .from('rooms')
         .insert([
