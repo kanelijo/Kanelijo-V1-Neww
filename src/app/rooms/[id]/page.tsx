@@ -1,7 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book } from 'lucide-react'
+import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, Unlock } from 'lucide-react'
 import LikeButton from '@/components/rooms/LikeButton'
 import BackButton from '@/components/ui/BackButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
@@ -67,10 +67,14 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
         notFound()
     }
 
-    // 2. Fetch User Save State & Login Status
+    // 2. Fetch User Save State & Contact Unlock State
     const { data: { user } } = await supabase.auth.getUser()
+    
     let initialIsSaved = false
+    let initialIsUnlocked = false
+    
     if (user) {
+        // Saved state
         const { data: saveState } = await supabase
             .from('saved_rooms')
             .select('id')
@@ -78,6 +82,20 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
             .eq('room_id', room.id)
             .single()
         if (saveState) initialIsSaved = true
+        
+        // Unlocked Contact state
+        if (room.owner_id !== user.id) {
+             const { data: unlockState } = await supabase
+                .from('unlocked_contacts')
+                .select('id')
+                .eq('student_id', user.id)
+                .eq('room_id', room.id)
+                .maybeSingle()
+             if (unlockState) initialIsUnlocked = true
+        } else {
+             // Owner visiting their own room sees the unlocked version
+             initialIsUnlocked = true 
+        }
     }
 
     // 3. Fetch Room Ratings
@@ -378,21 +396,34 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     </div>
                                 </div>
 
-                                <RequestBookButton 
-                                    roomId={room.id}
-                                    ownerId={room.owner_id}
-                                    isLoggedIn={!!user}
-                                    monthlyRent={room.rent_monthly}
-                                />
-
-                                <ContactOwnerButton 
-                                    roomId={room.id}
-                                    ownerId={room.owner_id}
-                                    isLoggedIn={!!user}
-                                    ownerName={room.profiles?.full_name || "Owner"}
-                                    ownerPhone={room.profiles?.phone || ""}
-                                    ownerImage={room.profiles?.profile_image}
-                                />
+                                {!initialIsUnlocked ? (
+                                    <>
+                                        <RequestBookButton 
+                                            roomId={room.id}
+                                            ownerId={room.owner_id}
+                                            isLoggedIn={!!user}
+                                            monthlyRent={room.rent_monthly}
+                                        />
+                                        <div className="bg-gray-50 border border-gray-100 p-3 rounded-lg text-center mt-3">
+                                            <p className="text-xs text-gray-500 font-medium">To protect owners from spam, Kanelijo requires a tiny one-time fee to reveal direct contacts.</p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                                        <div className="bg-green-50 border border-green-500/20 text-green-700 px-4 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+                                            <Unlock className="w-5 h-5" /> 
+                                            Contact Unlocked Successfully!
+                                        </div>
+                                        <ContactOwnerButton 
+                                            roomId={room.id}
+                                            ownerId={room.owner_id}
+                                            isLoggedIn={!!user}
+                                            ownerName={room.profiles?.full_name || "Owner"}
+                                            ownerPhone={room.profiles?.phone || ""}
+                                            ownerImage={room.profiles?.profile_image}
+                                        />
+                                    </div>
+                                )}
                             </div>
                             
                             {/* Trust Banner */}
