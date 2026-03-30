@@ -8,7 +8,12 @@ export async function sendWhatsAppMessage(toPhone: string, templateName: string,
     }
 
     // WhatsApp requires numbers to have country code but NO '+' sign
-    const cleanPhone = toPhone.replace('+', '').replace(/\D/g, '');
+    let cleanPhone = toPhone.replace('+', '').replace(/\D/g, '');
+
+    // If the database stores a pure 10-digit Indian number, explicitly prepend '91' for Meta API
+    if (cleanPhone.length === 10) {
+        cleanPhone = '91' + cleanPhone;
+    }
 
     // Auto-map string arguments to Meta's strict component JSON format
     const components = templateArgs.length > 0 ? [
