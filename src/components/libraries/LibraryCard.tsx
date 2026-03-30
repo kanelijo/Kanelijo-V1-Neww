@@ -1,4 +1,4 @@
-import { MapPin, BookOpen, Users, Wifi, Wind, Coffee, Zap } from "lucide-react";
+import { MapPin, BookOpen, Users, Wifi, Wind, Coffee, Zap, Star } from "lucide-react";
 import Link from "next/link";
 import ImageGallery from '../rooms/ImageGallery';
 import ShareButton from '../rooms/ShareButton';
@@ -23,10 +23,12 @@ interface LibraryCardProps {
     images?: string[];
     amenities?: string[];
     is_premium?: boolean;
+    average_rating?: number;
+    total_reviews?: number;
 }
 
 export default function LibraryCard({
-    id, title, location, monthly_fee, seating_capacity, imageUrl, images, amenities, is_premium
+    id, title, location, monthly_fee, seating_capacity, imageUrl, images, amenities, is_premium, average_rating = 0, total_reviews = 0
 }: LibraryCardProps) {
     // Build the gallery images array (up to 5)
     const galleryImages = (images && images.length > 0)
@@ -76,11 +78,19 @@ export default function LibraryCard({
                     </div>
                 </div>
 
-                {/* Content Section */}
                 <div className="p-4">
-                    <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#F0994E] transition-colors mb-1.5">
-                        {title}
-                    </h3>
+                    <div className="flex justify-between items-start gap-2 mb-1.5">
+                        <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#F0994E] transition-colors">
+                            {title}
+                        </h3>
+                        {total_reviews > 0 && (
+                            <div className="flex items-center gap-1 shrink-0 bg-yellow-50 px-1.5 py-0.5 rounded-md border border-yellow-100">
+                                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-500" />
+                                <span className="text-xs font-bold text-gray-900">{typeof average_rating === 'number' ? average_rating.toFixed(1) : average_rating}</span>
+                                <span className="text-xs text-gray-400">({total_reviews})</span>
+                            </div>
+                        )}
+                    </div>
 
                     <div className="flex items-center text-gray-500 text-sm mb-3">
                         <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />

@@ -20,17 +20,35 @@ export const dynamic = 'force-dynamic';
 export default async function ShopsPage() {
     const supabase = createClient();
 
-    // Fetch shops
     // Fetch shops with owner premium status
     const { data: rawShops, error } = await supabase
         .from('shops')
         .select('*, profiles!owner_id(is_premium_shop)');
 
-    // Sort shops: Premium first, then by newest
-    const shops = rawShops?.sort((a, b) => {
+    // Safely fetch ratings directly
+    const { data: ratingsData } = await supabase
+        .from('shop_ratings')
+        .select('shop_id, rating')
+
+    // Sort shops: Premium first, then ranking, then newest
+    const shops = rawShops?.map(shop => {
+        const matchingRatings = (ratingsData || []).filter(r => r.shop_id === shop.id) || [];
+        return {
+            ...shop,
+            total_reviews: matchingRatings.length,
+            average_rating: matchingRatings.length > 0 
+                ? matchingRatings.reduce((sum, r) => sum + r.rating, 0) / matchingRatings.length 
+                : 0
+        }
+    }).sort((a, b) => {
         const aPremium = a.profiles?.is_premium_shop ? 1 : 0;
         const bPremium = b.profiles?.is_premium_shop ? 1 : 0;
         if (aPremium !== bPremium) return bPremium - aPremium;
+        
+        if (a.average_rating !== b.average_rating) {
+            return b.average_rating - a.average_rating;
+        }
+
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
 
@@ -99,6 +117,8 @@ export default async function ShopsPage() {
                                 imageUrl={shop.images?.[0] || ''}
                                 images={shop.images}
                                 is_premium={shop.profiles?.is_premium_shop}
+                                average_rating={shop.average_rating}
+                                total_reviews={shop.total_reviews}
                             />
                         ))}
                     </div>
