@@ -45,18 +45,48 @@ export default async function AdminDashboard() {
         { count: roomCount },
         { count: libraryCount },
         { count: shopCount },
-        { data: payments }
+        { data: payments },
+        { count: unlockCount, data: unlocks },
+        { data: recentUsers }
     ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).in('role', ['student']), 
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'owner'),
         supabase.from('rooms').select('*', { count: 'exact', head: true }),
         supabase.from('libraries').select('*', { count: 'exact', head: true }),
         supabase.from('shops').select('*', { count: 'exact', head: true }),
-        supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false })
+        supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false }),
+        supabase.from('unlocked_contacts').select('*, profiles!student_id(full_name)', { count: 'exact' }).order('created_at', { ascending: false }),
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(10)
     ])
 
     // Calculate total incoming Razorpay revenue in Rupees
-    const totalRevenue = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0
+    const paymentRevenue = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0
+    const unlockRevenue = unlocks?.reduce((sum, u) => sum + (u.amount_paid || 9), 0) || 0
+    const totalRevenue = paymentRevenue + unlockRevenue
+
+    // Generate Unified Ledger
+    const allTransactions = [
+        ...(payments || []).map(p => ({
+            id: p.id,
+            amount: p.amount,
+            type: p.payment_type || 'Host Subscription',
+            user_id: p.user_id,
+            user_name: 'Host',
+            created_at: p.created_at,
+            status: p.status,
+            color: 'bg-blue-100 text-blue-700'
+        })),
+        ...(unlocks || []).map(u => ({
+            id: u.id,
+            amount: u.amount_paid || 9,
+            type: 'Contact Unlock',
+            user_id: u.student_id,
+            user_name: (u.profiles as any)?.full_name || 'Student',
+            created_at: u.created_at,
+            status: 'success',
+            color: 'bg-green-100 text-green-700'
+        }))
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 
     return (
         <div className="min-h-screen bg-gray-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
@@ -88,17 +118,22 @@ export default async function AdminDashboard() {
                         <div className="mt-8 flex gap-4">
                             <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/5">
                                 <span className="text-gray-400 text-xs uppercase tracking-wider font-bold block mb-1">Total Transactions</span>
-                                <span className="text-xl font-bold">{payments?.length || 0}</span>
+                                <span className="text-xl font-bold">{allTransactions.length}</span>
+                            </div>
+                            <div className="bg-white/10 backdrop-blur-md px-4 py-2 rounded-xl border border-white/5 hidden sm:block">
+                                <span className="text-gray-400 text-xs uppercase tracking-wider font-bold block mb-1">Unlocks Revenue</span>
+                                <span className="text-xl font-bold">₹{unlockRevenue}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                  {/* Key Metrics Grid */}
-                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 mb-8">
                     <StatCard title="Active Students" value={studentCount || 0} icon={<Users className="w-7 h-7 text-blue-500" />} />
                     <StatCard title="Verified Owners" value={ownerCount || 0} icon={<ShieldAlert className="w-7 h-7 text-orange-500" />} />
                     <StatCard title="Listed Rooms" value={roomCount || 0} icon={<Home className="w-7 h-7 text-green-500" />} />
+                    <StatCard title="Total Unlocks" subtitle="₹9 Student Contact Sales" value={unlockCount || 0} icon={<Activity className="w-7 h-7 text-pink-500" />} />
                     <StatCard title="Ecosystem Entities" subtitle="(Shops + Libraries)" value={(libraryCount || 0) + (shopCount || 0)} icon={<ShoppingBag className="w-7 h-7 text-purple-500" />} />
                  </div>
 
@@ -108,31 +143,34 @@ export default async function AdminDashboard() {
                         <CreditCard className="w-6 h-6 text-gray-400" /> Recent Network Transactions
                     </h3>
                     
-                    {payments && payments.length > 0 ? (
+                    {allTransactions && allTransactions.length > 0 ? (
                         <div className="overflow-x-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead>
                                     <tr className="border-b border-gray-100">
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Amount</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Type</th>
-                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">User ID</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">User</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Date</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {payments.slice(0, 15).map((p, i) => (
+                                    {allTransactions.slice(0, 15).map((p, i) => (
                                         <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
                                             <td className="py-4 font-black text-gray-900 flex items-center gap-1">
                                                 <IndianRupee className="w-4 h-4 text-gray-400" /> {p.amount}
                                             </td>
                                             <td className="py-4">
-                                                <span className="bg-gray-100 text-gray-600 px-3 py-1 text-xs font-bold rounded-lg uppercase tracking-wider">
-                                                    {p.payment_type || 'Unknown'}
+                                                <span className={`${p.color} px-3 py-1 text-xs font-bold rounded-lg uppercase tracking-wider`}>
+                                                    {p.type}
                                                 </span>
                                             </td>
-                                            <td className="py-4 text-xs font-mono text-gray-400">
-                                                {p.user_id?.substring(0, 8)}...
+                                            <td className="py-4 text-sm font-bold text-gray-700">
+                                                {p.user_name}
+                                                <span className="block text-xs font-mono text-gray-400 font-normal">
+                                                    {p.user_id?.substring(0, 8)}...
+                                                </span>
                                             </td>
                                             <td className="py-4 text-sm text-gray-500 font-medium whitespace-nowrap">
                                                 {new Date(p.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -153,6 +191,52 @@ export default async function AdminDashboard() {
                             <CreditCard className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                             <p className="text-gray-500 font-medium">No financial transactions detected in the Supabase Ledger.</p>
                         </div>
+                    )}
+                </div>
+
+                {/* Recent Users Realtime Watcher */}
+                <div className="mt-8 bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100 mb-12">
+                    <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tight">
+                        <Users className="w-6 h-6 text-gray-400" /> Recent Registrations
+                    </h3>
+                    
+                    {recentUsers && recentUsers.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="border-b border-gray-100">
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Name</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Role</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Phone</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Joined</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {recentUsers.map((u, i) => (
+                                        <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                                            <td className="py-4 font-bold text-gray-900">
+                                                {u.full_name || 'Anonymous User'}
+                                            </td>
+                                            <td className="py-4">
+                                                <span className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider ${
+                                                    u.role === 'owner' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'
+                                                }`}>
+                                                    {u.role || 'student'}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 text-sm font-mono text-gray-500">
+                                                {u.phone || 'No Phone'}
+                                            </td>
+                                            <td className="py-4 text-right text-sm text-gray-500 font-medium whitespace-nowrap">
+                                                {new Date(u.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <p className="text-gray-500 font-medium">No users found.</p>
                     )}
                 </div>
 

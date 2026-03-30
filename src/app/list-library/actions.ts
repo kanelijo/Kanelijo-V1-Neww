@@ -47,13 +47,13 @@ export async function submitLibraryListing(formData: {
     const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
 
     if (user.email && newLibrary) {
-        const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://team.kanelijo.com'}/libraries/${newLibrary.id}`;
-        sendListingPublishedEmail(user.email, firstName, 'Library', formData.title, listingUrl).catch(console.error);
+        const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kanelijo.com'}/libraries/${newLibrary.id}`;
+        await sendListingPublishedEmail(user.email, firstName, 'Library', formData.title, listingUrl).catch(console.error);
     }
 
-    // Fire WhatsApp asynchronously
+    // Fire WhatsApp asynchronously (Awaiting for Vercel TCP lock)
     if (profile?.phone) {
-        sendWhatsAppMessage(profile.phone, 'listing_published_success', [
+        await sendWhatsAppMessage(profile.phone, 'listing_published_success', [
             firstName,
             formData.title
         ]).catch(console.error)

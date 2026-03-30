@@ -89,13 +89,13 @@ export async function submitRoomListing(formData: {
     const firstName = fullName.split(' ')[0]
 
     if (user.email) {
-        const listingUrl = `https://team.kanelijo.com/rooms/${data.id}`
-        sendListingPublishedEmail(user.email, firstName, 'Room', formData.title, listingUrl).catch(console.error)
+        const listingUrl = `https://kanelijo.com/rooms/${data.id}`
+        await sendListingPublishedEmail(user.email, firstName, 'Room', formData.title, listingUrl).catch(console.error)
     }
 
-    // Fire WhatsApp asynchronously
+    // Fire WhatsApp asynchronously (Vercel requires await so connection isn't aborted)
     if (profile?.phone) {
-        sendWhatsAppMessage(profile.phone, 'listing_published_success', [
+        await sendWhatsAppMessage(profile.phone, 'listing_published_success', [
             firstName,
             formData.title
         ]).catch(console.error)
