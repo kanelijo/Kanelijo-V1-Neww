@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
+import { sendWhatsAppMessage } from '@/utils/sendWhatsApp'
 
 export async function submitRoomListing(formData: {
     title: string
@@ -32,10 +33,10 @@ export async function submitRoomListing(formData: {
         throw new Error('You must be logged in to post a property.')
     }
 
-    // 2. Enforce Host Starter Pack Premium Credits
+    // 2. Enforce Host Starter Pack Premium Credits AND fetch Phone Number
     const { data: profile } = await supabase
         .from('profiles')
-        .select('host_room_credits')
+        .select('host_room_credits, phone')
         .eq('id', user.id)
         .single()
 
@@ -84,11 +85,20 @@ export async function submitRoomListing(formData: {
     }
 
     // Fire email asynchronously
+    const fullName = user.user_metadata?.full_name || 'Owner'
+    const firstName = fullName.split(' ')[0]
+
     if (user.email) {
-        const fullName = user.user_metadata?.full_name || 'Owner'
-        const firstName = fullName.split(' ')[0]
         const listingUrl = `https://team.kanelijo.com/rooms/${data.id}`
         sendListingPublishedEmail(user.email, firstName, 'Room', formData.title, listingUrl).catch(console.error)
+    }
+
+    // Fire WhatsApp asynchronously
+    if (profile?.phone) {
+        sendWhatsAppMessage(profile.phone, 'listing_published_success', [
+            firstName,
+            formData.title
+        ]).catch(console.error)
     }
 
     // Force Next.js to purge the edge cache and instantly show the new room globally

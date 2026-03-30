@@ -12,10 +12,11 @@ export async function processTestUnlock(roomId: string) {
         throw new Error('Not logged in')
     }
 
-    // 1. Fetch the Room to get the Owner's Phone Number
+    // 1. Fetch the Room to get the Owner's Phone Number AND Room Title
     const { data: room } = await supabase
         .from('rooms')
         .select(`
+            title,
             owner_id,
             profiles!owner_id (
                 phone,
@@ -46,11 +47,32 @@ export async function processTestUnlock(roomId: string) {
     const ownerProfile = room.profiles as any
     const ownerPhone = ownerProfile?.phone
 
+    // Fetch Student profile to notify them too!
+    const { data: studentProfile } = await supabase
+        .from('profiles')
+        .select('full_name, phone')
+        .eq('id', user.id)
+        .single()
+
     if (ownerPhone) {
          console.log("Triggering WhatsApp to Owner:", ownerPhone)
-         await sendWhatsAppMessage(ownerPhone, 'kanelijo_taste', [])
+         // Template 1: Notify the Owner
+         await sendWhatsAppMessage(ownerPhone, 'owner_contact_unlocked', [
+             ownerProfile?.full_name?.split(' ')[0] || 'Host', 
+             room.title || 'your room'
+         ])
     } else {
         console.log("Owner does not have a phone number on file.")
+    }
+
+    if (studentProfile?.phone) {
+        console.log("Triggering WhatsApp Receipt to Student:", studentProfile.phone)
+        // Template 2: Notify the Student who paid
+        await sendWhatsAppMessage(studentProfile.phone, 'student_unlock_receipt', [
+            studentProfile.full_name?.split(' ')[0] || 'Student',
+            room.title || 'the room',
+            ownerPhone || 'N/A'
+        ])
     }
 
     return { success: true }

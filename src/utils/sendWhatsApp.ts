@@ -1,4 +1,4 @@
-export async function sendWhatsAppMessage(toPhone: string, templateName: string, templateData: any[] = []) {
+export async function sendWhatsAppMessage(toPhone: string, templateName: string, templateArgs: string[] = []) {
     const token = process.env.WHATSAPP_TOKEN;
     const phoneId = process.env.WHATSAPP_PHONE_ID;
 
@@ -9,6 +9,14 @@ export async function sendWhatsAppMessage(toPhone: string, templateName: string,
 
     // WhatsApp requires numbers to have country code but NO '+' sign
     const cleanPhone = toPhone.replace('+', '').replace(/\D/g, '');
+
+    // Auto-map string arguments to Meta's strict component JSON format
+    const components = templateArgs.length > 0 ? [
+        {
+            type: "body",
+            parameters: templateArgs.map(arg => ({ type: "text", text: String(arg) }))
+        }
+    ] : [];
 
     try {
         console.log(`\n\n🟢 [WHATSAPP STARTED] Attempting to send template '${templateName}' to ${cleanPhone}`);
@@ -28,7 +36,7 @@ export async function sendWhatsAppMessage(toPhone: string, templateName: string,
                     language: {
                         code: "en" // Strictly matching Meta 'English' template language
                     },
-                    components: templateData 
+                    ...(components.length > 0 && { components })
                 }
             })
         });

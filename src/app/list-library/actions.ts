@@ -4,6 +4,7 @@ import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
+import { sendWhatsAppMessage } from '@/utils/sendWhatsApp';
 
 export async function submitLibraryListing(formData: {
     title: string;
@@ -41,11 +42,21 @@ export async function submitLibraryListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` };
     }
 
+    // Fetch Profile for Phone Number
+    const { data: profile } = await supabase.from('profiles').select('phone, full_name').eq('id', user.id).single();
+    const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
+
     if (user.email && newLibrary) {
-        const fullName = user.user_metadata?.full_name || 'Owner';
-        const firstName = fullName.split(' ')[0];
         const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://team.kanelijo.com'}/libraries/${newLibrary.id}`;
         sendListingPublishedEmail(user.email, firstName, 'Library', formData.title, listingUrl).catch(console.error);
+    }
+
+    // Fire WhatsApp asynchronously
+    if (profile?.phone) {
+        sendWhatsAppMessage(profile.phone, 'listing_published_success', [
+            firstName,
+            formData.title
+        ]).catch(console.error)
     }
 
     // Force Next.js to purge the edge cache and instantly show the new library 
