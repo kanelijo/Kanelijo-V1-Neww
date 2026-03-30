@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
+import { revalidatePath } from 'next/cache'
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
 
 export async function submitRoomListing(formData: {
@@ -89,6 +90,9 @@ export async function submitRoomListing(formData: {
         const listingUrl = `https://team.kanelijo.com/rooms/${data.id}`
         sendListingPublishedEmail(user.email, firstName, 'Room', formData.title, listingUrl).catch(console.error)
     }
+
+    // Force Next.js to purge the edge cache and instantly show the new room globally
+    revalidatePath('/rooms')
 
     // 3. Redirect to the newly created room
     redirect(`/rooms/${data.id}`)

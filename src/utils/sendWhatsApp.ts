@@ -26,7 +26,7 @@ export async function sendWhatsAppMessage(toPhone: string, templateName: string,
                 template: {
                     name: templateName,
                     language: {
-                        code: "en_US" // Will fallback to whatever translation matches
+                        code: "en" // Strictly matching Meta 'English' template language
                     },
                     components: templateData 
                 }

@@ -2,6 +2,7 @@
 
 import Razorpay from 'razorpay';
 import crypto from 'crypto';
+import { revalidatePath } from 'next/cache';
 
 export async function createRazorpayOrder(amountInRupees: number, receiptId: string) {
     // 1. Check for Keys
@@ -110,6 +111,9 @@ export async function upgradePremiumStatus(userId: string, targetType: 'library'
             payment_type: `premium_${targetType}`,
             status: 'success'
         }]);
+        
+        // Force the CDN cache to purge so the Sponsored Gold Badge appears instantly
+        revalidatePath(`/${targetType === 'library' ? 'libraries' : 'shops'}`);
         
         return { success: true };
     } catch (err) {

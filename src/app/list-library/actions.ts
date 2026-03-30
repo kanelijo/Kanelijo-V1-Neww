@@ -2,6 +2,7 @@
 
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 
 export async function submitLibraryListing(formData: {
@@ -46,6 +47,9 @@ export async function submitLibraryListing(formData: {
         const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://team.kanelijo.com'}/libraries/${newLibrary.id}`;
         sendListingPublishedEmail(user.email, firstName, 'Library', formData.title, listingUrl).catch(console.error);
     }
+
+    // Force Next.js to purge the edge cache and instantly show the new library 
+    revalidatePath('/libraries');
 
     redirect('/libraries');
 }
