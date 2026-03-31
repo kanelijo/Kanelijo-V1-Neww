@@ -42,18 +42,20 @@ export async function submitShopListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` };
     }
 
-    // Fetch Profile for Phone Number
-    const { data: profile } = await supabase.from('profiles').select('phone, full_name').eq('id', user.id).single();
+    // Fetch Profile for Phone Number and Email
+    const { data: profile } = await supabase.from('profiles').select('phone, email, full_name').eq('id', user.id).single();
     const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
 
-    if (user.email && newShop) {
-        const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://team.kanelijo.com'}/shops/${newShop.id}`;
-        sendListingPublishedEmail(user.email, firstName, 'Shop', formData.title, listingUrl).catch(console.error);
+    const targetEmail = user.email || profile?.email;
+
+    if (targetEmail && newShop) {
+        const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kanelijo.com'}/shops/${newShop.id}`;
+        await sendListingPublishedEmail(targetEmail, firstName, 'Shop', formData.title, listingUrl).catch(console.error);
     }
 
     // Fire WhatsApp asynchronously
     if (profile?.phone) {
-        sendWhatsAppMessage(profile.phone, 'listing_published_success', [
+        await sendWhatsAppMessage(profile.phone, 'listing_published_success', [
             firstName,
             formData.title
         ]).catch(console.error)

@@ -33,10 +33,10 @@ export async function submitRoomListing(formData: {
         throw new Error('You must be logged in to post a property.')
     }
 
-    // 2. Enforce Host Starter Pack Premium Credits AND fetch Phone Number
+    // 2. Enforce Host Starter Pack Premium Credits AND fetch Phone + Email
     const { data: profile } = await supabase
         .from('profiles')
-        .select('host_room_credits, phone')
+        .select('host_room_credits, phone, email')
         .eq('id', user.id)
         .single()
 
@@ -84,13 +84,15 @@ export async function submitRoomListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` }
     }
 
-    // Fire email asynchronously
+    // Fire email asynchronously using the explicit Profile Email
     const fullName = user.user_metadata?.full_name || 'Owner'
     const firstName = fullName.split(' ')[0]
+    
+    const targetEmail = user.email || profile?.email
 
-    if (user.email) {
+    if (targetEmail) {
         const listingUrl = `https://kanelijo.com/rooms/${data.id}`
-        await sendListingPublishedEmail(user.email, firstName, 'Room', formData.title, listingUrl).catch(console.error)
+        await sendListingPublishedEmail(targetEmail, firstName, 'Room', formData.title, listingUrl).catch(console.error)
     }
 
     // Fire WhatsApp asynchronously (Vercel requires await so connection isn't aborted)

@@ -42,13 +42,15 @@ export async function submitLibraryListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` };
     }
 
-    // Fetch Profile for Phone Number
-    const { data: profile } = await supabase.from('profiles').select('phone, full_name').eq('id', user.id).single();
+    // Fetch Profile for Phone Number and Email
+    const { data: profile } = await supabase.from('profiles').select('phone, email, full_name').eq('id', user.id).single();
     const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
 
-    if (user.email && newLibrary) {
+    const targetEmail = user.email || profile?.email;
+
+    if (targetEmail && newLibrary) {
         const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kanelijo.com'}/libraries/${newLibrary.id}`;
-        await sendListingPublishedEmail(user.email, firstName, 'Library', formData.title, listingUrl).catch(console.error);
+        await sendListingPublishedEmail(targetEmail, firstName, 'Library', formData.title, listingUrl).catch(console.error);
     }
 
     // Fire WhatsApp asynchronously (Awaiting for Vercel TCP lock)
