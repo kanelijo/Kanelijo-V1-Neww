@@ -43,7 +43,7 @@ export const metadata: Metadata = {
         description: "Find a place that actually feels like home.",
     },
     icons: {
-        icon: "/favicon-round.png"
+        icon: "/logo.jpeg"
     },
     manifest: "/manifest.json",
 };

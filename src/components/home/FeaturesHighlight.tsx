@@ -20,9 +20,9 @@ export default function FeaturesHighlight() {
                         <div className="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-600/30 group-hover:scale-110 transition-transform">
                             <IndianRupee className="w-7 h-7 text-white" />
                         </div>
-                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Free Listings for Owners</h3>
+                        <h3 className="text-xl font-black text-gray-900 mb-3 tracking-tight">Premium Listings for Owners</h3>
                         <p className="text-gray-500 font-medium leading-relaxed">
-                            Are you a property owner? List your first 2 rooms completely on us! Start connecting directly with amazing students today.
+                            Are you a property owner? List up to 3 rooms for just ₹49 for 1 full year! Start connecting directly with amazing students today.
                         </p>
                     </div>
 

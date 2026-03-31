@@ -18,7 +18,7 @@ export default function ExpansionPlan() {
                     </p>
                     
                     <div className="mt-8 bg-gray-50 border border-gray-100 px-6 py-3 rounded-full text-gray-500 font-bold text-sm tracking-widest uppercase">
-                        Expanding Central India 2026
+                        Expanding to your city 2026
                     </div>
                 </div>
             </div>
