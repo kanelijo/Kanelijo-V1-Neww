@@ -149,6 +149,8 @@ export default function BecomeAHostPage() {
                                 <label className="block text-sm font-bold text-gray-900 mb-2">Your Phone Number</label>
                                 <input
                                     type="tel"
+                                    maxLength={10}
+                                    pattern="[0-9]{10}"
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
                                     placeholder="Enter 10-digit mobile number"

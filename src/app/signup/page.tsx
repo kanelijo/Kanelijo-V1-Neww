@@ -95,8 +95,9 @@ function SignupForm() {
                             type="tel"
                             placeholder="Enter 10 digit number"
                             value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
+                            onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                             required
+                            maxLength={10}
                             pattern="[0-9]{10}"
                             title="Please enter exactly 10 digits"
                         />
@@ -116,10 +117,13 @@ function SignupForm() {
                             placeholder="Re-enter number"
                             value={confirmPhone}
                             onChange={(e) => {
-                                setConfirmPhone(e.target.value)
-                                if (e.target.value === phone) setPhoneError('')
+                                const val = e.target.value.replace(/\D/g, '').slice(0, 10)
+                                setConfirmPhone(val)
+                                if (val === phone) setPhoneError('')
                             }}
                             required
+                            maxLength={10}
+                            pattern="[0-9]{10}"
                         />
                     </div>
                     {phoneError && <p className="text-red-500 text-xs font-bold mt-1">{phoneError}</p>}

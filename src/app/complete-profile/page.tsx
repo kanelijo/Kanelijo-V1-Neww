@@ -91,6 +91,8 @@ export default function CompleteProfilePage() {
                                 <input
                                     type="tel"
                                     required
+                                    maxLength={10}
+                                    pattern="[0-9]{10}"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                                     className="block w-full pl-[5.5rem] pr-4 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 font-medium focus:ring-2 focus:ring-[#E83A30]/20 focus:border-[#E83A30] transition-colors"

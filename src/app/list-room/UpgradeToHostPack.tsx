@@ -113,7 +113,7 @@ export default function UpgradeToHostPack({ userId }: UpgradeToHostPackProps) {
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="bg-green-100 p-1.5 rounded-full"><CheckCircle2 className="w-4 h-4 text-green-600" /></div>
-                    <span className="font-semibold text-gray-800 tracking-tight">Lifetime validity. No recurring subscriptions.</span>
+                    <span className="font-semibold text-gray-800 tracking-tight">Valid for <strong className="text-orange-500">1 Full Year</strong></span>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="bg-green-100 p-1.5 rounded-full"><CheckCircle2 className="w-4 h-4 text-green-600" /></div>
@@ -123,7 +123,7 @@ export default function UpgradeToHostPack({ userId }: UpgradeToHostPackProps) {
 
             <div className="flex justify-between items-end mb-8 px-4">
                 <div className="text-left">
-                    <p className="text-gray-400 text-xs uppercase tracking-widest font-bold mb-1">One Time Payment</p>
+                    <p className="text-gray-400 text-xs uppercase tracking-widest font-bold mb-1">1 Year Plan</p>
                     <p className="text-gray-900 font-black text-4xl flex items-center">
                         <IndianRupee className="w-7 h-7" /> 49
                     </p>

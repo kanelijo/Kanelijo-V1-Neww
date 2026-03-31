@@ -2,6 +2,12 @@ export async function sendWhatsAppMessage(toPhone: string, templateName: string,
     const token = process.env.WHATSAPP_TOKEN;
     const phoneId = process.env.WHATSAPP_PHONE_ID;
 
+    // --- WHATSAPP KILL SWITCH ---
+    // Instantly abort to absolutely guarantee ₹0.00 charges to the user's MasterCard
+    console.log(`🚨 WHATSAPP KILL SWITCH ACTIVE: Deliberately aborting message to ${toPhone} to prevent Facebook API fees.`);
+    return { data: null, disabled: true };
+    // ----------------------------
+
     if (!token || !phoneId) {
         console.error("Missing WhatsApp credentials");
         return { error: 'Missing Credentials' };
