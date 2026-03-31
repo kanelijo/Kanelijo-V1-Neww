@@ -44,14 +44,13 @@ export default function RoomCard({
 
     return (
         <Link href={`/rooms/${id}`} className="group block">
-            <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200">
 
                 {/* Image Gallery Section */}
                 <div className="relative">
                     <ImageGallery images={galleryImages} alt={title} />
 
-                    {/* Type Badge */}
-                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm z-10">
+                    <div className="absolute top-3 left-3 bg-white px-2.5 py-1 rounded-md text-xs font-bold text-gray-700 border border-gray-200 shadow-sm z-10">
                         {type}
                     </div>
 
@@ -65,8 +64,7 @@ export default function RoomCard({
                         />
                     </div>
 
-                    {/* Rating Badge */}
-                    <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur px-2.5 py-1 rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1 z-10">
+                    <div className="absolute bottom-3 right-3 bg-white px-2 py-1 rounded-md text-xs font-bold text-gray-700 border border-gray-200 shadow-sm flex items-center gap-1 z-10">
                         <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
                         {rating.toFixed(1)}
                     </div>

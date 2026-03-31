@@ -164,10 +164,10 @@ export default function ListLibraryForm() {
                 <button 
                     type="submit" 
                     disabled={isSubmitting || !latitude || !longitude}
-                    className="w-full bg-gradient-to-r from-[#F0994E] to-[#E83A30] text-white font-black text-lg py-4 rounded-xl shadow-md transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+                    className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 active:scale-[0.97]"
                 >
                     {isSubmitting ? (
-                        <><Loader2 className="w-5 h-5 animate-spin" /> Publishing...</>
+                        <><Loader2 className="w-4 h-4 animate-spin flex-shrink-0" /><span>Publishing<span className="loading-dots" /></span></>
                     ) : (
                         'Publish Library'
                     )}

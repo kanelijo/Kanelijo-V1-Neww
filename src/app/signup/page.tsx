@@ -2,6 +2,7 @@
 
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { MapPin, Mail, Lock, User as UserIcon, Phone } from 'lucide-react'
 import { signUpAction } from './actions'
 import { useSearchParams } from 'next/navigation'
@@ -149,7 +150,7 @@ function SignupForm() {
 
             <SubmitButton 
                 className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-3.5 mt-2 shadow-lg w-full sm:w-auto"
-                pendingText="Creating Account..."
+                pendingText="Creating account"
             >
                 Create Account
             </SubmitButton>
@@ -171,46 +172,84 @@ function SignupForm() {
 }
 
 export default function Signup() {
-
     return (
-        <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-10 pb-20 relative">
-            <BackButton />
+        <div className="min-h-screen flex flex-col lg:flex-row">
 
-            <div className="flex justify-center mb-6">
-                <Link href="/" className="flex items-center gap-2">
-                    <div className="w-12 h-12 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-xl flex items-center justify-center shadow-lg shadow-orange-600/20">
-                        <MapPin className="text-white w-7 h-7" />
-                    </div>
-                    <span className="text-3xl font-black tracking-tight text-gray-900">
-                        Kanelijo
-                    </span>
-                </Link>
+            {/* LEFT: Illustration Panel — fully visible */}
+            <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-[#E83A30] to-[#F0994E] overflow-hidden">
+                <Image
+                    src="/signup-welcome.png"
+                    alt="Welcome to Kanelijo"
+                    fill
+                    className="object-cover"
+                    priority
+                    sizes="50vw"
+                />
+                {/* Subtle brand overlay at bottom */}
+                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/40 to-transparent" />
+                <div className="absolute bottom-8 left-8 right-8">
+                    <p className="text-white font-black text-2xl">Find your home in Sehore.</p>
+                    <p className="text-white/80 font-medium text-sm mt-1">Join thousands of students already on Kanelijo.</p>
+                </div>
             </div>
 
-            <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100">
-                <h2 className="text-2xl font-black text-gray-900 mb-6 text-center">Create your account</h2>
+            {/* RIGHT: Form Panel */}
+            <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-10 pb-20 relative">
+                <BackButton />
 
-                <div className="w-full flex flex-col gap-6 mb-6">
-                    <GoogleAuthButton text="Sign up with Google" />
-
-                    <div className="relative">
-                        <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-gray-200"></div>
+                <div className="flex justify-center mb-4">
+                    <Link href="/" className="flex items-center gap-2">
+                        <div className="w-12 h-12 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-xl flex items-center justify-center shadow-lg shadow-orange-600/20">
+                            <MapPin className="text-white w-7 h-7" />
                         </div>
-                        <div className="relative flex justify-center text-sm">
-                            <span className="px-2 bg-white text-gray-500 font-bold">OR SIGN UP WITH EMAIL</span>
+                        <span className="text-3xl font-black tracking-tight text-gray-900">
+                            Kanelijo
+                        </span>
+                    </Link>
+                </div>
+
+                {/* Mobile illustration — visible only on small screens */}
+                <div className="lg:hidden rounded-3xl overflow-hidden border border-gray-200/60 shadow-lg mb-5">
+                    <div className="relative w-full h-44">
+                        <Image
+                            src="/signup-welcome.png"
+                            alt="Welcome to Kanelijo"
+                            fill
+                            className="object-cover object-center"
+                            sizes="100vw"
+                        />
+                        <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-black/60 to-transparent" />
+                        <div className="absolute bottom-4 left-4 right-4">
+                            <p className="text-white font-black text-lg">Find your home in Sehore.</p>
                         </div>
                     </div>
                 </div>
 
-                <Suspense fallback={<div className="h-64 flex items-center justify-center text-gray-400">Loading signup...</div>}>
-                    <SignupForm />
-                </Suspense>
+                <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200">
+                    <h2 className="text-2xl font-black text-gray-900 mb-6 text-center">Create your account</h2>
+
+                    <div className="w-full flex flex-col gap-6 mb-6">
+                        <GoogleAuthButton text="Sign up with Google" />
+
+                        <div className="relative">
+                            <div className="absolute inset-0 flex items-center">
+                                <div className="w-full border-t border-gray-200"></div>
+                            </div>
+                            <div className="relative flex justify-center text-sm">
+                                <span className="px-2 bg-white text-gray-500 font-bold">OR SIGN UP WITH EMAIL</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <Suspense fallback={<div className="h-64 flex items-center justify-center text-gray-400">Loading signup...</div>}>
+                        <SignupForm />
+                    </Suspense>
+                </div>
+
+                <p className="text-center font-medium text-gray-400 text-sm mt-8 flex items-center justify-center gap-1">
+                    Made with <span className="text-[#E83A30]">❤️</span> by Kanelijo
+                </p>
             </div>
-            
-            <p className="text-center font-medium text-gray-400 text-sm mt-8 flex items-center justify-center gap-1">
-                Made with <span className="text-[#E83A30]">❤️</span> by Kanelijo
-            </p>
         </div>
     )
 }

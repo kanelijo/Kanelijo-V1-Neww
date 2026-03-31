@@ -115,13 +115,13 @@ export default function BecomeAHostPage() {
     }
 
     return (
-        <main className="min-h-screen pt-24 pb-12 bg-gray-50 flex flex-col items-center">
+        <main className="min-h-screen pt-8 pb-12 bg-white flex flex-col items-center">
             
             <div className="w-full max-w-2xl px-4">
                 {/* Header */}
                 <div className="text-center mb-10">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-100 text-blue-600 mb-4 shadow-sm border border-blue-200">
-                        <ShieldCheck className="w-8 h-8" />
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white mb-4">
+                        <ShieldCheck className="w-6 h-6" />
                     </div>
                     <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">Become a Verified Host</h1>
                     <p className="text-lg text-gray-600 max-w-xl mx-auto">
@@ -129,11 +129,11 @@ export default function BecomeAHostPage() {
                     </p>
                 </div>
 
-                <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 md:p-10 overflow-hidden relative">
+                <div className="bg-white rounded-xl border border-gray-200 p-6 md:p-10 overflow-hidden relative">
                     
                     {/* Error Box */}
                     {errors.length > 0 && (
-                        <div className="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 flex flex-col gap-1">
+                        <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex flex-col gap-1">
                             {errors.map((err, idx) => (
                                 <p key={idx} className="text-red-700 text-sm font-semibold flex items-center gap-2">
                                     <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
@@ -154,7 +154,7 @@ export default function BecomeAHostPage() {
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
                                     placeholder="Enter 10-digit mobile number"
-                                    className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all text-lg font-medium tracking-wide"
+                                    className="w-full bg-white text-gray-900 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-base font-medium"
                                 />
                                 <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                                     <ShieldCheck className="w-3 h-3" /> We do not share your number with anyone until a booking is confirmed.
@@ -164,7 +164,7 @@ export default function BecomeAHostPage() {
                             <button
                                 onClick={validateStep1}
                                 disabled={phoneNumber.length < 10}
-                                className="w-full bg-gradient-to-r from-gray-900 to-black hover:from-black hover:to-gray-800 text-white font-bold rounded-2xl px-8 py-4 transition-all shadow-lg active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 text-lg"
+                                className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-lg px-6 py-3 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
                             >
                                 Continue to Verification <ArrowRight className="w-5 h-5" />
                             </button>

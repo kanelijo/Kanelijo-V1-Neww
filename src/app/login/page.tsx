@@ -68,7 +68,7 @@ export default function Login({
                         </Link>
                     </div>
 
-                    <div className="bg-white p-8 rounded-[2rem] shadow-xl shadow-gray-200/50 border border-gray-100 flex flex-col justify-center min-h-[500px]">
+                    <div className="bg-white p-8 rounded-xl border border-gray-200 flex flex-col justify-center min-h-[500px]">
                         <h2 className="text-2xl font-black text-gray-900 mb-8 text-center tracking-tight">Log In</h2>
 
                         <div className="w-full flex flex-col gap-6">
@@ -116,8 +116,8 @@ export default function Login({
                             </div>
 
                             <SubmitButton 
-                                className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-3.5 mt-4 shadow-md shadow-[#E83A30]/20 w-full"
-                                pendingText="Signing In..."
+                                className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-lg px-4 py-3 mt-4 w-full transition-colors"
+                                pendingText="Signing in"
                             >
                                 Sign In
                             </SubmitButton>

@@ -53,35 +53,34 @@ export default async function ShopsPage() {
     });
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-20 pb-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <div className="mb-6 mt-2">
-                    <BackButton label="Home" />
-                </div>
+        <div className="min-h-screen bg-white pb-20">
 
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl font-black text-gray-900 flex items-center gap-3 mb-2">
-                            <Store className="w-8 h-8 text-[#E83A30]" />
-                            Student Essentials
-                        </h1>
-                        <p className="text-gray-500 font-medium">Discover top-rated Tiffin Centers, Bookstores, and Groceries near you.</p>
+            {/* Page Header — pdfFiller flat */}
+            <div className="border-b border-gray-200 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="mb-3">
+                        <BackButton label="Home" />
                     </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2 flex items-center gap-3">
+                        <Store className="w-10 h-10 text-[#E83A30]" />
+                        Student Essentials
+                    </h1>
+                    <p className="text-gray-500 text-lg">Top-rated Tiffin Centers, Bookstores, and Groceries near you.</p>
                 </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
 
                 <div className="mb-8">
                     <Link href="/premium-sponsor?type=shop">
-                        <div className="bg-gradient-to-r from-gray-900 via-black to-gray-900 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xl hover:scale-[1.01] transition-transform group cursor-pointer border border-gray-800">
+                        <div className="border border-gray-200 bg-gray-50 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-gray-300 transition-colors group cursor-pointer">
                             <div>
-                                <span className="bg-white/10 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3 inline-block font-mono text-yellow-500 border border-yellow-500/30">Business Growth</span>
-                                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight mb-2 flex items-center gap-2">
-                                    Supercharge your Shop Sales <span className="text-2xl">⚡</span>
-                                </h2>
-                                <p className="text-gray-400 font-medium max-w-xl">Get verified and Sponsored on Kanelijo. For just ₹29 lifetime, we will bypass the algorithm and rank your shop instantly at the top of the feed to hundreds of daily students.</p>
+                                <span className="text-xs font-black uppercase tracking-widest text-yellow-600 mb-2 inline-block">Business Growth</span>
+                                <h2 className="text-xl sm:text-2xl font-black text-gray-900 mb-1">Supercharge your Shop Sales ⚡</h2>
+                                <p className="text-gray-500 text-sm max-w-xl">Get Sponsored on Kanelijo. Just ₹29 lifetime to rank your shop at the top for hundreds of daily students.</p>
                             </div>
                             <div className="shrink-0">
-                                <span className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 font-black px-6 py-4 rounded-2xl shadow-lg group-hover:shadow-xl shadow-yellow-500/20 group-hover:shadow-yellow-500/40 group-active:scale-95 transition-all text-lg flex items-center gap-2">
+                                <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-black px-5 py-2.5 rounded-lg text-sm group-hover:bg-yellow-500 transition-colors">
                                     Upgrade to Premium
                                 </span>
                             </div>

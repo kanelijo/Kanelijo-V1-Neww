@@ -5,7 +5,7 @@ import { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
-import { Frown } from 'lucide-react'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
     title: 'Find Premium Rooms & PGs | Kanelijo Sehore',
@@ -91,31 +91,31 @@ export default async function RoomsPage({
     })) || []
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24">
+        <div className="min-h-screen bg-white pb-24">
 
-            {/* Header Area */}
-            <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] pt-10 pb-14 px-4">
-                <div className="max-w-7xl mx-auto text-center">
-                    <h1 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
+            {/* Page Header — pdfFiller flat style */}
+            <div className="border-b border-gray-200 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2">
                         Find Your Perfect Room
                     </h1>
-                    <p className="text-white/80 text-lg md:text-xl max-w-2xl mx-auto">
-                        Search through verified rooms, PGs, and flats tailored for students and professionals.
+                    <p className="text-gray-500 text-lg">
+                        Verified rooms, PGs, and flats tailored for students in Sehore.
                     </p>
                 </div>
             </div>
 
-            {/* Main Content Area */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-[-30px]">
+            {/* Main Content */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
 
                     {/* Left Sidebar: Filters — wrapped in Suspense to prevent CLS from useSearchParams */}
                     <aside className="w-full lg:w-80 flex-shrink-0 z-10">
                         <Suspense fallback={
-                            <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 w-full lg:w-80 h-96 animate-pulse">
-                                <div className="h-6 w-24 bg-gray-200 rounded mb-6" />
-                                <div className="space-y-4">
-                                    {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-xl" />)}
+                            <div className="bg-white border border-gray-200 rounded-xl w-full lg:w-80 h-96 animate-pulse p-6">
+                                <div className="h-5 w-24 bg-gray-100 rounded mb-6" />
+                                <div className="space-y-3">
+                                    {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-lg" />)}
                                 </div>
                             </div>
                         }>
@@ -126,12 +126,24 @@ export default async function RoomsPage({
                     {/* Right Side: Results */}
                     <main className="flex-1 w-full pt-8 lg:pt-0">
                         {!formattedRooms || formattedRooms.length === 0 ? (
-                            <div className="bg-white rounded-2xl p-12 text-center shadow-md flex flex-col items-center justify-center min-h-[400px]">
-                                <Frown className="w-16 h-16 text-gray-300 mb-4" />
-                                <h3 className="text-xl font-bold text-gray-900 mb-2">No matching rooms found</h3>
-                                <p className="text-gray-500 max-w-md mx-auto">
-                                    We couldn't find any properties matching your filters. Try adjusting your budget, changing the room type, or clearing the search.
-                                </p>
+                            <div className="bg-white rounded-xl overflow-hidden border border-gray-200">
+                                {/* Illustration — fully visible */}
+                                <div className="relative w-full h-52">
+                                    <Image
+                                        src="/dashboard-empty.png"
+                                        alt="No rooms found"
+                                        fill
+                                        className="object-cover object-center"
+                                        sizes="(max-width: 768px) 100vw, 800px"
+                                    />
+                                </div>
+                                {/* Text below — fully visible on white */}
+                                <div className="p-8 text-center">
+                                    <h3 className="text-xl font-bold text-gray-900 mb-2">No matching rooms found</h3>
+                                    <p className="text-gray-500 max-w-md mx-auto">
+                                        We couldn't find any properties matching your filters. Try adjusting your budget, changing the room type, or clearing the search.
+                                    </p>
+                                </div>
                             </div>
                         ) : (
                             <RoomResults rooms={formattedRooms} />

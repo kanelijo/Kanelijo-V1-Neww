@@ -28,20 +28,19 @@ export default function ShopCard({
 
     return (
         <Link href={`/shops/${id}`} className="group block">
-            <div className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+            <div className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200">
 
                 {/* Image Gallery Section */}
                 <div className="relative">
                     <ImageGallery images={galleryImages} alt={title} />
 
-                    {/* Type Badge */}
                     <div className="absolute top-3 left-3 flex flex-col gap-2 z-10">
                         {is_premium && (
-                            <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-3 py-1 rounded-full text-xs font-black shadow-lg shadow-yellow-500/30 flex items-center gap-1.5 uppercase tracking-widest border border-yellow-300">
+                            <span className="bg-yellow-400 text-yellow-900 px-2.5 py-1 rounded-md text-xs font-black flex items-center gap-1.5 uppercase tracking-wide">
                                 🔥 Sponsored
                             </span>
                         )}
-                        <div className="bg-white/90 backdrop-blur px-3 py-1 w-fit rounded-full text-xs font-bold text-gray-900 shadow-sm flex items-center gap-1.5 uppercase border border-white/20">
+                        <div className="bg-white px-2.5 py-1 w-fit rounded-md text-xs font-bold text-gray-700 border border-gray-200 flex items-center gap-1.5 uppercase">
                             <Store className="w-3.5 h-3.5 text-[#E83A30]" />
                             {shop_type}
                         </div>

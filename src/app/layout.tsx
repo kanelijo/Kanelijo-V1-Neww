@@ -43,7 +43,7 @@ export const metadata: Metadata = {
         description: "Find a place that actually feels like home.",
     },
     icons: {
-        icon: "/logo.jpeg"
+        icon: "/favicon-round.png"
     },
     manifest: "/manifest.json",
 };
@@ -57,18 +57,18 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-            <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen bg-gray-50`}>
-                <NextTopLoader color="#E83A30" showSpinner={false} />
-                <ProfileCompletionGate>
-                    <Navbar />
-                    <main className="flex-grow pt-20">
-                        {children}
-                    </main>
-                </ProfileCompletionGate>
-                <AppPromoBanner />
-                <Analytics />
-                <SpeedInsights />
-            </body>
+                <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
+                    <NextTopLoader color="#E83A30" showSpinner={false} />
+                    <ProfileCompletionGate>
+                        <Navbar />
+                        <main className="flex-grow pt-16">
+                            {children}
+                        </main>
+                    </ProfileCompletionGate>
+                    <AppPromoBanner />
+                    <Analytics />
+                    <SpeedInsights />
+                </body>
         </html>
     );
 }

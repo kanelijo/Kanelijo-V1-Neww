@@ -56,33 +56,34 @@ export default async function LibrariesPage() {
     });
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-20 pb-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <div className="mb-6 mt-2">
-                    <BackButton label="Home" />
-                </div>
+        <div className="min-h-screen bg-white pb-20">
 
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl font-black text-gray-900 flex items-center gap-3 mb-2">
-                            <BookOpen className="w-8 h-8 text-[#F0994E]" />
-                            Top Libraries
-                        </h1>
-                        <p className="text-gray-500 font-medium">Find the perfect silent space to conquer your syllabus natively in Sehore.</p>
+            {/* Page Header — pdfFiller flat */}
+            <div className="border-b border-gray-200 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div className="mb-3">
+                        <BackButton label="Home" />
                     </div>
+                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2 flex items-center gap-3">
+                        <BookOpen className="w-10 h-10 text-[#F0994E]" />
+                        Top Libraries
+                    </h1>
+                    <p className="text-gray-500 text-lg">Find the perfect silent space to conquer your syllabus in Sehore.</p>
                 </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
 
                 <div className="mb-8">
                     <Link href="/premium-sponsor?type=library">
-                        <div className="bg-gradient-to-r from-yellow-500 via-amber-500 to-orange-500 rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-xl shadow-orange-500/20 hover:scale-[1.01] transition-transform group cursor-pointer border border-yellow-400">
+                        <div className="border border-yellow-300 bg-yellow-50 rounded-xl p-5 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4 hover:border-yellow-400 transition-colors group cursor-pointer">
                             <div>
-                                <span className="bg-white/20 text-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest mb-3 inline-block">For Business Owners</span>
-                                <h2 className="text-2xl sm:text-3xl font-black text-white leading-tight mb-2">Claim the #1 Spot on Kanelijo.</h2>
-                                <p className="text-white/90 font-medium max-w-xl">Upgrade your Library to a Sponsored Listing today. Secure the absolute highest ranking on this page with a glowing Gold Badge for a one-time fee of ₹99.</p>
+                                <span className="text-xs font-black uppercase tracking-widest text-yellow-700 mb-2 inline-block">For Business Owners</span>
+                                <h2 className="text-xl sm:text-2xl font-black text-gray-900 mb-1">Claim the #1 Spot on Kanelijo.</h2>
+                                <p className="text-gray-500 text-sm max-w-xl">Upgrade to a Sponsored Listing. Secure the top rank with a Gold Badge for just ₹99 once.</p>
                             </div>
                             <div className="shrink-0">
-                                <span className="bg-white text-orange-600 font-black px-6 py-4 rounded-2xl shadow-lg group-hover:shadow-xl group-active:scale-95 transition-all text-lg flex items-center gap-2">
+                                <span className="inline-flex items-center gap-2 bg-yellow-400 text-yellow-900 font-black px-5 py-2.5 rounded-lg text-sm group-hover:bg-yellow-500 transition-colors">
                                     Become Sponsored
                                 </span>
                             </div>

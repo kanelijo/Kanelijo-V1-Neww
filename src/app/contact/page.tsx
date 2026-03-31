@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Mail, Phone, MapPin, Send, MessageCircle, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 
@@ -43,24 +44,38 @@ export default function ContactPage() {
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-32">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-                {/* Header */}
-                <div className="text-center max-w-3xl mx-auto mb-16">
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-6">
-                        Get in Touch
-                    </h1>
-                    <p className="text-xl text-gray-600">
-                        Have a question about a property, or need help managing your listings? Our team is here to assist you.
-                    </p>
+        <div className="min-h-screen bg-white pb-24">
+            
+            {/* Hero Banner — fills the empty space at top, SupportSection style */}
+            <div className="w-full overflow-hidden border-b border-gray-200 mb-10">
+                <div className="relative w-full h-52 md:h-72">
+                    <Image
+                        src="/become-host.png"
+                        alt="Kanelijo — Get in Touch"
+                        fill
+                        className="object-cover object-center"
+                        priority
+                        sizes="100vw"
+                    />
+                    {/* Dark gradient so heading text overlay is readable */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-gray-900/75 via-gray-900/40 to-transparent" />
+                    {/* Bottom fade into page */}
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-gray-50 to-transparent" />
+                    {/* Heading overlaid on image */}
+                    <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-16 pb-8">
+                        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2">Get in Touch</h1>
+                        <p className="text-white/80 text-lg max-w-xl">Have a question about a property, or need help managing your listings? Our team is here.</p>
+                    </div>
                 </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
 
                     {/* Contact Info Sidebar */}
                     <div className="lg:col-span-1 space-y-6">
-                        <div className="bg-white p-8 rounded-3xl shadow-lg border border-gray-100">
+                        <div className="bg-white p-6 rounded-xl border border-gray-200">
                             <h3 className="text-xl font-bold text-gray-900 mb-6 border-b border-gray-100 pb-4">Contact Details</h3>
 
                             <div className="space-y-6">
@@ -120,7 +135,7 @@ export default function ContactPage() {
 
                     {/* Contact Form */}
                     <div className="lg:col-span-2">
-                        <div className="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100">
+                        <div className="bg-white p-8 md:p-10 rounded-xl border border-gray-200">
                             <h2 className="text-2xl font-bold text-gray-900 mb-8">Send us a message</h2>
 
                             {isSuccess ? (
@@ -219,15 +234,15 @@ export default function ContactPage() {
                                     <button
                                         type="submit"
                                         disabled={isSubmitting}
-                                        className="w-full bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold rounded-xl px-4 py-4 transition-all shadow-md flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                                        className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-lg px-4 py-3.5 transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.97]"
                                     >
                                         {isSubmitting ? (
                                             <>
-                                                <svg className="animate-spin w-5 h-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <svg className="animate-spin w-4 h-4 text-white flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                                                 </svg>
-                                                Sending...
+                                                <span>Sending<span className="loading-dots" /></span>
                                             </>
                                         ) : (
                                             <>
