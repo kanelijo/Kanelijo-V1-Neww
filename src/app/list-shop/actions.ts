@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp';
+import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend';
+import { newListingEmailHtml } from '@/lib/emails/new-listing';
 
 export async function submitShopListing(formData: {
     title: string;
@@ -60,6 +62,22 @@ export async function submitShopListing(formData: {
             formData.title
         ]).catch(console.error)
     }
+
+    // Notify Kanelijo team about the new shop listing
+    resend.emails.send({
+        from: FROM_EMAIL,
+        to: [TEAM_EMAIL],
+        subject: `[New Shop] "${formData.title}" just listed on Kanelijo`,
+        html: newListingEmailHtml({
+            type: 'shop',
+            title: formData.title,
+            ownerName: profile?.full_name || firstName,
+            ownerEmail: user.email || '',
+            listingId: newShop.id,
+            location: formData.address,
+            price: formData.price_range,
+        }),
+    }).catch(console.error)
 
     // Force Next.js to purge the edge cache and instantly show the new shop
     revalidatePath('/shops');

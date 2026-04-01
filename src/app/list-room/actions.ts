@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp'
+import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
+import { newListingEmailHtml } from '@/lib/emails/new-listing'
 
 export async function submitRoomListing(formData: {
     title: string
@@ -102,6 +104,22 @@ export async function submitRoomListing(formData: {
             formData.title
         ]).catch(console.error)
     }
+
+    // Notify Kanelijo team about the new room listing
+    resend.emails.send({
+        from: FROM_EMAIL,
+        to: [TEAM_EMAIL],
+        subject: `[New Room] "${formData.title}" just listed on Kanelijo`,
+        html: newListingEmailHtml({
+            type: 'room',
+            title: formData.title,
+            ownerName: fullName,
+            ownerEmail: user.email || '',
+            listingId: data.id,
+            location: formData.landmark || formData.address,
+            price: `${formData.rentMonthly}/month`,
+        }),
+    }).catch(console.error)
 
     // Force Next.js to purge the edge cache and instantly show the new room globally
     revalidatePath('/rooms')

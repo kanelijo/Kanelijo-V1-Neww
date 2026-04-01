@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp';
+import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend';
+import { newListingEmailHtml } from '@/lib/emails/new-listing';
 
 export async function submitLibraryListing(formData: {
     title: string;
@@ -61,7 +63,23 @@ export async function submitLibraryListing(formData: {
         ]).catch(console.error)
     }
 
-    // Force Next.js to purge the edge cache and instantly show the new library 
+    // Notify Kanelijo team about the new library listing
+    resend.emails.send({
+        from: FROM_EMAIL,
+        to: [TEAM_EMAIL],
+        subject: `[New Library] "${formData.title}" just listed on Kanelijo`,
+        html: newListingEmailHtml({
+            type: 'library',
+            title: formData.title,
+            ownerName: profile?.full_name || firstName,
+            ownerEmail: user.email || '',
+            listingId: newLibrary.id,
+            location: formData.address,
+            price: `₹${formData.monthly_fee}/month`,
+        }),
+    }).catch(console.error)
+
+    // Force Next.js to purge the edge cache and instantly show the new library
     revalidatePath('/libraries');
 
     redirect('/libraries');
