@@ -38,11 +38,16 @@ export default function ContactOwnerButton({
 
     const handleContactClick = () => {
         if (!isLoggedIn) {
-            // Redirect to login with return path and action flag
             router.push(`/login?redirect=/rooms/${roomId}?action=contact`)
         } else {
             setIsModalOpen(true)
             logInquiry(roomId, ownerId).catch(console.error)
+            // Send inquiry notification email to room owner
+            fetch('/api/email/room-inquiry', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ roomId, ownerId }),
+            }).catch(console.error)
         }
     }
 

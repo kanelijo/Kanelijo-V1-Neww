@@ -35,6 +35,14 @@ export default function ContactPage() {
             })
 
             if (insertError) throw insertError
+
+            // Fire-and-forget: send email notification to Kanelijo team
+            fetch('/api/email/contact', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ firstName, lastName, email, subject, message }),
+            }).catch(console.error)
+
             setIsSuccess(true)
         } catch (err: any) {
             setError(err.message || 'Something went wrong. Please try again.')
