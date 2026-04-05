@@ -8,15 +8,28 @@ on:
 jobs:
   backup-supabase:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
+
+      - name: Verify Secrets
+        run: |
+          if [ -z "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" ]; then
+            echo "Error: NEXT_PUBLIC_SUPABASE_URL secret is not set."
+            exit 1
+          fi
+          if [ -z "${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" ]; then
+            echo "Error: SUPABASE_SERVICE_ROLE_KEY secret is not set."
+            exit 1
+          fi
 
       - name: Fetch and Export Supabase Data
         env:
@@ -30,11 +43,11 @@ jobs:
           DATE=$(date +"%Y-%m-%d")
           
           # Using curl to fetch raw JSON from the PostgREST API using the Service Role Key (bypasses RLS)
-          curl -s "${SUPABASE_URL}/rest/v1/rooms?select=*" \
+          curl -f -s "${SUPABASE_URL}/rest/v1/rooms?select=*" \
           -H "apikey: ${SUPABASE_SERVICE_KEY}" \
           -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}" > database-backups/rooms_$DATE.json
 
-          curl -s "${SUPABASE_URL}/rest/v1/profiles?select=*" \
+          curl -f -s "${SUPABASE_URL}/rest/v1/profiles?select=*" \
           -H "apikey: ${SUPABASE_SERVICE_KEY}" \
           -H "Authorization: Bearer ${SUPABASE_SERVICE_KEY}" > database-backups/profiles_$DATE.json
 
@@ -43,5 +56,10 @@ jobs:
           git config --local user.email "kanelijo-backup@actions.github.com"
           git config --local user.name "Kanelijo Backup Bot"
           git add database-backups/
-          git commit -m "chore: automated daily database backup"
-          git push
+          
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: automated daily database backup"
+            git push
+          else
+            echo "No database changes to commit."
+          fi
