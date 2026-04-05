@@ -58,7 +58,7 @@ jobs:
           git add database-backups/
           
           if ! git diff --staged --quiet; then
-            git commit -m "chore: automated daily database backup"
+            git commit -m "chore: automated daily database backup [skip ci]"
             git push
           else
             echo "No database changes to commit."
