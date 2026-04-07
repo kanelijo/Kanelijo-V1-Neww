@@ -1,0 +1,42 @@
+name: Kanelijo Weekly Digest Email
+
+on:
+  schedule:
+    - cron: '30 12 * * 0' # Every Sunday at 12:30 PM UTC = 6:00 PM IST
+  workflow_dispatch: # Allows manual triggering from GitHub UI
+
+jobs:
+  send-weekly-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verify Secrets
+        run: |
+          if [ -z "${{ secrets.WEEKLY_DIGEST_SECRET }}" ]; then
+            echo "Error: WEEKLY_DIGEST_SECRET is not set in GitHub Secrets."
+            exit 1
+          fi
+
+      - name: Trigger Weekly Digest Email
+        env:
+          SITE_URL: "https://kanelijo.com"
+          DIGEST_SECRET: ${{ secrets.WEEKLY_DIGEST_SECRET }}
+        run: |
+          echo "🚀 Triggering weekly digest email..."
+          
+          RESPONSE=$(curl -s -w "\n%{http_code}" -X POST \
+            "${SITE_URL}/api/email/weekly-digest?secret=${DIGEST_SECRET}" \
+            -H "Content-Type: application/json")
+          
+          HTTP_CODE=$(echo "$RESPONSE" | tail -1)
+          BODY=$(echo "$RESPONSE" | head -n -1)
+          
+          echo "Response: $BODY"
+          echo "HTTP Status: $HTTP_CODE"
+          
+          if [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+            echo "✅ Weekly digest sent successfully!"
+          else
+            echo "❌ Failed to send weekly digest (HTTP $HTTP_CODE)"
+            exit 1
+          fi
