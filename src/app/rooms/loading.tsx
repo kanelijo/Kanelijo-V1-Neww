@@ -1,16 +1,16 @@
 export default function RoomsLoading() {
     return (
-        <div className="bg-gray-50 min-h-screen pb-24">
-            {/* Header Area correctly colored */}
-            <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] pt-10 pb-14 px-4">
-                <div className="max-w-7xl mx-auto text-center animate-pulse">
-                    <div className="h-10 md:h-12 w-64 md:w-96 bg-white/20 rounded-xl mx-auto mb-4" />
-                    <div className="h-6 w-full max-w-lg bg-white/10 rounded-lg mx-auto" />
+        <div className="min-h-screen bg-white pb-24">
+            {/* Header Skeleton — matches actual white header */}
+            <div className="border-b border-gray-200 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-pulse">
+                    <div className="h-10 md:h-12 w-64 md:w-96 bg-gray-200 rounded-xl mb-4" />
+                    <div className="h-5 w-full max-w-lg bg-gray-100 rounded-lg" />
                 </div>
             </div>
 
             {/* Main Content Area */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-[-30px]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
                     
                     {/* Sidebar Skeleton */}
