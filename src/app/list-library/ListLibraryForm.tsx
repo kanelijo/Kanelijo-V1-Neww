@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { submitLibraryListing } from './actions';
 import LocationPickerMap from '@/components/maps/LocationPickerMap';
-import { MapPin, Loader2 } from 'lucide-react';
+import { MapPin, Loader2, Camera, Upload, X } from 'lucide-react';
 
 export default function ListLibraryForm() {
     const [title, setTitle] = useState('');
@@ -16,6 +16,13 @@ export default function ListLibraryForm() {
     const [latitude, setLatitude] = useState<string>('');
     const [longitude, setLongitude] = useState<string>('');
     const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+    // Image upload state
+    const [imageFiles, setImageFiles] = useState<File[]>([])
+    const [imagePreviews, setImagePreviews] = useState<string[]>([])
+    const [uploadProgress, setUploadProgress] = useState(0)
+    const fileInputRef = useRef<HTMLInputElement>(null)
+    const cameraInputRef = useRef<HTMLInputElement>(null)
 
     const handleGetLocation = () => {
         setLocationStatus('loading');
@@ -38,6 +45,31 @@ export default function ListLibraryForm() {
         }
     };
 
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || [])
+        if (files.length === 0) return
+
+        const remaining = 5 - imageFiles.length
+        const newFiles = files.slice(0, remaining)
+
+        // Generate previews
+        newFiles.forEach((file) => {
+            const reader = new FileReader()
+            reader.onloadend = () => {
+                setImagePreviews((prev) => [...prev, reader.result as string])
+            }
+            reader.readAsDataURL(file)
+        })
+
+        setImageFiles((prev) => [...prev, ...newFiles])
+        e.target.value = ''
+    }
+
+    const removeImage = (index: number) => {
+        setImageFiles((prev) => prev.filter((_, i) => i !== index))
+        setImagePreviews((prev) => prev.filter((_, i) => i !== index))
+    }
+
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -49,10 +81,72 @@ export default function ListLibraryForm() {
             return;
         }
 
+        if (imageFiles.length < 2) {
+            setError("Please add at least 2 photos of your library.");
+            return;
+        }
+
         setIsSubmitting(true);
         setError(null);
 
         try {
+            // Upload images to Cloudinary via Signed Upload
+            let imageUrls: string[] = []
+
+            if (imageFiles.length > 0) {
+                setUploadProgress(0)
+
+                const signRes = await fetch('/api/cloudinary-sign');
+                if (!signRes.ok) {
+                    setError('Failed to securely contact image server. Check configuration.');
+                    setIsSubmitting(false);
+                    return;
+                }
+                
+                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
+
+                if (!cloudName || !apiKey || !signature || !timestamp) {
+                    setError('Server Configuration Error: Missing Cloudinary keys.');
+                    setIsSubmitting(false);
+                    return;
+                }
+
+                for (let i = 0; i < imageFiles.length; i++) {
+                    const file = imageFiles[i]
+                    
+                    const uploadData = new FormData();
+                    uploadData.append('file', file);
+                    uploadData.append('api_key', apiKey);
+                    uploadData.append('timestamp', timestamp);
+                    uploadData.append('signature', signature);
+                    uploadData.append('folder', folder);
+
+                    try {
+                        const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                            method: 'POST',
+                            body: uploadData,
+                        });
+
+                        const uploadResult = await res.json();
+
+                        if (!res.ok) {
+                            throw new Error(uploadResult.error?.message || 'Upload failed');
+                        }
+
+                        // Optimize URL to serve WEBP format and limit dimensions for performance
+                        const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
+                        
+                        imageUrls.push(optimizedUrl)
+                        setUploadProgress(Math.round(((i + 1) / imageFiles.length) * 100))
+                    } catch (err: any) {
+                        console.error('Cloudinary Upload error:', err)
+                        setError(`Failed to upload image ${i + 1}: ${err.message}`)
+                        setIsSubmitting(false)
+                        return
+                    }
+                }
+            }
+
             await submitLibraryListing({
                 title,
                 description,
@@ -61,6 +155,7 @@ export default function ListLibraryForm() {
                 address,
                 latitude: parseFloat(latitude),
                 longitude: parseFloat(longitude),
+                images: imageUrls,
             });
             // The action will automatically redirect on success
         } catch (err: any) {
@@ -159,6 +254,86 @@ export default function ListLibraryForm() {
                     </p>
                 )}
             </div>
+
+            {/* Image Upload */}
+            <div className="pt-4 border-t border-gray-100">
+                <label className="block text-sm font-bold text-gray-700 mb-3">Library Photos <span className="text-red-500">*</span> <span className="text-gray-400 font-normal">(At least 2 photos required)</span></label>
+
+                {/* Image Previews */}
+                {imagePreviews.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                        {imagePreviews.map((preview, idx) => (
+                            <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group">
+                                <img src={preview} alt={`Library photo ${idx + 1}`} className="w-full h-full object-cover" />
+                                <button
+                                    type="button"
+                                    onClick={() => removeImage(idx)}
+                                    className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                    <X className="w-3 h-3" />
+                                </button>
+                                {idx === 0 && (
+                                    <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Cover</span>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                )}
+
+                {/* Upload Buttons */}
+                {imageFiles.length < 5 && (
+                    <div className="flex gap-3">
+                        <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-[#F0994E] hover:text-[#F0994E] hover:bg-orange-50/50 transition-all cursor-pointer"
+                        >
+                            <Upload className="w-8 h-8" />
+                            <span className="text-sm font-medium">Upload File</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => cameraInputRef.current?.click()}
+                            className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-[#F0994E] hover:text-[#F0994E] hover:bg-orange-50/50 transition-all cursor-pointer"
+                        >
+                            <Camera className="w-8 h-8" />
+                            <span className="text-sm font-medium">Take Photo</span>
+                        </button>
+
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={handleImageSelect}
+                            className="hidden"
+                        />
+                        <input
+                            ref={cameraInputRef}
+                            type="file"
+                            accept="image/*"
+                            capture="environment"
+                            onChange={handleImageSelect}
+                            className="hidden"
+                        />
+                    </div>
+                )}
+                
+                <p className="text-xs text-gray-400 mt-2">
+                    {imageFiles.length} photos added. First photo will be the cover image. Max 5 photos.
+                </p>
+            </div>
+            
+            {/* Upload Progress */}
+            {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
+                <div className="bg-orange-50 p-4 rounded-xl border border-orange-100 mt-2 mb-4">
+                    <p className="text-sm font-medium text-orange-700 mb-2">Uploading photos... {uploadProgress}%</p>
+                    <div className="w-full bg-orange-200 rounded-full h-2">
+                        <div className="bg-[#F0994E] h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
+                    </div>
+                </div>
+            )}
 
             <div className="pt-4">
                 <button 

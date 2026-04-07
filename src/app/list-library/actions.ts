@@ -16,6 +16,7 @@ export async function submitLibraryListing(formData: {
     address: string;
     latitude: number;
     longitude: number;
+    images: string[];
 }) {
     const supabase = createClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -35,6 +36,7 @@ export async function submitLibraryListing(formData: {
             address: formData.address,
             latitude: formData.latitude,
             longitude: formData.longitude,
+            images: formData.images,
         })
         .select()
         .single();
