@@ -35,6 +35,7 @@ export default async function Dashboard({
     // 3. Fetch Rooms Based on Role
     let rooms: any[] = []
     let inquiries: any[] = []
+    let analytics: any = null
 
     if (isOwner) {
         // Fetch properties they created
@@ -54,6 +55,82 @@ export default async function Dashboard({
             .order('created_at', { ascending: false })
 
         if (myInquiries) inquiries = myInquiries
+
+        // --- OWNER ANALYTICS ---
+        const roomIds = rooms.map((r: any) => r.id)
+        const sevenDaysAgo = new Date()
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+        const weekStart = sevenDaysAgo.toISOString()
+
+        if (roomIds.length > 0) {
+            // Total views per room (all time)
+            const { count: totalViews } = await supabase
+                .from('room_views')
+                .select('id', { count: 'exact', head: true })
+                .in('room_id', roomIds)
+
+            // Views this week
+            const { count: weeklyViews } = await supabase
+                .from('room_views')
+                .select('id', { count: 'exact', head: true })
+                .in('room_id', roomIds)
+                .gte('created_at', weekStart)
+
+            // Total saves per room (all time)
+            const { count: totalSaves } = await supabase
+                .from('saved_rooms')
+                .select('id', { count: 'exact', head: true })
+                .in('room_id', roomIds)
+
+            // Saves this week
+            const { count: weeklySaves } = await supabase
+                .from('saved_rooms')
+                .select('id', { count: 'exact', head: true })
+                .in('room_id', roomIds)
+                .gte('created_at', weekStart)
+
+            // Total inquiries (all time) — already have from above
+            const totalInquiries = inquiries.length
+
+            // Weekly inquiries
+            const weeklyInquiries = inquiries.filter(
+                (inq: any) => new Date(inq.created_at) >= sevenDaysAgo
+            ).length
+
+            // Per-room breakdown
+            const perRoomStats: any[] = []
+            for (const room of rooms) {
+                const { count: roomViews } = await supabase
+                    .from('room_views')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('room_id', room.id)
+
+                const { count: roomSaves } = await supabase
+                    .from('saved_rooms')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('room_id', room.id)
+
+                const roomInquiries = inquiries.filter((inq: any) => inq.room?.title === room.title).length
+
+                perRoomStats.push({
+                    id: room.id,
+                    title: room.title,
+                    views: roomViews || 0,
+                    saves: roomSaves || 0,
+                    inquiries: roomInquiries,
+                })
+            }
+
+            analytics = {
+                totalViews: totalViews || 0,
+                weeklyViews: weeklyViews || 0,
+                totalSaves: totalSaves || 0,
+                weeklySaves: weeklySaves || 0,
+                totalInquiries,
+                weeklyInquiries,
+                perRoomStats,
+            }
+        }
 
     } else {
         // Fetch properties they saved
@@ -87,6 +164,7 @@ export default async function Dashboard({
                     inquiries={inquiries}
                     isOwner={isOwner}
                     message={message}
+                    analytics={analytics}
                 />
             </div>
 

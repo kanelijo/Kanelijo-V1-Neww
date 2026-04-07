@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search } from 'lucide-react'
+import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus } from './actions'
 import EditRoomModal from './EditRoomModal'
@@ -17,18 +17,19 @@ interface DashboardClientProps {
     inquiries: any[];
     isOwner: boolean;
     message?: string;
+    analytics?: any;
 }
 
-export default function DashboardClient({ userEmail, profile, rooms, inquiries, isOwner, message }: DashboardClientProps) {
+export default function DashboardClient({ userEmail, profile, rooms, inquiries, isOwner, message, analytics }: DashboardClientProps) {
     const supabase = createClient()
     const searchParams = useSearchParams()
     
     // Support deep-linking via ?tab=bookings from the notification bell
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'inquiries', 'bookings']
-    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings'
+    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
+    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings' | 'analytics'
     
-    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings'>(initialTab)
+    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings' | 'analytics'>(initialTab)
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -202,6 +203,22 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                         <Calendar className="w-5 h-5" /> {isOwner ? 'Booking Requests' : 'My Bookings'}
                     </span>
                 </button>
+
+                {isOwner && (
+                    <button 
+                        onClick={() => setActiveTab('analytics')}
+                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'analytics' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-lg shadow-orange-600/20' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                    >
+                        <span className="flex items-center gap-3">
+                            <BarChart3 className="w-5 h-5" /> Analytics
+                        </span>
+                        {analytics && (
+                            <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'analytics' ? 'bg-white/20 text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
+                                Live
+                            </span>
+                        )}
+                    </button>
+                )}
 
                 {/* Logout Button (Desktop only, mobile version is at the absolute bottom) */}
                 <div className="hidden md:block pt-6 mt-4 border-t border-gray-100">
@@ -465,6 +482,152 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {/* --- BOOKINGS TAB --- */}
                 {activeTab === 'bookings' && (
                     <BookingsTab isOwner={isOwner} userId={profile.id} />
+                )}
+
+                {/* --- ANALYTICS TAB (Owner Only) --- */}
+                {activeTab === 'analytics' && isOwner && (
+                    <div className="animate-in fade-in duration-300 space-y-6">
+                        {/* Analytics Header */}
+                        <div className="bg-gradient-to-r from-gray-900 to-gray-800 p-6 md:p-8 rounded-3xl shadow-xl text-white">
+                            <div className="flex items-center gap-3 mb-1">
+                                <BarChart3 className="w-6 h-6 text-[#F0994E]" />
+                                <h2 className="text-2xl font-black">Your Performance</h2>
+                            </div>
+                            <p className="text-gray-400 text-sm font-medium">Real-time analytics for all your listings</p>
+                        </div>
+
+                        {analytics ? (
+                            <>
+                                {/* KPI Cards */}
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    {/* Views Card */}
+                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="bg-blue-50 p-3 rounded-xl">
+                                                <Eye className="w-6 h-6 text-blue-600" />
+                                            </div>
+                                            {analytics.weeklyViews > 0 && (
+                                                <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                                    <ArrowUpRight className="w-3 h-3" />
+                                                    +{analytics.weeklyViews}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="text-3xl font-black text-gray-900">{analytics.totalViews.toLocaleString()}</div>
+                                        <div className="text-sm font-bold text-gray-400 mt-1">Total Views</div>
+                                        <div className="text-xs text-gray-500 font-medium mt-2 flex items-center gap-1">
+                                            <TrendingUp className="w-3 h-3" />
+                                            {analytics.weeklyViews} this week
+                                        </div>
+                                    </div>
+
+                                    {/* Saves Card */}
+                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="bg-red-50 p-3 rounded-xl">
+                                                <Heart className="w-6 h-6 text-[#E83A30]" />
+                                            </div>
+                                            {analytics.weeklySaves > 0 && (
+                                                <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                                    <ArrowUpRight className="w-3 h-3" />
+                                                    +{analytics.weeklySaves}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="text-3xl font-black text-gray-900">{analytics.totalSaves.toLocaleString()}</div>
+                                        <div className="text-sm font-bold text-gray-400 mt-1">Total Saves</div>
+                                        <div className="text-xs text-gray-500 font-medium mt-2 flex items-center gap-1">
+                                            <TrendingUp className="w-3 h-3" />
+                                            {analytics.weeklySaves} this week
+                                        </div>
+                                    </div>
+
+                                    {/* Inquiries Card */}
+                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                                        <div className="flex items-center justify-between mb-4">
+                                            <div className="bg-orange-50 p-3 rounded-xl">
+                                                <MessageSquare className="w-6 h-6 text-[#F0994E]" />
+                                            </div>
+                                            {analytics.weeklyInquiries > 0 && (
+                                                <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                                    <ArrowUpRight className="w-3 h-3" />
+                                                    +{analytics.weeklyInquiries}
+                                                </span>
+                                            )}
+                                        </div>
+                                        <div className="text-3xl font-black text-gray-900">{analytics.totalInquiries.toLocaleString()}</div>
+                                        <div className="text-sm font-bold text-gray-400 mt-1">Total Inquiries</div>
+                                        <div className="text-xs text-gray-500 font-medium mt-2 flex items-center gap-1">
+                                            <TrendingUp className="w-3 h-3" />
+                                            {analytics.weeklyInquiries} this week
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Per-Room Breakdown */}
+                                {analytics.perRoomStats && analytics.perRoomStats.length > 0 && (
+                                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+                                        <div className="p-6 border-b border-gray-100">
+                                            <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
+                                                <Building2 className="w-5 h-5 text-[#E83A30]" />
+                                                Per Room Breakdown
+                                            </h3>
+                                            <p className="text-sm text-gray-400 font-medium mt-1">How each listing is performing</p>
+                                        </div>
+                                        <div className="divide-y divide-gray-50">
+                                            {analytics.perRoomStats.map((stat: any) => (
+                                                <div key={stat.id} className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-sm font-bold text-gray-900 truncate">{stat.title}</p>
+                                                    </div>
+                                                    <div className="flex items-center gap-6 flex-shrink-0">
+                                                        <div className="text-center">
+                                                            <div className="text-base font-black text-gray-900">{stat.views}</div>
+                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Views</div>
+                                                        </div>
+                                                        <div className="text-center">
+                                                            <div className="text-base font-black text-[#E83A30]">{stat.saves}</div>
+                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Saves</div>
+                                                        </div>
+                                                        <div className="text-center">
+                                                            <div className="text-base font-black text-[#F0994E]">{stat.inquiries}</div>
+                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Inquiries</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Pro Insight Banner */}
+                                <div className="bg-gradient-to-r from-[#E83A30]/10 to-[#F0994E]/10 border border-[#E83A30]/20 p-6 rounded-2xl">
+                                    <div className="flex items-start gap-3">
+                                        <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] p-2 rounded-lg text-white flex-shrink-0">
+                                            <TrendingUp className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <h4 className="font-bold text-gray-900 text-sm">Pro Insight</h4>
+                                            <p className="text-xs text-gray-600 font-medium mt-1">
+                                                People are actively searching for rooms on Kanelijo. Add high-quality photos and detailed descriptions to increase your views and get more inquiries.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        ) : (
+                            <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
+                                <BarChart3 className="w-16 h-16 text-gray-200 mx-auto mb-4" />
+                                <h3 className="text-xl font-bold text-gray-900">No Analytics Yet</h3>
+                                <p className="text-gray-500 font-medium mt-2 mb-6">
+                                    List your first room to start seeing real-time performance data.
+                                </p>
+                                <a href="/list-room" className="inline-block px-8 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95">
+                                    + List a Room
+                                </a>
+                            </div>
+                        )}
+                    </div>
                 )}
 
                 {/* Mobile Logout Button (At the very bottom of the workspace) */}

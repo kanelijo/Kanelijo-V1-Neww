@@ -35,26 +35,21 @@ export async function submitRoomListing(formData: {
         throw new Error('You must be logged in to post a property.')
     }
 
-    // 2. Enforce Host Starter Pack Premium Credits AND fetch Phone + Email
+    // 2. Check free listing limit (2 rooms per owner) AND fetch Phone + Email
     const { data: profile } = await supabase
         .from('profiles')
-        .select('host_room_credits, phone, email')
+        .select('phone, email')
         .eq('id', user.id)
         .single()
 
-    if (!profile || (profile.host_room_credits || 0) <= 0) {
-        throw new Error('Insufficient credits. Please upgrade to the Premium Host Starter Pack first.')
-    }
+    // Count owner's existing rooms
+    const { count: existingRooms } = await supabase
+        .from('rooms')
+        .select('id', { count: 'exact', head: true })
+        .eq('owner_id', user.id)
 
-    // Deduct 1 credit instantly
-    const { error: creditError } = await supabase
-        .from('profiles')
-        .update({ host_room_credits: profile.host_room_credits - 1 })
-        .eq('id', user.id)
-
-    if (creditError) {
-        console.error('Credit Deduction Error:', creditError)
-        return { error: 'Payment logic error while deduplicating credits.' }
+    if ((existingRooms || 0) >= 2) {
+        throw new Error('Free plan allows 2 room listings. Contact Kanelijo to list more rooms.')
     }
 
     // 3. Insert into Supabase 'rooms' table
