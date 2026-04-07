@@ -88,7 +88,7 @@ export default function Navbar() {
 
                         <Link
                             href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
-                            className="px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
+                            className="px-5 py-2 text-sm font-bold text-white bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 rounded-lg transition-all shadow-sm"
                         >
                             {!user ? 'Sign up free' : 'List Room'}
                         </Link>
@@ -125,13 +125,13 @@ export default function Navbar() {
                         ) : (
                             <>
                                 <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Log in</Link>
-                                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors">Sign up free</Link>
+                                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 rounded-lg transition-all">Sign up free</Link>
                             </>
                         )}
                         <Link
                             href={!user ? '/login' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors"
+                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 rounded-lg transition-all"
                         >
                             List Room
                         </Link>

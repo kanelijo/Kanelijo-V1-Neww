@@ -6,8 +6,8 @@ export default function FeaturesHighlight() {
         {
             icon: <IndianRupee className="w-5 h-5 text-white" />,
             iconBg: "bg-blue-600",
-            title: "Premium Listings for Owners",
-            desc: "Are you a property owner? List up to 3 rooms for just ₹49 for 1 full year! Start connecting directly with amazing students today.",
+            title: "Free Listings for Owners",
+            desc: "Are you a property owner? List up to 2 rooms completely free — no hidden charges, no brokerage. Start connecting directly with students today.",
         },
         {
             icon: <ShieldCheck className="w-5 h-5 text-white" />,
