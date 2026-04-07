@@ -5,11 +5,11 @@ import { Store } from 'lucide-react';
 import ShopCard from '@/components/shops/ShopCard';
 
 export const metadata: Metadata = {
-    title: 'Best Tiffins, Groceries & Shops | Kanelijo Sehore',
-    description: 'Discover highly-rated tiffin centers, bookstores, laundry services, and essential student shops near you.',
+    title: 'Best Stationary Shops & Essentials | Kanelijo Sehore',
+    description: 'Discover highly-rated stationary shops and student essentials near you.',
     openGraph: {
-        title: 'Best Student Tiffins & Shops | Kanelijo Sehore',
-        description: 'Discover highly-rated tiffin centers, bookstores, laundry services, and essential student shops instantly.',
+        title: 'Best Stationary Shops | Kanelijo',
+        description: 'Discover highly-rated stationary shops and essential student supplies instantly.',
         images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
     }
 }
@@ -63,9 +63,9 @@ export default async function ShopsPage() {
                     </div>
                     <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2 flex items-center gap-3">
                         <Store className="w-10 h-10 text-[#E83A30]" />
-                        Student Essentials
+                        Stationary & Essentials
                     </h1>
-                    <p className="text-gray-500 text-lg">Top-rated Tiffin Centers, Bookstores, and Groceries near you.</p>
+                    <p className="text-gray-500 text-lg">Top-rated Stationary Shops and Student Utilities near you.</p>
                 </div>
             </div>
 

@@ -64,11 +64,21 @@ export default async function LibrariesPage() {
                     <div className="mb-3">
                         <BackButton label="Home" />
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2 flex items-center gap-3">
-                        <BookOpen className="w-10 h-10 text-[#F0994E]" />
-                        Top Libraries
-                    </h1>
-                    <p className="text-gray-500 text-lg">Find the perfect silent space to conquer your syllabus in Sehore.</p>
+                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2 flex items-center gap-3">
+                                <BookOpen className="w-10 h-10 text-[#F0994E]" />
+                                Top Libraries
+                            </h1>
+                            <p className="text-gray-500 text-lg">Find the perfect silent space to conquer your syllabus in Sehore.</p>
+                        </div>
+                        <Link 
+                            href="/list-library" 
+                            className="inline-flex shrink-0 items-center justify-center px-6 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
+                        >
+                            List Library Free
+                        </Link>
+                    </div>
                 </div>
             </div>
 

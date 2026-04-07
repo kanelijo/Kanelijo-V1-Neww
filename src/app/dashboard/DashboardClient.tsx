@@ -135,7 +135,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 </div>
                 <div className="flex-shrink-0">
                     {isOwner ? (
-                        <Link href="/list-room" className="px-4 py-2 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
+                        <Link href="/list-room" className="px-4 py-2 bg-[#E83A30] hover:bg-[#d03326] transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
                             <Plus className="w-4 h-4" /> List Room
                         </Link>
                     ) : (
@@ -150,7 +150,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {/* Main Action Button (List Room / Find Rooms) - Hidden on mobile, shown in top header instead */}
                 <div className="hidden md:block mb-6">
                     {isOwner ? (
-                        <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-black rounded-2xl shadow-lg shadow-orange-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
+                        <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-black rounded-2xl shadow-lg shadow-red-600/20 active:scale-95 transition-all text-lg">
                             <Plus className="w-6 h-6" /> List New Room
                         </Link>
                     ) : (
@@ -207,7 +207,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {isOwner && (
                     <button 
                         onClick={() => setActiveTab('analytics')}
-                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'analytics' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-lg shadow-orange-600/20' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'analytics' ? 'bg-[#E83A30] text-white shadow-lg shadow-red-600/20' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
                     >
                         <span className="flex items-center gap-3">
                             <BarChart3 className="w-5 h-5" /> Analytics
@@ -362,7 +362,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                     ? "Start earning by listing your first room on Kanelijo today." 
                                     : "Explore rooms and tap the heart icon to save them here."}
                                 </p>
-                                <a href={isOwner ? "/list-room" : "/rooms"} className="inline-block px-8 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95">
+                                <a href={isOwner ? "/list-room" : "/rooms"} className="inline-block px-8 py-3.5 bg-[#E83A30] hover:bg-[#d03326] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl transition-all hover:scale-105 active:scale-95">
                                     {isOwner ? "+ List a Room" : "Find Rooms"}
                                 </a>
                             </div>
@@ -622,7 +622,7 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                 <p className="text-gray-500 font-medium mt-2 mb-6">
                                     List your first room to start seeing real-time performance data.
                                 </p>
-                                <a href="/list-room" className="inline-block px-8 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl hover:opacity-90 transition-all hover:scale-105 active:scale-95">
+                                <a href="/list-room" className="inline-block px-8 py-3.5 bg-[#E83A30] hover:bg-[#d03326] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl transition-all hover:scale-105 active:scale-95">
                                     + List a Room
                                 </a>
                             </div>

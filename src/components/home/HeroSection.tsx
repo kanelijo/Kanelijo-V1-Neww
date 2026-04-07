@@ -60,9 +60,9 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                 </h1>
 
                 <p className="text-xl text-gray-500 font-normal max-w-2xl mx-auto mb-10 leading-relaxed">
-                    Kanelijo helps students find <span className="text-[#E83A30] font-semibold">verified rooms</span>, 
+                    kanelijo helps students find <span className="text-[#E83A30] font-semibold">verified rooms</span>, 
                     top <span className="text-gray-700 font-semibold">libraries</span>, and nearby{" "}
-                    <span className="text-gray-700 font-semibold">essentials</span> — all in one place.
+                    <span className="text-gray-700 font-semibold">stationary</span> — all in one place.
                 </p>
 
                 {/* pdfFiller-style dashed action block */}
@@ -116,7 +116,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         </div>
                         <div className="bg-white px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-100">
                             <p className="text-gray-500 text-sm">
-                                <span className="text-[#E83A30] font-bold">Kanelijo</span> — Rooms, Libraries & Essentials for students in Sehore
+                                <span className="text-[#E83A30] font-bold">Kanelijo</span> — Rooms, Libraries & Stationary for students in Sehore
                             </p>
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
                                 <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
