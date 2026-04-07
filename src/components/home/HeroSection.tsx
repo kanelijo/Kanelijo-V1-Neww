@@ -73,7 +73,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </p>
                     <Link
                         href={isLoggedIn ? "/rooms" : "/signup"}
-                        className="inline-flex items-center justify-center gap-2 px-8 py-3 text-white font-bold text-base bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 rounded-lg transition-all shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 px-8 py-3 text-white font-bold text-base bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
                     >
                         <Search className="w-5 h-5" />
                         Explore Rooms
