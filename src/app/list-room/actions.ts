@@ -35,29 +35,12 @@ export async function submitRoomListing(formData: {
         throw new Error('You must be logged in to post a property.')
     }
 
-    // 2. Check free listing limit (2 rooms per owner) AND fetch Phone + Email
+    // 2. Fetch Phone + Email
     const { data: profile } = await supabase
         .from('profiles')
-        .select('phone, email, host_room_credits')
+        .select('phone, email')
         .eq('id', user.id)
         .single()
-
-    // Count owner's existing rooms
-    const { count: existingRooms } = await supabase
-        .from('rooms')
-        .select('id', { count: 'exact', head: true })
-        .eq('owner_id', user.id)
-
-    const hasCredits = (profile?.host_room_credits || 0) > 0;
-    let usingCredit = false;
-
-    if ((existingRooms || 0) >= 2) {
-        if (!hasCredits) {
-            throw new Error('Free listing limit reached. Please purchase a Premium Host Add-on to list more rooms.')
-        } else {
-            usingCredit = true;
-        }
-    }
 
     // 3. Insert into Supabase 'rooms' table
     const { data, error } = await supabase
@@ -88,13 +71,7 @@ export async function submitRoomListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` }
     }
 
-    // Deduct credit if one was used
-    if (usingCredit && profile) {
-        await supabase
-            .from('profiles')
-            .update({ host_room_credits: profile.host_room_credits - 1 })
-            .eq('id', user.id)
-    }
+
 
     // Fire email asynchronously using the explicit Profile Email
     const fullName = user.user_metadata?.full_name || 'Owner'
