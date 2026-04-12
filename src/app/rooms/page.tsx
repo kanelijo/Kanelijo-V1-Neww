@@ -135,7 +135,7 @@ export default async function RoomsPage({
                                 {/* Illustration — fully visible */}
                                 <div className="relative w-full h-52">
                                     <Image
-                                        src="/dashboard-empty.png"
+                                        src="/dashboard-empty.webp"
                                         alt="No rooms found"
                                         fill
                                         className="object-cover object-center"

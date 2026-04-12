@@ -158,7 +158,7 @@ export default function VerifyOtpPage() {
                 <div className="flex justify-center mb-6">
                     <Link href="/">
                         <div className="relative w-16 h-16 rounded-2xl overflow-hidden shadow-sm">
-                            <Image src="/logo.png" alt="Kanelijo Logo" fill className="object-contain" />
+                            <Image src="/logo.webp" alt="Kanelijo Logo" fill className="object-contain" />
                         </div>
                     </Link>
                 </div>

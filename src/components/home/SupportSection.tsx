@@ -10,7 +10,7 @@ export default function SupportSection() {
                     {/* Illustration — fully visible */}
                     <div className="relative w-full h-52 md:h-64">
                         <Image
-                            src="/support-team.png"
+                            src="/support-team.webp"
                             alt="Kanelijo team working late at night"
                             fill
                             className="object-cover object-center"

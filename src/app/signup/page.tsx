@@ -178,7 +178,7 @@ export default function Signup() {
             {/* LEFT: Illustration Panel — fully visible */}
             <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-[#E83A30] to-[#F0994E] overflow-hidden">
                 <Image
-                    src="/signup-welcome.png"
+                    src="/signup-welcome.webp"
                     alt="Welcome to Kanelijo"
                     fill
                     className="object-cover"
@@ -212,7 +212,7 @@ export default function Signup() {
                 <div className="lg:hidden rounded-3xl overflow-hidden border border-gray-200/60 shadow-lg mb-5">
                     <div className="relative w-full h-44">
                         <Image
-                            src="/signup-welcome.png"
+                            src="/signup-welcome.webp"
                             alt="Welcome to Kanelijo"
                             fill
                             className="object-cover object-center"

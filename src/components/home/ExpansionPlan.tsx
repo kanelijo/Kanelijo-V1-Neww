@@ -11,7 +11,7 @@ export default function ExpansionPlan() {
                     {/* The map image fills the bottom half of the card, fading into the white top */}
                     <div className="absolute bottom-0 left-0 right-0 h-[70%]">
                         <Image
-                            src="/expansion-map.png"
+                            src="/expansion-map.webp"
                             alt="Kanelijo expanding to your city across India"
                             fill
                             className="object-cover object-top opacity-25"

@@ -105,7 +105,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm bg-white">
                         <div className="relative w-full h-72 md:h-96">
                             <Image
-                                src="/hero-banner.png"
+                                src="/hero-banner.webp"
                                 alt="Kanelijo — Premium Student Housing in Sehore"
                                 fill
                                 className="object-cover object-center"

@@ -37,7 +37,7 @@ export default function FeaturesHighlight() {
                 <div className="mb-10 rounded-xl overflow-hidden border border-gray-200 relative">
                     <div className="relative w-full h-52 md:h-64">
                         <Image
-                            src="/community-students.png"
+                            src="/community-students.webp"
                             alt="Kanelijo Student Community"
                             fill
                             className="object-cover object-center"

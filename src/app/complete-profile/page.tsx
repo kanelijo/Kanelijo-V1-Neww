@@ -60,7 +60,7 @@ export default function CompleteProfilePage() {
                 <div className="flex justify-center mb-8">
                     <div className="relative w-16 h-16 rounded-2xl overflow-hidden shadow-sm">
                         <Image 
-                            src="/logo.png" 
+                            src="/logo.webp" 
                             alt="Kanelijo Logo" 
                             fill 
                             className="object-contain"

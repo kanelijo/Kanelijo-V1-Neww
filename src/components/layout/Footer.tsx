@@ -17,7 +17,7 @@ export default function Footer() {
                             <Link href="/" className="flex items-center gap-2 mb-2">
                                 <div className="relative w-9 h-9 rounded-xl overflow-hidden flex-shrink-0">
                                     <Image
-                                        src="/logo.png"
+                                        src="/logo.webp"
                                         alt="Kanelijo Logo"
                                         fill
                                         className="object-contain"
