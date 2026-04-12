@@ -32,6 +32,7 @@ export default async function RoomsPage({
     const type = searchParams.type as string
     const tenant = searchParams.tenant as string
     const priceStr = searchParams.price as string
+    const area = searchParams.area as string
 
     if (q) {
         query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
@@ -48,6 +49,10 @@ export default async function RoomsPage({
     if (priceStr && priceStr !== '15000') {
         const maxPrice = parseInt(priceStr, 10)
         query = query.lte('rent_monthly', maxPrice)
+    }
+
+    if (area) {
+        query = query.eq('landmark', area)
     }
 
     // 3. Execute the query

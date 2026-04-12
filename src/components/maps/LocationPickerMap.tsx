@@ -1,11 +1,10 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import Map, { Marker, NavigationControl, GeolocateControl } from 'react-map-gl/mapbox'
-import type { MapRef, MarkerDragEvent } from 'react-map-gl/mapbox'
+import Map, { NavigationControl, GeolocateControl } from 'react-map-gl/mapbox'
+import type { MapRef } from 'react-map-gl/mapbox'
 import { MapPin } from 'lucide-react'
 import 'mapbox-gl/dist/mapbox-gl.css'
-import AddressAutocomplete from './AddressAutocomplete'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
@@ -33,8 +32,8 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
         zoom: latitude ? 15 : 4
     })
 
-    const [markerPos, setMarkerPos] = useState({ latitude: lat, longitude: lng })
     const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
+    const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
 
     // Sync state if props change externally (e.g., initial load if they already had coords)
     useEffect(() => {
@@ -42,8 +41,8 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
             const parsedLat = parseFloat(latitude)
             const parsedLng = parseFloat(longitude)
             if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
-                setMarkerPos({ latitude: parsedLat, longitude: parsedLng })
                 setViewState(prev => ({ ...prev, latitude: parsedLat, longitude: parsedLng, zoom: prev.zoom < 10 ? 15 : prev.zoom }))
+                setHasLocationSet(true)
             }
         }
     }, [latitude, longitude])
@@ -57,24 +56,27 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
         }
     }, [latitude, hasAttemptedGeolocate])
 
-    const handleMarkerDrag = (event: MarkerDragEvent) => {
-        const newLat = event.lngLat.lat
-        const newLng = event.lngLat.lng
-        setMarkerPos({ latitude: newLat, longitude: newLng })
-        onLocationSelect(newLat.toString(), newLng.toString())
-    }
+    // When the map stops moving, update coordinates from the center
+    const handleMoveEnd = useCallback(() => {
+        const map = mapRef.current?.getMap()
+        if (map) {
+            const center = map.getCenter()
+            onLocationSelect(center.lat.toString(), center.lng.toString())
+            setHasLocationSet(true)
+        }
+    }, [onLocationSelect])
 
     const handleGeolocate = (e: any) => {
         if (e && e.coords) {
             const newLat = e.coords.latitude
             const newLng = e.coords.longitude
-            setMarkerPos({ latitude: newLat, longitude: newLng })
             onLocationSelect(newLat.toString(), newLng.toString())
             setViewState({
                 latitude: newLat,
                 longitude: newLng,
                 zoom: 16 // zoom tight to street level
             })
+            setHasLocationSet(true)
         }
     }
 
@@ -95,6 +97,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 mapboxAccessToken={MAPBOX_TOKEN}
                 {...viewState}
                 onMove={evt => setViewState(evt.viewState)}
+                onMoveEnd={handleMoveEnd}
                 mapStyle="mapbox://styles/mapbox/satellite-streets-v12" // Upgraded for exact street and rooftop visibility
                 onLoad={onMapLoad}
                 style={{ width: '100%', height: '100%' }}
@@ -108,53 +111,40 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                     positionOptions={{ enableHighAccuracy: true }}
                 />
                 <NavigationControl position="bottom-right" />
-
-                {/* Search Bar Overlay */}
-                <div className="absolute top-4 left-4 right-16 z-20">
-                    <AddressAutocomplete 
-                        onLocationSelect={(lat, lng, _placeName) => {
-                            setMarkerPos({ latitude: lat, longitude: lng })
-                            setViewState({ latitude: lat, longitude: lng, zoom: 16 })
-                            onLocationSelect(lat.toString(), lng.toString())
-                        }}
-                        placeholder="Search for your city, street, or mohalla..."
-                    />
-                </div>
-
-                {(latitude || markerPos.latitude !== defaultCenter.lat) && (
-                    <Marker
-                        longitude={markerPos.longitude}
-                        latitude={markerPos.latitude}
-                        anchor="bottom"
-                        draggable={true}
-                        onDragEnd={handleMarkerDrag}
-                    >
-                        <div className="relative group cursor-grab active:cursor-grabbing">
-                            {/* Marker Pin */}
-                            <div className="w-10 h-10 text-[#E83A30] drop-shadow-lg">
-                                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-                                </svg>
-                            </div>
-                            {/* Drag instructions popup */}
-                            <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-[10px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none shadow-md">
-                                Drag to adjust
-                                <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
-                            </div>
-                        </div>
-                    </Marker>
-                )}
             </Map>
+
+            {/* Fixed Center Pin — always visible in the exact center */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-10 pointer-events-none">
+                <div className="relative">
+                    {/* Pin */}
+                    <div className="w-10 h-10 text-[#E83A30] drop-shadow-lg animate-bounce" style={{ animationDuration: '2s', animationIterationCount: hasLocationSet ? '1' : 'infinite' }}>
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                        </svg>
+                    </div>
+                    {/* Shadow dot */}
+                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/30 rounded-full blur-[2px]" />
+                </div>
+            </div>
             
             {/* Overlay UI to explain what to do */}
-            {!latitude && (
+            {!hasLocationSet && (
                 <div className="absolute inset-x-0 top-4 mx-auto w-11/12 max-w-sm bg-black/80 backdrop-blur-md border border-white/20 text-white text-[13px] leading-snug font-medium rounded-xl p-3 shadow-2xl flex items-start gap-3 z-10 animate-in fade-in slide-in-from-top-4 duration-700">
                     <div className="bg-[#E83A30] p-1.5 rounded-full mt-0.5">
                         <MapPin className="w-4 h-4" />
                     </div>
                     <div>
                         <p className="font-bold mb-0.5">Allow Location Access</p>
-                        <p className="text-gray-300 text-xs">Allow your browser to find you, then drag the red pin exactly onto your building.</p>
+                        <p className="text-gray-300 text-xs">Allow your browser to find you, then move the map to place the pin on your building.</p>
+                    </div>
+                </div>
+            )}
+
+            {/* Bottom instruction when location is set */}
+            {hasLocationSet && (
+                <div className="absolute bottom-3 inset-x-0 mx-auto w-max z-10 pointer-events-none">
+                    <div className="bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
+                        Move the map to position the pin on your building
                     </div>
                 </div>
             )}

@@ -18,6 +18,7 @@ export default function ListRoomForm() {
     const [tenantType, setTenantType] = useState('')
     const [address, setAddress] = useState('')
     const [landmark, setLandmark] = useState('')
+    const [area, setArea] = useState('')
     const [rentMonthly, setRentMonthly] = useState('')
     const [securityDeposit, setSecurityDeposit] = useState('')
     const [description, setDescription] = useState('')
@@ -60,7 +61,8 @@ export default function ListRoomForm() {
 
         if (currentStep === 2) {
             if (!address.trim()) stepErrors.push('Full address is required')
-            if (!latitude || !longitude) stepErrors.push('Please use "Current Location" to pinpoint your property on the map. This is mandatory.')
+            if (!area) stepErrors.push('Please select an area / locality')
+            if (!latitude || !longitude) stepErrors.push('Please allow location access to pinpoint your property on the map. This is mandatory.')
         }
 
         if (currentStep === 3) {
@@ -287,7 +289,8 @@ export default function ListRoomForm() {
                 rentMonthly: parseInt(rentMonthly, 10),
                 securityDeposit: parseInt(securityDeposit, 10) || 0,
                 address,
-                landmark,
+                landmark: area,
+                nearbyLandmark: landmark,
                 latitude: latitude ? parseFloat(latitude) : null,
                 longitude: longitude ? parseFloat(longitude) : null,
                 amenities,
@@ -397,14 +400,31 @@ export default function ListRoomForm() {
                     ></textarea>
                 </div>
 
-                <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Famous Landmark</label>
-                    <input
-                        value={landmark}
-                        onChange={(e) => setLandmark(e.target.value)}
-                        placeholder="e.g., Near City Library, Behind BSSS College"
-                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
-                    />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Area / Locality <span className="text-red-500">*</span></label>
+                        <select
+                            value={area}
+                            onChange={(e) => setArea(e.target.value)}
+                            className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 ${!area ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
+                            required
+                        >
+                            <option value="" disabled hidden>Select Area</option>
+                            <option value="Englishpura" className="text-gray-900">Englishpura</option>
+                            <option value="Chanakyapuri" className="text-gray-900">Chanakyapuri</option>
+                            <option value="Avadhpuri" className="text-gray-900">Avadhpuri</option>
+                            <option value="Ganga Ashram" className="text-gray-900">Ganga Ashram</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Nearby Landmark <span className="text-gray-400 font-normal">(Optional)</span></label>
+                        <input
+                            value={landmark}
+                            onChange={(e) => setLandmark(e.target.value)}
+                            placeholder="e.g., Near BSS College, Behind City Library"
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        />
+                    </div>
                 </div>
 
                 <div className="flex flex-col gap-3">
@@ -433,7 +453,7 @@ export default function ListRoomForm() {
                             className="w-full h-full"
                         />
                     </div>
-                    <p className="text-xs text-gray-500 font-medium">Mapbox automatically finds you. You can drag the red pin to perfectly align with your building.</p>
+                    <p className="text-xs text-gray-500 font-medium">Mapbox automatically finds you. Move the map to place the pin on your building.</p>
                 </div>
 
                     <div className="pt-6 border-t border-gray-100">

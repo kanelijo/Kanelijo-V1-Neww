@@ -28,7 +28,7 @@ export default function RefundPolicyPage() {
             content: [
                 'If you successfully complete a payment but a technical error prevents the platform from fulfilling the service (e.g., your bank is charged but the owner contact remains locked), you are fully eligible for a refund.',
                 'To claim a refund for a technical failure, you must contact our support team at kannelijo@gmail.com within 7 days of the transaction.',
-                'You must provide your Kanelijo account email, the Room ID you were attempting to access, and your Razorpay transaction reference number.',
+                'You must provide your Kanelijo account email, the Room ID you were attempting to access, and your UPI transaction reference number.',
             ]
         },
         {

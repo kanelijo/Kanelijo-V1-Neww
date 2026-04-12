@@ -59,7 +59,7 @@ export default async function AdminDashboard() {
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(10)
     ])
 
-    // Calculate total incoming Razorpay revenue in Rupees
+    // Calculate total incoming UPI revenue in Rupees
     const paymentRevenue = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0
     const unlockRevenue = unlocks?.reduce((sum, u) => sum + (u.amount_paid || 9), 0) || 0
     const totalRevenue = paymentRevenue + unlockRevenue

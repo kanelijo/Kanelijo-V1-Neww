@@ -34,14 +34,14 @@ export default async function ListRoomPage() {
 
     return (
         <div className="min-h-screen bg-gray-50 pt-24 pb-12 relative">
+
             <BackButton />
             
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="mb-8 text-center">
                     <h1 className="text-3xl font-black text-gray-900 tracking-tight">List Your Room</h1>
                     <p className="text-gray-500 mt-2">
-                        Fill out the details to get your property seen by hundreds of students. <br/>
-                        <strong className="text-green-500">Free to list. No limits.</strong>
+                        Fill out the details to get your property seen by hundreds of students.
                     </p>
                 </div>
                 <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">

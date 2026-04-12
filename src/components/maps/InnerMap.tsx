@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useEffect, useState, Fragment, useRef } from 'react'
+import React, { useEffect, useState, Fragment, useRef, useCallback } from 'react'
 import Map, { Marker, Popup, NavigationControl } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import Link from 'next/link'
-import { IndianRupee, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, MapPin } from 'lucide-react'
+import { IndianRupee, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, MapPin, Navigation, Loader2, X } from 'lucide-react'
 
 // Mapbox Token
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
@@ -41,9 +41,10 @@ interface MapProps {
     zoom?: number
     className?: string
     interactive?: boolean
+    showNavigation?: boolean
 }
 
-export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13, className = "h-full w-full", interactive = true }: MapProps) {
+export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13, className = "h-full w-full", interactive = true, showNavigation = false }: MapProps) {
     const mapRef = useRef<MapRef>(null)
     const [resolvedRooms, setResolvedRooms] = useState<any[]>([])
     // Mapbox uses [longitude, latitude], while Leaflet used [latitude, longitude].
@@ -53,6 +54,14 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
     const [loading, setLoading] = useState(true)
     const [activeRoom, setActiveRoom] = useState<any | null>(null)
     const [activeNearby, setActiveNearby] = useState<any | null>(null)
+
+    // Navigation state
+    const [isNavigating, setIsNavigating] = useState(false)
+    const [navLoading, setNavLoading] = useState(false)
+    const [navError, setNavError] = useState('')
+    const [userLocation, setUserLocation] = useState<[number, number] | null>(null) // [lat, lng]
+    const [routeInfo, setRouteInfo] = useState<{ distance: string; duration: string } | null>(null)
+    const routeLayerAdded = useRef(false)
 
     useEffect(() => {
         let cancelled = false
@@ -100,6 +109,151 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
         }
     }, [mapCenter, mapZoom, loading])
 
+    // --- Navigation / Directions ---
+    const handleGetDirections = useCallback(async () => {
+        if (!resolvedRooms[0] || !MAPBOX_TOKEN) return
+        const dest = resolvedRooms[0]
+        setNavLoading(true)
+        setNavError('')
+
+        try {
+            // Get user's current location
+            const position = await new Promise<GeolocationPosition>((resolve, reject) => {
+                if (!('geolocation' in navigator)) {
+                    reject(new Error('Geolocation not supported'))
+                    return
+                }
+                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                })
+            })
+
+            const userLat = position.coords.latitude
+            const userLng = position.coords.longitude
+            setUserLocation([userLat, userLng])
+
+            // Fetch route from Mapbox Directions API
+            const routeUrl = `https://api.mapbox.com/directions/v5/mapbox/driving/${userLng},${userLat};${dest._lng},${dest._lat}?geometries=geojson&overview=full&steps=true&access_token=${MAPBOX_TOKEN}`
+            const res = await fetch(routeUrl)
+            const data = await res.json()
+
+            if (!data.routes || data.routes.length === 0) {
+                setNavError('No route found. The destination may not be reachable by road.')
+                setNavLoading(false)
+                return
+            }
+
+            const route = data.routes[0]
+            const routeGeoJSON = route.geometry
+
+            // Distance and duration
+            const distKm = (route.distance / 1000).toFixed(1)
+            const durMin = Math.round(route.duration / 60)
+            setRouteInfo({
+                distance: parseFloat(distKm) < 1 ? `${Math.round(route.distance)}m` : `${distKm} km`,
+                duration: durMin < 60 ? `${durMin} min` : `${Math.floor(durMin / 60)}h ${durMin % 60}m`
+            })
+
+            // Draw the route on the map
+            const map = mapRef.current?.getMap()
+            if (map) {
+                // Remove previous route if any
+                if (map.getSource('navigation-route')) {
+                    map.removeLayer('navigation-route-line')
+                    map.removeLayer('navigation-route-outline')
+                    map.removeSource('navigation-route')
+                }
+
+                map.addSource('navigation-route', {
+                    type: 'geojson',
+                    data: {
+                        type: 'Feature',
+                        properties: {},
+                        geometry: routeGeoJSON
+                    }
+                })
+
+                // Route outline (darker border)
+                map.addLayer({
+                    id: 'navigation-route-outline',
+                    type: 'line',
+                    source: 'navigation-route',
+                    layout: {
+                        'line-join': 'round',
+                        'line-cap': 'round'
+                    },
+                    paint: {
+                        'line-color': '#1a56db',
+                        'line-width': 8,
+                        'line-opacity': 0.5
+                    }
+                })
+
+                // Route line (bright blue)
+                map.addLayer({
+                    id: 'navigation-route-line',
+                    type: 'line',
+                    source: 'navigation-route',
+                    layout: {
+                        'line-join': 'round',
+                        'line-cap': 'round'
+                    },
+                    paint: {
+                        'line-color': '#3b82f6',
+                        'line-width': 5,
+                        'line-opacity': 0.9
+                    }
+                })
+
+                routeLayerAdded.current = true
+
+                // Fit the map to show the full route
+                const coords = routeGeoJSON.coordinates
+                const bounds = coords.reduce(
+                    (b: any, coord: [number, number]) => b.extend(coord),
+                    new (window as any).mapboxgl.LngLatBounds(coords[0], coords[0])
+                )
+                map.fitBounds(bounds, { padding: 60, duration: 1000 })
+            }
+
+            setIsNavigating(true)
+        } catch (err: any) {
+            if (err.code === 1) {
+                setNavError('Location access denied. Please allow location access in your browser to get directions.')
+            } else {
+                setNavError('Could not get your location. Please try again.')
+            }
+        } finally {
+            setNavLoading(false)
+        }
+    }, [resolvedRooms])
+
+    const handleClearRoute = useCallback(() => {
+        const map = mapRef.current?.getMap()
+        if (map) {
+            if (map.getSource('navigation-route')) {
+                map.removeLayer('navigation-route-line')
+                map.removeLayer('navigation-route-outline')
+                map.removeSource('navigation-route')
+            }
+        }
+        setIsNavigating(false)
+        setUserLocation(null)
+        setRouteInfo(null)
+        routeLayerAdded.current = false
+
+        // Fly back to room
+        if (resolvedRooms.length === 1) {
+            mapRef.current?.flyTo({
+                center: [resolvedRooms[0]._lng, resolvedRooms[0]._lat],
+                zoom: 15,
+                duration: 1000
+            })
+        }
+    }, [resolvedRooms])
+
     if (loading) {
         return (
             <div className={`${className} rounded-xl bg-gray-100 flex flex-col items-center justify-center gap-2`}>
@@ -126,6 +280,9 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
             </div>
         )
     }
+
+    const isSingleRoom = rooms.length === 1
+    const showDirectionsButton = isSingleRoom && showNavigation
 
     return (
         <div className={`relative overflow-hidden rounded-xl z-0 ${className}`}>
@@ -254,7 +411,67 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                         </Fragment>
                     )
                 })}
+
+                {/* User location blue dot */}
+                {userLocation && isNavigating && (
+                    <Marker longitude={userLocation[1]} latitude={userLocation[0]} anchor="center">
+                        <div className="relative">
+                            <div className="w-5 h-5 bg-blue-500 rounded-full border-3 border-white shadow-lg shadow-blue-500/40" />
+                            <div className="absolute inset-0 w-5 h-5 bg-blue-400 rounded-full animate-ping opacity-50" />
+                        </div>
+                    </Marker>
+                )}
             </Map>
+
+            {/* Navigation Controls Overlay */}
+            {showDirectionsButton && (
+                <div className="absolute top-4 left-4 z-20">
+                    {!isNavigating ? (
+                        <button
+                            onClick={handleGetDirections}
+                            disabled={navLoading}
+                            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition-all hover:scale-105 active:scale-95 disabled:opacity-60 text-sm"
+                        >
+                            {navLoading ? (
+                                <><Loader2 className="w-4 h-4 animate-spin" /> Getting route...</>
+                            ) : (
+                                <><Navigation className="w-4 h-4" /> Get Directions</>
+                            )}
+                        </button>
+                    ) : (
+                        <div className="flex flex-col gap-2">
+                            {/* Route info card */}
+                            {routeInfo && (
+                                <div className="bg-white/95 backdrop-blur-md border border-gray-200 rounded-xl px-4 py-3 shadow-xl">
+                                    <div className="flex items-center gap-3">
+                                        <div className="bg-blue-100 p-2 rounded-lg">
+                                            <Navigation className="w-5 h-5 text-blue-600" />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-black text-gray-900">{routeInfo.duration}</p>
+                                            <p className="text-xs text-gray-500 font-medium">{routeInfo.distance} by car</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                            <button
+                                onClick={handleClearRoute}
+                                className="flex items-center gap-1.5 px-3 py-2 bg-gray-900/90 backdrop-blur-sm text-white font-bold rounded-xl shadow-lg text-xs transition-all hover:bg-red-600 active:scale-95"
+                            >
+                                <X className="w-3.5 h-3.5" /> Clear Route
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Navigation error */}
+            {navError && (
+                <div className="absolute top-4 left-4 right-4 z-20 bg-red-50 border border-red-200 rounded-xl px-4 py-3 shadow-lg">
+                    <p className="text-sm text-red-600 font-medium">{navError}</p>
+                    <button onClick={() => setNavError('')} className="text-xs text-red-500 font-bold mt-1 underline">Dismiss</button>
+                </div>
+            )}
         </div>
     )
 }

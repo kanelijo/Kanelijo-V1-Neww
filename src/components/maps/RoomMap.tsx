@@ -20,6 +20,7 @@ interface RoomMapProps {
     zoom?: number
     className?: string
     interactive?: boolean
+    showNavigation?: boolean
 }
 
 export default function RoomMap(props: RoomMapProps) {

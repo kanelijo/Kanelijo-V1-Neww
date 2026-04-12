@@ -2,7 +2,9 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect, useTransition } from 'react'
-import { Search, SlidersHorizontal } from 'lucide-react'
+import { Search, SlidersHorizontal, MapPin } from 'lucide-react'
+
+const SEHORE_AREAS = ['Englishpura', 'Chanakyapuri', 'Avadhpuri', 'Ganga Ashram']
 
 export default function SearchFilters() {
     const router = useRouter()
@@ -14,14 +16,15 @@ export default function SearchFilters() {
     const [roomType, setRoomType] = useState(searchParams.get('type') || '')
     const [tenantType, setTenantType] = useState(searchParams.get('tenant') || '')
     const [maxPrice, setMaxPrice] = useState(searchParams.get('price') || '15000')
+    const [area, setArea] = useState(searchParams.get('area') || '')
 
     // Debounce the search input
     useEffect(() => {
         const timeout = setTimeout(() => {
-            updateFilters({ q: query, type: roomType, tenant: tenantType, price: maxPrice })
+            updateFilters({ q: query, type: roomType, tenant: tenantType, price: maxPrice, area })
         }, 500)
         return () => clearTimeout(timeout)
-    }, [query, roomType, tenantType, maxPrice])
+    }, [query, roomType, tenantType, maxPrice, area])
 
     const updateFilters = (updates: any) => {
         const params = new URLSearchParams(searchParams.toString())
@@ -37,6 +40,9 @@ export default function SearchFilters() {
 
         if (updates.price && updates.price !== '15000') params.set('price', updates.price)
         else params.delete('price')
+
+        if (updates.area) params.set('area', updates.area)
+        else params.delete('area')
 
         startTransition(() => {
             router.push(`/rooms?${params.toString()}`, { scroll: false })
@@ -63,6 +69,28 @@ export default function SearchFilters() {
                         placeholder="Search city, area..."
                         className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
                     />
+                </div>
+            </div>
+
+            {/* Area Filter */}
+            <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-blue-600" /> Area in Sehore
+                </label>
+                <div className="flex flex-wrap gap-2">
+                    {SEHORE_AREAS.map((areaName) => (
+                        <button
+                            key={areaName}
+                            onClick={() => setArea(area === areaName ? '' : areaName)}
+                            className={`px-4 py-2 text-sm font-medium rounded-xl transition-all border ${
+                                area === areaName
+                                    ? 'bg-[#E83A30] border-[#E83A30] text-white shadow-md shadow-[#E83A30]/20'
+                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                            }`}
+                        >
+                            {areaName}
+                        </button>
+                    ))}
                 </div>
             </div>
 

@@ -17,6 +17,7 @@ export async function submitRoomListing(formData: {
     securityDeposit: number
     address: string
     landmark: string
+    nearbyLandmark?: string
     latitude: number | null
     longitude: number | null
     amenities: string[]
@@ -54,7 +55,9 @@ export async function submitRoomListing(formData: {
                 tenant_type: formData.tenantType,
                 rent_monthly: formData.rentMonthly,
                 security_deposit: formData.securityDeposit,
-                address: formData.address,
+                address: formData.nearbyLandmark 
+                    ? `${formData.address} (${formData.nearbyLandmark})`
+                    : formData.address,
                 landmark: formData.landmark,
                 latitude: formData.latitude,
                 longitude: formData.longitude,
