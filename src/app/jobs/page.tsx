@@ -29,21 +29,37 @@ export default async function JobsPage() {
 
     return (
         <div className="min-h-screen bg-gray-50 pt-20 pb-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                
-                <div className="mb-6 mt-2">
-                    <BackButton label="Home" />
-                </div>
-
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-                    <div>
-                        <h1 className="text-3xl md:text-4xl font-black text-gray-900 flex items-center gap-3 mb-2">
-                            <Briefcase className="w-8 h-8 text-blue-600" />
-                            Find Jobs
-                        </h1>
-                        <p className="text-gray-500 font-medium">Find part-time work, tutoring opportunities, and local gigs specifically for students.</p>
+            {/* Hero Banner — instant CSS gradient */}
+            <div className="w-full border-b border-gray-200 mb-8">
+                <div className="relative w-full h-56 md:h-64 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden">
+                    {/* Decorative shapes */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
+                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
+                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full" />
+                    {/* Bottom fade */}
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-gray-50 to-transparent" />
+                    
+                    {/* Content */}
+                    <div className="absolute inset-0 flex flex-col justify-end px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl mx-auto">
+                        <div className="mb-4">
+                            <BackButton label="Home" className="!bg-white/10 !backdrop-blur-md !border-white/20 !text-white hover:!bg-white/20 hover:!text-white shadow-none" />
+                        </div>
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+                            <div>
+                                <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2 flex items-center gap-3 drop-shadow-sm">
+                                    <Briefcase className="w-10 h-10 text-white/90" />
+                                    Find Jobs
+                                </h1>
+                                <p className="text-white/90 text-lg font-medium drop-shadow-sm">
+                                    Find part-time work, tutoring opportunities, and local gigs specifically for students.
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
+            </div>
+
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {error && (
                     <div className="p-4 bg-red-50 text-red-600 rounded-xl border border-red-100 font-medium">
