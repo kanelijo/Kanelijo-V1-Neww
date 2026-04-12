@@ -46,7 +46,7 @@ export function welcomeEmailHtml({
                 <tr>
                   <td style="padding:16px;background:#fff5f5;border-radius:10px;border:1px solid #fecaca;margin-bottom:12px;">
                     <p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#111827;">🏠 List your first room</p>
-                    <p style="margin:0;font-size:14px;color:#6b7280;">Get discovered by hundreds of students in Sehore. Listing is just ₹49/year.</p>
+                    <p style="margin:0;font-size:14px;color:#6b7280;">Get discovered by hundreds of students in Sehore. Listing is completely FREE!</p>
                   </td>
                 </tr>
               </table>
