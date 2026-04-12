@@ -98,15 +98,24 @@ export default async function RoomsPage({
     return (
         <div className="min-h-screen bg-white pb-24">
 
-            {/* Page Header — pdfFiller flat style */}
-            <div className="border-b border-gray-200 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2">
-                        Find Your Perfect Room
-                    </h1>
-                    <p className="text-gray-500 text-lg">
-                        Verified rooms, PGs, and flats tailored for students in Sehore.
-                    </p>
+            {/* Hero Banner — instant CSS gradient */}
+            <div className="w-full border-b border-gray-200 mb-8">
+                <div className="relative w-full h-48 md:h-64 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden">
+                    {/* Decorative shapes */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
+                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
+                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full" />
+                    {/* Bottom fade */}
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
+                    {/* Heading */}
+                    <div className="absolute inset-0 flex flex-col justify-end px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl mx-auto">
+                        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2 drop-shadow-sm">
+                            Find Your Perfect Room
+                        </h1>
+                        <p className="text-white/90 text-lg max-w-xl font-medium drop-shadow-sm">
+                            Verified rooms, PGs, and flats tailored for students in Sehore.
+                        </p>
+                    </div>
                 </div>
             </div>
 

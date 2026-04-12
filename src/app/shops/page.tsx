@@ -55,17 +55,29 @@ export default async function ShopsPage() {
     return (
         <div className="min-h-screen bg-white pb-20">
 
-            {/* Page Header — pdfFiller flat */}
-            <div className="border-b border-gray-200 bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="mb-3">
-                        <BackButton label="Home" />
+            {/* Hero Banner — instant CSS gradient */}
+            <div className="w-full border-b border-gray-200 mb-8">
+                <div className="relative w-full h-56 md:h-64 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden">
+                    {/* Decorative shapes */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
+                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
+                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full" />
+                    {/* Bottom fade */}
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
+                    
+                    {/* Content */}
+                    <div className="absolute inset-0 flex flex-col justify-end px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl mx-auto">
+                        <div className="mb-4">
+                            <BackButton label="Home" className="!bg-white/10 !backdrop-blur-md !border-white/20 !text-white hover:!bg-white/20 hover:!text-white shadow-none" />
+                        </div>
+                        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2 flex items-center gap-3 drop-shadow-sm">
+                            <Store className="w-10 h-10 text-white/90" />
+                            Stationary & Essentials
+                        </h1>
+                        <p className="text-white/90 text-lg font-medium drop-shadow-sm">
+                            Top-rated Stationary Shops and Student Utilities near you.
+                        </p>
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-2 flex items-center gap-3">
-                        <Store className="w-10 h-10 text-[#E83A30]" />
-                        Stationary & Essentials
-                    </h1>
-                    <p className="text-gray-500 text-lg">Top-rated Stationary Shops and Student Utilities near you.</p>
                 </div>
             </div>
 
