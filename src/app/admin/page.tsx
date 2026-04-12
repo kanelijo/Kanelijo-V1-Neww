@@ -1,6 +1,6 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock } from 'lucide-react'
+import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe } from 'lucide-react'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -47,7 +47,10 @@ export default async function AdminDashboard() {
         { count: shopCount },
         { data: payments },
         { count: unlockCount, data: unlocks },
-        { data: recentUsers }
+        { data: recentUsers },
+        { data: recentRooms },
+        { data: recentLibraries },
+        { data: recentShops }
     ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).in('role', ['student']), 
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'owner'),
@@ -56,7 +59,10 @@ export default async function AdminDashboard() {
         supabase.from('shops').select('*', { count: 'exact', head: true }),
         supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false }),
         supabase.from('unlocked_contacts').select('*, profiles!student_id(full_name)', { count: 'exact' }).order('created_at', { ascending: false }),
-        supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(10)
+        supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
+        supabase.from('rooms').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
+        supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
+        supabase.from('shops').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20)
     ])
 
     // Calculate total incoming UPI revenue in Rupees
@@ -88,6 +94,13 @@ export default async function AdminDashboard() {
         }))
     ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 
+    // Generate Unified Listings Ledger
+    const allListings = [
+        ...(recentRooms || []).map(r => ({ ...r, type: 'Room', color: 'bg-green-100 text-green-700' })),
+        ...(recentLibraries || []).map(l => ({ ...l, type: 'Library', color: 'bg-purple-100 text-purple-700' })),
+        ...(recentShops || []).map(s => ({ ...s, type: 'Shop', color: 'bg-orange-100 text-orange-700' }))
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+
     return (
         <div className="min-h-screen bg-gray-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-6xl mx-auto">
@@ -99,8 +112,18 @@ export default async function AdminDashboard() {
                         </h1>
                         <p className="text-gray-500 mt-2 font-medium">Founder God-Mode Analytics Dashboard</p>
                     </div>
-                    <div className="bg-blue-50 border border-blue-100 px-4 py-2 rounded-xl text-blue-700 font-bold text-sm shadow-sm">
-                        v1.0.0 Production Alpha
+                    <div className="flex items-center gap-3">
+                        <a 
+                            href="https://vercel.com/kanelijo/kanelijo-v1-neww/analytics"
+                            target="_blank"
+                            rel="noopener noreferrer" 
+                            className="bg-black hover:bg-gray-800 text-white font-bold px-5 py-2.5 rounded-xl flex items-center gap-2 transition-colors shadow-sm"
+                        >
+                            <Globe className="w-4 h-4" /> Live Traffic
+                        </a>
+                        <div className="bg-blue-50 border border-blue-100 px-4 py-2.5 rounded-xl text-blue-700 font-bold text-sm shadow-sm hidden sm:block">
+                            v1.0.0 Production Alpha
+                        </div>
                     </div>
                 </div>
 
@@ -194,16 +217,64 @@ export default async function AdminDashboard() {
                     )}
                 </div>
 
-                {/* Recent Users Realtime Watcher */}
+                {/* Live Output Log - Listings */}
+                <div className="mt-8 bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
+                    <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tight">
+                        <Database className="w-6 h-6 text-gray-400" /> Live Network Listings
+                    </h3>
+                    
+                    {allListings && allListings.length > 0 ? (
+                        <div className="overflow-x-auto max-h-[500px] overflow-y-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead className="sticky top-0 bg-white shadow-sm z-10">
+                                    <tr className="border-b border-gray-100">
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Property Name</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Category</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Owner</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Location</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Published</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {allListings.map((entity, i) => (
+                                        <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
+                                            <td className="py-4 font-bold text-gray-900">
+                                                {entity.title}
+                                            </td>
+                                            <td className="py-4">
+                                                <span className={`${entity.color} px-3 py-1 text-xs font-bold rounded-lg uppercase tracking-wider`}>
+                                                    {entity.type}
+                                                </span>
+                                            </td>
+                                            <td className="py-4 text-sm font-bold text-gray-700">
+                                                {(entity.profiles as any)?.full_name || 'Anonymous'}
+                                            </td>
+                                            <td className="py-4 text-sm text-gray-500 font-medium">
+                                                {entity.landmark || 'Not specified'}
+                                            </td>
+                                            <td className="py-4 text-right text-sm text-gray-500 font-medium whitespace-nowrap">
+                                                {new Date(entity.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <p className="text-gray-500 font-medium">No properties listed yet.</p>
+                    )}
+                </div>
+
+                {/* All Users Realtime Watcher */}
                 <div className="mt-8 bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100 mb-12">
                     <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tight">
-                        <Users className="w-6 h-6 text-gray-400" /> Recent Registrations
+                        <Users className="w-6 h-6 text-gray-400" /> Full User Directory ({recentUsers?.length})
                     </h3>
                     
                     {recentUsers && recentUsers.length > 0 ? (
-                        <div className="overflow-x-auto">
+                        <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table className="w-full text-left border-collapse">
-                                <thead>
+                                <thead className="sticky top-0 bg-white shadow-sm z-10">
                                     <tr className="border-b border-gray-100">
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Name</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Role</th>
@@ -214,8 +285,11 @@ export default async function AdminDashboard() {
                                 <tbody>
                                     {recentUsers.map((u, i) => (
                                         <tr key={i} className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors">
-                                            <td className="py-4 font-bold text-gray-900">
+                                            <td className="py-4 font-bold text-gray-900 pr-4">
                                                 {u.full_name || 'Anonymous User'}
+                                                <span className="block text-xs font-mono text-gray-400 font-normal mt-0.5">
+                                                    {u.email || 'No email available'}
+                                                </span>
                                             </td>
                                             <td className="py-4">
                                                 <span className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider ${
