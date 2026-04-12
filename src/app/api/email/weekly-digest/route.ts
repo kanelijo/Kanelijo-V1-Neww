@@ -10,6 +10,8 @@ function getAdminClient() {
     return createClient(url, key)
 }
 
+const SEHORE_AREAS = ['Englishpura', 'Chanakyapuri', 'Avadhpuri', 'Ganga Ashram']
+
 export async function POST(req: NextRequest) {
     try {
         // Verify the secret to prevent unauthorized triggers
@@ -30,7 +32,7 @@ export async function POST(req: NextRequest) {
         // Fetch new rooms from the last 7 days (max 5)
         const { data: rooms } = await supabase
             .from('rooms')
-            .select('id, title, room_type, rent_monthly, address, images')
+            .select('id, title, room_type, rent_monthly, address, images, landmark')
             .gte('created_at', since)
             .eq('status', 'Available')
             .order('created_at', { ascending: false })
@@ -56,10 +58,9 @@ export async function POST(req: NextRequest) {
         const totalNew = (rooms?.length || 0) + (libraries?.length || 0) + (shops?.length || 0)
 
         // Fetch all registered users who haven't unsubscribed
-        // We check for email_unsubscribed != true (column may not exist yet, defaults to false)
         const { data: users, error: usersError } = await supabase
             .from('profiles')
-            .select('id, full_name, email:id')  // id maps to auth.users
+            .select('id, full_name, preferred_area')
             .is('email_unsubscribed', null)      // hasn't explicitly unsubscribed
 
         if (usersError) {
@@ -83,10 +84,13 @@ export async function POST(req: NextRequest) {
             if (u.email) emailMap.set(u.id, u.email)
         })
 
-        // Build profile map for names
-        const profileMap = new Map<string, string>()
+        // Build profile map for names and preferred areas
+        const profileMap = new Map<string, { name: string; area: string | null }>()
         users?.forEach(u => {
-            profileMap.set(u.id, u.full_name || 'there')
+            profileMap.set(u.id, {
+                name: u.full_name || 'there',
+                area: u.preferred_area || null,
+            })
         })
 
         // Filter to only users we have both email and profile for
@@ -95,7 +99,8 @@ export async function POST(req: NextRequest) {
             .map(([id, email]) => ({
                 id,
                 email,
-                name: profileMap.get(id) || 'there',
+                name: profileMap.get(id)?.name || 'there',
+                area: profileMap.get(id)?.area || null,
             }))
 
         if (recipients.length === 0) {
@@ -114,20 +119,33 @@ export async function POST(req: NextRequest) {
                 const firstName = recipient.name.split(' ')[0]
                 const unsubscribeUrl = `https://kanelijo.com/api/email/unsubscribe?uid=${recipient.id}`
 
+                // F1: Area-Based Filtering — if user has a preferred area,
+                // only show rooms in that area. Falls back to all rooms if no preference.
+                let filteredRooms = rooms || []
+                if (recipient.area && SEHORE_AREAS.includes(recipient.area)) {
+                    const areaRooms = (rooms || []).filter(r => r.landmark === recipient.area)
+                    // Only filter if there are some rooms in their area; otherwise show all
+                    if (areaRooms.length > 0) {
+                        filteredRooms = areaRooms
+                    }
+                }
+
                 const html = weeklyPromotionEmailHtml({
                     userName: firstName,
-                    rooms: rooms || [],
+                    rooms: filteredRooms,
                     libraries: libraries || [],
                     shops: shops || [],
                     unsubscribeUrl,
                 })
+
+                const areaLabel = recipient.area ? ` in ${recipient.area}` : ''
 
                 try {
                     const { error } = await resend.emails.send({
                         from: FROM_EMAIL,
                         to: [recipient.email],
                         subject: totalNew > 0
-                            ? `🏠 ${totalNew} new listing${totalNew > 1 ? 's' : ''} this week on Kanelijo`
+                            ? `🏠 ${filteredRooms.length} new room${filteredRooms.length !== 1 ? 's' : ''}${areaLabel} this week on Kanelijo`
                             : `Your weekly update from Kanelijo 📬`,
                         html,
                     })

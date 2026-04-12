@@ -26,6 +26,17 @@ export default function SearchFilters() {
         return () => clearTimeout(timeout)
     }, [query, roomType, tenantType, maxPrice, area])
 
+    // Silently save user's preferred area for personalized email alerts
+    useEffect(() => {
+        if (area) {
+            fetch('/api/user/preferred-area', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ area }),
+            }).catch(() => {}) // Silent — ignore errors
+        }
+    }, [area])
+
     const updateFilters = (updates: any) => {
         const params = new URLSearchParams(searchParams.toString())
 
@@ -104,7 +115,7 @@ export default function SearchFilters() {
                             onClick={() => setRoomType(roomType === type ? '' : type)}
                             className={`px-4 py-2 text-sm font-medium rounded-xl transition-all border ${
                                 roomType === type
-                                    ? 'bg-blue-600 border-blue-600 text-white shadow-md shadow-blue-600/20'
+                                    ? 'bg-[#E83A30] border-[#E83A30] text-white shadow-md shadow-[#E83A30]/20'
                                     : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
                             }`}
                         >
@@ -124,7 +135,7 @@ export default function SearchFilters() {
                             onClick={() => setTenantType(tenantType === type ? '' : type)}
                             className={`px-4 py-2 text-sm font-medium rounded-xl transition-all border ${
                                 tenantType === type
-                                    ? 'bg-indigo-600 border-indigo-600 text-white shadow-md shadow-indigo-600/20'
+                                    ? 'bg-[#E83A30] border-[#E83A30] text-white shadow-md shadow-[#E83A30]/20'
                                     : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
                             }`}
                         >
@@ -138,7 +149,7 @@ export default function SearchFilters() {
             <div className="mb-2">
                 <label className="flex items-center justify-between text-sm font-semibold text-gray-700 mb-3">
                     <span>Max Budget</span>
-                    <span className="text-blue-600 font-bold">₹{maxPrice}</span>
+                    <span className="text-[#E83A30] font-bold">₹{maxPrice}</span>
                 </label>
                 <input
                     type="range"
@@ -147,7 +158,7 @@ export default function SearchFilters() {
                     step="500"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#E83A30]"
                 />
                 <div className="flex justify-between text-xs text-gray-400 mt-2">
                     <span>₹1,000</span>

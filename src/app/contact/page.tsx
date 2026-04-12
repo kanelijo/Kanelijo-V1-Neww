@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import { Mail, Phone, MapPin, Send, MessageCircle, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 
@@ -54,22 +53,16 @@ export default function ContactPage() {
     return (
         <div className="min-h-screen bg-white pb-24">
             
-            {/* Hero Banner — fills the empty space at top, SupportSection style */}
-            <div className="w-full overflow-hidden border-b border-gray-200 mb-10">
-                <div className="relative w-full h-52 md:h-72">
-                    <Image
-                        src="/become-host.png"
-                        alt="Kanelijo — Get in Touch"
-                        fill
-                        className="object-cover object-center"
-                        priority
-                        sizes="100vw"
-                    />
-                    {/* Dark gradient so heading text overlay is readable */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-gray-900/75 via-gray-900/40 to-transparent" />
-                    {/* Bottom fade into page */}
-                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-gray-50 to-transparent" />
-                    {/* Heading overlaid on image */}
+            {/* Hero Banner — instant CSS gradient, no image loading */}
+            <div className="w-full border-b border-gray-200 mb-10">
+                <div className="relative w-full h-52 md:h-72 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden">
+                    {/* Decorative shapes */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
+                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
+                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full" />
+                    {/* Bottom fade */}
+                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
+                    {/* Heading */}
                     <div className="absolute inset-0 flex flex-col justify-end px-6 md:px-16 pb-8">
                         <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2">Get in Touch</h1>
                         <p className="text-white/80 text-lg max-w-xl">Have a question about a property, or need help managing your listings? Our team is here.</p>

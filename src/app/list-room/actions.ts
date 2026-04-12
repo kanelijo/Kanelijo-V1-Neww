@@ -111,6 +111,20 @@ export async function submitRoomListing(formData: {
         }),
     }).catch(console.error)
 
+    // F2: Fire instant area-based alert to students interested in this area
+    if (formData.landmark) {
+        fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/room-alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                roomId: data.id,
+                roomTitle: formData.title,
+                area: formData.landmark,
+                ownerId: user.id,
+            }),
+        }).catch(console.error)
+    }
+
     // Force Next.js to purge the edge cache and instantly show the new room globally
     revalidatePath('/rooms')
 
