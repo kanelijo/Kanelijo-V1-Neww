@@ -3,6 +3,7 @@
 import React, { useEffect, useState, Fragment, useRef, useCallback } from 'react'
 import Map, { Marker, Popup, NavigationControl } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
+import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import Link from 'next/link'
 import { IndianRupee, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, MapPin, Navigation, Loader2, X } from 'lucide-react'
@@ -156,13 +157,13 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                 duration: durMin < 60 ? `${durMin} min` : `${Math.floor(durMin / 60)}h ${durMin % 60}m`
             })
 
-            // Draw the route on the map
+            // Fit the map to show the full route
             const map = mapRef.current?.getMap()
             if (map) {
                 // Remove previous route if any
                 if (map.getSource('navigation-route')) {
-                    map.removeLayer('navigation-route-line')
-                    map.removeLayer('navigation-route-outline')
+                    try { map.removeLayer('navigation-route-line') } catch {}
+                    try { map.removeLayer('navigation-route-outline') } catch {}
                     map.removeSource('navigation-route')
                 }
 
@@ -209,13 +210,13 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
 
                 routeLayerAdded.current = true
 
-                // Fit the map to show the full route
+                // Fit the map to show the full route using the direct mapboxgl import
                 const coords = routeGeoJSON.coordinates
-                const bounds = coords.reduce(
-                    (b: any, coord: [number, number]) => b.extend(coord),
-                    new (window as any).mapboxgl.LngLatBounds(coords[0], coords[0])
-                )
-                map.fitBounds(bounds, { padding: 60, duration: 1000 })
+                if (coords && coords.length > 0) {
+                    const bounds = new mapboxgl.LngLatBounds(coords[0], coords[0])
+                    coords.forEach((coord: [number, number]) => bounds.extend(coord))
+                    map.fitBounds(bounds, { padding: 60, duration: 1000 })
+                }
             }
 
             setIsNavigating(true)
@@ -233,11 +234,13 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
     const handleClearRoute = useCallback(() => {
         const map = mapRef.current?.getMap()
         if (map) {
-            if (map.getSource('navigation-route')) {
-                map.removeLayer('navigation-route-line')
-                map.removeLayer('navigation-route-outline')
-                map.removeSource('navigation-route')
-            }
+            try {
+                if (map.getSource('navigation-route')) {
+                    try { map.removeLayer('navigation-route-line') } catch {}
+                    try { map.removeLayer('navigation-route-outline') } catch {}
+                    map.removeSource('navigation-route')
+                }
+            } catch {}
         }
         setIsNavigating(false)
         setUserLocation(null)

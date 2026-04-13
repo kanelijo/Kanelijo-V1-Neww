@@ -7,6 +7,9 @@ import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
 import Image from 'next/image'
 
+// Force dynamic rendering so newly uploaded rooms appear instantly (no stale cache)
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
     title: 'Find Premium Rooms & PGs | Kanelijo Sehore',
     description: 'Search through verified rooms, PGs, and flats tailored for students and professionals in Sehore.',

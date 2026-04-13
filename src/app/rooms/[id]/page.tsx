@@ -2,6 +2,9 @@ import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book } from 'lucide-react'
+
+// Force dynamic rendering so room details are always fresh
+export const dynamic = 'force-dynamic'
 import LikeButton from '@/components/rooms/LikeButton'
 import BackButton from '@/components/ui/BackButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'

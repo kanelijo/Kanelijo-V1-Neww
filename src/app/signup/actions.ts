@@ -40,16 +40,9 @@ export async function signUpAction(formData: FormData) {
         return redirect(`/signup?message=${encodeURIComponent(error.message)}`)
     }
 
-    // Fire welcome email (non-blocking)
-    try {
-        await fetch(`${baseUrl}api/email/welcome`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, fullName: full_name, role }),
-        })
-    } catch {
-        // Email failure must never block signup
-    }
+    // NOTE: Welcome email is NOT sent here — it is sent AFTER OTP verification
+    // in verify-otp/page.tsx → triggerWelcomeEmailAction(), ensuring the user
+    // only receives the welcome email once they have actually verified their account.
 
     // Redirect to the OTP verification screen
     return redirect(`/verify-otp?email=${encodeURIComponent(email)}`)
