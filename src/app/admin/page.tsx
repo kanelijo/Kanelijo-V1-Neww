@@ -1,6 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe } from 'lucide-react'
+import DeleteUserButton from '@/components/admin/DeleteUserButton'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -275,11 +276,11 @@ export default async function AdminDashboard() {
                         <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead className="sticky top-0 bg-white shadow-sm z-10">
-                                    <tr className="border-b border-gray-100">
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Name</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Role</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Phone</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Joined</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -303,6 +304,9 @@ export default async function AdminDashboard() {
                                             </td>
                                             <td className="py-4 text-right text-sm text-gray-500 font-medium whitespace-nowrap">
                                                 {new Date(u.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                            </td>
+                                            <td className="py-4 text-right flex justify-end">
+                                                <DeleteUserButton userId={u.id} userName={u.full_name || 'User'} />
                                             </td>
                                         </tr>
                                     ))}

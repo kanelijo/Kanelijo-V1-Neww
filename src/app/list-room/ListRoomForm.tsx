@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle } from 'lucide-react'
+import imageCompression from 'browser-image-compression'
 import { submitRoomListing, fetchNearbyEcosystem } from './actions'
 import { createClient } from '@/utils/supabase/client'
 import LocationPickerMap from '@/components/maps/LocationPickerMap'
@@ -244,10 +245,23 @@ export default function ListRoomForm() {
                     return;
                 }
 
-                // Run all uploads concurrently for maximum speed
+                // Run all uploads concurrently with pure speed
                 const uploadPromises = imageFiles.map(async (file, i) => {
+                    
+                    // 1b. Dramatically compress the image before sending over the network
+                    const options = {
+                        maxSizeMB: 0.8, // Crush large 10MB images down to ~800KB
+                        maxWidthOrHeight: 1200,
+                        useWebWorker: true,
+                        fileType: 'image/jpeg'
+                    };
+                    const compressedFile = await imageCompression(file, options);
+                    
+                    // Update progress (combines roughly 0->50% for compression step across all images)
+                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 50));
+
                     const uploadData = new FormData();
-                    uploadData.append('file', file);
+                    uploadData.append('file', compressedFile);
                     uploadData.append('api_key', apiKey);
                     uploadData.append('timestamp', timestamp);
                     uploadData.append('signature', signature);
@@ -267,8 +281,8 @@ export default function ListRoomForm() {
                     // Optimize URL
                     const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
                     
-                    // Simple progress estimation (not perfectly accurate for concurrent, but better than nothing)
-                    setUploadProgress(prev => Math.min(prev + (100 / imageFiles.length), 100));
+                    // Update progress (combines roughly 50->100% for upload step across all images)
+                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 100));
                     
                     return optimizedUrl;
                 });
@@ -745,9 +759,11 @@ export default function ListRoomForm() {
                 {/* Upload Progress */}
                 {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
                     <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                        <p className="text-sm font-medium text-blue-700 mb-2">Uploading photos... {uploadProgress}%</p>
+                        <p className="text-sm font-medium text-blue-700 mb-2">
+                            {uploadProgress < 50 ? 'Compressing photos...' : 'Uploading photos...'} {Math.round(uploadProgress)}%
+                        </p>
                         <div className="w-full bg-blue-200 rounded-full h-2">
-                            <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
+                            <div className="bg-blue-600 h-2 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
                         </div>
                     </div>
                 )}
