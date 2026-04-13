@@ -13,8 +13,8 @@ function OTPForm() {
     const searchParams = useSearchParams()
     const emailToVerify = searchParams.get('email')
 
-    // Updated to 8 digits
-    const [otp, setOtp] = useState(['', '', '', '', '', '', '', ''])
+    // Updated to 6 digits
+    const [otp, setOtp] = useState(['', '', '', '', '', ''])
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const inputRefs = useRef<(HTMLInputElement | null)[]>([])
@@ -37,8 +37,8 @@ function OTPForm() {
         newOtp[index] = value
         setOtp(newOtp)
 
-        // Move to next input automatically if there's a value (max index is 7)
-        if (value && index < 7 && inputRefs.current[index + 1]) {
+        // Move to next input automatically if there's a value (max index is 5)
+        if (value && index < 5 && inputRefs.current[index + 1]) {
             inputRefs.current[index + 1]?.focus()
         }
     }
@@ -52,8 +52,8 @@ function OTPForm() {
 
     const handlePaste = (e: React.ClipboardEvent) => {
         e.preventDefault()
-        // Updated to grab 8 digits
-        const pastedData = e.clipboardData.getData('text').slice(0, 8).replace(/\D/g, '')
+        // Updated to grab 6 digits
+        const pastedData = e.clipboardData.getData('text').slice(0, 6).replace(/\D/g, '')
         
         if (pastedData) {
             const newOtp = [...otp]
@@ -62,8 +62,8 @@ function OTPForm() {
             }
             setOtp(newOtp)
             
-            // Focus last input or next empty input (max index is 7)
-            const nextFocusIndex = Math.min(pastedData.length, 7)
+            // Focus last input or next empty input (max index is 5)
+            const nextFocusIndex = Math.min(pastedData.length, 5)
             inputRefs.current[nextFocusIndex]?.focus()
         }
     }
@@ -72,8 +72,8 @@ function OTPForm() {
         e.preventDefault()
         const token = otp.join('')
         
-        if (token.length !== 8) {
-            setError("Please enter all 8 digits.")
+        if (token.length !== 6) {
+            setError("Please enter all 6 digits.")
             return
         }
 
@@ -102,7 +102,7 @@ function OTPForm() {
 
         } catch (err: any) {
             setError(err.message || "Invalid code. Please try again.")
-            setOtp(['', '', '', '', '', '', '', ''])
+            setOtp(['', '', '', '', '', ''])
             inputRefs.current[0]?.focus()
         } finally {
             setIsLoading(false)
@@ -136,9 +136,9 @@ function OTPForm() {
 
             <button
                 type="submit"
-                disabled={isLoading || otp.join('').length < 8}
+                disabled={isLoading || otp.join('').length < 6}
                 className={`w-full flex items-center justify-center py-4 px-4 rounded-xl text-white font-bold text-base transition-all ${
-                    isLoading || otp.join('').length < 8
+                    isLoading || otp.join('').length < 6
                         ? 'bg-gray-300 cursor-not-allowed'
                         : 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 shadow-lg shadow-[#E83A30]/25 active:scale-[0.98]'
                 }`}
@@ -170,7 +170,7 @@ export default function VerifyOtpPage() {
                     
                     <h2 className="text-center text-2xl font-black text-gray-900 mb-2">Check your email</h2>
                     <p className="text-center text-sm text-gray-500 font-medium mb-8">
-                        We sent an 8-digit confirmation code to your email. Enter it below to verify your account.
+                        We sent a 6-digit confirmation code to your email. Enter it below to verify your account.
                     </p>
 
                     <Suspense fallback={<div className="text-center text-gray-400">Loading code verifier...</div>}>
