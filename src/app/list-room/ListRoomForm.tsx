@@ -244,9 +244,8 @@ export default function ListRoomForm() {
                     return;
                 }
 
-                for (let i = 0; i < imageFiles.length; i++) {
-                    const file = imageFiles[i]
-                    
+                // Run all uploads concurrently for maximum speed
+                const uploadPromises = imageFiles.map(async (file, i) => {
                     const uploadData = new FormData();
                     uploadData.append('file', file);
                     uploadData.append('api_key', apiKey);
@@ -254,29 +253,34 @@ export default function ListRoomForm() {
                     uploadData.append('signature', signature);
                     uploadData.append('folder', folder);
 
-                    try {
-                        const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-                            method: 'POST',
-                            body: uploadData,
-                        });
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                        method: 'POST',
+                        body: uploadData,
+                    });
 
-                        const uploadResult = await res.json();
+                    const uploadResult = await res.json();
 
-                        if (!res.ok) {
-                            throw new Error(uploadResult.error?.message || 'Upload failed');
-                        }
-
-                        // Optimize URL to serve WEBP format and limit dimensions for performance
-                        const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
-                        
-                        imageUrls.push(optimizedUrl)
-                        setUploadProgress(Math.round(((i + 1) / imageFiles.length) * 100))
-                    } catch (error: any) {
-                        console.error('Cloudinary Upload error:', error)
-                        setErrors([`Failed to upload image ${i + 1}: ${error.message}`])
-                        setIsSubmitting(false)
-                        return
+                    if (!res.ok) {
+                        throw new Error(uploadResult.error?.message || 'Upload failed');
                     }
+
+                    // Optimize URL
+                    const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
+                    
+                    // Simple progress estimation (not perfectly accurate for concurrent, but better than nothing)
+                    setUploadProgress(prev => Math.min(prev + (100 / imageFiles.length), 100));
+                    
+                    return optimizedUrl;
+                });
+
+                try {
+                    imageUrls = await Promise.all(uploadPromises);
+                    setUploadProgress(100);
+                } catch (error: any) {
+                    console.error('Cloudinary Upload error:', error)
+                    setErrors([`Failed to upload images: ${error.message}`])
+                    setIsSubmitting(false)
+                    return
                 }
             }
 
