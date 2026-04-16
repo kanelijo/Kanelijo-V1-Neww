@@ -1,0 +1,107 @@
+'use server'
+
+import { createClient } from '@/utils/supabase/server'
+import { revalidatePath } from 'next/cache'
+import { Resend } from 'resend'
+
+const resend = new Resend(process.env.RESEND_API_KEY)
+
+export async function createNetworkProfile(formData: {
+    fullName: string
+    roleCategory: string
+    bio: string
+    lookingFor: string
+    skills: string[]
+    linkedin: string
+    portfolio: string
+    instagram: string
+    youtube: string
+    whatsapp: string
+    avatarUrl: string
+}) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error('Unauthorized')
+
+    const { error } = await supabase.from('network_profiles').insert({
+        user_id: user.id,
+        full_name: formData.fullName,
+        role_category: formData.roleCategory,
+        bio: formData.bio,
+        looking_for: formData.lookingFor,
+        skills: formData.skills,
+        linkedin_url: formData.linkedin,
+        portfolio_url: formData.portfolio,
+        instagram_handle: formData.instagram,
+        youtube_url: formData.youtube,
+        whatsapp_number: formData.whatsapp,
+        avatar_url: formData.avatarUrl,
+        is_active: true
+    })
+
+    if (error) {
+        if (error.code === '23505') throw new Error('You already have a profile.')
+        console.error('Profile creation error:', error)
+        throw new Error(error.message)
+    }
+
+    revalidatePath('/build-team')
+    return { success: true }
+}
+
+export async function sendNetworkMessage(
+    receiverId: string,
+    content: string,
+    isMeetingInvite: boolean = false,
+    meetingData: { date?: string; time?: string; location?: string } | null = null
+): Promise<{ success: boolean; error?: string }> {
+    try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+
+        if (!user) return { success: false, error: 'You must be logged in.' }
+        if (user.id === receiverId) return { success: false, error: 'You cannot message yourself.' }
+
+        const insertPayload: Record<string, any> = {
+            sender_id: user.id,
+            receiver_id: receiverId,
+            content: content,
+        }
+
+        if (isMeetingInvite && meetingData) {
+            insertPayload.is_meeting_invite = true
+            if (meetingData.date) insertPayload.meeting_date = meetingData.date
+            if (meetingData.time) insertPayload.meeting_time = meetingData.time
+            if (meetingData.location) insertPayload.meeting_location = meetingData.location
+        }
+
+        const { error } = await supabase.from('network_messages').insert(insertPayload)
+
+        if (error) {
+            console.error('DB insert error:', error)
+            return { success: false, error: 'Message could not be delivered.' }
+        }
+
+        // Email notification (non-blocking)
+        try {
+            const { data: receiverProfile } = await supabase.from('profiles').select('email, full_name').eq('id', receiverId).single()
+            const { data: senderProfile } = await supabase.from('network_profiles').select('full_name').eq('user_id', user.id).single()
+            const senderName = senderProfile?.full_name || 'A Founder'
+
+            if (receiverProfile?.email) {
+                await resend.emails.send({
+                    from: 'Kanelijo Build Team <noreply@kanelijo.com>',
+                    to: receiverProfile.email,
+                    subject: `${senderName} sent you a message on Build Team`,
+                    html: `<div style="font-family:Inter,sans-serif;max-width:500px"><h2 style="color:#00153d;font-family:Manrope,sans-serif">New message from ${senderName}</h2><blockquote style="border-left:3px solid #632ce5;padding-left:12px;color:#43474f">${content.substring(0, 150)}</blockquote><br/><a href="https://kanelijo.com/build-team/messages/${user.id}" style="background:linear-gradient(135deg,#632ce5,#7c4dff);color:#fff;padding:12px 24px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block">Reply on Kanelijo</a></div>`
+                })
+            }
+        } catch (emailErr) { /* non-critical */ }
+
+        return { success: true }
+    } catch (err: any) {
+        console.error('sendNetworkMessage error:', err)
+        return { success: false, error: 'Something went wrong.' }
+    }
+}
