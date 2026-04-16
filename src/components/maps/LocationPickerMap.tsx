@@ -98,7 +98,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 {...viewState}
                 onMove={evt => setViewState(evt.viewState)}
                 onMoveEnd={handleMoveEnd}
-                mapStyle="mapbox://styles/mapbox/satellite-streets-v12" // Upgraded for exact street and rooftop visibility
+                mapStyle="mapbox://styles/mapbox/streets-v12" // Switched to streets-v12 to heavily display OpenStreetMap points of interest (shops, places)
                 onLoad={onMapLoad}
                 style={{ width: '100%', height: '100%' }}
             >
