@@ -285,6 +285,7 @@ export default async function AdminDashboard() {
                         <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
                             <table className="w-full text-left border-collapse">
                                 <thead className="sticky top-0 bg-white shadow-sm z-10">
+                                    <tr className="border-b border-gray-100">
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Name</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Role</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Phone</th>
