@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Crimson Nexus - Messages</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#e5bdb8",
+                        "on-primary-fixed": "#410001",
+                        "on-secondary-container": "#5c6274",
+                        "outline": "#906f6b",
+                        "error-container": "#ffdad6",
+                        "surface-dim": "#d3daef",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-low": "#f1f3ff",
+                        "tertiary-fixed": "#dce2f3",
+                        "on-primary-container": "#fffbff",
+                        "surface-tint": "#bb1615",
+                        "surface-bright": "#f9f9ff",
+                        "inverse-surface": "#293040",
+                        "on-tertiary-container": "#fefcff",
+                        "secondary-container": "#d9dff5",
+                        "error": "#ba1a1a",
+                        "secondary": "#575e70",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-primary": "#ffffff",
+                        "on-surface": "#141b2b",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed-dim": "#c0c7d6",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#c0c6db",
+                        "primary-container": "#dc3129",
+                        "primary-fixed-dim": "#ffb4aa",
+                        "on-background": "#141b2b",
+                        "surface-variant": "#dce2f7",
+                        "primary": "#b81213",
+                        "on-secondary-fixed-variant": "#404758",
+                        "secondary-fixed": "#dce2f7",
+                        "on-secondary": "#ffffff",
+                        "surface": "#f9f9ff",
+                        "surface-container": "#e9edff",
+                        "surface-container-high": "#e1e8fd",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed": "#ffdad5",
+                        "surface-container-highest": "#dce2f7",
+                        "on-tertiary-fixed": "#151c27",
+                        "on-secondary-fixed": "#141b2b",
+                        "inverse-primary": "#ffb4aa",
+                        "tertiary-container": "#6e7583",
+                        "tertiary": "#555c6a",
+                        "on-tertiary-fixed-variant": "#404754",
+                        "on-primary-fixed-variant": "#930007",
+                        "background": "#f9f9ff",
+                        "on-surface-variant": "#5c403c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1;
+        }
+        /* Custom scrollbar for editorial feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #dce2f7;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface font-body h-screen flex overflow-hidden">
+<!-- SideNavBar -->
+<nav class="h-screen w-64 fixed left-0 top-0 border-r-0 bg-slate-50 dark:bg-slate-950 flex flex-col py-8 gap-y-6 z-50">
+<!-- Header -->
+<div class="px-6 mb-4">
+<h1 class="text-xl font-black text-slate-900 dark:text-slate-50 font-headline tracking-tighter">Crimson Workspace</h1>
+<p class="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-1">Elite Tier</p>
+</div>
+<!-- Main Navigation -->
+<div class="flex-1 flex flex-col font-['Manrope'] font-semibold">
+<a class="text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span>Discovery Feed</span>
+</a>
+<a class="text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">person</span>
+<span>Founder Profile</span>
+</a>
+<a class="text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">campaign</span>
+<span>Project Pitch</span>
+</a>
+<a class="text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">group_add</span>
+<span>Team Builder</span>
+</a>
+<a class="text-red-700 dark:text-red-500 font-bold border-l-4 border-red-700 pl-4 bg-slate-100 dark:bg-slate-900 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined fill" style="font-variation-settings: 'FILL' 1;">forum</span>
+<span>Messages</span>
+</a>
+</div>
+<!-- CTA -->
+<div class="px-6 mt-auto">
+<button class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-bold py-3 rounded text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                Create Project
+            </button>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col font-['Manrope'] font-semibold mt-4">
+<a class="text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200 py-2 flex items-center gap-3 text-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">settings</span>
+<span>Settings</span>
+</a>
+<a class="text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200 py-2 flex items-center gap-3 text-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+<span>Support</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="ml-64 flex-1 flex h-full bg-surface-container-low">
+<!-- Conversations List (Inbox Pane) -->
+<aside class="w-[380px] h-full flex flex-col relative z-10 bg-surface-container-low">
+<div class="p-8 pb-4">
+<h2 class="font-headline text-4xl font-extrabold tracking-tighter text-on-surface mb-8">Inbox</h2>
+<!-- Search Input -->
+<div class="bg-surface-container-highest rounded-lg flex items-center px-4 py-3 transition-all focus-within:bg-surface-container-lowest focus-within:shadow-[inset_2px_0_0_0_#b81213]">
+<span class="material-symbols-outlined text-secondary mr-3">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-sm w-full text-on-surface placeholder:text-secondary p-0" placeholder="Search conversations..." type="text"/>
+</div>
+</div>
+<!-- Chat List -->
+<div class="flex-1 overflow-y-auto px-4 pb-8 space-y-1">
+<!-- Active Chat Item -->
+<div class="bg-surface-container-highest rounded-lg p-4 flex items-start gap-4 cursor-pointer relative">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full"></div>
+<div class="relative">
+<img alt="Sarah Jenkins profile" class="w-12 h-12 rounded-full object-cover" data-alt="professional portrait of a young woman in a modern office with warm lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1gIXJnBkZwlW-ZcTWXGQlkzJGHxKCla5XS2hS_MakRq-aQyhFwkjtqDD2Ul69LZeMq0yLmQQ-EzfzHyyyu7S1DFhDNPzUf7Jam5CbJyg_nxh0IdCoNXf5F2Ev6T_1TjMmw64ARPn4GOJpMOcvN_SYfd1N7hdfj4r9T2Tu2gvWYsLO_oAV2vm5VBJPSrW42XdHkPXdKnvRBJaZzKc9h6_-LtXQao9jZOdER4G5usu2DWJSldVg1bAZGXHPGQr5J21ASSMQBV4aSMSm"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-surface-container-highest rounded-full"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h3 class="font-headline font-bold text-on-surface truncate">Sarah Jenkins</h3>
+<span class="text-xs text-secondary font-medium">10:42 AM</span>
+</div>
+<p class="text-sm text-on-surface truncate">The pitch deck looks solid. Let's sync...</p>
+<div class="mt-2 flex gap-2">
+<span class="bg-secondary-container text-on-secondary-container text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Project Alpha</span>
+</div>
+</div>
+</div>
+<!-- Inactive Chat Item 1 -->
+<div class="p-4 flex items-start gap-4 cursor-pointer rounded-lg hover:bg-surface-container-highest/50 transition-colors">
+<div class="relative">
+<img alt="Marcus Chen profile" class="w-12 h-12 rounded-full object-cover" data-alt="portrait of a confident male executive in a sharp suit against a neutral background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOOMSykKnQ2qeH1sZ5T179phP9t-lMbRRXBA8R7seJOARD1q7XVXHIoYgaxuLyHrS6tG5YiFKF1B8irWJQMzejwoYwIDw_clxtZ2X7fK-MOtHXKpcc1Y0FdQRMzhimoBeEEJCufAMvCNxjLGKJRppjQigWTA-D0IBvh4XHBhR-1eyKDqdN5IKmDCHl0klFTmvAb7GV6_6CxmAn6WuPtd8bYszbXkxY_miCqZrfBr78NduL55uquyJsFTe_Q5BALwx6aIrywSbqbl_7"/>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h3 class="font-headline font-bold text-on-surface truncate">Marcus Chen</h3>
+<span class="text-xs text-secondary font-medium">Yesterday</span>
+</div>
+<p class="text-sm text-secondary truncate">Can you forward the latest metrics?</p>
+</div>
+</div>
+<!-- Inactive Chat Item 2 -->
+<div class="p-4 flex items-start gap-4 cursor-pointer rounded-lg hover:bg-surface-container-highest/50 transition-colors">
+<div class="relative flex items-center justify-center w-12 h-12 rounded-full bg-surface-variant text-primary font-headline font-bold text-lg">
+                        NG
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-surface-container-low rounded-full"></span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-baseline mb-1">
+<h3 class="font-headline font-bold text-on-surface truncate">Nexus Growth Team</h3>
+<span class="text-xs text-secondary font-medium">Mon</span>
+</div>
+<p class="text-sm text-secondary truncate text-on-surface font-medium">Alex: We hit the Q3 targets early!</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Chat Window Pane -->
+<section class="flex-1 bg-surface-container-lowest h-full flex flex-col relative shadow-[-8px_0_32px_rgba(20,27,43,0.03)] z-20">
+<!-- Chat Header -->
+<header class="px-8 py-6 flex justify-between items-center bg-surface-container-lowest/90 backdrop-blur-xl sticky top-0 z-10">
+<div class="flex items-center gap-4">
+<img alt="Sarah Jenkins profile" class="w-10 h-10 rounded-full object-cover" data-alt="professional portrait of a young woman in a modern office with warm lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJX9cbGyG39BdI6FjfwKgbyjukjQWNs-VNgSqZ9El5gbdHBgILKDr_nHPGW3EjR3ep7_RA4hnlriGsqUDXEDSr6Tb198bbMqQHn9IXQt5vOXL02pr2LPuiZPEsKsJj15zuBdgp5edT0iBLWYuI6OImrU3hDMmkOPbHx0Rq2pJyQonIBfdSW-h_m4tAD2KINTIRJN2CXklcOUYtWK3e-z2EK5QK64x80d-1Juk1LVmV7Ebu7qwAYu1o3CdzOCh34crqF6Iwu8PLOaMw"/>
+<div>
+<h2 class="font-headline font-extrabold text-xl tracking-tight text-on-surface">Sarah Jenkins</h2>
+<div class="flex items-center gap-2 text-xs text-secondary mt-0.5">
+<span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Online now
+                        </div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="w-10 h-10 rounded flex items-center justify-center text-secondary hover:bg-surface-container-low hover:text-primary transition-colors">
+<span class="material-symbols-outlined">call</span>
+</button>
+<button class="w-10 h-10 rounded flex items-center justify-center text-secondary hover:bg-surface-container-low hover:text-primary transition-colors">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="w-10 h-10 rounded flex items-center justify-center text-secondary hover:bg-surface-container-low transition-colors ml-2">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Messages Area -->
+<div class="flex-1 overflow-y-auto px-8 py-6 flex flex-col gap-6">
+<!-- Date separator -->
+<div class="flex justify-center my-4">
+<span class="bg-surface-container-low text-secondary text-xs font-semibold px-4 py-1 rounded-full tracking-widest uppercase">Today</span>
+</div>
+<!-- Received Message -->
+<div class="flex flex-col gap-1 items-start max-w-[70%]">
+<div class="bg-surface-container-low text-on-surface p-4 rounded-xl rounded-tl-none leading-relaxed text-sm">
+                        Hey! I reviewed the latest pitch deck draft you sent over last night. The structural changes in the "Market Opportunity" section are brilliant.
+                    </div>
+<span class="text-[11px] text-secondary ml-1">10:38 AM</span>
+</div>
+<!-- Received Message (Consecutive) -->
+<div class="flex flex-col gap-1 items-start max-w-[70%] mt-[-12px]">
+<div class="bg-surface-container-low text-on-surface p-4 rounded-xl rounded-tl-none leading-relaxed text-sm">
+                        The pitch deck looks solid. Let's sync on the financial projections before we present to the board on Thursday.
+                    </div>
+<span class="text-[11px] text-secondary ml-1">10:42 AM</span>
+</div>
+<!-- Sent Message -->
+<div class="flex flex-col gap-1 items-end max-w-[70%] self-end">
+<div class="bg-gradient-to-br from-primary to-primary-container text-on-primary p-4 rounded-xl rounded-tr-none leading-relaxed text-sm shadow-[0_4px_12px_rgba(184,18,19,0.15)]">
+                        Thanks Sarah! Glad you liked the restructuring. I'm currently finalizing the ARR forecasts based on last quarter's enterprise tier growth.
+                    </div>
+<div class="flex items-center gap-1 mr-1">
+<span class="text-[11px] text-secondary">10:45 AM</span>
+<span class="material-symbols-outlined text-[14px] text-primary">done_all</span>
+</div>
+</div>
+<!-- Sent Message with attachment (Simulated) -->
+<div class="flex flex-col gap-1 items-end max-w-[70%] self-end mt-[-12px]">
+<div class="bg-gradient-to-br from-primary to-primary-container text-on-primary p-4 rounded-xl rounded-tr-none leading-relaxed text-sm shadow-[0_4px_12px_rgba(184,18,19,0.15)] flex items-center gap-3">
+<div class="bg-surface-container-lowest/20 p-2 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary">insert_chart</span>
+</div>
+<div>
+<p class="font-semibold text-sm">Q3_Projections_v2.pdf</p>
+<p class="text-xs text-on-primary/80">2.4 MB</p>
+</div>
+</div>
+<div class="flex items-center gap-1 mr-1">
+<span class="text-[11px] text-secondary">10:46 AM</span>
+<span class="material-symbols-outlined text-[14px] text-secondary">check</span>
+</div>
+</div>
+</div>
+<!-- Input Area -->
+<div class="p-6 bg-surface-container-lowest">
+<div class="bg-surface-container-low rounded-xl flex items-end p-2 gap-2 shadow-[0_4px_24px_rgba(20,27,43,0.04)] focus-within:bg-surface-container-lowest focus-within:shadow-[0_8px_32px_rgba(20,27,43,0.08)] transition-all">
+<button class="p-3 text-secondary hover:text-primary transition-colors rounded">
+<span class="material-symbols-outlined">attach_file</span>
+</button>
+<textarea class="flex-1 bg-transparent border-none focus:ring-0 resize-none py-3 px-2 max-h-32 text-sm text-on-surface placeholder:text-secondary font-body" placeholder="Type your message..." rows="1"></textarea>
+<div class="flex items-center gap-1 pb-1 pr-1">
+<button class="p-2 text-secondary hover:text-primary transition-colors rounded">
+<span class="material-symbols-outlined">mood</span>
+</button>
+<button class="p-3 bg-gradient-to-br from-primary to-primary-container text-on-primary rounded hover:opacity-90 transition-opacity flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">send</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</main>
+</body></html>

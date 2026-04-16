@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Crimson Nexus - Team Builder</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800;900&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#141b2b",
+                        "error": "#ba1a1a",
+                        "surface-container-low": "#f1f3ff",
+                        "secondary-fixed-dim": "#c0c6db",
+                        "primary-container": "#dc3129",
+                        "primary-fixed-dim": "#ffb4aa",
+                        "on-tertiary": "#ffffff",
+                        "secondary-container": "#d9dff5",
+                        "surface-bright": "#f9f9ff",
+                        "on-primary-container": "#fffbff",
+                        "on-primary": "#ffffff",
+                        "surface-dim": "#d3daef",
+                        "surface-variant": "#dce2f7",
+                        "on-secondary": "#ffffff",
+                        "background": "#f9f9ff",
+                        "inverse-on-surface": "#edf0ff",
+                        "inverse-surface": "#293040",
+                        "error-container": "#ffdad6",
+                        "outline": "#906f6b",
+                        "on-background": "#141b2b",
+                        "tertiary-fixed-dim": "#c0c7d6",
+                        "on-tertiary-container": "#fefcff",
+                        "on-tertiary-fixed-variant": "#404754",
+                        "secondary-fixed": "#dce2f7",
+                        "inverse-primary": "#ffb4aa",
+                        "surface-container-highest": "#dce2f7",
+                        "on-primary-fixed-variant": "#930007",
+                        "surface-container-high": "#e1e8fd",
+                        "on-surface": "#141b2b",
+                        "on-secondary-container": "#5c6274",
+                        "on-surface-variant": "#5c403c",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#ffdad5",
+                        "surface-tint": "#bb1615",
+                        "surface-container": "#e9edff",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed": "#151c27",
+                        "tertiary-fixed": "#dce2f3",
+                        "secondary": "#575e70",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f9f9ff",
+                        "primary": "#b81213",
+                        "on-primary-fixed": "#410001",
+                        "tertiary-container": "#6e7583",
+                        "outline-variant": "#e5bdb8",
+                        "tertiary": "#555c6a",
+                        "on-secondary-fixed-variant": "#404758"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "fontFamily": {
+                        "headline": ["Manrope", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(20,27,43,0.06)] bg-slate-100/50 dark:bg-slate-900/50 hidden md:block">
+<div class="flex justify-between items-center px-8 h-20 w-full max-w-screen-2xl mx-auto">
+<div class="flex items-center gap-8">
+<span class="text-2xl font-black tracking-tighter text-slate-900 dark:text-slate-50 font-headline">Crimson Nexus</span>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-secondary-container/50">search</span>
+<input class="pl-10 pr-4 py-2 bg-surface-container-highest rounded-lg border-none focus:ring-0 focus:bg-surface-container-lowest transition-all w-64 font-body text-sm text-on-surface placeholder:text-on-secondary-container/50" placeholder="Search..." type="text"/>
+<div class="absolute left-0 top-full mt-1 w-full h-0.5 bg-primary origin-left scale-x-0 group-focus-within:scale-x-100 transition-transform duration-300"></div>
+</div>
+</div>
+<nav class="flex items-center gap-6 font-headline font-bold tracking-tight">
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 px-3 py-2 rounded-lg active:scale-95 transition-transform" href="#">Discovery</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 px-3 py-2 rounded-lg active:scale-95 transition-transform" href="#">Projects</a>
+<a class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 px-3 py-2 rounded-lg active:scale-95 transition-transform" href="#">Network</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 active:scale-95 transition-transform">
+<span class="material-symbols-outlined">chat_bubble</span>
+</button>
+<img alt="Entrepreneur Profile" class="w-10 h-10 rounded-full object-cover border border-outline-variant/15" data-alt="Professional headshot of an entrepreneur with a confident expression in modern lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA37MNkW-Sufy9gQUa5OmKpNomtt8za7s-ttYHl8TCX3qUkdrXRRhkWePb3hvzd_VrsmxJKI7y5efbuA5RHFWd8dRbXafG8RUMRnFESRk_oJKGK0bOKDQyjgsKTTDzaJlROJSx35yVgu6PMECT-7TptNBRxoNeDkEK14pLH7sGFrNK2-6Ykjd66lxZGWHwXJ8SN7BHlxMc6E7KEc82CCam2qNaIBoKZ9FlGrgRUCAtsVCbOOaHkmdkGEVZytSmaoxXzQZO74hXVOowb"/>
+</div>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="h-screen w-64 fixed left-0 top-0 border-r-0 bg-slate-50 dark:bg-slate-950 bg-slate-200 dark:bg-slate-900 z-40 hidden md:flex flex-col py-8 gap-y-6">
+<div class="px-6 mb-4 mt-20">
+<div class="flex items-center gap-3 mb-6">
+<img alt="User Workspace" class="w-12 h-12 rounded-full object-cover" data-alt="Professional headshot of an entrepreneur with a confident expression in modern lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAx8BAcQUlcHE2O0EVPVrLMUplm7cxlpJehjafcmVRe_chv2nHGideQDycmMZiVe6zrxGAN7ExoHvv1m_imjMZDkIVLAH8ylLlC9gcvQHbTkYGXZ--e6Pdzoa2rMLksd-Jysi4UZViF5xIq5_7af1RKHL8qvR5dZUpiwYBqjG0a06QOaucU8geWl2k-bg9eYdSHvSfM6bv1wexwVWhfH6zOTQF7PV9GARKI2vSPhAOOeGvYMZjstKP4NyNCwsPkwNWFSt3aoc1nkyIP"/>
+<div>
+<h2 class="text-xl font-black text-slate-900 dark:text-slate-50 font-headline leading-tight">Crimson Workspace</h2>
+<p class="text-xs text-on-secondary-container font-label">Elite Tier</p>
+</div>
+</div>
+<button class="w-full bg-gradient-to-br from-primary to-primary-container text-on-primary font-headline font-semibold py-3 px-4 rounded-lg shadow-sm hover:opacity-90 transition-opacity">Create Project</button>
+</div>
+<nav class="flex-1 flex flex-col gap-2 font-headline font-semibold">
+<a class="flex items-center gap-3 py-3 text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">explore</span>
+                Discovery Feed
+            </a>
+<a class="flex items-center gap-3 py-3 text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">person</span>
+                Founder Profile
+            </a>
+<a class="flex items-center gap-3 py-3 text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">campaign</span>
+                Project Pitch
+            </a>
+<a class="flex items-center gap-3 py-3 text-red-700 dark:text-red-500 font-bold border-l-4 border-red-700 pl-4 bg-slate-100 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">group_add</span>
+                Team Builder
+            </a>
+</nav>
+<div class="mt-auto px-0 flex flex-col gap-2 font-headline font-semibold">
+<a class="flex items-center gap-3 py-3 text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+                Settings
+            </a>
+<a class="flex items-center gap-3 py-3 text-slate-500 dark:text-slate-400 pl-4 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-900 transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined text-[20px]">help</span>
+                Support
+            </a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 pt-24 md:pt-32 p-6 md:p-12 max-w-7xl mx-auto min-h-screen">
+<!-- Header -->
+<header class="mb-12 md:mb-16">
+<p class="font-label text-sm text-primary font-semibold tracking-wider uppercase mb-2">Project Nexus Workspace</p>
+<h1 class="font-headline text-[3.5rem] leading-none font-black text-on-surface tracking-[-0.02em]">Team Builder</h1>
+</header>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+<!-- Left Column: Team & Resources -->
+<div class="lg:col-span-8 flex flex-col gap-12">
+<!-- Team Members Roster -->
+<section>
+<div class="flex justify-between items-end mb-6">
+<h2 class="font-headline text-2xl font-bold text-on-surface">Active Roster</h2>
+<button class="text-sm font-label text-primary font-semibold hover:underline underline-offset-4 decoration-2 decoration-primary-fixed-dim transition-all">View All</button>
+</div>
+<div class="flex flex-col gap-6">
+<!-- Member 1 -->
+<div class="group flex items-center justify-between p-6 bg-surface-container-low rounded-xl hover:bg-surface-container-highest transition-colors duration-300">
+<div class="flex items-center gap-5">
+<img alt="Team Member" class="w-14 h-14 rounded-full object-cover border border-outline-variant/20" data-alt="Portrait of a female professional smiling warmly in a bright modern office setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoYeqBypJOU3lg3yuolWtv0FvRe6uSt46WYdWosrviMqdnCquUCI2kHWVORWXHoJv0J2nTupGUInY7VT3hkUuvkAVcxtJbadG414UND-J4Jtu2jBaUjwfUkqfpY7BtkeL_9Vx3fiOtA7Hy7GjWtQ2I0S1dqjxTIuq02f3VcOW35tByfyHguaBgeqCJHOeswx2QnPvBLLkE22NQjJCUINyiqQ4qGGXU2fm7_5Je0iaG5BsJbCGnNdGBEaApUYx4kmvTc0NTLilb_Bit"/>
+<div>
+<h3 class="font-headline font-bold text-on-surface text-lg group-hover:text-primary transition-colors">Sarah Jenkins</h3>
+<p class="font-body text-sm text-on-secondary-container">Lead Strategist</p>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full font-label text-xs font-medium">Design</span>
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full font-label text-xs font-medium">UX</span>
+</div>
+</div>
+<!-- Member 2 -->
+<div class="group flex items-center justify-between p-6 bg-surface-container-low rounded-xl hover:bg-surface-container-highest transition-colors duration-300">
+<div class="flex items-center gap-5">
+<img alt="Team Member" class="w-14 h-14 rounded-full object-cover border border-outline-variant/20" data-alt="Portrait of a male professional with glasses looking thoughtful in a corporate environment" src="https://lh3.googleusercontent.com/aida-public/AB6AXuATfwvkPAc9nQELXOZsIuAaV4JM79AgcKzirdn1ind5aSKfGkDJEddV765FQYGLxqVoV9qCWMRWKYEJpgydLkQmmQZ26DgbK3UiwNFgZWRanxJzGdr4ntIEmx2pWN8YAyeXxRSA_2qUEVySyd6dMtcuCBnynAGZWC9lSy1U4TG_ooTKUPmCAGSzGygo66L3cPich55ymfOedJCbWacyxmXpBITk6CDkQNuCpn8l8Y6OB3OlOAoAWqw049v9oBgqLb13d-sO5VbjahSb"/>
+<div>
+<h3 class="font-headline font-bold text-on-surface text-lg group-hover:text-primary transition-colors">David Chen</h3>
+<p class="font-body text-sm text-on-secondary-container">Senior Developer</p>
+</div>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full font-label text-xs font-medium">Backend</span>
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full font-label text-xs font-medium">API</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Shared Resources -->
+<section>
+<h2 class="font-headline text-2xl font-bold text-on-surface mb-6">Shared Assets</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<!-- Resource Card 1 -->
+<div class="p-6 bg-surface-container-low rounded-xl flex flex-col gap-4 group cursor-pointer hover:bg-surface-container-highest transition-colors duration-300 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+<span class="material-symbols-outlined text-primary text-3xl">folder_shared</span>
+<div>
+<h3 class="font-headline font-bold text-on-surface mb-1">Brand Guidelines</h3>
+<p class="font-body text-sm text-on-secondary-container">Updated 2 days ago</p>
+</div>
+</div>
+<!-- Resource Card 2 -->
+<div class="p-6 bg-surface-container-low rounded-xl flex flex-col gap-4 group cursor-pointer hover:bg-surface-container-highest transition-colors duration-300 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+<span class="material-symbols-outlined text-primary text-3xl">description</span>
+<div>
+<h3 class="font-headline font-bold text-on-surface mb-1">Q3 Roadmap</h3>
+<p class="font-body text-sm text-on-secondary-container">Updated 1 week ago</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column: Milestones & Quick Actions -->
+<div class="lg:col-span-4 flex flex-col gap-8">
+<!-- Project Milestones -->
+<section class="bg-surface-container-low rounded-xl p-8 relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary/20"></div>
+<h2 class="font-headline text-xl font-bold text-on-surface mb-6">Key Milestones</h2>
+<div class="flex flex-col gap-8 relative">
+<div class="absolute left-[11px] top-4 bottom-4 w-px bg-outline-variant/30 z-0"></div>
+<!-- Milestone 1 (Completed) -->
+<div class="flex gap-4 relative z-10">
+<div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+<div>
+<h4 class="font-headline font-bold text-on-surface text-sm">Phase 1 Discovery</h4>
+<p class="font-body text-xs text-on-secondary-container mt-1">Completed Oct 12</p>
+</div>
+</div>
+<!-- Milestone 2 (Current) -->
+<div class="flex gap-4 relative z-10">
+<div class="w-6 h-6 rounded-full bg-surface border-2 border-primary shrink-0 mt-0.5 relative">
+<div class="absolute inset-1 bg-primary rounded-full animate-pulse"></div>
+</div>
+<div>
+<h4 class="font-headline font-bold text-on-surface text-sm">Prototyping</h4>
+<p class="font-body text-xs text-primary font-medium mt-1">In Progress</p>
+</div>
+</div>
+<!-- Milestone 3 (Future) -->
+<div class="flex gap-4 relative z-10">
+<div class="w-6 h-6 rounded-full bg-surface-container-highest shrink-0 mt-0.5"></div>
+<div>
+<h4 class="font-headline font-bold text-on-surface/50 text-sm">Beta Release</h4>
+<p class="font-body text-xs text-on-secondary-container/50 mt-1">Scheduled Nov 30</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Quick Action -->
+<section class="bg-surface-container-highest rounded-xl p-8 border border-outline-variant/15 flex flex-col gap-4 text-center items-center">
+<span class="material-symbols-outlined text-4xl text-on-surface mb-2">person_add</span>
+<h3 class="font-headline font-bold text-on-surface text-lg">Need more talent?</h3>
+<p class="font-body text-sm text-on-secondary-container mb-2">Browse the discovery feed to invite specialists to this workspace.</p>
+<button class="bg-surface text-primary font-headline font-semibold py-2 px-6 rounded-lg border border-outline-variant/20 hover:bg-surface-container-lowest transition-colors w-full">Browse Network</button>
+</section>
+</div>
+</div>
+</main>
+</body></html>
