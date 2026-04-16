@@ -11,27 +11,34 @@ export default function NotificationBell({ userId }: { userId: string }) {
 
     useEffect(() => {
         const fetchUnread = async () => {
-            const { count } = await supabase
+            // Check old messages table
+            const { count: oldCount } = await supabase
                 .from('messages')
                 .select('id', { count: 'exact', head: true })
                 .eq('receiver_id', userId)
                 .eq('read', false)
 
-            setUnreadCount(count || 0)
+            // Check Founders Hub messages
+            const { count: hubCount } = await supabase
+                .from('network_messages')
+                .select('id', { count: 'exact', head: true })
+                .eq('receiver_id', userId)
+                .eq('is_read', false)
+
+            setUnreadCount((oldCount || 0) + (hubCount || 0))
         }
 
         fetchUnread()
 
-        // Watch for new messages in realtime
-        const channel = supabase
-            .channel(`notif_${userId}`)
+        // Watch old messages
+        const channel1 = supabase
+            .channel(`notif_old_${userId}`)
             .on('postgres_changes', {
                 event: 'INSERT',
                 schema: 'public',
                 table: 'messages',
                 filter: `receiver_id=eq.${userId}`
             }, () => {
-                // Increment the count when a new message arrives
                 setUnreadCount(prev => prev + 1)
             })
             .on('postgres_changes', {
@@ -40,19 +47,40 @@ export default function NotificationBell({ userId }: { userId: string }) {
                 table: 'messages',
                 filter: `receiver_id=eq.${userId}`
             }, () => {
-                // Re-fetch to get accurate read count
+                fetchUnread()
+            })
+            .subscribe()
+
+        // Watch Founders Hub messages in realtime
+        const channel2 = supabase
+            .channel(`notif_hub_${userId}`)
+            .on('postgres_changes', {
+                event: 'INSERT',
+                schema: 'public',
+                table: 'network_messages',
+                filter: `receiver_id=eq.${userId}`
+            }, () => {
+                setUnreadCount(prev => prev + 1)
+            })
+            .on('postgres_changes', {
+                event: 'UPDATE',
+                schema: 'public',
+                table: 'network_messages',
+                filter: `receiver_id=eq.${userId}`
+            }, () => {
                 fetchUnread()
             })
             .subscribe()
 
         return () => {
-            supabase.removeChannel(channel)
+            supabase.removeChannel(channel1)
+            supabase.removeChannel(channel2)
         }
     }, [userId])
 
     return (
         <Link
-            href="/dashboard?tab=messages"
+            href="/network/messages"
             className="relative p-2 text-gray-500 hover:text-gray-900 transition-colors"
             aria-label={`Messages ${unreadCount > 0 ? `- ${unreadCount} unread` : ''}`}
         >

@@ -41,15 +41,33 @@ export default function JoinHubPage() {
         }
     }
 
+    const addSkillFromText = (text: string) => {
+        const trimmed = text.trim()
+        if (!trimmed) return
+        if (form.skills.length >= 6) { setError('Maximum 6 skills.'); return }
+        if (!form.skills.includes(trimmed)) {
+            setForm(prev => ({ ...prev, skills: [...prev.skills, trimmed] }))
+        }
+        setCurrentSkill('')
+        setError('')
+    }
+
     const addSkill = (e: React.KeyboardEvent) => {
-        if (e.key === 'Enter' && currentSkill.trim()) {
+        if ((e.key === 'Enter' || e.key === ',') && currentSkill.trim()) {
             e.preventDefault()
-            if (form.skills.length >= 6) { setError('Maximum 6 skills.'); return }
-            if (!form.skills.includes(currentSkill.trim())) {
-                setForm(prev => ({ ...prev, skills: [...prev.skills, currentSkill.trim()] }))
-            }
-            setCurrentSkill('')
-            setError('')
+            addSkillFromText(currentSkill.replace(',', ''))
+        }
+    }
+
+    const handleSkillChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value
+        if (val.includes(',')) {
+            // Auto-add skill when comma typed (for mobile)
+            const parts = val.split(',')
+            if (parts[0].trim()) addSkillFromText(parts[0])
+            setCurrentSkill(parts.slice(1).join(''))
+        } else {
+            setCurrentSkill(val)
         }
     }
 
@@ -154,6 +172,15 @@ export default function JoinHubPage() {
                             </div>
 
                             <div>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Describe Your Niche (Optional)</label>
+                                <input type="text" 
+                                    value={form.lookingFor ? '' : ''}
+                                    onChange={e => setForm({...form, roleCategory: form.roleCategory.split(' — ')[0] + (e.target.value ? ' — ' + e.target.value : '')})}
+                                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all text-sm"
+                                    placeholder={`e.g. Full-Stack Developer, UI/UX Designer, Growth Marketer...`} />
+                            </div>
+
+                            <div>
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Elevator Pitch *</label>
                                 <textarea value={form.bio} onChange={e => setForm({...form, bio: e.target.value})} rows={3}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all resize-none"
@@ -171,7 +198,7 @@ export default function JoinHubPage() {
                     {step === 2 && (
                         <div className="space-y-6">
                             <div>
-                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Top Skills (Press Enter) *</label>
+                                <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Top Skills (Type & add comma) *</label>
                                 <div className="p-2 bg-gray-50 border border-gray-200 rounded-xl focus-within:ring-2 focus-within:ring-gray-900 focus-within:bg-white transition-all">
                                     <div className="flex flex-wrap gap-2 mb-2">
                                         {form.skills.map(skill => (
@@ -181,9 +208,9 @@ export default function JoinHubPage() {
                                             </span>
                                         ))}
                                     </div>
-                                    <input type="text" value={currentSkill} onChange={e => setCurrentSkill(e.target.value)} onKeyDown={addSkill}
+                                    <input type="text" value={currentSkill} onChange={handleSkillChange} onKeyDown={addSkill}
                                         className="w-full bg-transparent px-2 py-1 font-medium focus:outline-none text-sm"
-                                        placeholder={form.skills.length === 0 ? "Type a skill and press Enter" : "Add another..."} />
+                                        placeholder={form.skills.length === 0 ? "Type a skill, then comma or Enter" : "Add another..."} />
                                 </div>
                             </div>
 
