@@ -27,7 +27,7 @@ export default async function FoundersHubLanding() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <Link href="/" className="flex items-center gap-2">
                         <Hexagon className="w-6 h-6 text-[#E83A30]" />
-                        <span className="font-black text-lg tracking-tight">Founders Hub</span>
+                        <span className="font-black text-lg tracking-tight"><span className="text-gray-900">Kane</span><span className="text-[#E83A30]">lijo</span></span>
                     </Link>
                     
                     <div className="hidden md:flex items-center gap-1">

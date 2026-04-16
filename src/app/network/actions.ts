@@ -50,60 +50,69 @@ export async function createNetworkProfile(formData: {
     return { success: true }
 }
 
-export async function sendNetworkMessage(receiverId: string, content: string, isMeetingInvite = false, meetingData: any = null) {
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) throw new Error('Unauthorized')
-    if (user.id === receiverId) throw new Error('You cannot message yourself.')
-
-    // 1. Insert Message
-    const insertPayload: any = {
-        sender_id: user.id,
-        receiver_id: receiverId,
-        content: content,
-        is_meeting_invite: isMeetingInvite,
-    }
-    if (isMeetingInvite && meetingData) {
-        insertPayload.meeting_date = meetingData.date || null
-        insertPayload.meeting_time = meetingData.time || null
-        insertPayload.meeting_location = meetingData.location || null
-    }
-
-    const { error } = await supabase.from('network_messages').insert(insertPayload)
-
-    if (error) {
-        console.error('Message insert error:', error)
-        throw new Error('Failed to send message: ' + error.message)
-    }
-
-    // 2. Try to send email notification (non-blocking)
+export async function sendNetworkMessage(
+    receiverId: string, 
+    content: string, 
+    isMeetingInvite: boolean = false, 
+    meetingData: { date?: string; time?: string; location?: string } | null = null
+): Promise<{ success: boolean; error?: string }> {
     try {
-        const { data: receiverProfile } = await supabase.from('profiles').select('email, full_name').eq('id', receiverId).single()
-        const { data: senderProfile } = await supabase.from('network_profiles').select('full_name').eq('user_id', user.id).single()
-        const senderName = senderProfile?.full_name || 'A Founder'
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
 
-        if (receiverProfile?.email) {
-            await resend.emails.send({
-                from: 'Kanelijo Founders Hub <noreply@kanelijo.com>',
-                to: receiverProfile.email,
-                subject: `${senderName} sent you a message on Founders Hub`,
-                html: `
-                    <div style="font-family: sans-serif; max-width: 500px;">
-                        <h2 style="color: #111;">New Message on Founders Hub</h2>
-                        <p><b>${senderName}</b> sent you a direct message:</p>
-                        <blockquote style="border-left: 3px solid #E83A30; padding-left: 12px; color: #555;">${content.substring(0, 150)}${content.length > 150 ? '...' : ''}</blockquote>
-                        <br/>
-                        <a href="https://kanelijo.com/network/messages/${user.id}" style="background-color: #111; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reply on Kanelijo</a>
-                        <br/><br/>
-                        <small style="color: #999;">You received this because someone on Kanelijo Founders Hub wants to connect with you.</small>
-                    </div>
-                `
-            })
+        if (!user) return { success: false, error: 'You must be logged in.' }
+        if (user.id === receiverId) return { success: false, error: 'You cannot message yourself.' }
+
+        const insertPayload: Record<string, any> = {
+            sender_id: user.id,
+            receiver_id: receiverId,
+            content: content,
         }
-    } catch (emailError) {
-        console.error('Email dispatch failed (non-critical):', emailError)
-    }
 
-    return { success: true }
+        if (isMeetingInvite && meetingData) {
+            insertPayload.is_meeting_invite = true
+            if (meetingData.date) insertPayload.meeting_date = meetingData.date
+            if (meetingData.time) insertPayload.meeting_time = meetingData.time
+            if (meetingData.location) insertPayload.meeting_location = meetingData.location
+        }
+
+        const { error } = await supabase.from('network_messages').insert(insertPayload)
+
+        if (error) {
+            console.error('DB insert error:', error)
+            return { success: false, error: 'Message could not be delivered.' }
+        }
+
+        // Email notification — fully non-blocking
+        try {
+            const { data: receiverProfile } = await supabase
+                .from('profiles')
+                .select('email, full_name')
+                .eq('id', receiverId)
+                .single()
+            const { data: senderProfile } = await supabase
+                .from('network_profiles')
+                .select('full_name')
+                .eq('user_id', user.id)
+                .single()
+
+            const senderName = senderProfile?.full_name || 'A Founder'
+
+            if (receiverProfile?.email) {
+                await resend.emails.send({
+                    from: 'Kanelijo Founders Hub <noreply@kanelijo.com>',
+                    to: receiverProfile.email,
+                    subject: `${senderName} sent you a message on Founders Hub`,
+                    html: `<div style="font-family:sans-serif;max-width:500px"><h2 style="color:#111">New message from ${senderName}</h2><blockquote style="border-left:3px solid #E83A30;padding-left:12px;color:#555">${content.substring(0, 150)}</blockquote><br/><a href="https://kanelijo.com/network/messages/${user.id}" style="background:#111;color:#fff;padding:12px 24px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block">Reply on Kanelijo</a></div>`
+                })
+            }
+        } catch (emailErr) {
+            // Silently fail — email is non-critical
+        }
+
+        return { success: true }
+    } catch (err: any) {
+        console.error('sendNetworkMessage error:', err)
+        return { success: false, error: 'Something went wrong. Please try again.' }
+    }
 }

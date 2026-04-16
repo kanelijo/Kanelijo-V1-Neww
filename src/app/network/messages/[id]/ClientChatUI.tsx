@@ -52,16 +52,12 @@ export function ChatInterface({
         setMessages(prev => [...prev, tempMsg])
         setContent('')
 
-        try {
-            await sendNetworkMessage(receiverId, tempMsg.content)
-            // Server revalidates internally via action
-        } catch (e: any) {
-            alert('Failed to send text: ' + e.message)
-            // Rollback optimistic update
+        const result = await sendNetworkMessage(receiverId, tempMsg.content)
+        if (!result.success) {
+            alert(result.error || 'Failed to send message.')
             setMessages(prev => prev.filter(m => m.id !== tempMsg.id))
-        } finally {
-            setIsSending(false)
         }
+        setIsSending(false)
     }
 
     const handleSendMeeting = async () => {
@@ -89,21 +85,19 @@ export function ChatInterface({
         setMessages(prev => [...prev, tempMsg])
         setDrawerOpen(false)
 
-        try {
-            await sendNetworkMessage(receiverId, inviteText, true, {
-                date: meetingDate,
-                time: meetingTime,
-                location: meetingLocation
-            })
-        } catch (e: any) {
-            alert('Failed to send invite: ' + e.message)
+        const result = await sendNetworkMessage(receiverId, inviteText, true, {
+            date: meetingDate,
+            time: meetingTime,
+            location: meetingLocation
+        })
+        if (!result.success) {
+            alert(result.error || 'Failed to send invite.')
             setMessages(prev => prev.filter(m => m.id !== tempMsg.id))
-        } finally {
-            setIsSendingMeeting(false)
-            setMeetingLocation('')
-            setMeetingDate('')
-            setMeetingTime('')
         }
+        setIsSendingMeeting(false)
+        setMeetingLocation('')
+        setMeetingDate('')
+        setMeetingTime('')
     }
 
     return (
