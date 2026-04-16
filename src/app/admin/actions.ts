@@ -43,3 +43,25 @@ export async function deleteSystemUser(targetUserId: string) {
     
     return { success: true }
 }
+
+export async function deleteSystemEntity(entityId: string, table: 'rooms' | 'libraries' | 'shops') {
+    if (!entityId || !table) throw new Error('Invalid arguments.')
+
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Unauthorized')
+    
+    const { data: callerProfile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (callerProfile?.role !== 'admin') throw new Error('Access Denied.')
+
+    const admin = createAdminClient()
+    const { error } = await admin.from(table).delete().eq('id', entityId)
+
+    if (error) {
+        console.error(`Failed to delete from ${table}:`, error.message)
+        throw new Error(error.message)
+    }
+
+    revalidatePath('/admin')
+    return { success: true }
+}

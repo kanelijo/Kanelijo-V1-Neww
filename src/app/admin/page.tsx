@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe } from 'lucide-react'
 import DeleteUserButton from '@/components/admin/DeleteUserButton'
+import DeleteEntityButton from '@/components/admin/DeleteEntityButton'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -234,6 +235,7 @@ export default async function AdminDashboard() {
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Owner</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Location</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Published</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -255,6 +257,13 @@ export default async function AdminDashboard() {
                                             </td>
                                             <td className="py-4 text-right text-sm text-gray-500 font-medium whitespace-nowrap">
                                                 {new Date(entity.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                            </td>
+                                            <td className="py-4 text-right flex justify-end">
+                                                <DeleteEntityButton 
+                                                    entityId={entity.id} 
+                                                    entityName={entity.title} 
+                                                    table={entity.type === 'Room' ? 'rooms' : entity.type === 'Library' ? 'libraries' : 'shops'} 
+                                                />
                                             </td>
                                         </tr>
                                     ))}
