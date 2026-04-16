@@ -1,7 +1,6 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
-import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { Resend } from 'resend'
 
@@ -15,6 +14,9 @@ export async function createNetworkProfile(formData: {
     skills: string[]
     linkedin: string
     portfolio: string
+    instagram: string
+    youtube: string
+    whatsapp: string
     avatarUrl: string
 }) {
     const supabase = createClient()
@@ -31,12 +33,16 @@ export async function createNetworkProfile(formData: {
         skills: formData.skills,
         linkedin_url: formData.linkedin,
         portfolio_url: formData.portfolio,
+        instagram_handle: formData.instagram,
+        youtube_url: formData.youtube,
+        whatsapp_number: formData.whatsapp,
         avatar_url: formData.avatarUrl,
         is_active: true
     })
 
     if (error) {
         if (error.code === '23505') throw new Error('You already have a Hub profile.')
+        console.error('Profile creation error:', error)
         throw new Error(error.message)
     }
 
@@ -49,50 +55,55 @@ export async function sendNetworkMessage(receiverId: string, content: string, is
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) throw new Error('Unauthorized')
-
     if (user.id === receiverId) throw new Error('You cannot message yourself.')
 
-    // 1. Insert Message securely
-    const { error } = await supabase.from('network_messages').insert({
+    // 1. Insert Message
+    const insertPayload: any = {
         sender_id: user.id,
         receiver_id: receiverId,
         content: content,
         is_meeting_invite: isMeetingInvite,
-        meeting_date: meetingData?.date || null,
-        meeting_time: meetingData?.time || null,
-        meeting_location: meetingData?.location || null
-    })
+    }
+    if (isMeetingInvite && meetingData) {
+        insertPayload.meeting_date = meetingData.date || null
+        insertPayload.meeting_time = meetingData.time || null
+        insertPayload.meeting_location = meetingData.location || null
+    }
 
-    if (error) throw new Error(error.message)
+    const { error } = await supabase.from('network_messages').insert(insertPayload)
 
-    // 2. Fetch Receiver details for Email Notification
-    const { data: receiverProfile } = await supabase.from('profiles').select('email, full_name').eq('id', receiverId).single()
-    const { data: senderNetworkProfile } = await supabase.from('network_profiles').select('full_name, role_category').eq('user_id', user.id).single()
+    if (error) {
+        console.error('Message insert error:', error)
+        throw new Error('Failed to send message: ' + error.message)
+    }
 
-    const senderName = senderNetworkProfile ? senderNetworkProfile.full_name : 'Another Founder'
+    // 2. Try to send email notification (non-blocking)
+    try {
+        const { data: receiverProfile } = await supabase.from('profiles').select('email, full_name').eq('id', receiverId).single()
+        const { data: senderProfile } = await supabase.from('network_profiles').select('full_name').eq('user_id', user.id).single()
+        const senderName = senderProfile?.full_name || 'A Founder'
 
-    // 3. Dispatch High-Priority Webhook Email
-    if (receiverProfile?.email) {
-        try {
+        if (receiverProfile?.email) {
             await resend.emails.send({
                 from: 'Kanelijo Founders Hub <noreply@kanelijo.com>',
                 to: receiverProfile.email,
-                subject: `🔒 ${senderName} just messaged you!`,
+                subject: `${senderName} sent you a message on Founders Hub`,
                 html: `
-                    <h2>New Message on The Founders Hub</h2>
-                    <p><b>${senderName}</b> sent you a highly-coveted direct message.</p>
-                    <p><i>" ${content.substring(0, 100)}${content.length > 100 ? '...' : ''} "</i></p>
-                    <br/>
-                    <a href="https://kanelijo.com/network/messages" style="background-color: #111; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold;">Log in to Reply</a>
-                    <br/><br/>
-                    <small>To reply or accept this meeting, you must open the Kanelijo Hub inbox. Do not reply to this email.</small>
+                    <div style="font-family: sans-serif; max-width: 500px;">
+                        <h2 style="color: #111;">New Message on Founders Hub</h2>
+                        <p><b>${senderName}</b> sent you a direct message:</p>
+                        <blockquote style="border-left: 3px solid #E83A30; padding-left: 12px; color: #555;">${content.substring(0, 150)}${content.length > 150 ? '...' : ''}</blockquote>
+                        <br/>
+                        <a href="https://kanelijo.com/network/messages/${user.id}" style="background-color: #111; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reply on Kanelijo</a>
+                        <br/><br/>
+                        <small style="color: #999;">You received this because someone on Kanelijo Founders Hub wants to connect with you.</small>
+                    </div>
                 `
             })
-        } catch (emailError) {
-            console.error('Failed to dispatch notification email', emailError)
         }
+    } catch (emailError) {
+        console.error('Email dispatch failed (non-critical):', emailError)
     }
 
-    revalidatePath(`/network/messages/${receiverId}`)
     return { success: true }
 }
