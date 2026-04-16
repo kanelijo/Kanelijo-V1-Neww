@@ -57,7 +57,7 @@ export default function Footer() {
                             <ul className="space-y-2.5">
                                 <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Find Room</Link></li>
                                 <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Study Spaces</Link></li>
-                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Stationary</Link></li>
+                                <li><Link href="/network" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Founders Hub</Link></li>
                             </ul>
                         </div>
 
