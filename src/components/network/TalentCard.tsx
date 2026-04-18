@@ -23,7 +23,7 @@ interface TalentCardProps {
 
 export default function TalentCard({ profile }: TalentCardProps) {
     return (
-        <div className="bg-white rounded-3xl p-6 border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col h-full">
+        <div className="bg-white rounded-[2rem] p-6 sm:p-8 border-2 border-gray-200 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_20px_40px_rgb(0,0,0,0.08)] hover:border-gray-300 hover:-translate-y-1 transition-all duration-300 group flex flex-col h-full">
             {/* Header */}
             <div className="flex items-start gap-4 mb-5">
                 <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gray-100 flex-shrink-0 border-2 border-white shadow-sm relative">
