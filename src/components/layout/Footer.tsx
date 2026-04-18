@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Instagram, Youtube, MessageCircle } from "lucide-react";
+import { Instagram, Youtube, MessageCircle, Hexagon } from "lucide-react";
 
 export default function Footer() {
     return (
@@ -14,17 +14,9 @@ export default function Footer() {
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-8 border-b border-gray-800">
                         {/* Logo + Tagline */}
                         <div className="flex-1 min-w-0">
-                            <Link href="/" className="flex items-center gap-2 mb-2">
-                                <div className="relative w-9 h-9 rounded-xl overflow-hidden flex-shrink-0">
-                                    <Image
-                                        src="/logo.webp"
-                                        alt="Kanelijo Logo"
-                                        fill
-                                        className="object-contain"
-                                        sizes="36px"
-                                    />
-                                </div>
-                                <span className="text-xl font-black tracking-tight text-white">Kanelijo</span>
+                            <Link href="/" className="flex items-center gap-2 mb-2 group">
+                                <Hexagon className="w-7 h-7 text-[#E83A30] group-hover:scale-110 transition-transform" strokeWidth={2.5} />
+                                <span className="text-xl font-black tracking-tight"><span className="text-white">Kane</span><span className="text-[#E83A30]">lijo</span></span>
                             </Link>
                             <p className="text-gray-400 text-xs leading-relaxed max-w-xs">
                                 Your all-in-one platform to find the perfect room and discover nearby amenities.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { User, Menu, X, LayoutDashboard, ChevronDown } from "lucide-react";
+import { User, Menu, X, LayoutDashboard, ChevronDown, Hexagon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePathname } from "next/navigation";
@@ -31,19 +31,10 @@ export default function Navbar() {
                 <div className="flex items-center justify-between h-16">
 
                     {/* Logo */}
-                    <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
-                        <div className="relative w-9 h-9 rounded-lg overflow-hidden">
-                            <Image
-                                src="/logo.jpeg"
-                                alt="Kanelijo"
-                                fill
-                                className="object-cover"
-                                sizes="36px"
-                                priority
-                            />
-                        </div>
-                        <span className="text-xl font-black tracking-tight text-gray-900 group-hover:text-[#E83A30] transition-colors">
-                            Kanelijo
+                    <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
+                        <Hexagon className="w-7 h-7 text-[#E83A30] group-hover:scale-110 transition-transform" strokeWidth={2.5} />
+                        <span className="text-xl font-black tracking-tight">
+                            <span className="text-gray-900 transition-colors group-hover:text-black">Kane</span><span className="text-[#E83A30]">lijo</span>
                         </span>
                     </Link>
 

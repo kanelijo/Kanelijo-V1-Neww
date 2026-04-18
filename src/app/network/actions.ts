@@ -24,7 +24,7 @@ export async function createNetworkProfile(formData: {
 
     if (!user) throw new Error('Unauthorized')
 
-    const { error } = await supabase.from('network_profiles').insert({
+    const { error } = await supabase.from('network_profiles').upsert({
         user_id: user.id,
         full_name: formData.fullName,
         role_category: formData.roleCategory,
@@ -37,12 +37,12 @@ export async function createNetworkProfile(formData: {
         youtube_url: formData.youtube,
         whatsapp_number: formData.whatsapp,
         avatar_url: formData.avatarUrl,
-        is_active: true
-    })
+        is_active: true,
+        updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' })
 
     if (error) {
-        if (error.code === '23505') throw new Error('You already have a Hub profile.')
-        console.error('Profile creation error:', error)
+        console.error('Profile upsert error:', error)
         throw new Error(error.message)
     }
 
@@ -83,28 +83,38 @@ export async function sendNetworkMessage(
             return { success: false, error: 'Message could not be delivered.' }
         }
 
-        // Email notification — fully non-blocking
+        // Email notification — fully non-blocking, strictly limited to first message
         try {
-            const { data: receiverProfile } = await supabase
-                .from('profiles')
-                .select('email, full_name')
-                .eq('id', receiverId)
-                .single()
-            const { data: senderProfile } = await supabase
-                .from('network_profiles')
-                .select('full_name')
-                .eq('user_id', user.id)
-                .single()
+            // Check if there are any previous messages between this sender and receiver
+            const { count: previousMessageCount } = await supabase
+                .from('network_messages')
+                .select('*', { count: 'exact', head: true })
+                .eq('sender_id', user.id)
+                .eq('receiver_id', receiverId)
 
-            const senderName = senderProfile?.full_name || 'A Founder'
+            // Only send if it's the very first message ever (count is 0 or 1 counting the one we just inserted in current transaction timeline)
+            if (previousMessageCount && previousMessageCount <= 1) {
+                const { data: receiverProfile } = await supabase
+                    .from('profiles')
+                    .select('email, full_name')
+                    .eq('id', receiverId)
+                    .single()
+                const { data: senderProfile } = await supabase
+                    .from('network_profiles')
+                    .select('full_name')
+                    .eq('user_id', user.id)
+                    .single()
 
-            if (receiverProfile?.email) {
-                await resend.emails.send({
-                    from: 'Kanelijo Founders Hub <noreply@kanelijo.com>',
-                    to: receiverProfile.email,
-                    subject: `${senderName} sent you a message on Founders Hub`,
-                    html: `<div style="font-family:sans-serif;max-width:500px"><h2 style="color:#111">New message from ${senderName}</h2><blockquote style="border-left:3px solid #E83A30;padding-left:12px;color:#555">${content.substring(0, 150)}</blockquote><br/><a href="https://kanelijo.com/network/messages/${user.id}" style="background:#111;color:#fff;padding:12px 24px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block">Reply on Kanelijo</a></div>`
-                })
+                const senderName = senderProfile?.full_name || 'A Founder'
+
+                if (receiverProfile?.email) {
+                    await resend.emails.send({
+                        from: 'Kanelijo Founders Hub <noreply@kanelijo.com>',
+                        to: receiverProfile.email,
+                        subject: `${senderName} sent you a message on Founders Hub`,
+                        html: `<div style="font-family:sans-serif;max-width:500px"><h2 style="color:#111">New message from ${senderName}</h2><blockquote style="border-left:3px solid #E83A30;padding-left:12px;color:#555">${content.substring(0, 150)}</blockquote><br/><a href="https://kanelijo.com/network/messages/${user.id}" style="background:#111;color:#fff;padding:12px 24px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block">Reply on Kanelijo</a></div>`
+                    })
+                }
             }
         } catch (emailErr) {
             // Silently fail — email is non-critical

@@ -104,11 +104,17 @@ export default function TalentCard({ profile }: TalentCardProps) {
                 )}
             </div>
 
-            {/* Message Action */}
-            <div className="pt-4 border-t border-gray-100 mt-auto">
+            {/* Action Buttons */}
+            <div className="pt-4 border-t border-gray-100 mt-auto flex gap-2">
+                <Link
+                    href={`/network/profile/${profile.user_id}`}
+                    className="flex-1 bg-gray-50 hover:bg-gray-100 text-gray-700 py-2.5 rounded-xl text-sm font-bold text-center transition-all"
+                >
+                    View Profile
+                </Link>
                 <Link
                     href={`/network/messages/${profile.user_id}`}
-                    className="w-full bg-gray-900 hover:bg-black text-white py-2.5 rounded-xl text-sm font-bold text-center transition-all flex items-center justify-center gap-2"
+                    className="flex-1 bg-[#E83A30] hover:bg-[#d03326] text-white py-2.5 rounded-xl text-sm font-bold text-center transition-all flex items-center justify-center gap-2"
                 >
                     <MessageSquare className="w-4 h-4" /> Message
                 </Link>

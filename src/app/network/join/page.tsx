@@ -1,17 +1,20 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createNetworkProfile } from '@/app/network/actions'
+import { createClient } from '@/utils/supabase/client'
 import { Hexagon, Upload, Briefcase, ChevronRight, ChevronLeft, Loader2, Globe, Instagram, Youtube, Phone } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 
 export default function JoinHubPage() {
     const router = useRouter()
-    
+
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isLoadingProfile, setIsLoadingProfile] = useState(true)
     const [error, setError] = useState('')
+    const supabase = createClient()
 
     const [form, setForm] = useState({
         fullName: '',
@@ -40,6 +43,33 @@ export default function JoinHubPage() {
             setAvatarPreview(URL.createObjectURL(e.target.files[0]))
         }
     }
+
+    useEffect(() => {
+        const fetchProfile = async () => {
+            const { data: { user } } = await supabase.auth.getUser()
+            if (user) {
+                const { data } = await supabase.from('network_profiles').select('*').eq('user_id', user.id).single()
+                if (data) {
+                    setForm({
+                        fullName: data.full_name || '',
+                        roleCategory: data.role_category || 'Founder',
+                        bio: data.bio || '',
+                        lookingFor: data.looking_for || '',
+                        skills: data.skills || [],
+                        linkedin: data.linkedin_url || '',
+                        portfolio: data.portfolio_url || '',
+                        instagram: data.instagram_handle || '',
+                        youtube: data.youtube_url || '',
+                        whatsapp: data.whatsapp_number || '',
+                        avatarUrl: data.avatar_url || ''
+                    })
+                    if (data.avatar_url) setAvatarPreview(data.avatar_url)
+                }
+            }
+            setIsLoadingProfile(false)
+        }
+        fetchProfile()
+    }, [supabase])
 
     const addSkillFromText = (text: string) => {
         const trimmed = text.trim()
@@ -83,7 +113,7 @@ export default function JoinHubPage() {
         setError('')
 
         try {
-            let optimizedUrl = ''
+            let optimizedUrl = form.avatarUrl
 
             if (avatarFile) {
                 const compressedFile = await imageCompression(avatarFile, {
@@ -113,8 +143,16 @@ export default function JoinHubPage() {
         }
     }
 
+    if (isLoadingProfile) {
+        return (
+            <div className="min-h-screen bg-[#FAFAFA] pt-8 pb-20 flex items-center justify-center p-4">
+                <Loader2 className="w-8 h-8 text-orange-500 animate-spin" />
+            </div>
+        )
+    }
+
     return (
-        <div className="min-h-screen bg-[#FAFAFA] pt-24 pb-20 flex items-center justify-center p-4">
+        <div className="min-h-screen bg-[#FAFAFA] pt-8 pb-20 flex items-center justify-center p-4">
             <div className="w-full max-w-2xl bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
                 {/* Header */}
                 <div className="bg-gray-900 p-8 relative overflow-hidden">
@@ -123,7 +161,7 @@ export default function JoinHubPage() {
                         <div className="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center mb-6 backdrop-blur-sm border border-white/20">
                             <Hexagon className="w-6 h-6 text-orange-400" />
                         </div>
-                        <h2 className="text-3xl font-black text-white">Join The Builders.</h2>
+                        <h2 className="text-3xl font-black text-white">{form.fullName ? "Edit Your Profile." : "Join The Builders."}</h2>
                         <p className="text-gray-400 mt-2 font-medium">Step {step} of 3 • {step === 1 ? 'Identity' : step === 2 ? 'Skills & Vision' : 'Social Handles'}</p>
                     </div>
                 </div>
@@ -137,7 +175,7 @@ export default function JoinHubPage() {
                     {step === 1 && (
                         <div className="space-y-6">
                             <div className="flex flex-col items-center">
-                                <div 
+                                <div
                                     onClick={() => fileInputRef.current?.click()}
                                     className="w-24 h-24 rounded-full bg-gray-50 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center overflow-hidden cursor-pointer hover:border-orange-300 hover:bg-orange-50 transition-colors group"
                                 >
@@ -155,7 +193,7 @@ export default function JoinHubPage() {
 
                             <div>
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Display Name *</label>
-                                <input type="text" value={form.fullName} onChange={e => setForm({...form, fullName: e.target.value})}
+                                <input type="text" value={form.fullName} onChange={e => setForm({ ...form, fullName: e.target.value })}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all" placeholder="Your full name" />
                             </div>
 
@@ -163,7 +201,7 @@ export default function JoinHubPage() {
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Primary Role *</label>
                                 <div className="flex flex-wrap gap-2">
                                     {ROLE_CATEGORIES.map(role => (
-                                        <button key={role} onClick={() => setForm({...form, roleCategory: role})}
+                                        <button key={role} onClick={() => setForm({ ...form, roleCategory: role })}
                                             className={`px-4 py-2 rounded-xl text-sm font-bold transition-all border ${form.roleCategory === role ? 'bg-gray-900 border-gray-900 text-white' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'}`}>
                                             {role}
                                         </button>
@@ -173,21 +211,21 @@ export default function JoinHubPage() {
 
                             <div>
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Describe Your Niche (Optional)</label>
-                                <input type="text" 
+                                <input type="text"
                                     value={form.lookingFor ? '' : ''}
-                                    onChange={e => setForm({...form, roleCategory: form.roleCategory.split(' — ')[0] + (e.target.value ? ' — ' + e.target.value : '')})}
+                                    onChange={e => setForm({ ...form, roleCategory: form.roleCategory.split(' — ')[0] + (e.target.value ? ' — ' + e.target.value : '') })}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all text-sm"
                                     placeholder={`e.g. Full-Stack Developer, UI/UX Designer, Growth Marketer...`} />
                             </div>
 
                             <div>
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Elevator Pitch *</label>
-                                <textarea value={form.bio} onChange={e => setForm({...form, bio: e.target.value})} rows={3}
+                                <textarea value={form.bio} onChange={e => setForm({ ...form, bio: e.target.value })} rows={3}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all resize-none"
                                     placeholder="What are you building? What's your story?" />
                             </div>
 
-                            <button onClick={() => { if(form.fullName && form.bio) { setStep(2); setError('') } else setError('Name and Bio are required.') }}
+                            <button onClick={() => { if (form.fullName && form.bio) { setStep(2); setError('') } else setError('Name and Bio are required.') }}
                                 className="w-full bg-gray-900 hover:bg-black text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2">
                                 Next <ChevronRight className="w-5 h-5" />
                             </button>
@@ -218,7 +256,7 @@ export default function JoinHubPage() {
                                 <label className="flex items-center gap-2 text-xs font-bold text-orange-500 uppercase tracking-wider mb-2">
                                     <Briefcase className="w-4 h-4" /> Looking For
                                 </label>
-                                <input type="text" value={form.lookingFor} onChange={e => setForm({...form, lookingFor: e.target.value})}
+                                <input type="text" value={form.lookingFor} onChange={e => setForm({ ...form, lookingFor: e.target.value })}
                                     className="w-full px-4 py-3 bg-orange-50/50 border border-orange-100 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-orange-400 transition-all text-orange-900"
                                     placeholder="e.g. A Tech Co-Founder, or Investment" />
                             </div>
@@ -227,7 +265,7 @@ export default function JoinHubPage() {
                                 <button onClick={() => setStep(1)} className="px-6 py-4 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 transition-colors">
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
-                                <button onClick={() => { if(form.skills.length > 0) { setStep(3); setError('') } else setError('Add at least 1 skill.') }}
+                                <button onClick={() => { if (form.skills.length > 0) { setStep(3); setError('') } else setError('Add at least 1 skill.') }}
                                     className="flex-1 bg-gray-900 hover:bg-black text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2">
                                     Next <ChevronRight className="w-5 h-5" />
                                 </button>
@@ -244,7 +282,7 @@ export default function JoinHubPage() {
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">WhatsApp Number</label>
                                 <div className="relative">
                                     <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-green-500" />
-                                    <input type="tel" value={form.whatsapp} onChange={e => setForm({...form, whatsapp: e.target.value})}
+                                    <input type="tel" value={form.whatsapp} onChange={e => setForm({ ...form, whatsapp: e.target.value })}
                                         className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-green-500 transition-all"
                                         placeholder="91XXXXXXXXXX (with country code)" />
                                 </div>
@@ -254,7 +292,7 @@ export default function JoinHubPage() {
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Instagram Handle</label>
                                 <div className="relative">
                                     <Instagram className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-pink-500" />
-                                    <input type="text" value={form.instagram} onChange={e => setForm({...form, instagram: e.target.value})}
+                                    <input type="text" value={form.instagram} onChange={e => setForm({ ...form, instagram: e.target.value })}
                                         className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-pink-400 transition-all"
                                         placeholder="@yourusername" />
                                 </div>
@@ -264,7 +302,7 @@ export default function JoinHubPage() {
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">LinkedIn URL</label>
                                 <div className="relative">
                                     <span className="absolute left-3 top-1/2 -translate-y-1/2 font-serif font-black text-sm text-[#0A66C2]">in</span>
-                                    <input type="url" value={form.linkedin} onChange={e => setForm({...form, linkedin: e.target.value})}
+                                    <input type="url" value={form.linkedin} onChange={e => setForm({ ...form, linkedin: e.target.value })}
                                         className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#0A66C2] transition-all"
                                         placeholder="linkedin.com/in/username" />
                                 </div>
@@ -274,7 +312,7 @@ export default function JoinHubPage() {
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">YouTube Channel</label>
                                 <div className="relative">
                                     <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-500" />
-                                    <input type="url" value={form.youtube} onChange={e => setForm({...form, youtube: e.target.value})}
+                                    <input type="url" value={form.youtube} onChange={e => setForm({ ...form, youtube: e.target.value })}
                                         className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-red-400 transition-all"
                                         placeholder="youtube.com/@channel" />
                                 </div>
@@ -284,7 +322,7 @@ export default function JoinHubPage() {
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Website / Portfolio</label>
                                 <div className="relative">
                                     <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                                    <input type="url" value={form.portfolio} onChange={e => setForm({...form, portfolio: e.target.value})}
+                                    <input type="url" value={form.portfolio} onChange={e => setForm({ ...form, portfolio: e.target.value })}
                                         className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 transition-all"
                                         placeholder="yoursite.com" />
                                 </div>
@@ -296,7 +334,7 @@ export default function JoinHubPage() {
                                 </button>
                                 <button onClick={handleFinalSubmit} disabled={isSubmitting}
                                     className="flex-1 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50">
-                                    {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Launch Profile & Join Hub'}
+                                    {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : form.fullName && form.skills.length > 0 && form.bio ? 'Save Changes' : 'Launch Profile & Join Hub'}
                                 </button>
                             </div>
                         </div>
