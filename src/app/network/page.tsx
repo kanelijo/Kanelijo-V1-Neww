@@ -56,7 +56,7 @@ export default async function FoundersHubLanding() {
             </div>
 
             {/* Hero Section */}
-            <section className="pt-5 pb-20 px-4 relative overflow-hidden">
+            <section className="pt-5 pb-8 px-4 relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-900 to-black"></div>
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-orange-500 via-transparent to-transparent"></div>
                 <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#FAFAFA] to-transparent z-10"></div>
@@ -82,14 +82,12 @@ export default async function FoundersHubLanding() {
                         >
                             <Search className="w-5 h-5" /> Find a Teammate
                         </Link>
-                        {!myProfile && (
-                            <Link
-                                href="/network/join"
-                                className="border-2 border-white/20 hover:border-white/40 text-white px-8 py-4 rounded-2xl font-bold text-lg transition-all hover:-translate-y-0.5 flex items-center gap-3 backdrop-blur-sm w-full sm:w-auto justify-center"
-                            >
-                                <Sparkles className="w-5 h-5 text-orange-400" /> Create Your Profile
-                            </Link>
-                        )}
+                        <Link
+                            href={myProfile ? "/network/profile" : "/network/join"}
+                            className="border-2 border-white/20 hover:border-white/40 text-white px-8 py-4 rounded-2xl font-bold text-lg transition-all hover:-translate-y-0.5 flex items-center gap-3 backdrop-blur-sm w-full sm:w-auto justify-center"
+                        >
+                            <Sparkles className="w-5 h-5 text-orange-400" /> {myProfile ? "View Your Profile" : "Create Your Profile"}
+                        </Link>
                     </div>
                 </div>
             </section>

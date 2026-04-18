@@ -5,7 +5,7 @@ import { Users, Hexagon, Zap, ArrowRight, Code, Shield, Sparkles } from "lucide-
 
 export default function FoundersHubFeature() {
     return (
-        <div className="relative w-full py-32 overflow-hidden bg-[#050505] my-20 rounded-[3rem] shadow-[0_0_100px_rgba(232,58,48,0.15)] border border-white/5 group perspective-1000">
+        <div className="relative w-full py-16 md:py-32 overflow-hidden bg-[#050505] my-8 md:my-20 rounded-3xl md:rounded-[4rem] shadow-[0_0_100px_rgba(232,58,48,0.15)] border border-white/5 group perspective-1000">
             
             {/* Massive Ambient Glows */}
             <div className="absolute top-0 left-1/4 w-[800px] h-[800px] bg-[#E83A30]/20 rounded-full blur-[120px] mix-blend-screen opacity-50 animate-pulse transition-opacity duration-1000 group-hover:opacity-70"></div>
@@ -23,7 +23,7 @@ export default function FoundersHubFeature() {
                             <Sparkles className="w-4 h-4 text-[#E83A30]" /> Invite-Only Network
                         </div>
 
-                        <h2 className="text-6xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tighter mb-8">
+                        <h2 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-white leading-[0.9] tracking-tighter mb-8 break-words text-wrap">
                             Enter The<br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-[#E83A30] to-red-600 drop-shadow-[0_0_30px_rgba(232,58,48,0.4)]">Sanctum.</span>
                         </h2>
@@ -33,7 +33,7 @@ export default function FoundersHubFeature() {
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4">
-                            <Link href="/network" className="group/btn relative inline-flex items-center justify-center gap-3 bg-white text-black px-10 py-5 rounded-2xl font-black text-lg hover:scale-105 transition-all duration-300 shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:shadow-[0_0_60px_rgba(255,255,255,0.5)] overflow-hidden">
+                            <Link href="/network/join" className="group/btn relative inline-flex items-center justify-center gap-3 bg-white text-black px-10 py-5 rounded-2xl font-black text-lg hover:scale-105 transition-all duration-300 shadow-[0_0_40px_rgba(255,255,255,0.3)] hover:shadow-[0_0_60px_rgba(255,255,255,0.5)] overflow-hidden w-full sm:w-auto">
                                 <span className="relative z-10 flex items-center gap-2 group-hover/btn:text-white transition-colors duration-300">Claim Your Profile <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" /></span>
                                 <div className="absolute inset-0 h-full w-0 bg-gradient-to-r from-orange-400 to-[#E83A30] transition-all duration-300 ease-out group-hover/btn:w-full z-0 opacity-0 group-hover/btn:opacity-100"></div>
                             </Link>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { sendNetworkMessage } from '@/app/network/actions'
-import { Send, MapPin, CalendarClock, Loader2, CheckCircle2, X, Briefcase, Globe, Instagram, Youtube, Phone } from 'lucide-react'
+import { Send, MapPin, CalendarClock, Loader2, CheckCircle2, X, Briefcase, Globe, Instagram, Youtube, Phone, Image as ImageIcon } from 'lucide-react'
 
 // Chat wallpaper SVG pattern — Kanelijo themed icons
 const ChatWallpaper = () => (
@@ -209,7 +209,7 @@ export function ChatInterface({
             </div>
         )}
 
-        <div className="flex flex-col h-[75vh] bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden relative">
+        <div className="flex flex-col h-full bg-white overflow-hidden relative">
             {/* Header — Clickable to open profile */}
             <div className="bg-gray-900 border-b border-gray-800 p-4 px-6 flex items-center justify-between z-10 cursor-pointer hover:bg-gray-800 transition-colors"
                  onClick={() => setProfileOpen(true)}>
@@ -306,6 +306,13 @@ export function ChatInterface({
                 )}
 
                 <div className="flex items-end gap-2">
+                    <button 
+                        onClick={() => alert('Image sharing via Kanelijo secure storage will be enabled in the next update!')}
+                        className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors bg-white text-gray-500 hover:bg-gray-100"
+                        title="Share Image"
+                    >
+                        <ImageIcon className="w-5 h-5" />
+                    </button>
                     <button 
                         onClick={() => setDrawerOpen(!drawerOpen)}
                         className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors ${drawerOpen ? 'bg-orange-100 text-orange-600' : 'bg-white text-gray-500 hover:bg-gray-100'}`}

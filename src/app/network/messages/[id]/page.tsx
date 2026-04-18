@@ -43,14 +43,14 @@ export default async function HubNetworkChatPage({ params }: { params: { id: str
         .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
 
     return (
-        <div className="min-h-screen bg-[#ECE5DD] pt-24 pb-20 selection:bg-orange-100 selection:text-orange-900">
-            <div className="max-w-4xl mx-auto px-4">
-                <div className="mb-4">
-                    <Link href="/network/discover" className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors">
-                        <ChevronLeft className="w-4 h-4" /> Back to Directory
-                    </Link>
-                </div>
+        <div className="fixed inset-0 z-[100] bg-white flex flex-col selection:bg-orange-100 selection:text-orange-900">
+            <div className="bg-gray-100 px-4 py-3 flex items-center border-b border-gray-200 z-10 sticky top-0">
+                <Link href="/network/discover" className="inline-flex items-center gap-2 text-sm font-bold text-gray-600 hover:text-gray-900 transition-colors">
+                    <ChevronLeft className="w-5 h-5" /> Back to Directory
+                </Link>
+            </div>
 
+            <div className="flex-1 w-full relative overflow-hidden bg-[#ECE5DD]">
                 <ChatInterface 
                     receiverId={targetUserId}
                     receiverName={receiverName}
