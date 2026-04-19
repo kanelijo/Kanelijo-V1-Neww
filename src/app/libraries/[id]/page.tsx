@@ -1,10 +1,10 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
-import Image from 'next/image'
-import { MapPin, BookOpen, Users, Wifi, Wind, Coffee, Zap, Info, ShieldCheck } from 'lucide-react'
+import { MapPin, BookOpen, Users, Wifi, Wind, Coffee, Zap, Info, ShieldCheck, Clock, IndianRupee, Star } from 'lucide-react'
 import BackButton from '@/components/ui/BackButton'
 import ReviewSection from '@/components/ui/ReviewSection'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
+import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,13 +20,11 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    // 1. Fetch Library Details (Since we don't know if the library_ratings table is successfully created yet, 
-    // we query 'libraries' directly to avoid a 500 error on the view if they haven't run the SQL).
     const { data: library, error } = await supabase
         .from('libraries')
         .select(`
             *,
-            profiles!owner_id(full_name, phone, is_premium_library)
+            profiles!owner_id(full_name, phone, is_premium_library, profile_image)
         `)
         .eq('id', params.id)
         .single()
@@ -35,34 +33,42 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
         notFound()
     }
 
+    // Fetch ratings
+    const { data: ratingsData } = await supabase
+        .from('library_ratings')
+        .select('rating')
+        .eq('library_id', library.id)
+    
+    const totalReviews = ratingsData?.length || 0
+    const avgRating = totalReviews > 0
+        ? (ratingsData!.reduce((sum, r) => sum + r.rating, 0) / totalReviews).toFixed(1)
+        : null
+
     const owner = library.profiles as any
     const images = library.images && library.images.length > 0 ? library.images : ['https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2070&auto=format&fit=crop']
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-24">
-            {/* Massive Hero Gallery */}
-            <div className="relative h-[50vh] min-h-[400px] max-h-[600px] w-full bg-gray-900 overflow-hidden">
-                <Image
-                    src={images[0]}
-                    alt={library.title}
-                    fill
-                    priority
-                    className="object-cover opacity-70"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/40 to-transparent" />
-                <div className="absolute top-24 left-4 sm:left-8 z-20">
-                    <BackButton label="Back to Libraries" />
-                </div>
+        <div className="min-h-screen bg-white pb-24">
+            {/* Top Navigation Row */}
+            <div className="bg-white border-b border-gray-100 px-4 sm:px-8 pt-20 pb-4 max-w-7xl mx-auto">
+                <BackButton label="Back to Libraries" />
             </div>
 
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-32 relative z-10">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Image Gallery — same as rooms */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-4">
+                <RoomDetailGallery images={images} />
+            </div>
+
+            {/* Main Content — pdffiller inspired clean 2-col layout */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
                     
-                    {/* Left Content Column */}
+                    {/* Left Content — 2/3 */}
                     <div className="lg:col-span-2 space-y-8">
-                        {/* Title Card */}
-                        <div className="bg-white rounded-[2rem] p-8 shadow-xl shadow-gray-200/50 border border-gray-100">
-                            <div className="flex flex-wrap gap-2 mb-4">
+                        
+                        {/* Header Section */}
+                        <div>
+                            <div className="flex flex-wrap gap-2 mb-3">
                                 <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-1.5 border border-orange-100">
                                     <BookOpen className="w-3.5 h-3.5" /> Library
                                 </span>
@@ -73,40 +79,58 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                                 )}
                             </div>
                             
-                            <h1 className="text-3xl sm:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-4">
+                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-3">
                                 {library.title}
                             </h1>
                             
-                            <p className="flex items-center text-gray-500 font-medium text-lg mb-6">
-                                <MapPin className="w-5 h-5 mr-2 text-gray-400" />
-                                {library.landmark ? `${library.landmark}, ` : ''}{library.address}
-                            </p>
-
-                            <div className="flex flex-wrap gap-4 pt-6 border-t border-gray-100">
-                                <div className="flex items-center gap-3 bg-gray-50 px-4 py-3 rounded-2xl border border-gray-100">
-                                    <Users className="w-5 h-5 text-blue-500" />
-                                    <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Capacity</p>
-                                        <p className="text-gray-900 font-black">{library.seating_capacity} Seats</p>
+                            <div className="flex flex-wrap items-center gap-4 text-gray-500">
+                                <p className="flex items-center font-medium text-base">
+                                    <MapPin className="w-4 h-4 mr-1.5 text-gray-400" />
+                                    {library.landmark ? `${library.landmark}, ` : ''}{library.address}
+                                </p>
+                                {avgRating && (
+                                    <div className="flex items-center gap-1.5 bg-yellow-50 px-3 py-1 rounded-full border border-yellow-100">
+                                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+                                        <span className="font-black text-gray-900 text-sm">{avgRating}</span>
+                                        <span className="text-gray-400 text-xs font-medium">({totalReviews})</span>
                                     </div>
-                                </div>
-                                <div className="flex items-center gap-3 bg-gray-50 px-4 py-3 rounded-2xl border border-gray-100">
-                                    <ShieldCheck className="w-5 h-5 text-green-500" />
-                                    <div>
-                                        <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Verification</p>
-                                        <p className="text-gray-900 font-black">Verified Host</p>
-                                    </div>
-                                </div>
+                                )}
                             </div>
                         </div>
 
+                        {/* Quick Stats Row */}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
+                                <Users className="w-5 h-5 text-blue-500 mx-auto mb-2" />
+                                <p className="text-xl font-black text-gray-900">{library.seating_capacity}</p>
+                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Seats</p>
+                            </div>
+                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
+                                <IndianRupee className="w-5 h-5 text-green-500 mx-auto mb-2" />
+                                <p className="text-xl font-black text-gray-900">₹{library.monthly_fee?.toLocaleString('en-IN')}</p>
+                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Per Month</p>
+                            </div>
+                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
+                                <ShieldCheck className="w-5 h-5 text-green-500 mx-auto mb-2" />
+                                <p className="text-xl font-black text-gray-900">Verified</p>
+                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Host</p>
+                            </div>
+                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
+                                <Clock className="w-5 h-5 text-orange-500 mx-auto mb-2" />
+                                <p className="text-xl font-black text-gray-900">{library.opening_time || '6 AM'}</p>
+                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Opens</p>
+                            </div>
+                        </div>
+
+                        <div className="h-px bg-gray-100"></div>
+
                         {/* Description */}
                         {library.description && (
-                            <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
+                            <div>
                                 <h2 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
                                     <Info className="w-5 h-5 text-gray-400" /> About this Library
                                 </h2>
-                                <p className="text-gray-600 leading-relaxed max-w-3xl whitespace-pre-line">
+                                <p className="text-gray-600 leading-relaxed max-w-3xl whitespace-pre-line text-base">
                                     {library.description}
                                 </p>
                             </div>
@@ -114,9 +138,9 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
 
                         {/* Amenities */}
                         {library.amenities && library.amenities.length > 0 && (
-                            <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-gray-100">
-                                <h2 className="text-xl font-black text-gray-900 mb-6">Facilities & Amenities</h2>
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <div>
+                                <h2 className="text-xl font-black text-gray-900 mb-4">Facilities & Amenities</h2>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                     {library.amenities.map((amenity: string) => {
                                         const Icon = AMENITY_ICONS[amenity] || Zap
                                         return (
@@ -130,7 +154,9 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                             </div>
                         )}
 
-                        {/* Ratings & Reviews Engine */}
+                        <div className="h-px bg-gray-100"></div>
+
+                        {/* Ratings & Reviews */}
                         <ReviewSection 
                             entityId={library.id} 
                             entityType="library" 
@@ -139,25 +165,28 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                         />
                     </div>
 
-                    {/* Right Sticky Sidebar (Pricing & Action) */}
+                    {/* Right Sidebar — 1/3 */}
                     <div className="lg:col-span-1">
                         <div className="sticky top-24 space-y-6">
-                            <div className="bg-white rounded-[2.5rem] p-8 shadow-2xl shadow-gray-200/50 border border-gray-100">
-                                <div className="mb-6">
-                                    <p className="text-gray-400 font-bold uppercase tracking-widest text-xs mb-2">Monthly Fee</p>
-                                    <div className="flex items-baseline gap-1">
-                                        <span className="text-5xl font-black text-gray-900 tracking-tighter">
-                                            ₹{library.monthly_fee.toLocaleString('en-IN')}
-                                        </span>
-                                        <span className="text-gray-500 font-medium">/mo</span>
-                                    </div>
+                            {/* Pricing Card */}
+                            <div className="bg-white rounded-2xl p-6 shadow-xl shadow-gray-200/50 border border-gray-200">
+                                <p className="text-gray-400 font-bold uppercase tracking-widest text-xs mb-2">Monthly Fee</p>
+                                <div className="flex items-baseline gap-1 mb-6">
+                                    <span className="text-5xl font-black text-gray-900 tracking-tighter">
+                                        ₹{library.monthly_fee?.toLocaleString('en-IN')}
+                                    </span>
+                                    <span className="text-gray-500 font-medium">/mo</span>
                                 </div>
 
                                 <div className="space-y-4 pt-6 border-t border-gray-100">
                                     <h3 className="font-bold text-gray-900">Owner Details</h3>
                                     <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-2xl">
-                                        <div className="w-12 h-12 bg-[#F0994E] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner">
-                                            {owner?.full_name?.charAt(0) || 'H'}
+                                        <div className="w-12 h-12 bg-[#F0994E] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner overflow-hidden">
+                                            {owner?.profile_image ? (
+                                                <img src={owner.profile_image} alt="" className="w-full h-full object-cover" />
+                                            ) : (
+                                                owner?.full_name?.charAt(0) || 'H'
+                                            )}
                                         </div>
                                         <div>
                                             <p className="font-bold text-gray-900">{owner?.full_name || 'Host'}</p>
@@ -165,7 +194,6 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                                         </div>
                                     </div>
 
-                                    {/* Using ContactOwnerButton for WhatsApp Action */}
                                     <div className="pt-4">
                                         <ContactOwnerButton 
                                             roomId={library.id}
@@ -180,9 +208,17 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                                     </div>
                                 </div>
                             </div>
+
+                            {/* Trust Banner */}
+                            <div className="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-2xl text-center text-white">
+                                <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-[#F0994E]" />
+                                <h4 className="font-bold mb-2">Kanelijo Protection</h4>
+                                <p className="text-xs text-gray-300 font-medium leading-relaxed">
+                                    We verify library details, but always visit in person before paying. We never charge brokerage.
+                                </p>
+                            </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>

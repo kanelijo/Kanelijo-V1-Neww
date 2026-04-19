@@ -58,18 +58,18 @@ export default async function LibrariesPage() {
     return (
         <div className="min-h-screen bg-white pb-20">
 
-            {/* Hero Banner — instant CSS gradient */}
+            {/* Hero Banner — animated gradient */}
             <div className="w-full border-b border-gray-200 mb-8">
-                <div className="relative w-full h-64 md:h-72 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden">
-                    {/* Decorative shapes */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
-                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
-                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full" />
-                    {/* Bottom fade */}
-                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
+                <div className="relative w-full pt-5 pb-8 md:pb-10 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden" style={{backgroundSize: '200% 200%', animation: 'gradientShift 8s ease infinite'}}>
+                    {/* Animated floating orbs */}
+                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4 animate-pulse" />
+                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2 animate-pulse" style={{animationDelay: '2s'}} />
+                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full animate-pulse" style={{animationDelay: '4s'}} />
+                    <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-orange-400/20 rounded-full blur-3xl" />
+                    <div className="absolute -top-10 -right-10 w-56 h-56 bg-red-600/20 rounded-full blur-3xl" />
                     
                     {/* Content */}
-                    <div className="absolute inset-0 flex flex-col justify-end px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl mx-auto">
+                    <div className="relative z-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
                         <div className="mb-4">
                             <BackButton label="Home" className="!bg-white/10 !backdrop-blur-md !border-white/20 !text-white hover:!bg-white/20 hover:!text-white shadow-none" />
                         </div>
@@ -92,6 +92,13 @@ export default async function LibrariesPage() {
                         </div>
                     </div>
                 </div>
+                <style>{`
+                    @keyframes gradientShift {
+                        0% { background-position: 0% 50%; }
+                        50% { background-position: 100% 50%; }
+                        100% { background-position: 0% 50%; }
+                    }
+                `}</style>
             </div>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">

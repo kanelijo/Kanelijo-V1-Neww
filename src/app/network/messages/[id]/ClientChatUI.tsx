@@ -307,13 +307,6 @@ export function ChatInterface({
 
                 <div className="flex items-end gap-2">
                     <button 
-                        onClick={() => alert('Image sharing via Kanelijo secure storage will be enabled in the next update!')}
-                        className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors bg-white text-gray-500 hover:bg-gray-100"
-                        title="Share Image"
-                    >
-                        <ImageIcon className="w-5 h-5" />
-                    </button>
-                    <button 
                         onClick={() => setDrawerOpen(!drawerOpen)}
                         className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors ${drawerOpen ? 'bg-orange-100 text-orange-600' : 'bg-white text-gray-500 hover:bg-gray-100'}`}
                     >
