@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
-import Razorpay from 'razorpay'
-
-const razorpay = new Razorpay({
-    key_id: process.env.RAZORPAY_KEY_ID!,
-    key_secret: process.env.RAZORPAY_KEY_SECRET!,
-})
 
 export async function POST(request: NextRequest) {
     try {
@@ -23,11 +17,18 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Missing amount or paymentFor' }, { status: 400 })
         }
 
+        // Initialize Razorpay inside handler to ensure env vars are loaded
+        const Razorpay = (await import('razorpay')).default
+        const razorpay = new Razorpay({
+            key_id: process.env.RAZORPAY_KEY_ID!,
+            key_secret: process.env.RAZORPAY_KEY_SECRET!,
+        })
+
         // Create Razorpay order (amount in paise)
         const order = await razorpay.orders.create({
             amount: amount * 100,
             currency: 'INR',
-            receipt: `kanelijo_${paymentFor}_${user.id.slice(0, 8)}_${Date.now()}`,
+            receipt: `knlj_${paymentFor}_${user.id.slice(0, 8)}_${Date.now()}`,
             notes: {
                 userId: user.id,
                 paymentFor,
