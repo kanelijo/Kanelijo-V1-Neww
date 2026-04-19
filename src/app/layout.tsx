@@ -49,6 +49,7 @@ export const metadata: Metadata = {
 };
 
 import NextTopLoader from 'nextjs-toploader';
+import Script from 'next/script';
 
 export default function RootLayout({
     children,
@@ -68,6 +69,7 @@ export default function RootLayout({
                     <AppPromoBanner />
                     <Analytics />
                     <SpeedInsights />
+                    <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
                 </body>
         </html>
     );
