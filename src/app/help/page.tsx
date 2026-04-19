@@ -1,14 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import Image from 'next/image'
 import {
-    Search,
     BookOpen,
-    MessageCircle,
     Shield,
-    Phone,
-    Mail,
     ChevronDown,
     ChevronUp,
     FileQuestion,
@@ -17,12 +12,29 @@ import {
     Plus,
     Minus,
     HeartHandshake,
-    Coffee
+    Coffee,
+    CheckCircle2,
+    Loader2,
+    IndianRupee,
+    Sparkles,
+    Heart
 } from 'lucide-react'
 import Link from 'next/link'
 
+declare global {
+    interface Window {
+        Razorpay: any;
+    }
+}
+
 export default function HelpPage() {
     const [openFaq, setOpenFaq] = useState<number | null>(0)
+    const [donateAmount, setDonateAmount] = useState(49)
+    const [customAmount, setCustomAmount] = useState('')
+    const [isDonating, setIsDonating] = useState(false)
+    const [donateSuccess, setDonateSuccess] = useState(false)
+
+    const PRESET_AMOUNTS = [29, 49, 99, 199]
 
     const faqs = [
         {
@@ -47,6 +59,55 @@ export default function HelpPage() {
         }
     ]
 
+    const handleDonate = async () => {
+        const finalAmount = customAmount ? parseInt(customAmount) : donateAmount
+        if (!finalAmount || finalAmount < 1) return
+
+        setIsDonating(true)
+
+        try {
+            const orderRes = await fetch('/api/razorpay/create-order', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: finalAmount, paymentFor: 'donation' }),
+            })
+
+            if (!orderRes.ok) throw new Error('Failed to create order')
+
+            const { orderId, keyId } = await orderRes.json()
+
+            const options = {
+                key: keyId,
+                amount: finalAmount * 100,
+                currency: 'INR',
+                name: 'Kanelijo',
+                description: `Support Kanelijo — ₹${finalAmount}`,
+                order_id: orderId,
+                handler: function () {
+                    setDonateSuccess(true)
+                    setIsDonating(false)
+                },
+                modal: {
+                    ondismiss: function () {
+                        setIsDonating(false)
+                    }
+                },
+                theme: {
+                    color: '#E83A30',
+                },
+            }
+
+            const rzp = new window.Razorpay(options)
+            rzp.on('payment.failed', function () {
+                setIsDonating(false)
+            })
+            rzp.open()
+        } catch (err) {
+            setIsDonating(false)
+            alert('Something went wrong. Please try again.')
+        }
+    }
+
     return (
         <div className="bg-gray-50 min-h-screen pb-24 pt-28">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -61,38 +122,94 @@ export default function HelpPage() {
                     </p>
                 </div>
 
-                {/* ====== SECTION 1: Support & QR Code (TOP) ====== */}
-                <div className="bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100 p-8 md:p-12 flex flex-col md:flex-row items-center gap-10 mb-12">
-                    
-                    <div className="flex-1 text-center md:text-left">
-                        <div className="inline-flex items-center gap-2 bg-rose-100 text-rose-600 px-4 py-2 rounded-full font-bold text-sm mb-6">
+                {/* ====== SECTION 1: Support Kanelijo (TOP) ====== */}
+                <div className="bg-gradient-to-br from-gray-900 via-gray-900 to-black rounded-[2rem] shadow-2xl p-8 md:p-12 flex flex-col md:flex-row items-center gap-10 mb-12 relative overflow-hidden">
+                    {/* Ambient glow */}
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-[#E83A30] rounded-full blur-[120px] opacity-10 -mr-48 -mt-48"></div>
+                    <div className="absolute bottom-0 left-0 w-64 h-64 bg-orange-500 rounded-full blur-[100px] opacity-10 -ml-32 -mb-32"></div>
+
+                    <div className="flex-1 text-center md:text-left relative z-10">
+                        <div className="inline-flex items-center gap-2 bg-white/10 text-orange-400 px-4 py-2 rounded-full font-bold text-sm mb-6 border border-white/10 backdrop-blur-sm">
                             <HeartHandshake className="w-4 h-4" />
                             Support Our Mission
                         </div>
-                        <h2 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">
+                        <h2 className="text-3xl md:text-4xl font-black text-white mb-4 tracking-tight">
                             Help Us Keep Kanelijo Free.
                         </h2>
-                        <p className="text-gray-600 leading-relaxed mb-8">
-                            Kanelijo is built by a small team dedicated to making student housing easy and transparent. We allow owners to list 2 rooms freely. If our platform helped you, consider supporting us to keep the servers running!
+                        <p className="text-gray-400 leading-relaxed mb-8">
+                            Kanelijo is built by a small team dedicated to making student housing easy and transparent. If our platform helped you, consider supporting us to keep the servers running!
                         </p>
-                        <button className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-md shadow-[#E83A30]/20 flex items-center justify-center gap-3 w-full md:w-auto mx-auto md:mx-0 active:scale-95">
-                            <Coffee className="w-5 h-5" />
-                            Donate / Pay as you like
-                        </button>
+
+                        {donateSuccess ? (
+                            <div className="bg-green-500/10 border border-green-500/20 rounded-2xl p-6 text-center">
+                                <CheckCircle2 className="w-10 h-10 text-green-400 mx-auto mb-3" />
+                                <h3 className="text-xl font-black text-white mb-1">Thank You! 🎉</h3>
+                                <p className="text-gray-400 text-sm font-medium">Your support means the world to us.</p>
+                            </div>
+                        ) : (
+                            <>
+                                {/* Amount Selector */}
+                                <div className="flex flex-wrap gap-2 mb-4">
+                                    {PRESET_AMOUNTS.map(amt => (
+                                        <button
+                                            key={amt}
+                                            onClick={() => { setDonateAmount(amt); setCustomAmount('') }}
+                                            className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all ${
+                                                donateAmount === amt && !customAmount
+                                                    ? 'bg-white text-gray-900 shadow-lg'
+                                                    : 'bg-white/10 text-white border border-white/10 hover:bg-white/20'
+                                            }`}
+                                        >
+                                            ₹{amt}
+                                        </button>
+                                    ))}
+                                    <input
+                                        type="number"
+                                        placeholder="Custom ₹"
+                                        value={customAmount}
+                                        onChange={(e) => setCustomAmount(e.target.value)}
+                                        className="px-4 py-2.5 rounded-xl bg-white/10 border border-white/10 text-white font-bold text-sm w-28 focus:outline-none focus:ring-2 focus:ring-orange-500/50 placeholder:text-gray-500"
+                                        min={1}
+                                    />
+                                </div>
+
+                                <button
+                                    onClick={handleDonate}
+                                    disabled={isDonating}
+                                    className="bg-gradient-to-r from-[#E83A30] to-orange-500 hover:opacity-90 text-white font-bold py-4 px-8 rounded-2xl transition-all shadow-lg shadow-[#E83A30]/20 flex items-center justify-center gap-3 w-full md:w-auto mx-auto md:mx-0 active:scale-95 disabled:opacity-60"
+                                >
+                                    {isDonating ? (
+                                        <><Loader2 className="w-5 h-5 animate-spin" /> Processing...</>
+                                    ) : (
+                                        <><Coffee className="w-5 h-5" /> Donate ₹{customAmount || donateAmount} via Razorpay</>
+                                    )}
+                                </button>
+                            </>
+                        )}
                     </div>
 
-                    <div className="flex-shrink-0 bg-white p-6 rounded-3xl shadow-lg border border-gray-100 flex flex-col items-center">
-                        <div className="relative w-48 h-48 mb-4">
-                            <Image
-                                src="/qr-code.jpeg"
-                                alt="Donation QR Code"
-                                fill
-                                className="object-contain rounded-xl"
-                            />
+                    {/* Right side — Stats instead of QR */}
+                    <div className="flex-shrink-0 relative z-10 grid grid-cols-2 gap-4 w-full md:w-auto">
+                        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
+                            <Sparkles className="w-6 h-6 text-yellow-400 mx-auto mb-2" />
+                            <p className="text-2xl font-black text-white">Free</p>
+                            <p className="text-xs text-gray-500 font-medium mt-1">For Students</p>
                         </div>
-                        <p className="text-sm font-bold text-gray-500 text-center">
-                            Scan to Donate via UPI
-                        </p>
+                        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
+                            <Shield className="w-6 h-6 text-green-400 mx-auto mb-2" />
+                            <p className="text-2xl font-black text-white">100%</p>
+                            <p className="text-xs text-gray-500 font-medium mt-1">Secure</p>
+                        </div>
+                        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
+                            <Heart className="w-6 h-6 text-rose-400 mx-auto mb-2" />
+                            <p className="text-2xl font-black text-white">No Ads</p>
+                            <p className="text-xs text-gray-500 font-medium mt-1">Zero Spam</p>
+                        </div>
+                        <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center backdrop-blur-sm">
+                            <IndianRupee className="w-6 h-6 text-orange-400 mx-auto mb-2" />
+                            <p className="text-2xl font-black text-white">₹0</p>
+                            <p className="text-xs text-gray-500 font-medium mt-1">Brokerage</p>
+                        </div>
                     </div>
                 </div>
 
@@ -124,7 +241,8 @@ export default function HelpPage() {
                         </Link>
                     </div>
                 </div>
-{/* ====== SECTION 2: FAQ (BOTTOM) ====== */}
+
+                {/* ====== SECTION 2: FAQ (BOTTOM) ====== */}
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-2">
                         <FileQuestion className="w-6 h-6 text-[#E83A30]" /> Frequently Asked Questions

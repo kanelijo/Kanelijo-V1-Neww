@@ -17,30 +17,51 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Missing amount or paymentFor' }, { status: 400 })
         }
 
-        // Initialize Razorpay inside handler to ensure env vars are loaded
-        const Razorpay = (await import('razorpay')).default
-        const razorpay = new Razorpay({
-            key_id: process.env.RAZORPAY_KEY_ID!,
-            key_secret: process.env.RAZORPAY_KEY_SECRET!,
+        const keyId = process.env.RAZORPAY_KEY_ID
+        const keySecret = process.env.RAZORPAY_KEY_SECRET
+
+        if (!keyId || !keySecret) {
+            console.error('Razorpay keys not configured')
+            return NextResponse.json({ error: 'Payment gateway not configured' }, { status: 500 })
+        }
+
+        // Create Razorpay order via direct HTTP API (avoids SDK bundling issues on serverless)
+        const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64')
+
+        const razorpayRes = await fetch('https://api.razorpay.com/v1/orders', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Basic ${auth}`,
+            },
+            body: JSON.stringify({
+                amount: amount * 100,
+                currency: 'INR',
+                receipt: `knlj_${paymentFor}_${user.id.slice(0, 8)}_${Date.now()}`,
+                notes: {
+                    userId: user.id,
+                    paymentFor,
+                    userEmail: user.email || '',
+                },
+            }),
         })
 
-        // Create Razorpay order (amount in paise)
-        const order = await razorpay.orders.create({
-            amount: amount * 100,
-            currency: 'INR',
-            receipt: `knlj_${paymentFor}_${user.id.slice(0, 8)}_${Date.now()}`,
-            notes: {
-                userId: user.id,
-                paymentFor,
-                userEmail: user.email || '',
-            },
-        })
+        if (!razorpayRes.ok) {
+            const errData = await razorpayRes.json()
+            console.error('Razorpay API error:', errData)
+            return NextResponse.json(
+                { error: errData?.error?.description || 'Razorpay order creation failed' },
+                { status: 500 }
+            )
+        }
+
+        const order = await razorpayRes.json()
 
         return NextResponse.json({
             orderId: order.id,
             amount: order.amount,
             currency: order.currency,
-            keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+            keyId,
         })
     } catch (error: any) {
         console.error('Razorpay create-order error:', error)
