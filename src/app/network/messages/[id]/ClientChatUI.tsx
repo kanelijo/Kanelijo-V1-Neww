@@ -45,8 +45,10 @@ export function ChatInterface({
     const [messages, setMessages] = useState<any[]>(initialMessages)
     const [content, setContent] = useState('')
     const [isSending, setIsSending] = useState(false)
+    const [isUploadingImage, setIsUploadingImage] = useState(false)
     const [drawerOpen, setDrawerOpen] = useState(false)
     const [profileOpen, setProfileOpen] = useState(false)
+    const fileInputRef = useRef<HTMLInputElement>(null)
 
     const [meetingDate, setMeetingDate] = useState('')
     const [meetingTime, setMeetingTime] = useState('')
@@ -80,6 +82,59 @@ export function ChatInterface({
             setMessages(prev => prev.filter(m => m.id !== tempMsg.id))
         }
         setIsSending(false)
+    }
+
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0]
+        if (!file) return
+
+        setIsUploadingImage(true)
+        try {
+            // Get signature and credentials from our secure endpoint
+            const signRes = await fetch('/api/cloudinary-sign?folder=chat-images')
+            if (!signRes.ok) throw new Error('Failed to get signature')
+            const { signature, timestamp, apiKey, cloudName, folder } = await signRes.json()
+
+            // Upload directly from browser to Cloudinary
+            const uploadData = new FormData()
+            uploadData.append('file', file)
+            uploadData.append('api_key', apiKey)
+            uploadData.append('timestamp', timestamp)
+            uploadData.append('signature', signature)
+            uploadData.append('folder', folder)
+
+            const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                method: 'POST',
+                body: uploadData
+            })
+
+            if (!uploadRes.ok) throw new Error('Cloudinary upload failed')
+            const result = await uploadRes.json()
+            const imageUrl = result.secure_url
+
+            // Send image message
+            const tempMsg = {
+                id: 'temp-img-' + Date.now(),
+                sender_id: currentUserId,
+                receiver_id: receiverId,
+                content: '[IMAGE]' + imageUrl,
+                created_at: new Date().toISOString()
+            }
+            
+            setMessages(prev => [...prev, tempMsg])
+
+            const msgResult = await sendNetworkMessage(receiverId, tempMsg.content)
+            if (!msgResult.success) {
+                alert(msgResult.error || 'Failed to send image message.')
+                setMessages(prev => prev.filter(m => m.id !== tempMsg.id))
+            }
+        } catch (error) {
+            console.error('Image upload error:', error)
+            alert('Failed to upload image. Please try again.')
+        } finally {
+            setIsUploadingImage(false)
+            if (fileInputRef.current) fileInputRef.current.value = ''
+        }
     }
 
     const handleSendMeeting = async () => {
@@ -267,6 +322,23 @@ export function ChatInterface({
                                             </span>
                                         </div>
                                     </div>
+                                ) : msg.content.startsWith('[IMAGE]') ? (
+                                    <div className={`max-w-[70%] sm:max-w-xs p-1.5 rounded-2xl shadow-sm ${
+                                        isMe 
+                                        ? 'bg-[#DCF8C6] rounded-br-sm' 
+                                        : 'bg-white rounded-bl-sm'
+                                    }`}>
+                                        <a href={msg.content.replace('[IMAGE]', '')} target="_blank" rel="noopener noreferrer">
+                                            <img 
+                                                src={msg.content.replace('[IMAGE]', '')} 
+                                                alt="Shared Image" 
+                                                className="w-full h-auto rounded-xl max-h-64 object-cover cursor-zoom-in border border-black/5"
+                                            />
+                                        </a>
+                                        <div className={`text-[10px] mt-1 pr-1 ${isMe ? 'text-green-800/40' : 'text-gray-400'} text-right`}>
+                                            {new Date(msg.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                                        </div>
+                                    </div>
                                 ) : (
                                     <div className={`max-w-[80%] px-4 py-2.5 rounded-2xl shadow-sm text-sm font-medium leading-relaxed ${
                                         isMe 
@@ -306,6 +378,21 @@ export function ChatInterface({
                 )}
 
                 <div className="flex items-end gap-2">
+                    <input 
+                        type="file" 
+                        accept="image/*" 
+                        className="hidden" 
+                        ref={fileInputRef} 
+                        onChange={handleImageUpload} 
+                    />
+                    <button 
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={isUploadingImage}
+                        className="w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors bg-white text-gray-500 hover:bg-gray-100 disabled:opacity-50"
+                        title="Share Image"
+                    >
+                        {isUploadingImage ? <Loader2 className="w-5 h-5 animate-spin text-orange-500" /> : <ImageIcon className="w-5 h-5" />}
+                    </button>
                     <button 
                         onClick={() => setDrawerOpen(!drawerOpen)}
                         className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors ${drawerOpen ? 'bg-orange-100 text-orange-600' : 'bg-white text-gray-500 hover:bg-gray-100'}`}
