@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
             body: JSON.stringify({
                 amount: amount * 100,
                 currency: 'INR',
-                receipt: `knlj_${paymentFor}_${user.id.slice(0, 8)}_${Date.now()}`,
+                receipt: `knlj_${Date.now()}`,
                 notes: {
                     userId: user.id,
                     paymentFor,
