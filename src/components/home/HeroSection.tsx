@@ -79,7 +79,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     }, [])
 
     return (
-        <div className="pt-12 pb-16 md:pt-20 md:pb-24">
+        <div className="pt-8 pb-16 md:pt-16 md:pb-24">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
                 {/* Giant Heading — matching Founders Hub styling */}
