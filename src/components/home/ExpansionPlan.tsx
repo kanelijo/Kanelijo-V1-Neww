@@ -30,15 +30,15 @@ export default function ExpansionPlan() {
                         </div>
 
                         <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-6 tracking-tight">
-                            Currently Active in Sehore
+                            Active Across India
                         </h2>
 
                         <p className="text-lg md:text-xl text-gray-600 font-medium max-w-2xl leading-relaxed">
-                            Our entire team is sharply focused on making Sehore the safest and easiest city for students to live in. We love our community here, but we're working hard to spread our services to new regions very soon!
+                            Kanelijo is open to everyone — list your room or find your next place from any city, town, or village in India. We started in Sehore, but we're growing everywhere students need a home.
                         </p>
 
                         <div className="mt-8 bg-white/80 backdrop-blur-sm border border-gray-200 px-6 py-3 rounded-full text-gray-500 font-bold text-sm tracking-widest uppercase shadow-sm">
-                            Expanding to your city 2026
+                            Growing Nationwide 🇮🇳
                         </div>
                     </div>
 
