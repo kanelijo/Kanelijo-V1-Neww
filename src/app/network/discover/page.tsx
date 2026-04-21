@@ -31,8 +31,8 @@ export default async function DiscoverPage({ searchParams }: { searchParams: { c
     const activeCategory = searchParams.category || 'All'
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] pt-20 pb-20 selection:bg-orange-100 selection:text-orange-900">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="min-h-screen bg-[#FAFAFA] pt-20 pb-20 selection:bg-orange-100 selection:text-orange-900 border-t border-gray-100">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
                 
                 <div className="mb-8">
                     <Link href="/network" className="inline-flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-gray-900 transition-colors mb-4">
@@ -62,15 +62,15 @@ export default async function DiscoverPage({ searchParams }: { searchParams: { c
                 ) : (
                     <>
                         {/* Filters */}
-                        <div className="flex items-center gap-3 overflow-x-auto pb-4 mb-8 hide-scrollbar">
+                        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 hide-scrollbar border-b border-gray-200">
                             {CATEGORIES.map(cat => (
                                 <Link
                                     key={cat}
                                     href={cat === 'All' ? '/network/discover' : `/network/discover?category=${encodeURIComponent(cat)}`}
-                                    className={`px-4 py-2.5 rounded-xl text-sm font-bold transition-all flex-shrink-0 border ${
+                                    className={`px-4 py-2 rounded-t-lg text-sm font-bold transition-all flex-shrink-0 border-b-2 ${
                                         activeCategory === cat 
-                                        ? 'bg-gray-900 border-gray-900 text-white' 
-                                        : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300'
+                                        ? 'border-gray-900 text-gray-900 bg-gray-50/50' 
+                                        : 'border-transparent text-gray-500 hover:text-gray-900 hover:bg-gray-50'
                                     }`}
                                 >
                                     {cat}

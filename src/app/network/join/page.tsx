@@ -35,7 +35,8 @@ export default function JoinHubPage() {
     const [avatarPreview, setAvatarPreview] = useState('')
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    const ROLE_CATEGORIES = ['Founder', 'Developer', 'Designer', 'Marketer', 'Investor', 'Sales', 'Product Manager']
+    const ROLE_CATEGORIES = ['Founder', 'Developer', 'Designer', 'Marketer', 'Investor', 'Sales', 'Product Manager', 'AI/ML Engineer', 'Data Scientist', 'Content Creator', 'Community Manager', 'Backend/Gen-AI', 'Frontend']
+    const SUGGESTED_SKILLS = ['React', 'Next.js', 'Python', 'Node.js', 'Figma', 'UI/UX', 'SEO', 'Leadership', 'Public Speaking', 'System Design', 'Growth Hacking', 'Copywriting', 'Negotiation', 'Video Editing']
 
     const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
@@ -249,6 +250,15 @@ export default function JoinHubPage() {
                                     <input type="text" value={currentSkill} onChange={handleSkillChange} onKeyDown={addSkill}
                                         className="w-full bg-transparent px-2 py-1 font-medium focus:outline-none text-sm"
                                         placeholder={form.skills.length === 0 ? "Type a skill, then comma or Enter" : "Add another..."} />
+                                </div>
+                                <div className="mt-3 flex flex-wrap gap-2 items-center">
+                                    <span className="text-[10px] font-bold text-gray-400 uppercase mr-1">Suggested:</span>
+                                    {SUGGESTED_SKILLS.map(skill => (
+                                        <button key={skill} onClick={() => addSkillFromText(skill)} disabled={form.skills.includes(skill)}
+                                            className={`px-2 py-1 text-xs font-bold rounded-lg border transition-all ${form.skills.includes(skill) ? 'bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-900 hover:text-gray-900'}`}>
+                                            + {skill}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 

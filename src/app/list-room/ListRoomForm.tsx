@@ -24,6 +24,7 @@ export default function ListRoomForm() {
     const [securityDeposit, setSecurityDeposit] = useState('')
     const [description, setDescription] = useState('')
     const [amenities, setAmenities] = useState<string[]>([])
+    const [seaterType, setSeaterType] = useState('')
 
     // Nearby Ecosystem state
     const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string, lat?: string, lng?: string}[]>([])
@@ -311,7 +312,10 @@ export default function ListRoomForm() {
                 nearbyLandmark: landmark,
                 latitude: latitude ? parseFloat(latitude) : null,
                 longitude: longitude ? parseFloat(longitude) : null,
-                amenities,
+                amenities: [
+                    ...amenities,
+                    ...(seaterType ? [seaterType] : []),
+                ],
                 images: imageUrls,
                 nearbyPlaces,
             })
@@ -394,8 +398,12 @@ export default function ListRoomForm() {
                             <option value="" disabled hidden>Select Target Tenant</option>
                             <option value="Boys Only" className="text-gray-900">Boys Only</option>
                             <option value="Girls Only" className="text-gray-900">Girls Only</option>
-                            <option value="Anyone (Co-ed)" className="text-gray-900">Anyone (Co-ed)</option>
-                            <option value="Family" className="text-gray-900">Family Only</option>
+                            {roomType !== 'PG / Hostel' && (
+                                <>
+                                    <option value="Anyone (Co-ed)" className="text-gray-900">Anyone (Co-ed)</option>
+                                    <option value="Family" className="text-gray-900">Family Only</option>
+                                </>
+                            )}
                         </select>
                     </div>
                 </div>
@@ -651,6 +659,30 @@ export default function ListRoomForm() {
                         className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"
                     ></textarea>
                 </div>
+
+                {/* PG/Hostel: Seater Type */}
+                {roomType === 'PG / Hostel' && (
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Seater Type <span className="text-red-500">*</span></label>
+                        <div className="grid grid-cols-3 gap-3">
+                            {['Single Seater', 'Double Seater', 'Triple Seater'].map((type) => (
+                                <button
+                                    key={type}
+                                    type="button"
+                                    onClick={() => setSeaterType(type)}
+                                    className={`p-3 border rounded-xl text-sm font-semibold transition-all ${
+                                        seaterType === type
+                                            ? 'bg-blue-600 border-blue-600 text-white shadow-md'
+                                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    {type}
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-xs text-gray-400 mt-2">How many students share one room?</p>
+                    </div>
+                )}
             </div>
 
             {/* STEP 4: Amenities & Images */}
@@ -663,7 +695,12 @@ export default function ListRoomForm() {
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-3">Facilities Included <span className="text-red-500">*</span></label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {['Wi-Fi', 'AC', 'Fan', 'Cooler', 'Geyser', 'RO Water', 'Food Included', 'Attached Bath', 'Study Table', 'Parking', 'Washing Machine', 'Balcony', 'Tiffin Service'].map((amenity) => (
+                        {[
+                            'Wi-Fi', 'AC', 'Fan', 'Cooler', 'Geyser', 'RO Water',
+                            'Food Included', 'Attached Bath', 'Study Table', 'Parking',
+                            'Washing Machine', 'Balcony', 'Tiffin Service',
+                            ...(roomType === 'PG / Hostel' ? ['Mess', 'Beds Provided', 'Almirah', 'Light Bill Included'] : [])
+                        ].map((amenity) => (
                             <button
                                 key={amenity}
                                 type="button"

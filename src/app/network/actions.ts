@@ -126,3 +126,28 @@ export async function sendNetworkMessage(
         return { success: false, error: 'Something went wrong. Please try again.' }
     }
 }
+
+export async function deleteNetworkProfile(): Promise<{ success: boolean; error?: string }> {
+    try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+
+        if (!user) return { success: false, error: 'Unauthorized' }
+
+        const { error } = await supabase
+            .from('network_profiles')
+            .delete()
+            .eq('user_id', user.id)
+
+        if (error) {
+            console.error('Delete profile error:', error)
+            return { success: false, error: 'Failed to delete profile.' }
+        }
+
+        revalidatePath('/network')
+        return { success: true }
+    } catch (err: any) {
+        console.error('deleteNetworkProfile error:', err)
+        return { success: false, error: 'Something went wrong while deleting your profile.' }
+    }
+}

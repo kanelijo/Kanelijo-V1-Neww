@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronLeft, Briefcase, Instagram, Youtube, Globe, Phone, ExternalLink, Pencil, MessageSquare } from 'lucide-react'
+import DeleteProfileButton from '@/components/network/DeleteProfileButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,9 +34,12 @@ export default async function PublicProfilePage({ params }: { params: { id: stri
                     </Link>
 
                     {isOwner ? (
-                        <Link href="/network/join" className="inline-flex items-center gap-2 bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors">
-                            <Pencil className="w-4 h-4" /> Edit Profile
-                        </Link>
+                        <div className="flex items-center gap-2">
+                            <DeleteProfileButton />
+                            <Link href="/network/join" className="inline-flex items-center gap-2 bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors">
+                                <Pencil className="w-4 h-4" /> Edit Profile
+                            </Link>
+                        </div>
                     ) : (
                         <Link href={`/network/messages/${profile.user_id}`} className="inline-flex items-center gap-2 bg-[#E83A30] hover:bg-[#d03326] text-white px-5 py-2 rounded-xl text-sm font-bold transition-colors shadow-sm">
                             <MessageSquare className="w-4 h-4" /> Message
