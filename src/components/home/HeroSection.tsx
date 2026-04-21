@@ -80,13 +80,13 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
 
     return (
         <div className="pt-12 pb-16 md:pt-20 md:pb-24">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
                 {/* Giant Heading — matching Founders Hub styling */}
                 <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] tracking-tight mb-5 flex flex-col items-center gap-1">
                     <span>Find the perfect</span>
                     <TypewriterAnimation />
-                    <span className="bg-gradient-to-r from-orange-400 to-[#E83A30] bg-clip-text text-transparent">in {city}.</span>
+                    <span className="bg-gradient-to-r from-orange-400 to-[#E83A30] bg-clip-text text-transparent">in {city}</span>
                 </h1>
 
                 <p className="text-xl text-gray-500 font-normal max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -160,7 +160,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
                                 <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
                                 <MapPin className="w-3 h-3" />
-                                Kanelijo is live in {city}
+                                Kanelijo is live in India
                             </div>
                         </div>
                     </div>
