@@ -36,6 +36,7 @@ export default async function RoomsPage({
     const tenant = searchParams.tenant as string
     const priceStr = searchParams.price as string
     const area = searchParams.area as string
+    const city = searchParams.city as string
 
     if (q) {
         query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
@@ -56,6 +57,11 @@ export default async function RoomsPage({
 
     if (area) {
         query = query.eq('landmark', area)
+    }
+
+    // City filter: matches anywhere in the address string
+    if (city) {
+        query = query.ilike('address', `%${city}%`)
     }
 
     // 3. Execute the query
