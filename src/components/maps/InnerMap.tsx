@@ -297,7 +297,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                     latitude: mapCenter[0],
                     zoom: mapZoom
                 }}
-                mapStyle="mapbox://styles/mapbox/streets-v12"
+                mapStyle="mapbox://styles/mapbox/satellite-streets-v12"
                 interactive={interactive}
                 scrollZoom={interactive}
                 dragPan={interactive}
@@ -426,47 +426,6 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                 )}
             </Map>
 
-            {/* Navigation Controls Overlay */}
-            {showDirectionsButton && (
-                <div className="absolute top-4 left-4 z-20">
-                    {!isNavigating ? (
-                        <button
-                            onClick={handleGetDirections}
-                            disabled={navLoading}
-                            className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/30 transition-all hover:scale-105 active:scale-95 disabled:opacity-60 text-sm"
-                        >
-                            {navLoading ? (
-                                <><Loader2 className="w-4 h-4 animate-spin" /> Getting route...</>
-                            ) : (
-                                <><Navigation className="w-4 h-4" /> Get Directions</>
-                            )}
-                        </button>
-                    ) : (
-                        <div className="flex flex-col gap-2">
-                            {/* Route info card */}
-                            {routeInfo && (
-                                <div className="bg-white/95 backdrop-blur-md border border-gray-200 rounded-xl px-4 py-3 shadow-xl">
-                                    <div className="flex items-center gap-3">
-                                        <div className="bg-blue-100 p-2 rounded-lg">
-                                            <Navigation className="w-5 h-5 text-blue-600" />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-black text-gray-900">{routeInfo.duration}</p>
-                                            <p className="text-xs text-gray-500 font-medium">{routeInfo.distance} by car</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-                            <button
-                                onClick={handleClearRoute}
-                                className="flex items-center gap-1.5 px-3 py-2 bg-gray-900/90 backdrop-blur-sm text-white font-bold rounded-xl shadow-lg text-xs transition-all hover:bg-red-600 active:scale-95"
-                            >
-                                <X className="w-3.5 h-3.5" /> Clear Route
-                            </button>
-                        </div>
-                    )}
-                </div>
-            )}
 
             {/* Navigation error */}
             {navError && (

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search, Building2, BookOpen, Coffee } from "lucide-react";
+import { Search, Building2, BookOpen, Coffee, Plus, MapPin } from "lucide-react";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 
@@ -47,6 +47,45 @@ export function TypewriterAnimation() {
 }
 
 
+
+// Detects user's city via geolocation + OpenStreetMap reverse geocoding
+function CityBadge() {
+    const [city, setCity] = useState('Sehore')
+
+    useEffect(() => {
+        if (!navigator.geolocation) return
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+                try {
+                    const { latitude, longitude } = pos.coords
+                    const res = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
+                        { headers: { 'Accept-Language': 'en' } }
+                    )
+                    const data = await res.json()
+                    const detected =
+                        data?.address?.city ||
+                        data?.address?.town ||
+                        data?.address?.village ||
+                        data?.address?.county ||
+                        'your area'
+                    setCity(detected)
+                } catch { /* silent fail — keep default */ }
+            },
+            () => { /* permission denied — keep default */ },
+            { timeout: 5000 }
+        )
+    }, [])
+
+    return (
+        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
+            <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
+            <MapPin className="w-3 h-3" />
+            Kanelijo is live in {city}
+        </div>
+    )
+}
+
 export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     return (
         <div className="pt-12 pb-16 md:pt-20 md:pb-24">
@@ -71,13 +110,22 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     <p className="text-gray-700 font-semibold text-lg mb-4">
                         Start exploring rooms near your college
                     </p>
-                    <Link
-                        href={isLoggedIn ? "/rooms" : "/signup"}
-                        className="inline-flex items-center justify-center gap-2 px-8 py-3 text-white font-bold text-base bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
-                    >
-                        <Search className="w-5 h-5" />
-                        Explore Rooms
-                    </Link>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <Link
+                            href={isLoggedIn ? "/rooms" : "/signup"}
+                            className="inline-flex items-center justify-center gap-2 px-8 py-3 text-white font-bold text-base bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
+                        >
+                            <Search className="w-5 h-5" />
+                            Explore Rooms
+                        </Link>
+                        <Link
+                            href={isLoggedIn ? "/list-room" : "/signup"}
+                            className="inline-flex items-center justify-center gap-2 px-8 py-3 text-gray-800 font-bold text-base bg-white hover:bg-gray-50 rounded-lg transition-colors shadow-sm border-2 border-gray-200 hover:border-gray-400"
+                        >
+                            <Plus className="w-5 h-5" />
+                            List Your Room
+                        </Link>
+                    </div>
                     <p className="text-xs text-gray-400 mt-4">
                         Verified properties only · No brokerage · Free to browse
                     </p>
@@ -116,12 +164,9 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         </div>
                         <div className="bg-white px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-100">
                             <p className="text-gray-500 text-sm">
-                                <span className="text-[#E83A30] font-bold">Kanelijo</span> — Rooms, Libraries & Stationary for students in Sehore
+                                <span className="text-[#E83A30] font-bold">Kanelijo</span> — Rooms, Libraries &amp; Stationary for students everywhere
                             </p>
-                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
-                                <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
-                                Live in Sehore
-                            </div>
+                            <CityBadge />
                         </div>
                     </div>
                 </div>
