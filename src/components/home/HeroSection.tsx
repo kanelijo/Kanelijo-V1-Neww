@@ -48,9 +48,10 @@ export function TypewriterAnimation() {
 
 
 
-// Detects user's city via geolocation + OpenStreetMap reverse geocoding
-function CityBadge() {
+
+export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     const [city, setCity] = useState('Sehore')
+    const [cityLoaded, setCityLoaded] = useState(false)
 
     useEffect(() => {
         if (!navigator.geolocation) return
@@ -67,26 +68,16 @@ function CityBadge() {
                         data?.address?.city ||
                         data?.address?.town ||
                         data?.address?.village ||
-                        data?.address?.county ||
-                        'your area'
-                    setCity(detected)
-                } catch { /* silent fail — keep default */ }
+                        data?.address?.suburb ||
+                        null
+                    if (detected) setCity(detected)
+                } catch { } finally { setCityLoaded(true) }
             },
-            () => { /* permission denied — keep default */ },
+            () => setCityLoaded(true),
             { timeout: 5000 }
         )
     }, [])
 
-    return (
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
-            <MapPin className="w-3 h-3" />
-            Kanelijo is live in {city}
-        </div>
-    )
-}
-
-export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     return (
         <div className="pt-12 pb-16 md:pt-20 md:pb-24">
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -95,7 +86,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                 <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] tracking-tight mb-5 flex flex-col items-center gap-1">
                     <span>Find the perfect</span>
                     <TypewriterAnimation />
-                    <span className="bg-gradient-to-r from-orange-400 to-[#E83A30] bg-clip-text text-transparent">in Sehore.</span>
+                    <span className="bg-gradient-to-r from-orange-400 to-[#E83A30] bg-clip-text text-transparent">in {city}.</span>
                 </h1>
 
                 <p className="text-xl text-gray-500 font-normal max-w-2xl mx-auto mb-10 leading-relaxed">
@@ -164,9 +155,13 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         </div>
                         <div className="bg-white px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-gray-100">
                             <p className="text-gray-500 text-sm">
-                                <span className="text-[#E83A30] font-bold">Kanelijo</span> — Rooms, Libraries &amp; Stationary for students everywhere
+                                <span className="text-[#E83A30] font-bold">Kanelijo</span> &mdash; Rooms, Libraries &amp; Stationary for students everywhere
                             </p>
-                            <CityBadge />
+                            <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
+                                <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
+                                <MapPin className="w-3 h-3" />
+                                Kanelijo is live in {city}
+                            </div>
                         </div>
                     </div>
                 </div>
