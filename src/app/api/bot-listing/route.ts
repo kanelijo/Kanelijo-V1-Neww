@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
             landmark,
             amenities,
             images,
+            contactPhone,
         } = body
 
         if (!ownerPhone || !roomType || !rentMonthly || !address || !images?.length) {
@@ -88,6 +89,7 @@ export async function POST(req: NextRequest) {
                 security_deposit: parseInt(securityDeposit) || 0,
                 address: address,
                 landmark: area || 'Sehore',
+                phone: contactPhone || cleanPhone,   // display contact on listing
                 images: images,
                 amenities: finalAmenities,
                 nearby_places: [],
