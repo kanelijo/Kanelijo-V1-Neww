@@ -11,6 +11,12 @@ const BOT_SECRET = process.env.BOT_LISTING_SECRET || 'knlj_bot_secret_2026'
 
 export async function POST(req: NextRequest) {
     try {
+        // 0. Guard: make sure env vars are configured
+        if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+            console.error('SUPABASE_SERVICE_ROLE_KEY not set in Vercel environment variables!')
+            return NextResponse.json({ error: 'Server misconfigured — SUPABASE_SERVICE_ROLE_KEY missing' }, { status: 500 })
+        }
+
         // 1. Authenticate the bot request
         const authHeader = req.headers.get('x-bot-secret')
         if (authHeader !== BOT_SECRET) {
@@ -89,7 +95,6 @@ export async function POST(req: NextRequest) {
                 security_deposit: parseInt(securityDeposit) || 0,
                 address: address,
                 landmark: area || 'Sehore',
-                phone: contactPhone || cleanPhone,   // display contact on listing
                 images: images,
                 amenities: finalAmenities,
                 nearby_places: [],
