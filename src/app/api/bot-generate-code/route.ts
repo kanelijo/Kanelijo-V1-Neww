@@ -1,5 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
+import crypto from 'crypto'
+
+function generateSecureClaimCode() {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+    const numbers = '23456789'
+    const symbols = '!@#$%&*'
+
+    const getRandomChar = (charset: string) => charset[crypto.randomInt(0, charset.length)]
+
+    const l = getRandomChar(letters)
+    const n = getRandomChar(numbers)
+    const s = getRandomChar(symbols)
+    
+    const all = letters + numbers + symbols
+    const extra = getRandomChar(all)
+
+    let codeArr = [l, n, s, extra]
+    
+    for (let i = codeArr.length - 1; i > 0; i--) {
+        const j = crypto.randomInt(0, i + 1)
+        const temp = codeArr[i]
+        codeArr[i] = codeArr[j]
+        codeArr[j] = temp
+    }
+
+    return `KAN-${codeArr.join('')}`
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -32,8 +59,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ success: true, claimCode: room.claim_code })
         }
 
-        // Generate a new claim code
-        const newClaimCode = `KAN-${Math.random().toString(36).substring(2, 6).toUpperCase()}`
+        // Generate a new secure claim code
+        const newClaimCode = generateSecureClaimCode()
 
         // Update the room with the new claim code
         const { error: updateError } = await supabase
