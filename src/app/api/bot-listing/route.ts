@@ -60,19 +60,20 @@ export async function POST(req: NextRequest) {
             ownerId = profile.id
             ownerName = profile.full_name || 'Owner'
         } else {
-            // No account found — use a dedicated bot account for unregistered owners
-            // They can claim their listing after signing up
-            const { data: botProfile } = await supabase
+            // No account found — assign listing to the first existing user (usually Admin)
+            // They can claim their listing later or Admin can reassign
+            const { data: fallbackProfile } = await supabase
                 .from('profiles')
                 .select('id')
-                .eq('phone', '0000000000') // bot placeholder account
+                .order('created_at', { ascending: true })
+                .limit(1)
                 .single()
 
-            if (!botProfile) {
-                return NextResponse.json({ error: 'Bot account not configured. Contact admin.' }, { status: 500 })
+            if (!fallbackProfile) {
+                return NextResponse.json({ error: 'No admin/fallback profile exists in the database.' }, { status: 500 })
             }
-            ownerId = botProfile.id
-            ownerName = 'WhatsApp Owner'
+            ownerId = fallbackProfile.id
+            ownerName = 'Kanelijo Team (WhatsApp)'
         }
 
         // 3. Build title if not provided
