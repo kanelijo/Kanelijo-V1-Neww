@@ -9,6 +9,7 @@ import Image from 'next/image'
 export default function CompleteProfilePage() {
     const [phone, setPhone] = useState('')
     const [role, setRole] = useState<'student' | 'owner'>('student')
+    const [claimCode, setClaimCode] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const router = useRouter()
@@ -39,9 +40,27 @@ export default function CompleteProfilePage() {
 
             if (updateError) throw updateError
 
+            // Sync auth metadata (useful for immediate auth state updates)
+            await supabase.auth.updateUser({
+                data: { role }
+            })
+
+            // Attempt to claim room if claimCode provided
+            if (role === 'owner' && claimCode.trim()) {
+                const res = await fetch('/api/claim-room', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ claim_code: claimCode }),
+                })
+                const claimData = await res.json()
+                if (claimData.error) {
+                    throw new Error(`Profile saved, but Room Claim Failed: ${claimData.error}`)
+                }
+            }
+
             // Success, redirect to home or dashboard
             if (role === 'owner') {
-                router.push('/dashboard')
+                router.push('/dashboard?tab=properties')
             } else {
                 router.push('/rooms')
             }
@@ -133,6 +152,26 @@ export default function CompleteProfilePage() {
                                 </button>
                             </div>
                         </div>
+
+                        {/* Secret Code (Conditional) */}
+                        {role === 'owner' && (
+                            <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                                <label className="text-sm font-bold text-[#E83A30] block flex items-center gap-1">
+                                    Got a WhatsApp Secret Code? <span className="font-normal text-xs text-gray-500">(Optional)</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={claimCode}
+                                    onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
+                                    className="block w-full px-4 py-3 bg-red-50/50 border border-red-100 rounded-xl text-gray-900 font-bold tracking-wider placeholder:tracking-normal focus:ring-2 focus:ring-[#E83A30]/20 focus:border-[#E83A30] transition-colors"
+                                    placeholder="Enter secret code to claim your room"
+                                    maxLength={10}
+                                />
+                                <p className="text-xs text-gray-500 font-medium leading-relaxed">
+                                    If you listed your room via our WhatsApp bot, paste your secret code here to automatically link it to your new account.
+                                </p>
+                            </div>
+                        )}
 
                         {error && (
                             <div className="p-3 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm font-medium text-center">
