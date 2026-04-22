@@ -48,6 +48,26 @@ function SignupForm() {
                 </div>
             </div>
 
+            {/* Secret Room Claim Code (Only for Owners) */}
+            {role === 'owner' && (
+                <div className="animate-in fade-in slide-in-from-top-2 duration-300">
+                    <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="claim_code">
+                        Secret Room Code (Optional)
+                    </label>
+                    <p className="text-xs text-gray-500 mb-2">If you listed your room via WhatsApp, enter the secret code here to claim it.</p>
+                    <div className="relative">
+                        <MapPin className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium tracking-widest uppercase placeholder-gray-400 placeholder:tracking-normal"
+                            name="claim_code"
+                            type="text"
+                            placeholder="e.g. KAN-XYZ1"
+                            maxLength={10}
+                        />
+                    </div>
+                </div>
+            )}
+
             {/* Full Name */}
             <div>
                 <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="full_name">

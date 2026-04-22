@@ -17,6 +17,7 @@ export async function signUpAction(formData: FormData) {
     const role = formData.get('role') as string
     const phone = formData.get('phone') as string
     const full_name = formData.get('full_name') as string
+    const claim_code = formData.get('claim_code') as string
 
     const supabase = createClient()
 
@@ -45,5 +46,9 @@ export async function signUpAction(formData: FormData) {
     // only receives the welcome email once they have actually verified their account.
 
     // Redirect to the OTP verification screen
-    return redirect(`/verify-otp?email=${encodeURIComponent(email)}`)
+    let redirectUrl = `/verify-otp?email=${encodeURIComponent(email)}`
+    if (claim_code && claim_code.trim() !== '') {
+        redirectUrl += `&claim_code=${encodeURIComponent(claim_code.trim().toUpperCase())}`
+    }
+    return redirect(redirectUrl)
 }

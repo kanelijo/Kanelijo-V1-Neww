@@ -97,6 +97,16 @@ function OTPForm() {
             // Fire the welcome email payload asynchronously without blocking the UI
             triggerWelcomeEmailAction(emailToVerify).catch(console.error)
 
+            // If a claim_code is present in URL, attempt to claim the room silently
+            const claimCode = searchParams.get('claim_code')
+            if (claimCode) {
+                fetch('/api/claim-room', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ claim_code: claimCode })
+                }).catch(err => console.error('Failed to claim room:', err))
+            }
+
             // OTP valid! Redirect to dashboard (or rooms if student)
             router.push('/dashboard')
 

@@ -39,6 +39,9 @@ export async function POST(req: NextRequest) {
             amenities,
             images,
             contactPhone,
+            claimCode,
+            latitude = null,
+            longitude = null
         } = body
 
         if (!ownerPhone || !roomType || !rentMonthly || !address || !images?.length) {
@@ -99,8 +102,9 @@ export async function POST(req: NextRequest) {
                 images: images,
                 amenities: finalAmenities,
                 nearby_places: [],
-                latitude: null,
-                longitude: null,
+                latitude: latitude,
+                longitude: longitude,
+                claim_code: claimCode || null
             }])
             .select()
             .single()
