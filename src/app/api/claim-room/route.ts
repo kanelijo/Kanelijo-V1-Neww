@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 
 export async function POST(req: NextRequest) {
     try {
@@ -35,7 +36,10 @@ export async function POST(req: NextRequest) {
         const cleanCode = claim_code.trim().toUpperCase()
 
         // Verify if a room exists with this claim code
-        const { data: room, error: roomError } = await supabase
+        // We use the admin client here because if the room isn't public, or RLS affects select, we still need to find it by claim_code
+        const adminSupabase = createAdminClient()
+        
+        const { data: room, error: roomError } = await adminSupabase
             .from('rooms')
             .select('id, owner_id')
             .eq('claim_code', cleanCode)
@@ -49,8 +53,8 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ success: true, message: 'You already own this room.' })
         }
 
-        // 1. Transfer ownership of the room
-        const { error: updateError } = await supabase
+        // 1. Transfer ownership of the room (Requires Admin bypass for RLS)
+        const { error: updateError } = await adminSupabase
             .from('rooms')
             .update({ 
                 owner_id: profile.id,
@@ -59,6 +63,7 @@ export async function POST(req: NextRequest) {
             .eq('id', room.id)
 
         if (updateError) {
+            console.error('RLS/Update bypass failed:', updateError)
             return NextResponse.json({ error: 'Failed to transfer ownership.' }, { status: 500 })
         }
 
