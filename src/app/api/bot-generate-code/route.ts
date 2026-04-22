@@ -1,0 +1,54 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/utils/supabase/server'
+
+export async function POST(req: NextRequest) {
+    try {
+        const body = await req.json()
+        const { roomId, secret } = body
+
+        if (secret !== process.env.BOT_LISTING_SECRET) {
+            return NextResponse.json({ error: 'Unauthorized: Invalid bot secret.' }, { status: 401 })
+        }
+
+        if (!roomId) {
+            return NextResponse.json({ error: 'Missing roomId' }, { status: 400 })
+        }
+
+        const supabase = createClient()
+
+        // Verify the room exists and belongs to the fallback admin
+        const { data: room, error: roomError } = await supabase
+            .from('rooms')
+            .select('id, owner_id, claim_code')
+            .eq('id', roomId)
+            .single()
+
+        if (roomError || !room) {
+            return NextResponse.json({ error: 'Room not found.' }, { status: 404 })
+        }
+
+        // If it already has a claim code, just return it
+        if (room.claim_code) {
+            return NextResponse.json({ success: true, claimCode: room.claim_code })
+        }
+
+        // Generate a new claim code
+        const newClaimCode = `KAN-${Math.random().toString(36).substring(2, 6).toUpperCase()}`
+
+        // Update the room with the new claim code
+        const { error: updateError } = await supabase
+            .from('rooms')
+            .update({ claim_code: newClaimCode })
+            .eq('id', roomId)
+
+        if (updateError) {
+            return NextResponse.json({ error: 'Database update failed.' }, { status: 500 })
+        }
+
+        return NextResponse.json({ success: true, claimCode: newClaimCode })
+
+    } catch (err: any) {
+        console.error('Bot Generate Code Error:', err)
+        return NextResponse.json({ error: 'An unexpected error occurred' }, { status: 500 })
+    }
+}

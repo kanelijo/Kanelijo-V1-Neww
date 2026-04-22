@@ -31,10 +31,6 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'User profile not found.' }, { status: 404 })
         }
 
-        if (profile.role !== 'owner') {
-            return NextResponse.json({ error: 'Only user accounts with Room Owner role can claim a room.' }, { status: 403 })
-        }
-
         // Clean up the claim code
         const cleanCode = claim_code.trim().toUpperCase()
 
@@ -53,7 +49,7 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ success: true, message: 'You already own this room.' })
         }
 
-        // Transfer ownership
+        // 1. Transfer ownership of the room
         const { error: updateError } = await supabase
             .from('rooms')
             .update({ 
@@ -64,6 +60,19 @@ export async function POST(req: NextRequest) {
 
         if (updateError) {
             return NextResponse.json({ error: 'Failed to transfer ownership.' }, { status: 500 })
+        }
+
+        // 2. If the user was a student, magically upgrade them to an Owner!
+        if (profile.role !== 'owner') {
+            await supabase
+                .from('profiles')
+                .update({ role: 'owner' })
+                .eq('id', profile.id)
+                
+            // Also update auth metadata
+            await supabase.auth.updateUser({
+                data: { role: 'owner' }
+            })
         }
 
         console.log(`✅ successfully transferred room ${room.id} to owner ${profile.id} via claim code ${cleanCode}`)

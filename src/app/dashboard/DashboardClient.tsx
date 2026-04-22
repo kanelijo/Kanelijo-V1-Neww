@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
@@ -39,6 +39,11 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
     const [saveMessage, setSaveMessage] = useState(message || '')
     const [editingRoom, setEditingRoom] = useState<any>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
+
+    // Claim Room State
+    const [claimCodeVal, setClaimCodeVal] = useState('')
+    const [isClaiming, setIsClaiming] = useState(false)
+    const [claimMessage, setClaimMessage] = useState('')
 
     // Handlers
     const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -113,6 +118,33 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
             // page will refresh from server action revalidatePath
         } catch (error: any) {
             alert('Failed to delete room.')
+        }
+    }
+
+    const handleClaimRoom = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!claimCodeVal.trim()) return
+
+        setIsClaiming(true)
+        setClaimMessage('')
+        try {
+            const res = await fetch('/api/claim-room', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ claim_code: claimCodeVal }),
+            })
+            const data = await res.json()
+            if (data.error) {
+                setClaimMessage(`❌ ${data.error}`)
+            } else {
+                setClaimMessage(`✅ ${data.message || 'Room successfully claimed!'}`)
+                setClaimCodeVal('')
+                setTimeout(() => window.location.reload(), 2000)
+            }
+        } catch (err: any) {
+            setClaimMessage('❌ Network error while claiming room.')
+        } finally {
+            setIsClaiming(false)
         }
     }
 
@@ -353,6 +385,37 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {/* --- PROPERTIES / SAVED TAB --- */}
                 {activeTab === 'properties' && (
                     <div className="animate-in fade-in duration-300">
+                        {/* Claim WhatsApp Room Box */}
+                        <div className="mb-6 bg-gradient-to-r from-orange-50 to-red-50 border border-orange-200 p-5 rounded-3xl shadow-sm">
+                            <h3 className="text-lg font-black text-gray-900 mb-1 flex items-center gap-2">
+                                <MapPin className="text-[#E83A30] w-5 h-5" /> Got a WhatsApp Secret Code?
+                            </h3>
+                            <p className="text-sm text-gray-600 font-medium mb-3">If you listed your room using our WhatsApp Bot, paste your secret ownership code below to instantly link the room to your account.</p>
+                            
+                            <form onSubmit={handleClaimRoom} className="flex flex-col sm:flex-row gap-3">
+                                <input 
+                                    className="flex-1 bg-white border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#E83A30] font-bold text-gray-900 tracking-wider uppercase placeholder:tracking-normal placeholder-gray-400"
+                                    placeholder="e.g. KAN-XYZ1"
+                                    value={claimCodeVal}
+                                    onChange={(e) => setClaimCodeVal(e.target.value.toUpperCase())}
+                                    maxLength={10}
+                                    required
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={isClaiming || !claimCodeVal.trim()}
+                                    className="px-6 py-2.5 bg-[#E83A30] hover:bg-[#d03326] disabled:opacity-50 text-white font-bold rounded-xl whitespace-nowrap transition-all shadow-sm"
+                                >
+                                    {isClaiming ? 'Claiming...' : 'Claim Room'}
+                                </button>
+                            </form>
+                            {claimMessage && (
+                                <p className={`mt-3 text-sm font-bold ${claimMessage.startsWith('✅') ? 'text-green-600' : 'text-red-600'}`}>
+                                    {claimMessage}
+                                </p>
+                            )}
+                        </div>
+
                         {rooms.length === 0 ? (
                             <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
                                 <Building2 className="w-16 h-16 text-gray-200 mx-auto mb-4" />
