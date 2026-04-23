@@ -4,11 +4,12 @@ import { useState, useRef, useEffect } from 'react'
 import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { submitRoomListing, fetchNearbyEcosystem } from './actions'
+import { submitGuestRoomListing } from '@/app/quick-list/actions'
 import { createClient } from '@/utils/supabase/client'
 import LocationPickerMap from '@/components/maps/LocationPickerMap'
 import { calculateDistance } from '@/utils/distance'
 
-export default function ListRoomForm() {
+export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: boolean }) {
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errors, setErrors] = useState<string[]>([])
@@ -25,6 +26,7 @@ export default function ListRoomForm() {
     const [description, setDescription] = useState('')
     const [amenities, setAmenities] = useState<string[]>([])
     const [seaterType, setSeaterType] = useState('')
+    const [capacity, setCapacity] = useState('')
 
     // Nearby Ecosystem state
     const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string, lat?: string, lng?: string}[]>([])
@@ -69,6 +71,8 @@ export default function ListRoomForm() {
 
         if (currentStep === 3) {
             if (!rentMonthly || parseInt(rentMonthly) < 500) stepErrors.push('Monthly rent is required (minimum ₹500)')
+            if (roomType === 'Single Room' && !capacity) stepErrors.push('Please specify how many people will stay.')
+            if (roomType === 'PG / Hostel' && !seaterType) stepErrors.push('Please specify the seater type.')
         }
 
         if (currentStep === 4) {
@@ -300,7 +304,7 @@ export default function ListRoomForm() {
             }
 
             // 2. Submit the form data
-            const result = await submitRoomListing({
+            const payload = {
                 title,
                 description,
                 roomType,
@@ -314,11 +318,16 @@ export default function ListRoomForm() {
                 longitude: longitude ? parseFloat(longitude) : null,
                 amenities: [
                     ...amenities,
-                    ...(seaterType ? [seaterType] : []),
+                    ...(seaterType && roomType === 'PG / Hostel' ? [seaterType] : []),
+                    ...(capacity && roomType === 'Single Room' ? [`Capacity: ${capacity} Person`] : []),
                 ],
                 images: imageUrls,
                 nearbyPlaces,
-            })
+            }
+
+            const result = isGuestMode 
+                ? await submitGuestRoomListing(payload)
+                : await submitRoomListing(payload)
 
             if (result?.error) {
                 setErrors([result.error])
@@ -681,6 +690,26 @@ export default function ListRoomForm() {
                             ))}
                         </div>
                         <p className="text-xs text-gray-400 mt-2">How many students share one room?</p>
+                    </div>
+                )}
+
+                {/* Single Room: Capacity */}
+                {roomType === 'Single Room' && (
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">How many people will stay? <span className="text-red-500">*</span></label>
+                        <select
+                            value={capacity}
+                            onChange={(e) => setCapacity(e.target.value)}
+                            className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] ${!capacity ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
+                            required
+                        >
+                            <option value="" disabled hidden>Select Capacity</option>
+                            <option value="1" className="text-gray-900">1 Person (Only Me)</option>
+                            <option value="2" className="text-gray-900">2 People</option>
+                            <option value="3" className="text-gray-900">3 People</option>
+                            <option value="4+" className="text-gray-900">4+ People</option>
+                        </select>
+                        <p className="text-xs text-gray-400 mt-2">Specify the occupant limit for this single unit.</p>
                     </div>
                 )}
             </div>

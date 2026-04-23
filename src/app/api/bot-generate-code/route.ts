@@ -59,6 +59,19 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ success: true, claimCode: room.claim_code })
         }
 
+        // Fetch the fallback Kanelijo Team profile (the first user created)
+        const { data: fallbackProfile } = await supabase
+            .from('profiles')
+            .select('id')
+            .order('created_at', { ascending: true })
+            .limit(1)
+            .single()
+
+        // SECURITY CHECK: If the room is NOT owned by the fallback admin, it has been officially claimed!
+        if (fallbackProfile && room.owner_id !== fallbackProfile.id) {
+            return NextResponse.json({ error: 'This room is already secured and claimed by a verified owner.' }, { status: 403 })
+        }
+
         // Generate a new secure claim code
         const newClaimCode = generateSecureClaimCode()
 

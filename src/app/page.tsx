@@ -7,6 +7,12 @@ import SupportSection from "@/components/home/SupportSection";
 import { createClient } from "@/utils/supabase/server";
 import Footer from "@/components/layout/Footer";
 import FeedbackWidget from "@/components/layout/FeedbackWidget";
+import { Metadata } from "next";
+
+export const metadata: Metadata = {
+    title: "Kanelijo | Discover Premium Rooms, Hostels & PGs in Sehore",
+    description: "Find the best rooms, PGs, and hostels in Sehore. Zero brokerage, verified listings, and direct contact with owners. Built for students.",
+};
 
 export default async function Home() {
     const supabase = createClient();

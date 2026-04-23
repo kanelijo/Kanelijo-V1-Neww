@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
         if (action === 'get_rooms') {
             const { data: rooms, error } = await adminSupabase
                 .from('rooms')
-                .select('id, title, status, room_type, monthly_rent')
+                .select('id, title, status, room_type, rent_monthly')
                 .eq('owner_id', profile.id)
                 .order('created_at', { ascending: false })
             

@@ -32,11 +32,16 @@ export default function CompleteProfilePage() {
                 return
             }
 
-            // Update profile
+            // Update profile using upsert to prevent silent failures if trigger missed the insert
             const { error: updateError } = await supabase
                 .from('profiles')
-                .update({ phone, role })
-                .eq('id', user.id)
+                .upsert({ 
+                    id: user.id,
+                    phone: phone, 
+                    role: role,
+                    email: user.email,
+                    full_name: user.user_metadata?.full_name || 'User'
+                })
 
             if (updateError) throw updateError
 
@@ -58,6 +63,8 @@ export default function CompleteProfilePage() {
                 }
             }
 
+            router.refresh()
+            
             // Success, redirect to home or dashboard
             if (role === 'owner') {
                 router.push('/dashboard?tab=properties')

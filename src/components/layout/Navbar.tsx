@@ -77,6 +77,11 @@ export default function Navbar() {
                             </Link>
                         )}
 
+                        {!user && (
+                            <Link href="/quick-list" className="px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
+                                Quick List (No Login)
+                            </Link>
+                        )}
                         <Link
                             href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
                             className="px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
@@ -118,6 +123,11 @@ export default function Navbar() {
                                 <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Log in</Link>
                                 <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors">Sign up free</Link>
                             </>
+                        )}
+                        {!user && (
+                            <Link href="/quick-list" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors">
+                                Quick List (No Login)
+                            </Link>
                         )}
                         <Link
                             href={!user ? '/login' : user.role === 'owner' ? '/list-room' : '/become-a-host'}

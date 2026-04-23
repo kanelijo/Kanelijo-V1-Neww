@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe } from 'lucide-react'
 import DeleteUserButton from '@/components/admin/DeleteUserButton'
 import DeleteEntityButton from '@/components/admin/DeleteEntityButton'
+import GenerateCodeButton from '@/components/admin/GenerateCodeButton'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -258,7 +259,10 @@ export default async function AdminDashboard() {
                                             <td className="py-4 text-right text-sm text-gray-500 font-medium whitespace-nowrap">
                                                 {new Date(entity.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                             </td>
-                                            <td className="py-4 text-right flex justify-end">
+                                            <td className="py-4 text-right flex items-center justify-end gap-1">
+                                                {entity.type === 'Room' && (
+                                                    <GenerateCodeButton roomId={entity.id} />
+                                                )}
                                                 <DeleteEntityButton 
                                                     entityId={entity.id} 
                                                     entityName={entity.title} 

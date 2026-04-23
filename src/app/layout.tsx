@@ -50,6 +50,7 @@ export const metadata: Metadata = {
 
 import NextTopLoader from 'nextjs-toploader';
 import Script from 'next/script';
+import WhatsAppButton from '@/components/layout/WhatsAppButton';
 
 export default function RootLayout({
     children,
@@ -66,6 +67,7 @@ export default function RootLayout({
                             {children}
                         </main>
                     </ProfileCompletionGate>
+                    <WhatsAppButton />
                     <AppPromoBanner />
                     <Analytics />
                     <SpeedInsights />

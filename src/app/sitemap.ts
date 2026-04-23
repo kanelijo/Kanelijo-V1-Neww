@@ -2,13 +2,15 @@ import { MetadataRoute } from 'next'
 import { createClient } from '@/utils/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://team.kanelijo.com'
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://kanelijo.com'
     const supabase = createClient()
 
     // 1. Static Pages
     const routes = [
         '',
         '/rooms',
+        '/network',
+        '/network/discover',
         '/libraries',
         '/shops',
         '/jobs',

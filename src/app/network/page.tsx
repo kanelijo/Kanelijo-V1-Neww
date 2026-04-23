@@ -1,8 +1,14 @@
 import { createClient } from '@/utils/supabase/server'
 import Link from 'next/link'
 import { Users, Rocket, MessageSquare, Handshake, Search, ArrowRight, Hexagon, Zap, Globe, UserCircle2, Sparkles } from 'lucide-react'
+import { Metadata } from 'next'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+    title: "Founders Hub | Builder Community & Co-Founders in Sehore",
+    description: "Connect with ambitious builders, developers, and investors in Sehore. Find your co-founder and build your dream team at Kanelijo Founders Hub.",
+};
 
 export default async function FoundersHubLanding() {
     const supabase = createClient()
