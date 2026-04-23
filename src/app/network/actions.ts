@@ -19,35 +19,40 @@ export async function createNetworkProfile(formData: {
     whatsapp: string
     avatarUrl: string
 }) {
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
 
-    if (!user) throw new Error('Unauthorized')
+        if (!user) return { success: false, error: 'Unauthorized' }
 
-    const { error } = await supabase.from('network_profiles').upsert({
-        user_id: user.id,
-        full_name: formData.fullName,
-        role_category: formData.roleCategory,
-        bio: formData.bio,
-        looking_for: formData.lookingFor,
-        skills: formData.skills,
-        linkedin_url: formData.linkedin,
-        portfolio_url: formData.portfolio,
-        instagram_handle: formData.instagram,
-        youtube_url: formData.youtube,
-        whatsapp_number: formData.whatsapp,
-        avatar_url: formData.avatarUrl,
-        is_active: true,
-        updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id' })
+        const { error } = await supabase.from('network_profiles').upsert({
+            user_id: user.id,
+            full_name: formData.fullName,
+            role_category: formData.roleCategory,
+            bio: formData.bio,
+            looking_for: formData.lookingFor,
+            skills: formData.skills,
+            linkedin_url: formData.linkedin,
+            portfolio_url: formData.portfolio,
+            instagram_handle: formData.instagram,
+            youtube_url: formData.youtube,
+            whatsapp_number: formData.whatsapp,
+            avatar_url: formData.avatarUrl,
+            is_active: true,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' })
 
-    if (error) {
-        console.error('Profile upsert error:', error)
-        return { success: false, error: error.message }
+        if (error) {
+            console.error('Profile upsert error:', error)
+            return { success: false, error: error.message }
+        }
+
+        revalidatePath('/network')
+        return { success: true }
+    } catch (err: any) {
+        console.error('createNetworkProfile exception:', err)
+        return { success: false, error: err.message || 'An unexpected error occurred.' }
     }
-
-    revalidatePath('/network')
-    return { success: true }
 }
 
 export async function sendNetworkMessage(
