@@ -320,7 +320,9 @@ export default async function AdminDashboard() {
                                                 {new Date(u.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                             </td>
                                             <td className="py-4 text-right flex justify-end">
-                                                <DeleteUserButton userId={u.id} userName={u.full_name || 'User'} />
+                                                {u.role !== 'admin' && (
+                                                    <DeleteUserButton userId={u.id} userName={u.full_name || 'User'} />
+                                                )}
                                             </td>
                                         </tr>
                                     ))}
