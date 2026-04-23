@@ -40,16 +40,16 @@ export default function Navbar() {
 
                     {/* Desktop Center Nav */}
                     <div className="hidden md:flex items-center gap-1">
-                        <Link href="/rooms" className={`px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/rooms' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link href="/rooms" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/rooms' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Find Rooms
                         </Link>
-                        <Link href="/libraries" className={`px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/libraries' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link href="/libraries" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/libraries' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Libraries
                         </Link>
-                        <Link href="/network" className={`px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/network' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link href="/network" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/network' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Founders Hub
                         </Link>
-                        <Link href="/contact" className={`px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/contact' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link href="/contact" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/contact' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Contact
                         </Link>
                     </div>
@@ -61,7 +61,7 @@ export default function Navbar() {
                                 <NotificationBell userId={user.id} />
                                 <Link
                                     href="/dashboard"
-                                    className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                                    className="whitespace-nowrap flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                                 >
                                     <LayoutDashboard className="w-4 h-4" />
                                     Dashboard
@@ -70,7 +70,7 @@ export default function Navbar() {
                         ) : (
                             <Link
                                 href="/login"
-                                className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                                className="whitespace-nowrap flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
                             >
                                 <User className="w-4 h-4" />
                                 Log in
@@ -78,13 +78,13 @@ export default function Navbar() {
                         )}
 
                         {!user && (
-                            <Link href="/quick-list" className="px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
+                            <Link href="/quick-list" className="whitespace-nowrap px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
                                 Quick List (No Login)
                             </Link>
                         )}
                         <Link
                             href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
-                            className="px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
+                            className="whitespace-nowrap px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
                         >
                             {!user ? 'Sign up free' : 'List Room'}
                         </Link>

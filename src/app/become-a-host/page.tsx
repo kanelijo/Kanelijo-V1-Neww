@@ -120,7 +120,7 @@ export default function BecomeAHostPage() {
             <div className="w-full max-w-2xl px-4">
                 {/* Header */}
                 <div className="text-center mb-10">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-600 text-white mb-4">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#E83A30] text-white mb-4">
                         <ShieldCheck className="w-6 h-6" />
                     </div>
                     <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">Become a Verified Host</h1>
@@ -154,7 +154,7 @@ export default function BecomeAHostPage() {
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
                                     placeholder="Enter 10-digit mobile number"
-                                    className="w-full bg-white text-gray-900 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-base font-medium"
+                                    className="w-full bg-white text-gray-900 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-base font-medium"
                                 />
                                 <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
                                     <ShieldCheck className="w-3 h-3" /> We do not share your number with anyone until a booking is confirmed.
@@ -172,11 +172,11 @@ export default function BecomeAHostPage() {
                     ) : (
                         <div className="space-y-8 animate-in fade-in-10 slide-in-from-right-4 duration-500">
                             
-                            <div className="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl">
-                                <h3 className="font-bold text-blue-900 flex items-center gap-2 text-sm">
+                            <div className="bg-orange-50 border-l-4 border-[#E83A30] p-4 rounded-r-xl">
+                                <h3 className="font-bold text-orange-900 flex items-center gap-2 text-sm">
                                     <ShieldCheck className="w-4 h-4" /> Secure Upload
                                 </h3>
-                                <p className="text-xs text-blue-700 mt-1 leading-relaxed">
+                                <p className="text-xs text-orange-700 mt-1 leading-relaxed">
                                     Your documents are encrypted and instantly verified. Kanelijo deletes local copies after cloud storage.
                                 </p>
                             </div>
@@ -187,7 +187,7 @@ export default function BecomeAHostPage() {
                                     <select
                                         value={documentType}
                                         onChange={(e) => setDocumentType(e.target.value)}
-                                        className="w-full appearance-none bg-gray-50 text-gray-900 border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-blue-500/20 focus:border-blue-500 transition-all font-medium text-lg pr-12 cursor-pointer"
+                                        className="w-full appearance-none bg-gray-50 text-gray-900 border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-medium text-lg pr-12 cursor-pointer"
                                     >
                                         <option value="Aadhar Card">Aadhar Card</option>
                                         <option value="PAN Card">PAN Card</option>
@@ -222,13 +222,13 @@ export default function BecomeAHostPage() {
                                 ) : (
                                     <button
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="w-full flex flex-col items-center justify-center gap-4 py-12 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50 hover:bg-blue-50 hover:border-blue-400 hover:text-blue-600 transition-all group cursor-pointer"
+                                        className="w-full flex flex-col items-center justify-center gap-4 py-12 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50 hover:bg-orange-50 hover:border-orange-400 hover:text-orange-600 transition-all group cursor-pointer"
                                     >
                                         <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center border border-gray-100 group-hover:scale-110 group-hover:shadow-md transition-all">
-                                            <Upload className="w-6 h-6 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                                            <Upload className="w-6 h-6 text-gray-400 group-hover:text-orange-600 transition-colors" />
                                         </div>
                                         <div className="text-center">
-                                            <p className="font-bold text-gray-700 group-hover:text-blue-700">Tap to upload {documentType}</p>
+                                            <p className="font-bold text-gray-700 group-hover:text-orange-700">Tap to upload {documentType}</p>
                                             <p className="text-xs text-gray-400 mt-1">JPEG, PNG up to 5MB</p>
                                         </div>
                                     </button>
@@ -238,12 +238,12 @@ export default function BecomeAHostPage() {
                             {/* Progress bar */}
                             {isSubmitting && uploadProgress > 0 && (
                                 <div className="space-y-2">
-                                    <div className="flex justify-between text-xs font-bold text-blue-700">
+                                    <div className="flex justify-between text-xs font-bold text-orange-700">
                                         <span>Securing & Verifying...</span>
                                         <span>{uploadProgress}%</span>
                                     </div>
-                                    <div className="w-full bg-blue-100 rounded-full h-2.5 overflow-hidden">
-                                        <div className="bg-blue-600 h-2.5 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
+                                    <div className="w-full bg-orange-100 rounded-full h-2.5 overflow-hidden">
+                                        <div className="bg-[#E83A30] h-2.5 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
                                     </div>
                                 </div>
                             )}
@@ -259,7 +259,7 @@ export default function BecomeAHostPage() {
                                 <button
                                     onClick={handleSubmit}
                                     disabled={isSubmitting || !documentFile}
-                                    className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold rounded-2xl px-6 py-4 shadow-lg shadow-blue-600/20 transition-all disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg active:scale-[0.98]"
+                                    className="flex-1 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-2xl px-6 py-4 shadow-lg shadow-[#E83A30]/20 transition-all disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg active:scale-[0.98]"
                                 >
                                     {isSubmitting ? 'Verifying...' : 'Submit & Become a Host'} <CheckCircle2 className="w-5 h-5" />
                                 </button>
