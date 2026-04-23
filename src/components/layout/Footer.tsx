@@ -67,11 +67,11 @@ export default function Footer() {
                         <div>
                             <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Contact & Legal</h3>
                             <ul className="space-y-2.5">
-                                <li><Link href="/contact" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Contact Us</Link></li>
-                                <li><Link href="/privacy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Privacy Policy</Link></li>
-                                <li><Link href="/terms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Terms of Service</Link></li>
-                                <li><Link href="/refund-policy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Cancellation & Refunds</Link></li>
-                                <li><Link href="/shipping-policy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Shipping & Delivery</Link></li>
+                                <li><Link href="/contact" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Contact Us</Link></li>
+                                <li><Link href="/privacy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Privacy Policy</Link></li>
+                                <li><Link href="/terms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Terms of Service</Link></li>
+                                <li><Link href="/refund-policy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Cancellation/Refunds</Link></li>
+                                <li><Link href="/shipping-policy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Shipping/Delivery</Link></li>
                             </ul>
                         </div>
 
