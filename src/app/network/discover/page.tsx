@@ -27,7 +27,7 @@ export default async function DiscoverPage({ searchParams }: { searchParams: { c
 
     const { data: networkProfiles } = myProfile ? await networkQuery : { data: [] }
 
-    const CATEGORIES = ['All', 'Developer', 'Designer', 'Marketer', 'Founder', 'Investor', 'Sales', 'Product Manager']
+    const CATEGORIES = ['All', 'Founder', 'Developer', 'Designer', 'Marketer', 'Investor', 'Sales', 'Product Manager', 'AI/ML Engineer', 'Data Scientist', 'Content Creator', 'Community Manager', 'Backend/Gen-AI', 'Frontend']
     const activeCategory = searchParams.category || 'All'
 
     return (

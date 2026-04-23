@@ -1,7 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { ChevronLeft, MessageSquare, ChevronRight } from 'lucide-react'
+import { ChevronLeft, MessageSquare, ChevronRight, Check, CheckCheck } from 'lucide-react'
 
 export const dynamic = 'force-dynamic'
 
@@ -17,7 +17,7 @@ export default async function MessagesInbox() {
     // Fetch all conversations (messages where I'm sender or receiver)
     const { data: sentMessages } = await supabase
         .from('network_messages')
-        .select('receiver_id, content, created_at')
+        .select('receiver_id, content, created_at, is_read')
         .eq('sender_id', user.id)
         .order('created_at', { ascending: false })
 
@@ -28,17 +28,17 @@ export default async function MessagesInbox() {
         .order('created_at', { ascending: false })
 
     // Build unique conversation partners
-    const partnerMap = new Map<string, { lastMessage: string, lastTime: string, unread: boolean }>()
+    const partnerMap = new Map<string, { lastMessage: string, lastTime: string, unread: boolean, isMine: boolean, isReadByOther: boolean }>()
 
     for (const msg of (sentMessages || [])) {
         if (!partnerMap.has(msg.receiver_id) || new Date(msg.created_at) > new Date(partnerMap.get(msg.receiver_id)!.lastTime)) {
-            partnerMap.set(msg.receiver_id, { lastMessage: msg.content, lastTime: msg.created_at, unread: false })
+            partnerMap.set(msg.receiver_id, { lastMessage: msg.content, lastTime: msg.created_at, unread: false, isMine: true, isReadByOther: msg.is_read })
         }
     }
     for (const msg of (receivedMessages || [])) {
         const existing = partnerMap.get(msg.sender_id)
         if (!existing || new Date(msg.created_at) > new Date(existing.lastTime)) {
-            partnerMap.set(msg.sender_id, { lastMessage: msg.content, lastTime: msg.created_at, unread: !msg.is_read })
+            partnerMap.set(msg.sender_id, { lastMessage: msg.content, lastTime: msg.created_at, unread: !msg.is_read, isMine: false, isReadByOther: false })
         }
     }
 
@@ -53,11 +53,11 @@ export default async function MessagesInbox() {
     // Sort by last message time
     const conversations = partners.map(p => ({
         ...p,
-        ...(partnerMap.get(p.user_id) || { lastMessage: '', lastTime: '', unread: false })
+        ...(partnerMap.get(p.user_id) || { lastMessage: '', lastTime: '', unread: false, isMine: false, isReadByOther: false })
     })).sort((a, b) => new Date(b.lastTime).getTime() - new Date(a.lastTime).getTime())
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] pt-20 pb-20">
+        <div className="min-h-screen bg-[#FAFAFA] pt-[70px] pb-20">
             <div className="max-w-3xl mx-auto px-4 py-8">
                 <Link href="/network" className="inline-flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-gray-900 transition-colors mb-6">
                     <ChevronLeft className="w-4 h-4" /> Founders Hub
@@ -86,8 +86,19 @@ export default async function MessagesInbox() {
                                         </span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                        <p className="text-sm text-gray-500 truncate">{conv.lastMessage}</p>
-                                        {conv.unread && (
+                                        <div className="flex items-center gap-1.5 min-w-0 pr-2">
+                                            {conv.isMine && (
+                                                conv.isReadByOther ? (
+                                                    <CheckCheck className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                                                ) : (
+                                                    <Check className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                                                )
+                                            )}
+                                            <p className="text-sm text-gray-500 truncate">
+                                                {conv.lastMessage?.startsWith('[IMAGE]') ? '📷 Image' : conv.lastMessage}
+                                            </p>
+                                        </div>
+                                        {conv.unread && !conv.isMine && (
                                             <div className="w-2.5 h-2.5 bg-[#E83A30] rounded-full flex-shrink-0 ml-2"></div>
                                         )}
                                     </div>
