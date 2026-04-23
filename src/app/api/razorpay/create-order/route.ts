@@ -6,12 +6,13 @@ export async function POST(request: NextRequest) {
         // Authenticate user
         const supabase = createClient()
         const { data: { user } } = await supabase.auth.getUser()
-        if (!user) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
 
         const body = await request.json()
         const { amount, paymentFor } = body
+
+        if (!user && paymentFor !== 'donation') {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
 
         if (!amount || !paymentFor) {
             return NextResponse.json({ error: 'Missing amount or paymentFor' }, { status: 400 })
@@ -39,9 +40,9 @@ export async function POST(request: NextRequest) {
                 currency: 'INR',
                 receipt: `knlj_${Date.now()}`,
                 notes: {
-                    userId: user.id,
+                    userId: user?.id || 'anonymous',
                     paymentFor,
-                    userEmail: user.email || '',
+                    userEmail: user?.email || '',
                 },
             }),
         })

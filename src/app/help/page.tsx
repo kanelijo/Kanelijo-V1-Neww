@@ -181,7 +181,7 @@ export default function HelpPage() {
                                     {isDonating ? (
                                         <><Loader2 className="w-5 h-5 animate-spin" /> Processing...</>
                                     ) : (
-                                        <><Coffee className="w-5 h-5" /> Donate ₹{customAmount || donateAmount} via Razorpay</>
+                                        <><Coffee className="w-5 h-5" /> Donate ₹{customAmount || donateAmount}</>
                                     )}
                                 </button>
                             </>

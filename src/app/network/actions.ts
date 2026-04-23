@@ -43,7 +43,7 @@ export async function createNetworkProfile(formData: {
 
     if (error) {
         console.error('Profile upsert error:', error)
-        throw new Error(error.message)
+        return { success: false, error: error.message }
     }
 
     revalidatePath('/network')

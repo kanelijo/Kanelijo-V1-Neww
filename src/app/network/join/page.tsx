@@ -137,7 +137,13 @@ export default function JoinHubPage() {
             }
 
             const result = await createNetworkProfile({ ...form, avatarUrl: optimizedUrl })
-            if (result.success) { router.push('/network'); router.refresh() }
+            if (result.success) {
+                router.push('/network');
+                router.refresh()
+            } else {
+                setError(result.error || 'Something went wrong.')
+                setIsSubmitting(false)
+            }
         } catch (err: any) {
             setError(err.message || 'Something went wrong.')
             setIsSubmitting(false)
@@ -213,7 +219,7 @@ export default function JoinHubPage() {
                             <div>
                                 <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Describe Your Niche (Optional)</label>
                                 <input type="text"
-                                    value={form.lookingFor ? '' : ''}
+                                    value={form.roleCategory.includes(' — ') ? form.roleCategory.split(' — ')[1] : ''}
                                     onChange={e => setForm({ ...form, roleCategory: form.roleCategory.split(' — ')[0] + (e.target.value ? ' — ' + e.target.value : '') })}
                                     className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition-all text-sm"
                                     placeholder={`e.g. Full-Stack Developer, UI/UX Designer, Growth Marketer...`} />
@@ -343,7 +349,7 @@ export default function JoinHubPage() {
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
                                 <button onClick={handleFinalSubmit} disabled={isSubmitting}
-                                    className="flex-1 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                                    className="flex-1 bg-gray-900 hover:bg-black text-white font-bold py-4 rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50">
                                     {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : form.fullName && form.skills.length > 0 && form.bio ? 'Save Changes' : 'Launch Profile & Join Hub'}
                                 </button>
                             </div>
