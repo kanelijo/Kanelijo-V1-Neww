@@ -6,6 +6,7 @@ import { createNetworkProfile } from '@/app/network/actions'
 import { createClient } from '@/utils/supabase/client'
 import { Hexagon, Upload, Briefcase, ChevronRight, ChevronLeft, Loader2, Globe, Instagram, Youtube, Phone } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
+import Link from 'next/link'
 
 export default function JoinHubPage() {
     const router = useRouter()
@@ -13,6 +14,7 @@ export default function JoinHubPage() {
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isLoadingProfile, setIsLoadingProfile] = useState(true)
+    const [isAuthenticated, setIsAuthenticated] = useState(false)
     const [error, setError] = useState('')
     const supabase = createClient()
 
@@ -49,6 +51,7 @@ export default function JoinHubPage() {
         const fetchProfile = async () => {
             const { data: { user } } = await supabase.auth.getUser()
             if (user) {
+                setIsAuthenticated(true)
                 const { data } = await supabase.from('network_profiles').select('*').eq('user_id', user.id).single()
                 if (data) {
                     setForm({
@@ -66,6 +69,8 @@ export default function JoinHubPage() {
                     })
                     if (data.avatar_url) setAvatarPreview(data.avatar_url)
                 }
+            } else {
+                setIsAuthenticated(false)
             }
             setIsLoadingProfile(false)
         }
@@ -154,6 +159,28 @@ export default function JoinHubPage() {
         return (
             <div className="min-h-screen bg-[#FAFAFA] pt-8 pb-20 flex items-center justify-center p-4">
                 <Loader2 className="w-8 h-8 text-orange-500 animate-spin" />
+            </div>
+        )
+    }
+
+    if (!isAuthenticated) {
+        return (
+            <div className="min-h-screen bg-[#FAFAFA] pt-8 pb-20 flex items-center justify-center p-4">
+                <div className="w-full max-w-md bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden p-8 text-center">
+                    <div className="w-16 h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <Hexagon className="w-8 h-8" />
+                    </div>
+                    <h2 className="text-2xl font-black text-gray-900 mb-3">Join Founders Hub</h2>
+                    <p className="text-gray-500 mb-8 font-medium">You need an account to create your builder profile and connect with others.</p>
+                    <div className="flex flex-col gap-3">
+                        <Link href={`/login?redirect=/network/join`} className="w-full bg-gray-900 hover:bg-black text-white font-bold py-4 rounded-xl transition-all">
+                            Log In
+                        </Link>
+                        <Link href={`/signup?redirect=/network/join`} className="w-full bg-orange-50 hover:bg-orange-100 text-orange-600 font-bold py-4 rounded-xl transition-all">
+                            Create Account
+                        </Link>
+                    </div>
+                </div>
             </div>
         )
     }
