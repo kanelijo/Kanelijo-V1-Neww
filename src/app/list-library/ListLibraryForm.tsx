@@ -5,12 +5,23 @@ import { submitLibraryListing } from './actions';
 import LocationPickerMap from '@/components/maps/LocationPickerMap';
 import { MapPin, Loader2, Camera, Upload, X } from 'lucide-react';
 
-export default function ListLibraryForm() {
+export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?: boolean }) {
+    const [ownerName, setOwnerName] = useState('');
+    const [ownerPhone, setOwnerPhone] = useState('');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
     const [monthlyFee, setMonthlyFee] = useState('');
     const [seatingCapacity, setSeatingCapacity] = useState('');
     const [address, setAddress] = useState('');
+    
+    // New Library Specific Fields
+    const [openTime, setOpenTime] = useState('');
+    const [closeTime, setCloseTime] = useState('');
+    const [amenities, setAmenities] = useState<string[]>([]);
+    
+    const toggleAmenity = (amenity: string) => {
+        setAmenities(prev => prev.includes(amenity) ? prev.filter(a => a !== amenity) : [...prev, amenity]);
+    };
     
     // Map Coordinates
     const [latitude, setLatitude] = useState<string>('');
@@ -85,6 +96,22 @@ export default function ListLibraryForm() {
             setError("Please add at least 2 photos of your library.");
             return;
         }
+        
+        if (!openTime || !closeTime) {
+            setError("Please specify the opening and closing times.");
+            return;
+        }
+
+        if (isGuestMode) {
+            if (!ownerName.trim()) {
+                setError('Owner Name is required for guest listing.');
+                return;
+            }
+            if (!ownerPhone.trim() || ownerPhone.length < 10) {
+                setError('Valid 10-digit Phone Number is required.');
+                return;
+            }
+        }
 
         setIsSubmitting(true);
         setError(null);
@@ -147,16 +174,37 @@ export default function ListLibraryForm() {
                 }
             }
 
-            await submitLibraryListing({
-                title,
-                description,
-                monthly_fee: parseFloat(monthlyFee),
-                seating_capacity: parseInt(seatingCapacity, 10),
-                address,
-                latitude: parseFloat(latitude),
-                longitude: parseFloat(longitude),
-                images: imageUrls,
-            });
+            let finalDescription = `⏰ Timings: ${openTime} to ${closeTime}\n✨ Facilities: ${amenities.join(', ') || 'Standard'}\n\n${description}`;
+
+            if (isGuestMode) {
+                finalDescription = `[🚨 GUEST LISTING - OWNER CONTACT]\nName: ${ownerName}\nPhone: ${ownerPhone}\n\n${finalDescription}`;
+            }
+
+            // If we are in guest mode, we need to call the guest submission action instead of the standard one
+            if (isGuestMode) {
+                const { submitGuestLibraryListing } = await import('@/app/quick-list-library/actions');
+                await submitGuestLibraryListing({
+                    title,
+                    description: finalDescription,
+                    monthly_fee: parseFloat(monthlyFee),
+                    seating_capacity: parseInt(seatingCapacity, 10),
+                    address,
+                    latitude: parseFloat(latitude),
+                    longitude: parseFloat(longitude),
+                    images: imageUrls,
+                });
+            } else {
+                await submitLibraryListing({
+                    title,
+                    description: finalDescription,
+                    monthly_fee: parseFloat(monthlyFee),
+                    seating_capacity: parseInt(seatingCapacity, 10),
+                    address,
+                    latitude: parseFloat(latitude),
+                    longitude: parseFloat(longitude),
+                    images: imageUrls,
+                });
+            }
             // The action will automatically redirect on success
         } catch (err: any) {
             setError(err.message || "An unexpected error occurred.");
@@ -170,6 +218,36 @@ export default function ListLibraryForm() {
             {error && (
                 <div className="p-4 bg-red-50 text-red-600 rounded-xl border border-red-100 font-medium text-sm">
                     {error}
+                </div>
+            )}
+
+            {isGuestMode && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-orange-50 border border-orange-200 rounded-xl mb-2">
+                    <div className="col-span-1 md:col-span-2">
+                        <h3 className="font-bold text-orange-800 flex items-center gap-2">
+                            Guest Contact Details
+                        </h3>
+                        <p className="text-xs text-orange-600 mt-1">We need this so students and admins can contact you about your library.</p>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">Owner Name <span className="text-red-500">*</span></label>
+                        <input
+                            value={ownerName}
+                            onChange={(e) => setOwnerName(e.target.value)}
+                            placeholder="Your full name"
+                            className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#F0994E] transition-colors"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">WhatsApp / Call Number <span className="text-red-500">*</span></label>
+                        <input
+                            type="tel"
+                            value={ownerPhone}
+                            onChange={(e) => setOwnerPhone(e.target.value.replace(/\\D/g, '').slice(0, 10))}
+                            placeholder="10 digit number"
+                            className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#F0994E] transition-colors"
+                        />
+                    </div>
                 </div>
             )}
 
@@ -189,6 +267,46 @@ export default function ListLibraryForm() {
                     required rows={4} placeholder="Describe the silence, air conditioning, RO water availability, and desk quality..." 
                     className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
                 />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Opening Time</label>
+                    <input 
+                        type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} 
+                        required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                    />
+                </div>
+                <div>
+                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Closing Time</label>
+                    <input 
+                        type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} 
+                        required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                    />
+                </div>
+            </div>
+
+            <div>
+                <label className="block text-sm font-bold text-gray-700 mb-3">Library Facilities</label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {['RO Water', 'Washroom', 'Food/Lunch Space', 'AC', 'Wi-Fi', 'Power Backup', 'CCTV'].map(amenity => (
+                        <button
+                            key={amenity}
+                            type="button"
+                            onClick={() => toggleAmenity(amenity)}
+                            className={`flex items-center gap-2 p-3 border rounded-xl text-sm font-medium transition-all ${
+                                amenities.includes(amenity)
+                                    ? 'bg-[#F0994E]/10 border-[#F0994E] text-orange-700'
+                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                            }`}
+                        >
+                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${amenities.includes(amenity) ? 'bg-[#F0994E] border-[#F0994E]' : 'border-gray-300'}`}>
+                                {amenities.includes(amenity) && <span className="text-white text-xs font-bold">✓</span>}
+                            </div>
+                            {amenity}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">

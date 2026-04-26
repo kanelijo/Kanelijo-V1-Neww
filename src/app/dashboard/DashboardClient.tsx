@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
-import { updateProfile, deleteRoom, updateRoomStatus } from './actions'
+import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership } from './actions'
 import EditRoomModal from './EditRoomModal'
 import BookingsTab from '@/components/dashboard/BookingsTab'
 import Image from 'next/image'
@@ -44,6 +44,11 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
     const [claimCodeVal, setClaimCodeVal] = useState('')
     const [isClaiming, setIsClaiming] = useState(false)
     const [claimMessage, setClaimMessage] = useState('')
+
+    // Transfer Ownership State
+    const [transferringRoomId, setTransferringRoomId] = useState<string | null>(null)
+    const [transferOwnerId, setTransferOwnerId] = useState('')
+    const [isTransferring, setIsTransferring] = useState(false)
 
     // Handlers
     const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -145,6 +150,24 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
             setClaimMessage('❌ Network error while claiming room.')
         } finally {
             setIsClaiming(false)
+        }
+    }
+
+    const handleTransferOwnership = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!transferringRoomId || !transferOwnerId.trim()) return
+
+        setIsTransferring(true)
+        try {
+            await transferOwnership(transferringRoomId, transferOwnerId.trim())
+            alert('Ownership transferred successfully!')
+            setTransferringRoomId(null)
+            setTransferOwnerId('')
+            // UI will reload via revalidatePath
+        } catch (err: any) {
+            alert('Failed to transfer ownership: ' + err.message)
+        } finally {
+            setIsTransferring(false)
         }
     }
 
@@ -470,6 +493,14 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                                             >
                                                                 <Trash2 className="w-4 h-4" /> Delete
                                                             </button>
+                                                            {room.description?.includes('[🚨 GUEST LISTING') && (
+                                                                <button 
+                                                                    onClick={() => setTransferringRoomId(room.id)}
+                                                                    className="px-3 py-1.5 text-sm font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors flex items-center gap-1"
+                                                                >
+                                                                    <Upload className="w-4 h-4" /> Transfer
+                                                                </button>
+                                                            )}
                                                         </>
                                                     ) : (
                                                         <button 
@@ -712,11 +743,60 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                     room={editingRoom} 
                     onClose={() => setEditingRoom(null)}
                     onUpdate={(updatedRoom: any) => {
-                        // Logic to update local rooms state if needed, or refresh page
                         setEditingRoom(null)
                         window.location.reload()
                     }}
                 />
+            )}
+
+            {/* Transfer Ownership Modal */}
+            {transferringRoomId && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                    <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
+                        <button 
+                            onClick={() => { setTransferringRoomId(null); setTransferOwnerId(''); }} 
+                            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors"
+                        >
+                            <Trash2 className="w-5 h-5 hidden" />
+                            <span className="text-xl leading-none">&times;</span>
+                        </button>
+                        
+                        <h2 className="text-xl font-black text-gray-900 mb-2 flex items-center gap-2">
+                            <Upload className="w-6 h-6 text-purple-600" /> Transfer Ownership
+                        </h2>
+                        <p className="text-sm text-gray-500 font-medium mb-6">Assign this guest listing to a real user by entering their exact User ID (UUID) from Supabase.</p>
+                        
+                        <form onSubmit={handleTransferOwnership}>
+                            <div className="mb-4">
+                                <label className="block text-sm font-bold text-gray-700 mb-2">New Owner's User ID (UUID)</label>
+                                <input 
+                                    type="text" 
+                                    value={transferOwnerId}
+                                    onChange={(e) => setTransferOwnerId(e.target.value)}
+                                    placeholder="e.g. 123e4567-e89b-12d3-a456-426614174000"
+                                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    required
+                                />
+                            </div>
+                            <div className="flex justify-end gap-3 mt-6">
+                                <button 
+                                    type="button" 
+                                    onClick={() => { setTransferringRoomId(null); setTransferOwnerId(''); }}
+                                    className="px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                                >
+                                    Cancel
+                                </button>
+                                <button 
+                                    type="submit"
+                                    disabled={isTransferring || !transferOwnerId.trim()}
+                                    className="px-5 py-2.5 text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors disabled:opacity-50"
+                                >
+                                    {isTransferring ? 'Transferring...' : 'Transfer Room'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             )}
             </div>
         </div>

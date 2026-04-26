@@ -17,6 +17,7 @@ export default function DeleteProfileButton() {
         if (result.success) {
             router.push('/network/join')
             router.refresh()
+            setIsDeleting(false)
         } else {
             alert(result.error || 'Failed to delete profile.')
             setIsDeleting(false)

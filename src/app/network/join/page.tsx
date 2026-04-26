@@ -145,6 +145,7 @@ export default function JoinHubPage() {
             if (result.success) {
                 router.push('/network');
                 router.refresh()
+                setIsSubmitting(false)
             } else {
                 setError(result.error || 'Something went wrong.')
                 setIsSubmitting(false)

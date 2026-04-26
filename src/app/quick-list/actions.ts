@@ -25,6 +25,8 @@ export async function submitGuestRoomListing(formData: {
     amenities: string[]
     images: string[]
     nearbyPlaces: { name: string, category: string, distance: string }[]
+    ownerName?: string
+    ownerPhone?: string
 }) {
     // 1. Fetch Fallback Admin Profile (First user created)
     const { data: fallbackProfile } = await supabase
@@ -45,7 +47,9 @@ export async function submitGuestRoomListing(formData: {
             {
                 owner_id: fallbackProfile.id,
                 title: formData.title,
-                description: `${formData.description || ''}`,
+                description: formData.ownerName 
+                    ? `[🚨 GUEST LISTING - OWNER CONTACT]\nName: ${formData.ownerName}\nPhone: ${formData.ownerPhone}\n\n${formData.description || ''}`
+                    : `${formData.description || ''}`,
                 room_type: formData.roomType,
                 tenant_type: formData.tenantType,
                 rent_monthly: formData.rentMonthly,
