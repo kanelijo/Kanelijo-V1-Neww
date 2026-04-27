@@ -41,6 +41,16 @@ export default async function ProfilePage({ params }: { params: { id: string } }
     // Get posts for grid
     const { data: posts } = await supabase.from('zenza_posts').select('id, images, content, created_at').eq('user_id', profile.user_id).order('created_at', { ascending: false }).limit(30)
 
+    // Fetch followers details
+    const { data: followersData } = await supabase.from('zenza_connections').select('follower_id').eq('following_id', profile.user_id)
+    const followerIds = followersData?.map(f => f.follower_id) || []
+    const { data: followersList } = followerIds.length > 0 ? await supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category').in('user_id', followerIds) : { data: [] }
+
+    // Fetch following details
+    const { data: followingData } = await supabase.from('zenza_connections').select('following_id').eq('follower_id', profile.user_id)
+    const followingIds = followingData?.map(f => f.following_id) || []
+    const { data: followingList } = followingIds.length > 0 ? await supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category').in('user_id', followingIds) : { data: [] }
+
     return (
         <ProfileClient
             profile={profile}
@@ -50,6 +60,8 @@ export default async function ProfilePage({ params }: { params: { id: string } }
             following={following}
             postCount={postCount || 0}
             posts={posts || []}
+            followersList={followersList || []}
+            followingList={followingList || []}
         />
     )
 }

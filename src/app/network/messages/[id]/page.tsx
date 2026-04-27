@@ -39,6 +39,16 @@ export default async function HubNetworkChatPage({ params }: { params: { id: str
         .eq('sender_id', targetUserId)
         .eq('receiver_id', user.id)
 
+    // Mark received messages as read
+    if (receivedMessages && receivedMessages.some(m => !m.is_read)) {
+        await supabase
+            .from('network_messages')
+            .update({ is_read: true })
+            .eq('sender_id', targetUserId)
+            .eq('receiver_id', user.id)
+            .eq('is_read', false)
+    }
+
     const allMessages = [...(sentMessages || []), ...(receivedMessages || [])]
         .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
 
