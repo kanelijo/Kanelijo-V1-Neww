@@ -10,9 +10,10 @@ interface ShareModalProps {
     shareType: 'post' | 'profile'
     shareId: string
     currentUserId?: string
+    onShareComplete?: () => void
 }
 
-export default function ShareModal({ isOpen, onClose, shareType, shareId, currentUserId }: ShareModalProps) {
+export default function ShareModal({ isOpen, onClose, shareType, shareId, currentUserId, onShareComplete }: ShareModalProps) {
     const [copied, setCopied] = useState(false)
     const [contacts, setContacts] = useState<any[]>([])
     const [sentTo, setSentTo] = useState<Set<string>>(new Set())
@@ -39,9 +40,14 @@ export default function ShareModal({ isOpen, onClose, shareType, shareId, curren
 
     if (!isOpen) return null
 
-    const handleCopy = () => {
+    const handleCopy = async () => {
         navigator.clipboard.writeText(shareUrl)
         setCopied(true)
+        if (shareType === 'post') {
+            const { incrementShare } = await import('@/app/network/feed/actions')
+            await incrementShare(shareId)
+            onShareComplete?.()
+        }
         setTimeout(() => setCopied(false), 2000)
     }
 
@@ -52,6 +58,11 @@ export default function ShareModal({ isOpen, onClose, shareType, shareId, curren
             sender_id: currentUserId, receiver_id: targetUserId, content: message,
         })
         setSentTo(prev => new Set([...prev, targetUserId]))
+        if (shareType === 'post') {
+            const { incrementShare } = await import('@/app/network/feed/actions')
+            await incrementShare(shareId)
+            onShareComplete?.()
+        }
     }
 
     return (

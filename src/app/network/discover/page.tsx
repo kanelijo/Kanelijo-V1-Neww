@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import ConnectButton from '@/components/network/ConnectButton'
-import ProfileSheet from '@/components/network/ProfileSheet'
 import ZenZaBottomNav from '@/components/network/ZenZaBottomNav'
 import { Search, SlidersHorizontal, X, ChevronDown, Loader2, Users } from 'lucide-react'
 import Link from 'next/link'
@@ -26,7 +25,6 @@ export default function DiscoverPage() {
     const [searchQuery, setSearchQuery] = useState('')
     const [showFilters, setShowFilters] = useState(false)
     const [filters, setFilters] = useState({ role: '', subRole: '', gender: '', lookingFor: '' })
-    const [sheetProfile, setSheetProfile] = useState<any>(null)
     const supabase = createClient()
 
     const fetchProfiles = useCallback(async () => {
@@ -43,6 +41,25 @@ export default function DiscoverPage() {
 
         const { data } = await query
         let result = data || []
+
+        if (user) {
+            const [{ data: followingData }, { data: followersData }] = await Promise.all([
+                supabase.from('zenza_connections').select('following_id').eq('follower_id', user.id),
+                supabase.from('zenza_connections').select('follower_id').eq('following_id', user.id)
+            ])
+            const followingSet = new Set(followingData?.map(f => f.following_id) || [])
+            const followerSet = new Set(followersData?.map(f => f.follower_id) || [])
+
+            result = result.map(p => {
+                const isFollowing = followingSet.has(p.user_id)
+                const isFollower = followerSet.has(p.user_id)
+                let state = 'none'
+                if (isFollowing && isFollower) state = 'mutual'
+                else if (isFollowing) state = 'following'
+                else if (isFollower) state = 'follower'
+                return { ...p, connectionState: state }
+            })
+        }
 
         if (searchQuery.trim()) {
             const q = searchQuery.toLowerCase()
@@ -143,11 +160,11 @@ export default function DiscoverPage() {
                     <div className="space-y-3">
                         <p className="text-xs font-bold text-gray-400 uppercase">{profiles.length} Builder{profiles.length !== 1 ? 's' : ''}</p>
                         {profiles.map(p => (
-                            <div key={p.user_id} className="flex items-center gap-3 p-4 bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#363636] rounded-2xl hover:shadow-md transition-all">
-                                <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#262626] overflow-hidden flex-shrink-0 cursor-pointer" onClick={() => setSheetProfile(p)}>
+                            <Link key={p.user_id} href={`/network/profile/${p.user_id}`} className="flex items-center gap-3 p-4 bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#363636] rounded-2xl hover:shadow-md transition-all">
+                                <div className="w-12 h-12 rounded-full bg-gray-100 dark:bg-[#262626] overflow-hidden flex-shrink-0">
                                     {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center text-lg font-black text-gray-300">{p.full_name?.charAt(0)}</div>}
                                 </div>
-                                <div className="flex-1 min-w-0 cursor-pointer" onClick={() => setSheetProfile(p)}>
+                                <div className="flex-1 min-w-0">
                                     <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{p.full_name}</p>
                                     <p className="text-xs text-gray-400 truncate">{p.username ? `@${p.username} · ` : ''}{p.role_category?.split(' — ')[0]}</p>
                                     {p.skills?.length > 0 && (
@@ -156,8 +173,12 @@ export default function DiscoverPage() {
                                         </div>
                                     )}
                                 </div>
-                                {currentUser && <ConnectButton targetUserId={p.user_id} currentUserId={currentUser.id} size="sm" />}
-                            </div>
+                                {currentUser && (
+                                    <div onClick={e => e.preventDefault()}>
+                                        <ConnectButton targetUserId={p.user_id} currentUserId={currentUser.id} initialState={p.connectionState} size="sm" />
+                                    </div>
+                                )}
+                            </Link>
                         ))}
                     </div>
                 ) : (
@@ -169,7 +190,6 @@ export default function DiscoverPage() {
                 )}
             </div>
 
-            <ProfileSheet isOpen={!!sheetProfile} onClose={() => setSheetProfile(null)} profile={sheetProfile} currentUserId={currentUser?.id} />
             <ZenZaBottomNav />
         </div>
     )

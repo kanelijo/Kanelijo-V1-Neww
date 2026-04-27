@@ -22,6 +22,7 @@ export default function FeedPage() {
     const [suggested, setSuggested] = useState<any[]>([])
     const [sheetProfile, setSheetProfile] = useState<any>(null)
     const [sharePostId, setSharePostId] = useState<string | null>(null)
+    const [updateShareCountFn, setUpdateShareCountFn] = useState<any>(null)
     const supabase = createClient()
 
     const loadData = async () => {
@@ -74,7 +75,7 @@ export default function FeedPage() {
                 {posts.length > 0 ? (
                     <div className="space-y-4">
                         {posts.map(post => (
-                            <PostCard key={post.id} post={post} currentUserId={currentUser?.id} onAvatarClick={setSheetProfile} onShare={setSharePostId} />
+                            <PostCard key={post.id} post={post} currentUserId={currentUser?.id} onAvatarClick={setSheetProfile} onShare={(id, updateFn) => { setSharePostId(id); setUpdateShareCountFn(() => updateFn); }} />
                         ))}
                     </div>
                 ) : (
@@ -115,7 +116,7 @@ export default function FeedPage() {
             <ProfileSheet isOpen={!!sheetProfile} onClose={() => setSheetProfile(null)} profile={sheetProfile} currentUserId={currentUser?.id} />
 
             {/* Share Modal */}
-            <ShareModal isOpen={!!sharePostId} onClose={() => setSharePostId(null)} shareType="post" shareId={sharePostId || ''} currentUserId={currentUser?.id} />
+            <ShareModal isOpen={!!sharePostId} onClose={() => setSharePostId(null)} shareType="post" shareId={sharePostId || ''} currentUserId={currentUser?.id} onShareComplete={() => updateShareCountFn?.((prev: number) => prev + 1)} />
 
             <ZenZaBottomNav />
         </div>

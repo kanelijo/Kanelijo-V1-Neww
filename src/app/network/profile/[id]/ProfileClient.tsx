@@ -20,10 +20,11 @@ interface ProfileClientProps {
 }
 
 export default function ProfileClient({ profile, isOwner, currentUserId, followers, following, postCount, posts, followersList, followingList }: ProfileClientProps) {
-    const [activeTab, setActiveTab] = useState<'grid' | 'projects' | 'about' | 'connections'>('grid')
+    const [activeTab, setActiveTab] = useState<'grid' | 'projects' | 'about'>('grid')
     const [showShare, setShowShare] = useState(false)
     const [showImageModal, setShowImageModal] = useState(false)
-    const [showContactModal, setShowContactModal] = useState(false)
+    const [showContactMenu, setShowContactMenu] = useState(false)
+    const [showConnectionsModal, setShowConnectionsModal] = useState<'followers' | 'following' | null>(null)
 
     const roleParts = profile.role_category?.split(' — ') || []
 
@@ -39,13 +40,46 @@ export default function ProfileClient({ profile, isOwner, currentUserId, followe
                         {profile.username ? `@${profile.username}` : profile.full_name}
                     </h1>
                     {isOwner ? (
-                        <button onClick={() => setShowContactModal(true)} className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400">
-                            <Settings className="w-5 h-5" />
-                        </button>
+                        <div className="relative">
+                            <button onClick={() => setShowContactMenu(!showContactMenu)} className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400">
+                                <Settings className="w-5 h-5" />
+                            </button>
+                            {showContactMenu && (
+                                <>
+                                    <div className="fixed inset-0 z-40" onClick={() => setShowContactMenu(false)} />
+                                    <div className="absolute top-full mt-2 right-0 z-50 bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#363636] rounded-2xl shadow-xl overflow-hidden min-w-[200px] py-2">
+                                        <Link href="/network/join" className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] transition-colors" onClick={() => setShowContactMenu(false)}>
+                                            <Pencil className="w-4 h-4" /> Edit Profile
+                                        </Link>
+                                        <a href="mailto:support@kanelijo.com" className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] transition-colors" onClick={() => setShowContactMenu(false)}>
+                                            <Phone className="w-4 h-4" /> Contact Kanelijo
+                                        </a>
+                                        <Link href="/feedback" className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] transition-colors" onClick={() => setShowContactMenu(false)}>
+                                            <Info className="w-4 h-4" /> Feedback
+                                        </Link>
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     ) : (
-                        <button onClick={() => setShowContactModal(true)} className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400">
-                            <Info className="w-5 h-5" />
-                        </button>
+                        <div className="relative">
+                            <button onClick={() => setShowContactMenu(!showContactMenu)} className="p-1 text-gray-500 hover:text-gray-900 dark:text-gray-400">
+                                <Info className="w-5 h-5" />
+                            </button>
+                            {showContactMenu && (
+                                <>
+                                    <div className="fixed inset-0 z-40" onClick={() => setShowContactMenu(false)} />
+                                    <div className="absolute top-full mt-2 right-0 z-50 bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#363636] rounded-2xl shadow-xl overflow-hidden min-w-[200px] py-2">
+                                        <a href="mailto:support@kanelijo.com" className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] transition-colors" onClick={() => setShowContactMenu(false)}>
+                                            <Phone className="w-4 h-4" /> Contact Kanelijo
+                                        </a>
+                                        <Link href="/feedback" className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] transition-colors" onClick={() => setShowContactMenu(false)}>
+                                            <Info className="w-4 h-4" /> Feedback
+                                        </Link>
+                                    </div>
+                                </>
+                            )}
+                        </div>
                     )}
                 </div>
             </div>
@@ -71,11 +105,11 @@ export default function ProfileClient({ profile, isOwner, currentUserId, followe
                                 <p className="text-lg font-black text-gray-900 dark:text-white">{postCount}</p>
                                 <p className="text-xs text-gray-500 font-medium">Posts</p>
                             </div>
-                            <div className="text-center cursor-pointer" onClick={() => setActiveTab('connections')}>
+                            <div className="text-center cursor-pointer" onClick={() => setShowConnectionsModal('followers')}>
                                 <p className="text-lg font-black text-gray-900 dark:text-white">{followers}</p>
-                                <p className="text-xs text-gray-500 font-medium">Connections</p>
+                                <p className="text-xs text-gray-500 font-medium">Followers</p>
                             </div>
-                            <div className="text-center cursor-pointer" onClick={() => setActiveTab('connections')}>
+                            <div className="text-center cursor-pointer" onClick={() => setShowConnectionsModal('following')}>
                                 <p className="text-lg font-black text-gray-900 dark:text-white">{following}</p>
                                 <p className="text-xs text-gray-500 font-medium">Following</p>
                             </div>
@@ -155,7 +189,7 @@ export default function ProfileClient({ profile, isOwner, currentUserId, followe
                 <div className="flex border-b border-gray-200 dark:border-[#363636] mt-2">
                     {[
                         { key: 'grid', icon: <Grid3X3 className="w-5 h-5" /> },
-                        { key: 'connections', icon: <div className="flex items-center gap-1"><span className="text-xs font-bold">{followers + following}</span><span className="text-[10px]">Conn</span></div> },
+                        { key: 'projects', icon: <Folder className="w-5 h-5" /> },
                         { key: 'about', icon: <Info className="w-5 h-5" /> },
                     ].map(tab => (
                         <button key={tab.key} onClick={() => setActiveTab(tab.key as any)} className={`flex-1 flex items-center justify-center py-3 transition-colors ${activeTab === tab.key ? 'text-gray-900 dark:text-white border-b-2 border-gray-900 dark:border-white' : 'text-gray-400'}`}>
@@ -190,46 +224,11 @@ export default function ProfileClient({ profile, isOwner, currentUserId, followe
                     </div>
                 )}
 
-                {/* Connections Tab */}
-                {activeTab === 'connections' && (
-                    <div className="py-6">
-                        <div className="mb-6">
-                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Followers ({followers})</h3>
-                            {followersList.length > 0 ? (
-                                <div className="space-y-3">
-                                    {followersList.map(p => (
-                                        <Link key={p.user_id} href={`/network/profile/${p.user_id}`} className="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-[#1A1A1A] rounded-xl transition-colors">
-                                            <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-[#363636] overflow-hidden">
-                                                {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold">{p.full_name?.charAt(0)}</div>}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-gray-900 dark:text-white">{p.full_name}</p>
-                                                <p className="text-xs text-gray-500">{p.role_category?.split(' — ')[0]}</p>
-                                            </div>
-                                        </Link>
-                                    ))}
-                                </div>
-                            ) : <p className="text-sm text-gray-500">No followers yet.</p>}
-                        </div>
-
-                        <div>
-                            <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Following ({following})</h3>
-                            {followingList.length > 0 ? (
-                                <div className="space-y-3">
-                                    {followingList.map(p => (
-                                        <Link key={p.user_id} href={`/network/profile/${p.user_id}`} className="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-[#1A1A1A] rounded-xl transition-colors">
-                                            <div className="w-10 h-10 rounded-full bg-gray-200 dark:bg-[#363636] overflow-hidden">
-                                                {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold">{p.full_name?.charAt(0)}</div>}
-                                            </div>
-                                            <div>
-                                                <p className="text-sm font-bold text-gray-900 dark:text-white">{p.full_name}</p>
-                                                <p className="text-xs text-gray-500">{p.role_category?.split(' — ')[0]}</p>
-                                            </div>
-                                        </Link>
-                                    ))}
-                                </div>
-                            ) : <p className="text-sm text-gray-500">Not following anyone.</p>}
-                        </div>
+                {/* Projects Tab */}
+                {activeTab === 'projects' && (
+                    <div className="py-16 text-center">
+                        <Folder className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+                        <p className="text-gray-400 font-bold text-sm">Projects coming soon</p>
                     </div>
                 )}
 
@@ -303,27 +302,60 @@ export default function ProfileClient({ profile, isOwner, currentUserId, followe
                 </div>
             )}
 
-            {/* Contact Modal */}
-            {showContactModal && (
-                <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setShowContactModal(false)}>
-                    <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl p-6 w-full max-w-sm shadow-xl" onClick={e => e.stopPropagation()}>
-                        <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4">Kanelijo Support</h3>
-                        <p className="text-sm text-gray-600 dark:text-gray-300 mb-6 font-medium">Have a question or feedback? We'd love to hear from you.</p>
-                        
-                        <div className="space-y-3 mb-6">
-                            <a href="mailto:support@kanelijo.com" className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-[#262626] rounded-xl hover:bg-gray-100 transition-colors">
-                                <Info className="w-5 h-5 text-[#E8623A]" />
-                                <span className="text-sm font-bold text-gray-900 dark:text-white">support@kanelijo.com</span>
-                            </a>
-                            <a href="https://wa.me/918079093074" target="_blank" rel="noopener" className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-[#262626] rounded-xl hover:bg-gray-100 transition-colors">
-                                <Phone className="w-5 h-5 text-green-500" />
-                                <span className="text-sm font-bold text-gray-900 dark:text-white">WhatsApp Support</span>
-                            </a>
+            {/* Connections Modal */}
+            {showConnectionsModal && (
+                <div className="fixed inset-0 z-[100] bg-black/60 flex items-end sm:items-center justify-center sm:p-4 backdrop-blur-sm transition-opacity" onClick={() => setShowConnectionsModal(null)}>
+                    <div className="bg-white dark:bg-[#1A1A1A] w-full sm:max-w-md h-[80vh] sm:h-[70vh] rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col animate-in slide-in-from-bottom-8 sm:slide-in-from-bottom-4" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-[#363636] sticky top-0 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl z-10">
+                            <h3 className="text-lg font-black text-gray-900 dark:text-white capitalize">{showConnectionsModal}</h3>
+                            <button onClick={() => setShowConnectionsModal(null)} className="p-2 bg-gray-100 dark:bg-[#262626] rounded-full text-gray-500 hover:text-gray-900 transition-colors">
+                                <ChevronLeft className="w-5 h-5 -rotate-90" />
+                            </button>
                         </div>
                         
-                        <button onClick={() => setShowContactModal(false)} className="w-full py-3 bg-gray-100 dark:bg-[#262626] text-gray-900 dark:text-white font-bold rounded-xl text-sm hover:bg-gray-200 transition-colors">
-                            Close
-                        </button>
+                        <div className="flex-1 overflow-y-auto p-4">
+                            {showConnectionsModal === 'followers' && (
+                                followersList.length > 0 ? (
+                                    <div className="space-y-4">
+                                        {followersList.map(p => (
+                                            <Link key={p.user_id} href={`/network/profile/${p.user_id}`} className="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-xl transition-colors" onClick={() => setShowConnectionsModal(null)}>
+                                                <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-[#363636] overflow-hidden flex-shrink-0">
+                                                    {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold">{p.full_name?.charAt(0)}</div>}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{p.full_name}</p>
+                                                    <p className="text-xs text-gray-500 truncate">{p.role_category?.split(' — ')[0]}</p>
+                                                </div>
+                                                {currentUserId && p.user_id !== currentUserId && (
+                                                    <div onClick={e => e.preventDefault()}><ConnectButton targetUserId={p.user_id} currentUserId={currentUserId} size="sm" /></div>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : <div className="text-center py-20 text-gray-500 font-medium">No followers yet.</div>
+                            )}
+
+                            {showConnectionsModal === 'following' && (
+                                followingList.length > 0 ? (
+                                    <div className="space-y-4">
+                                        {followingList.map(p => (
+                                            <Link key={p.user_id} href={`/network/profile/${p.user_id}`} className="flex items-center gap-3 p-2 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-xl transition-colors" onClick={() => setShowConnectionsModal(null)}>
+                                                <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-[#363636] overflow-hidden flex-shrink-0">
+                                                    {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center text-gray-400 font-bold">{p.full_name?.charAt(0)}</div>}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{p.full_name}</p>
+                                                    <p className="text-xs text-gray-500 truncate">{p.role_category?.split(' — ')[0]}</p>
+                                                </div>
+                                                {currentUserId && p.user_id !== currentUserId && (
+                                                    <div onClick={e => e.preventDefault()}><ConnectButton targetUserId={p.user_id} currentUserId={currentUserId} size="sm" /></div>
+                                                )}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                ) : <div className="text-center py-20 text-gray-500 font-medium">Not following anyone.</div>
+                            )}
+                        </div>
                     </div>
                 </div>
             )}

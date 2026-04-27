@@ -10,7 +10,7 @@ interface PostCardProps {
     post: any
     currentUserId?: string
     onAvatarClick?: (profile: any) => void
-    onShare?: (postId: string) => void
+    onShare?: (postId: string, updateShareCount: any) => void
 }
 
 export default function PostCard({ post, currentUserId, onAvatarClick, onShare }: PostCardProps) {
@@ -18,6 +18,7 @@ export default function PostCard({ post, currentUserId, onAvatarClick, onShare }
     const [likesCount, setLikesCount] = useState(post.likes_count || 0)
     const [showComments, setShowComments] = useState(false)
     const [commentsCount, setCommentsCount] = useState(post.comments_count || 0)
+    const [sharesCount, setSharesCount] = useState(post.shares_count || 0)
     const [showMenu, setShowMenu] = useState(false)
     const [isDeleted, setIsDeleted] = useState(false)
 
@@ -97,8 +98,8 @@ export default function PostCard({ post, currentUserId, onAvatarClick, onShare }
                 <button onClick={() => setShowComments(!showComments)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold text-gray-400 hover:text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all">
                     <MessageCircle className="w-5 h-5" /> {commentsCount > 0 && commentsCount}
                 </button>
-                <button onClick={() => onShare?.(post.id)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold text-gray-400 hover:text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all">
-                    <Share2 className="w-5 h-5" />
+                <button onClick={() => onShare?.(post.id, setSharesCount)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-bold text-gray-400 hover:text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all">
+                    <Share2 className="w-5 h-5" /> {sharesCount > 0 && sharesCount}
                 </button>
             </div>
 

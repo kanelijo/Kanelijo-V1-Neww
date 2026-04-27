@@ -89,6 +89,21 @@ export async function deleteComment(commentId: string) {
     return { success: true }
 }
 
+export async function incrementShare(postId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    // Fallback manual increment since we might not have RPC for this
+    const { data: post } = await supabase.from('zenza_posts').select('shares_count').eq('id', postId).single()
+    const newCount = (post?.shares_count || 0) + 1
+    const { error } = await supabase.from('zenza_posts').update({ shares_count: newCount }).eq('id', postId)
+    
+    if (error) return { success: false, error: error.message }
+    revalidatePath('/network/feed')
+    return { success: true, count: newCount }
+}
+
 export async function getFeedPosts(userId: string, page = 0, pageSize = 20) {
     const supabase = createClient()
     
