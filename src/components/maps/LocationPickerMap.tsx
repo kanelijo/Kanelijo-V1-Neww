@@ -1,10 +1,11 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import Map, { NavigationControl, GeolocateControl } from 'react-map-gl/mapbox'
+import Map, { NavigationControl, GeolocateControl, Marker } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
 import { MapPin, Maximize2, Minimize2 } from 'lucide-react'
 import 'mapbox-gl/dist/mapbox-gl.css'
+import { createClient } from '@/utils/supabase/client'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
@@ -35,6 +36,36 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
     const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
     const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
     const [isFullscreen, setIsFullscreen] = useState(false)
+    const [existingLocations, setExistingLocations] = useState<any[]>([])
+
+    // Fetch existing Kanelijo locations (rooms, libraries, etc.) to give context to the user
+    useEffect(() => {
+        const fetchLocations = async () => {
+            const supabase = createClient()
+            // Fetch active rooms
+            const { data: rooms } = await supabase.from('rooms').select('id, title, latitude, longitude').eq('status', 'active')
+            // Fetch libraries
+            const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
+            
+            const locs: any[] = []
+            if (rooms) {
+                rooms.forEach(r => {
+                    const lat = parseFloat(r.latitude)
+                    const lng = parseFloat(r.longitude)
+                    if(!isNaN(lat) && !isNaN(lng)) locs.push({...r, type: 'room', lat, lng})
+                })
+            }
+            if (libraries) {
+                libraries.forEach(l => {
+                    const lat = parseFloat(l.latitude)
+                    const lng = parseFloat(l.longitude)
+                    if(!isNaN(lat) && !isNaN(lng)) locs.push({...l, type: 'library', lat, lng})
+                })
+            }
+            setExistingLocations(locs)
+        }
+        fetchLocations()
+    }, [])
 
     // Sync state if props change externally (e.g., initial load if they already had coords)
     useEffect(() => {
@@ -124,6 +155,16 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                     positionOptions={{ enableHighAccuracy: true }}
                 />
                 <NavigationControl position="bottom-right" />
+
+                {/* Render context markers so users see existing Kanelijo properties */}
+                {existingLocations.map((loc) => (
+                    <Marker key={`${loc.type}-${loc.id}`} longitude={loc.lng} latitude={loc.lat}>
+                        <div 
+                            className={`w-3.5 h-3.5 rounded-full border-2 border-white shadow-md cursor-help opacity-80 hover:opacity-100 hover:scale-125 transition-all ${loc.type === 'room' ? 'bg-blue-500' : 'bg-orange-500'}`}
+                            title={`${loc.title} (${loc.type})`}
+                        />
+                    </Marker>
+                ))}
             </Map>
 
             {/* Fixed Center Pin — always visible in the exact center */}
