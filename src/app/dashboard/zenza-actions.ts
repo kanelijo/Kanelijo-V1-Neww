@@ -32,13 +32,28 @@ export async function getReportedContent() {
     const supabase = createClient()
 
     // Get all posts for moderation (latest 50)
-    const { data: posts } = await supabase
+    const { data: recentPosts } = await supabase
         .from('zenza_posts')
-        .select('id, content, images, created_at, user_id, likes_count, comments_count, author:network_profiles!zenza_posts_user_id_fkey(full_name, avatar_url, username)')
+        .select('id, content, images, created_at, user_id, likes_count, comments_count')
         .order('created_at', { ascending: false })
         .limit(50)
+        
+    const authorIds = [...new Set(recentPosts?.map(p => p.user_id) || [])]
+    const { data: profiles } = authorIds.length > 0
+        ? await supabase.from('network_profiles').select('user_id, full_name, avatar_url, username').in('user_id', authorIds)
+        : { data: [] }
+        
+    const profileMap = (profiles || []).reduce((acc: any, p: any) => {
+        acc[p.user_id] = p
+        return acc
+    }, {})
+    
+    const formattedPosts = recentPosts?.map(p => ({
+        ...p,
+        author: profileMap[p.user_id] || null
+    }))
 
-    return posts || []
+    return formattedPosts || []
 }
 
 export async function getRecentProfiles() {

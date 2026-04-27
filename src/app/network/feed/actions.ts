@@ -98,10 +98,21 @@ export async function getFeedPosts(userId: string, page = 0, pageSize = 20) {
     const feedUserIds = [userId, ...followingIds]
 
     const { data: posts } = await supabase.from('zenza_posts')
-        .select('*, author:network_profiles!zenza_posts_user_id_fkey(full_name, avatar_url, role_category, username, user_id)')
+        .select('*')
         .in('user_id', feedUserIds)
         .order('created_at', { ascending: false })
         .range(page * pageSize, (page + 1) * pageSize - 1)
+
+    // Manual join for authors since there is no direct foreign key
+    const authorIds = [...new Set(posts?.map(p => p.user_id) || [])]
+    const { data: profiles } = authorIds.length > 0 
+        ? await supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category, username').in('user_id', authorIds)
+        : { data: [] }
+        
+    const profileMap = (profiles || []).reduce((acc, p) => {
+        acc[p.user_id] = p
+        return acc
+    }, {} as any)
 
     // Get my likes
     const postIds = posts?.map(p => p.id) || []
@@ -113,6 +124,7 @@ export async function getFeedPosts(userId: string, page = 0, pageSize = 20) {
 
     return (posts || []).map(post => ({
         ...post,
+        author: profileMap[post.user_id] || null,
         isLiked: likedPostIds.has(post.id),
     }))
 }
