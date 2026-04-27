@@ -1,0 +1,606 @@
+'use client'
+
+import { useState, useRef } from 'react'
+import { MapPin, CheckCircle2, ChevronRight, ChevronLeft, Upload, Camera, X, GraduationCap, BookOpen, Book, PenTool, ShoppingBag } from 'lucide-react'
+import imageCompression from 'browser-image-compression'
+import LocationPickerMap from '@/components/maps/LocationPickerMap'
+import { submitEducationListing } from './actions'
+
+const CATEGORIES = [
+    { id: 'library', label: 'Library', icon: BookOpen, desc: 'Quiet study spaces, Wi-Fi, AC' },
+    { id: 'coaching', label: 'Coaching', icon: Book, desc: 'JEE, NEET, Board, Govt Exams' },
+    { id: 'school', label: 'School', icon: GraduationCap, desc: 'CBSE, ICSE, MP Board' },
+    { id: 'stationary', label: 'Stationary', icon: PenTool, desc: 'Books, Engineering Supplies' },
+    { id: 'shop', label: 'Shop / Services', icon: ShoppingBag, desc: 'Tiffins, Groceries, Electronics' },
+]
+
+export default function ListEducationForm() {
+    const [step, setStep] = useState(1)
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [errors, setErrors] = useState<string[]>([])
+    
+    // Form State
+    const [category, setCategory] = useState('')
+    
+    // Step 2: Common Details
+    const [name, setName] = useState('')
+    const [description, setDescription] = useState('')
+    const [contact, setContact] = useState('')
+    const [whatsapp, setWhatsapp] = useState('')
+    const [address, setAddress] = useState('')
+    const [latitude, setLatitude] = useState('')
+    const [longitude, setLongitude] = useState('')
+    const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+    const [timings, setTimings] = useState('')
+    const [instagram, setInstagram] = useState('')
+    const [youtube, setYoutube] = useState('')
+    const [hasCctv, setHasCctv] = useState(false)
+    
+    const [servicesText, setServicesText] = useState('')
+    const [servicesTags, setServicesTags] = useState<string[]>([])
+
+    // Step 3: Specific Details
+    const [specificDetails, setSpecificDetails] = useState<Record<string, string>>({})
+
+    // Step 4: Images
+    const [imageFiles, setImageFiles] = useState<File[]>([])
+    const [imagePreviews, setImagePreviews] = useState<string[]>([])
+    const [uploadProgress, setUploadProgress] = useState(0)
+
+    const fileInputRef = useRef<HTMLInputElement>(null)
+    const cameraInputRef = useRef<HTMLInputElement>(null)
+
+    const handleSpecificChange = (key: string, value: string) => {
+        setSpecificDetails(prev => ({ ...prev, [key]: value }))
+    }
+
+    const addServiceTag = () => {
+        if (!servicesText.trim()) return
+        if (!servicesTags.includes(servicesText.trim())) {
+            setServicesTags(prev => [...prev, servicesText.trim()])
+        }
+        setServicesText('')
+    }
+
+    const removeServiceTag = (tag: string) => {
+        setServicesTags(prev => prev.filter(t => t !== tag))
+    }
+
+    const validateStep = (currentStep: number) => {
+        setErrors([])
+        const newErrors = []
+
+        if (currentStep === 1) {
+            if (!category) newErrors.push('Please select a category.')
+        } else if (currentStep === 2) {
+            if (!name.trim()) newErrors.push('Business Name is required.')
+            if (!contact.trim()) newErrors.push('Contact Number is required.')
+            if (!address.trim()) newErrors.push('Address is required.')
+            if (!latitude || !longitude) newErrors.push('Location Pin is required.')
+        } else if (currentStep === 3) {
+            // Basic validation for specific fields
+            if (category === 'library') {
+                if (!specificDetails.seatingCapacity) newErrors.push('Seating Capacity is required.')
+            } else if (category === 'coaching') {
+                if (!specificDetails.targetExams) newErrors.push('Target Exams/Classes is required.')
+            }
+        } else if (currentStep === 4) {
+            if (imageFiles.length < 1) newErrors.push('At least 1 photo is required.')
+        }
+
+        if (newErrors.length > 0) {
+            setErrors(newErrors)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+            return false
+        }
+        return true
+    }
+
+    const nextStep = () => {
+        if (validateStep(step)) setStep(s => Math.min(s + 1, 4))
+    }
+
+    const prevStep = () => {
+        setErrors([])
+        setStep(s => Math.max(s - 1, 1))
+    }
+
+    // ---- GEOLOCATION ----
+    const handleGetLocation = () => {
+        setLocationStatus('loading')
+        if ('geolocation' in navigator) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    setLatitude(position.coords.latitude.toString())
+                    setLongitude(position.coords.longitude.toString())
+                    setLocationStatus('success')
+                },
+                () => setLocationStatus('error'),
+                { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+            )
+        } else {
+            setLocationStatus('error')
+        }
+    }
+
+    // ---- IMAGE HANDLING ----
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || [])
+        if (files.length === 0) return
+
+        const remaining = 5 - imageFiles.length
+        const newFiles = files.slice(0, remaining)
+
+        newFiles.forEach((file) => {
+            const reader = new FileReader()
+            reader.onloadend = () => setImagePreviews((prev) => [...prev, reader.result as string])
+            reader.readAsDataURL(file)
+        })
+
+        setImageFiles((prev) => [...prev, ...newFiles])
+        e.target.value = ''
+    }
+
+    const removeImage = (index: number) => {
+        setImageFiles((prev) => prev.filter((_, i) => i !== index))
+        setImagePreviews((prev) => prev.filter((_, i) => i !== index))
+    }
+
+    // ---- SUBMIT ----
+    const handleSubmit = async () => {
+        if (!validateStep(4)) return
+        
+        setIsSubmitting(true)
+        setErrors([])
+
+        try {
+            // Upload to Cloudinary
+            let imageUrls: string[] = []
+
+            if (imageFiles.length > 0) {
+                setUploadProgress(0)
+                const signRes = await fetch('/api/cloudinary-sign');
+                if (!signRes.ok) throw new Error('Failed to securely contact image server.')
+                
+                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
+
+                const uploadPromises = imageFiles.map(async (file) => {
+                    const compressedFile = await imageCompression(file, {
+                        maxSizeMB: 0.8,
+                        maxWidthOrHeight: 1200,
+                        useWebWorker: true,
+                        fileType: 'image/jpeg'
+                    });
+                    
+                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 50));
+
+                    const uploadData = new FormData();
+                    uploadData.append('file', compressedFile);
+                    uploadData.append('api_key', apiKey);
+                    uploadData.append('timestamp', timestamp);
+                    uploadData.append('signature', signature);
+                    uploadData.append('folder', folder);
+
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                        method: 'POST',
+                        body: uploadData,
+                    });
+
+                    if (!res.ok) throw new Error('Image Upload failed');
+                    const uploadResult = await res.json();
+                    
+                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 100));
+                    return uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
+                });
+
+                imageUrls = await Promise.all(uploadPromises);
+            }
+
+            // Prepare Data
+            const formData = new FormData()
+            formData.append('category', category)
+            formData.append('name', name.trim())
+            formData.append('description', description.trim())
+            formData.append('contact_number', contact.trim())
+            formData.append('whatsapp_number', whatsapp.trim())
+            formData.append('address', address.trim())
+            formData.append('latitude', latitude)
+            formData.append('longitude', longitude)
+            formData.append('timings', timings)
+            formData.append('instagram_handle', instagram)
+            formData.append('youtube_handle', youtube)
+            formData.append('has_cctv', hasCctv.toString())
+            formData.append('services_tags', JSON.stringify(servicesTags))
+            formData.append('images', JSON.stringify(imageUrls))
+            formData.append('specific_details', JSON.stringify(specificDetails))
+
+            const result = await submitEducationListing(formData)
+            
+            if (result.success) {
+                window.location.href = `/education/${result.id}?success=true`
+            }
+        } catch (err: any) {
+            setErrors([err.message || 'Something went wrong.'])
+            setIsSubmitting(false)
+            setUploadProgress(0)
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+        }
+    }
+
+    return (
+        <form className="max-w-4xl mx-auto" onSubmit={e => e.preventDefault()}>
+            
+            {/* Step Indicators */}
+            <div className="flex items-center justify-between mb-8 relative">
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 rounded-full z-0">
+                    <div className="h-full bg-[#E83A30] rounded-full transition-all duration-500 ease-out" style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
+                </div>
+                {[1, 2, 3, 4].map((num) => (
+                    <div key={num} className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-500 ${step >= num ? 'bg-[#E83A30] text-white shadow-md shadow-red-500/20' : 'bg-white text-gray-400 border-2 border-gray-200'}`}>
+                        {step > num ? <CheckCircle2 className="w-5 h-5" /> : num}
+                    </div>
+                ))}
+            </div>
+
+            {/* Error Messages */}
+            {errors.length > 0 && (
+                <div className="mb-6 p-4 bg-red-50 rounded-xl border border-red-200">
+                    <ul className="list-disc pl-5 text-sm text-red-600 font-medium space-y-1">
+                        {errors.map((err, i) => <li key={i}>{err}</li>)}
+                    </ul>
+                </div>
+            )}
+
+            {/* STEP 1: Select Category */}
+            <div className={step === 1 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
+                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> What are you listing?
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {CATEGORIES.map((cat) => {
+                        const Icon = cat.icon
+                        return (
+                            <div 
+                                key={cat.id}
+                                onClick={() => setCategory(cat.id)}
+                                className={`cursor-pointer border-2 rounded-2xl p-5 flex items-start gap-4 transition-all duration-300 ${category === cat.id ? 'border-[#E83A30] bg-orange-50 shadow-md shadow-red-500/10' : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50'}`}
+                            >
+                                <div className={`p-3 rounded-xl ${category === cat.id ? 'bg-[#E83A30] text-white' : 'bg-gray-100 text-gray-600'}`}>
+                                    <Icon className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-gray-900">{cat.label}</h3>
+                                    <p className="text-xs text-gray-500 mt-1">{cat.desc}</p>
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+            </div>
+
+            {/* STEP 2: Common Details */}
+            <div className={step === 2 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
+                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> Basic Information
+                </h2>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="sm:col-span-2">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Business / Institute Name <span className="text-red-500">*</span></label>
+                        <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g., Saraswati Library" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+                    
+                    <div className="sm:col-span-2">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
+                        <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Describe your business, facilities, and unique offerings..." className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Contact Number <span className="text-red-500">*</span></label>
+                        <input type="tel" value={contact} onChange={e => setContact(e.target.value)} placeholder="10-digit number" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">WhatsApp Number (Optional)</label>
+                        <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="10-digit number" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Timings (Open - Close)</label>
+                        <input type="text" value={timings} onChange={e => setTimings(e.target.value)} placeholder="e.g., 8:00 AM - 10:00 PM" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+
+                    <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 mt-auto">
+                        <input type="checkbox" id="cctv" checked={hasCctv} onChange={e => setHasCctv(e.target.checked)} className="w-5 h-5 accent-[#E83A30]" />
+                        <label htmlFor="cctv" className="text-sm font-bold text-gray-700 cursor-pointer">Security / CCTV Cameras Installed?</label>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address <span className="text-red-500">*</span></label>
+                        <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="Street, Landmark, Area" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+                </div>
+
+                {/* Map Location */}
+                <div className="pt-4 border-t border-gray-100">
+                    <div className="flex items-center justify-between mb-2">
+                        <label className="block text-sm font-semibold text-gray-700">Pinpoint Exact Location <span className="text-red-500">*</span></label>
+                        <button type="button" onClick={handleGetLocation} className="text-xs font-bold text-[#E83A30] hover:bg-orange-50 px-3 py-1.5 rounded-full border border-orange-200 transition-colors flex items-center gap-1">
+                            <MapPin className="w-3 h-3" /> Get Current Location
+                        </button>
+                    </div>
+                    <div className="w-full h-[300px] mb-2">
+                        <LocationPickerMap 
+                            latitude={latitude} 
+                            longitude={longitude} 
+                            onLocationSelect={(lat, lng) => {
+                                setLatitude(lat)
+                                setLongitude(lng)
+                            }} 
+                        />
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Instagram Handle (Optional)</label>
+                        <input type="text" value={instagram} onChange={e => setInstagram(e.target.value)} placeholder="@username" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">YouTube Handle/Link (Optional)</label>
+                        <input type="text" value={youtube} onChange={e => setYoutube(e.target.value)} placeholder="Channel link or handle" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    </div>
+                </div>
+            </div>
+
+            {/* STEP 3: Specific Details */}
+            <div className={step === 3 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2 capitalize">
+                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> {category} Details
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    {category === 'library' && (
+                        <>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Seating Capacity <span className="text-red-500">*</span></label>
+                                <input type="number" value={specificDetails.seatingCapacity || ''} onChange={e => handleSpecificChange('seatingCapacity', e.target.value)} placeholder="e.g. 100" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Cooling System</label>
+                                <select value={specificDetails.cooling || ''} onChange={e => handleSpecificChange('cooling', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                    <option value="">Select Cooling</option>
+                                    <option value="AC + Fan">AC + Fan</option>
+                                    <option value="Cooler + Fan">Cooler + Fan</option>
+                                    <option value="Fan Only">Fan Only</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Reserved Seat Fees (Monthly)</label>
+                                <input type="number" value={specificDetails.reservedFee || ''} onChange={e => handleSpecificChange('reservedFee', e.target.value)} placeholder="₹" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Unreserved Seat Fees (Monthly)</label>
+                                <input type="number" value={specificDetails.unreservedFee || ''} onChange={e => handleSpecificChange('unreservedFee', e.target.value)} placeholder="₹" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div className="sm:col-span-2 flex gap-6 mt-2">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked={specificDetails.hasWifi === 'true'} onChange={e => handleSpecificChange('hasWifi', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
+                                    <span className="font-bold text-sm text-gray-700">Free Wi-Fi</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked={specificDetails.hasRoWater === 'true'} onChange={e => handleSpecificChange('hasRoWater', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
+                                    <span className="font-bold text-sm text-gray-700">RO Water</span>
+                                </label>
+                            </div>
+                        </>
+                    )}
+
+                    {category === 'coaching' && (
+                        <>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Target Exams / Classes <span className="text-red-500">*</span></label>
+                                <input type="text" value={specificDetails.targetExams || ''} onChange={e => handleSpecificChange('targetExams', e.target.value)} placeholder="e.g. JEE, NEET, 10th Board, UPSC" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Subjects Taught</label>
+                                <input type="text" value={specificDetails.subjects || ''} onChange={e => handleSpecificChange('subjects', e.target.value)} placeholder="e.g. Physics, Math, General Studies" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Fees Structure</label>
+                                <input type="text" value={specificDetails.fees || ''} onChange={e => handleSpecificChange('fees', e.target.value)} placeholder="e.g. ₹500/mo or ₹5000/course" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Medium</label>
+                                <select value={specificDetails.medium || ''} onChange={e => handleSpecificChange('medium', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                    <option value="">Select Medium</option>
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Both (Bilingual)">Both (Bilingual)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Average Batch Size</label>
+                                <input type="text" value={specificDetails.batchSize || ''} onChange={e => handleSpecificChange('batchSize', e.target.value)} placeholder="e.g. 30 students" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div className="flex items-center gap-6 mt-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked={specificDetails.demoClasses === 'true'} onChange={e => handleSpecificChange('demoClasses', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
+                                    <span className="font-bold text-sm text-gray-700">Free Demo Classes</span>
+                                </label>
+                            </div>
+                        </>
+                    )}
+
+                    {category === 'school' && (
+                        <>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Board Affiliation</label>
+                                <select value={specificDetails.board || ''} onChange={e => handleSpecificChange('board', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                    <option value="">Select Board</option>
+                                    <option value="CBSE">CBSE</option>
+                                    <option value="MP Board">MP Board</option>
+                                    <option value="ICSE">ICSE</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Classes Available</label>
+                                <input type="text" value={specificDetails.classes || ''} onChange={e => handleSpecificChange('classes', e.target.value)} placeholder="e.g. Nursery to 12th" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Medium</label>
+                                <select value={specificDetails.medium || ''} onChange={e => handleSpecificChange('medium', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                    <option value="">Select Medium</option>
+                                    <option value="English">English</option>
+                                    <option value="Hindi">Hindi</option>
+                                    <option value="Both (Bilingual)">Both (Bilingual)</option>
+                                </select>
+                            </div>
+                        </>
+                    )}
+
+                    {category === 'stationary' && (
+                        <>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Key Items Sold</label>
+                                <input type="text" value={specificDetails.items || ''} onChange={e => handleSpecificChange('items', e.target.value)} placeholder="e.g. Note books, Engineering Supplies, Exam Books" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div className="flex items-center gap-6 mt-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked={specificDetails.hasPrint === 'true'} onChange={e => handleSpecificChange('hasPrint', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
+                                    <span className="font-bold text-sm text-gray-700">Xerox / Print available</span>
+                                </label>
+                            </div>
+                        </>
+                    )}
+
+                    {category === 'shop' && (
+                        <>
+                            <div>
+                                <label className="block text-sm font-semibold text-gray-700 mb-2">Shop Category</label>
+                                <input type="text" value={specificDetails.shopType || ''} onChange={e => handleSpecificChange('shopType', e.target.value)} placeholder="e.g. Tiffin Service, Grocery, Medical" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                            </div>
+                            <div className="flex items-center gap-6 mt-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" checked={specificDetails.homeDelivery === 'true'} onChange={e => handleSpecificChange('homeDelivery', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
+                                    <span className="font-bold text-sm text-gray-700">Home / Hostel Delivery Available</span>
+                                </label>
+                            </div>
+                        </>
+                    )}
+                </div>
+
+                {/* General Service Tags for Everyone */}
+                <div className="pt-6 border-t border-gray-100">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Add Other Services or Tags</label>
+                    <div className="flex gap-2 mb-3">
+                        <input 
+                            type="text" 
+                            value={servicesText} 
+                            onChange={e => setServicesText(e.target.value)} 
+                            onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addServiceTag())}
+                            placeholder="e.g. Parking, Air Conditioned, Peaceful" 
+                            className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" 
+                        />
+                        <button type="button" onClick={addServiceTag} className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">Add</button>
+                    </div>
+                    {servicesTags.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                            {servicesTags.map((tag) => (
+                                <div key={tag} className="flex items-center gap-2 bg-[#E83A30]/10 text-[#E83A30] font-bold text-sm px-3 py-1.5 rounded-full">
+                                    {tag}
+                                    <button type="button" onClick={() => removeServiceTag(tag)} className="text-[#E83A30] hover:text-red-700">
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+
+            {/* STEP 4: Images & Media */}
+            <div className={step === 4 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
+                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
+                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> Media & Photos
+                </h2>
+                
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-3">Upload Photos <span className="text-red-500">*</span></label>
+                    <p className="text-xs text-gray-500 mb-4 font-medium">Please add at least 3 to 5 clear photos of your {category} showing the facilities, seating, parking, etc.</p>
+                    
+                    {imagePreviews.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                            {imagePreviews.map((preview, idx) => (
+                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group shadow-sm">
+                                    <img src={preview} alt={`preview ${idx + 1}`} className="w-full h-full object-cover" />
+                                    <button type="button" onClick={() => removeImage(idx)} className="absolute top-2 right-2 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110">
+                                        <X className="w-4 h-4" />
+                                    </button>
+                                    {idx === 0 && <span className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm text-white text-[10px] font-black px-2.5 py-1 rounded-md">Cover Image</span>}
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {imageFiles.length < 5 && (
+                        <div className="flex gap-4">
+                            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex-1 flex flex-col items-center justify-center gap-2 p-8 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl text-gray-500 hover:border-[#E83A30] hover:text-[#E83A30] hover:bg-orange-50 transition-all cursor-pointer shadow-sm">
+                                <Upload className="w-8 h-8" />
+                                <span className="text-sm font-bold">Upload Photos</span>
+                            </button>
+                            <button type="button" onClick={() => cameraInputRef.current?.click()} className="flex-1 flex flex-col items-center justify-center gap-2 p-8 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl text-gray-500 hover:border-[#E83A30] hover:text-[#E83A30] hover:bg-orange-50 transition-all cursor-pointer shadow-sm">
+                                <Camera className="w-8 h-8" />
+                                <span className="text-sm font-bold">Take Photo</span>
+                            </button>
+                            <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
+                            <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
+                        </div>
+                    )}
+                </div>
+
+                {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
+                    <div className="bg-orange-50 p-4 rounded-xl border border-orange-100">
+                        <p className="text-sm font-bold text-orange-700 mb-2">
+                            {uploadProgress < 50 ? 'Optimizing photos...' : 'Uploading securely...'} {Math.round(uploadProgress)}%
+                        </p>
+                        <div className="w-full bg-orange-200 rounded-full h-2.5 overflow-hidden">
+                            <div className="bg-[#E83A30] h-full rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Bottom Controls */}
+            <div className="flex items-center justify-between pt-8 mt-8 border-t border-gray-200">
+                <button
+                    type="button"
+                    onClick={prevStep}
+                    disabled={step === 1 || isSubmitting}
+                    className="flex items-center gap-1 font-bold text-gray-500 hover:text-gray-900 disabled:opacity-30 transition-colors px-2 py-2"
+                >
+                    <ChevronLeft className="w-5 h-5" /> Back
+                </button>
+
+                {step < 4 ? (
+                    <button
+                        type="button"
+                        onClick={nextStep}
+                        className="bg-gray-900 hover:bg-black text-white font-bold rounded-xl px-8 py-3.5 transition-all shadow-md flex items-center gap-2 hover:shadow-xl hover:-translate-y-0.5"
+                    >
+                        Next Step <ChevronRight className="w-5 h-5" />
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={handleSubmit}
+                        disabled={isSubmitting}
+                        className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl px-10 py-3.5 transition-all shadow-md shadow-red-500/20 disabled:opacity-50 flex items-center gap-2 hover:shadow-xl hover:-translate-y-0.5"
+                    >
+                        {isSubmitting ? 'Publishing...' : 'Publish Listing'}
+                    </button>
+                )}
+            </div>
+        </form>
+    )
+}
