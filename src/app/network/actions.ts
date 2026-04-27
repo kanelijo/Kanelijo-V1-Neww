@@ -18,6 +18,8 @@ export async function createNetworkProfile(formData: {
     youtube: string
     whatsapp: string
     avatarUrl: string
+    username: string
+    gender: string
 }) {
     try {
         const supabase = createClient()
@@ -38,6 +40,8 @@ export async function createNetworkProfile(formData: {
             youtube_url: formData.youtube,
             whatsapp_number: formData.whatsapp,
             avatar_url: formData.avatarUrl,
+            username: formData.username,
+            gender: formData.gender,
             is_active: true,
             updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' })
@@ -52,6 +56,25 @@ export async function createNetworkProfile(formData: {
     } catch (err: any) {
         console.error('createNetworkProfile exception:', err)
         return { success: false, error: err.message || 'An unexpected error occurred.' }
+    }
+}
+
+export async function checkUsernameAvailability(username: string): Promise<{ available: boolean }> {
+    try {
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        
+        let query = supabase.from('network_profiles').select('id').eq('username', username)
+        
+        // Exclude self when editing
+        if (user) {
+            query = query.neq('user_id', user.id)
+        }
+        
+        const { data } = await query
+        return { available: !data || data.length === 0 }
+    } catch {
+        return { available: false }
     }
 }
 

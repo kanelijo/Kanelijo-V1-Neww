@@ -63,18 +63,16 @@ export default function CompleteProfilePage() {
                 }
             }
 
-            router.refresh()
-            
-            // Success, redirect to home or dashboard
+            // Hard navigation to guarantee component unmount + ProfileCompletionGate re-check
             if (role === 'owner') {
-                router.push('/dashboard?tab=properties')
+                window.location.href = '/dashboard?tab=properties'
             } else {
-                router.push('/rooms')
+                window.location.href = '/rooms'
             }
+            return // Don't reset isLoading — page will unload
 
         } catch (err: any) {
             setError(err.message || 'Failed to update profile')
-        } finally {
             setIsLoading(false)
         }
     }

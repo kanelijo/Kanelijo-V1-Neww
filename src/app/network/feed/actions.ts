@@ -1,0 +1,118 @@
+'use server'
+
+import { createClient } from '@/utils/supabase/server'
+import { revalidatePath } from 'next/cache'
+
+export async function createPost(content: string, images: string[] = [], linkUrl?: string, linkTitle?: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    const { error } = await supabase.from('zenza_posts').insert({
+        user_id: user.id, content, images, link_url: linkUrl || null, link_title: linkTitle || null,
+    })
+    if (error) return { success: false, error: error.message }
+    revalidatePath('/network/feed')
+    return { success: true }
+}
+
+export async function toggleLike(postId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    const { data: existing } = await supabase.from('zenza_post_likes')
+        .select('id').eq('post_id', postId).eq('user_id', user.id).single()
+
+    if (existing) {
+        await supabase.from('zenza_post_likes').delete().eq('id', existing.id)
+        await supabase.from('zenza_posts').update({ likes_count: supabase.rpc ? undefined : 0 }).eq('id', postId)
+        await supabase.rpc('decrement_likes', { post_id_input: postId }).catch(() => {
+            // Fallback: manual count update
+            supabase.from('zenza_post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId)
+                .then(({ count }) => supabase.from('zenza_posts').update({ likes_count: count || 0 }).eq('id', postId))
+        })
+    } else {
+        await supabase.from('zenza_post_likes').insert({ post_id: postId, user_id: user.id })
+        await supabase.rpc('increment_likes', { post_id_input: postId }).catch(() => {
+            supabase.from('zenza_post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId)
+                .then(({ count }) => supabase.from('zenza_posts').update({ likes_count: count || 0 }).eq('id', postId))
+        })
+    }
+
+    revalidatePath('/network/feed')
+    return { success: true, liked: !existing }
+}
+
+export async function deletePost(postId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    const { error } = await supabase.from('zenza_posts').delete().eq('id', postId).eq('user_id', user.id)
+    if (error) return { success: false, error: error.message }
+    revalidatePath('/network/feed')
+    return { success: true }
+}
+
+export async function addComment(postId: string, content: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    const { error } = await supabase.from('zenza_post_comments').insert({ post_id: postId, user_id: user.id, content })
+    if (error) return { success: false, error: error.message }
+
+    // Update count
+    const { count } = await supabase.from('zenza_post_comments').select('*', { count: 'exact', head: true }).eq('post_id', postId)
+    await supabase.from('zenza_posts').update({ comments_count: count || 0 }).eq('id', postId)
+
+    revalidatePath('/network/feed')
+    return { success: true }
+}
+
+export async function deleteComment(commentId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    const { data: comment } = await supabase.from('zenza_post_comments').select('post_id').eq('id', commentId).single()
+    const { error } = await supabase.from('zenza_post_comments').delete().eq('id', commentId).eq('user_id', user.id)
+    if (error) return { success: false, error: error.message }
+
+    if (comment) {
+        const { count } = await supabase.from('zenza_post_comments').select('*', { count: 'exact', head: true }).eq('post_id', comment.post_id)
+        await supabase.from('zenza_posts').update({ comments_count: count || 0 }).eq('id', comment.post_id)
+    }
+
+    revalidatePath('/network/feed')
+    return { success: true }
+}
+
+export async function getFeedPosts(userId: string, page = 0, pageSize = 20) {
+    const supabase = createClient()
+    
+    // Get IDs of people I follow
+    const { data: connections } = await supabase.from('zenza_connections').select('following_id').eq('follower_id', userId)
+    const followingIds = connections?.map(c => c.following_id) || []
+    const feedUserIds = [userId, ...followingIds]
+
+    const { data: posts } = await supabase.from('zenza_posts')
+        .select('*, author:network_profiles!zenza_posts_user_id_fkey(full_name, avatar_url, role_category, username, user_id)')
+        .in('user_id', feedUserIds)
+        .order('created_at', { ascending: false })
+        .range(page * pageSize, (page + 1) * pageSize - 1)
+
+    // Get my likes
+    const postIds = posts?.map(p => p.id) || []
+    const { data: myLikes } = postIds.length > 0
+        ? await supabase.from('zenza_post_likes').select('post_id').eq('user_id', userId).in('post_id', postIds)
+        : { data: [] }
+
+    const likedPostIds = new Set(myLikes?.map(l => l.post_id) || [])
+
+    return (posts || []).map(post => ({
+        ...post,
+        isLiked: likedPostIds.has(post.id),
+    }))
+}

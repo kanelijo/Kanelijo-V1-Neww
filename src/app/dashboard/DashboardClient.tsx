@@ -6,6 +6,7 @@ import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, E
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership } from './actions'
 import EditRoomModal from './EditRoomModal'
+import ZenZaModerationTab from './ZenZaModerationTab'
 import BookingsTab from '@/components/dashboard/BookingsTab'
 import Image from 'next/image'
 import Link from 'next/link' // Added Link import
@@ -26,10 +27,10 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
     
     // Support deep-linking via ?tab=bookings from the notification bell
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
-    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings' | 'analytics'
+    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', ...(isOwner ? ['analytics', 'zenza'] : [])]
+    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'inquiries' | 'bookings' | 'analytics' | 'zenza'
     
-    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings' | 'analytics'>(initialTab)
+    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'inquiries' | 'bookings' | 'analytics' | 'zenza'>(initialTab)
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -272,6 +273,17 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                                 Live
                             </span>
                         )}
+                    </button>
+                )}
+
+                {isOwner && (
+                    <button 
+                        onClick={() => setActiveTab('zenza')}
+                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'zenza' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-lg shadow-orange-500/20' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                    >
+                        <span className="flex items-center gap-3">
+                            <Shield className="w-5 h-5" /> ZenZa Moderation
+                        </span>
                     </button>
                 )}
 
@@ -722,6 +734,11 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                             </div>
                         )}
                     </div>
+                )}
+
+                {/* ZenZa Moderation Tab */}
+                {activeTab === 'zenza' && (
+                    <ZenZaModerationTab />
                 )}
 
                 {/* Mobile Logout Button (At the very bottom of the workspace) */}

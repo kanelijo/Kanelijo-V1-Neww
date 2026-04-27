@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef } from 'react'
 import { sendNetworkMessage } from '@/app/network/actions'
 import { Send, MapPin, CalendarClock, Loader2, CheckCircle2, X, Briefcase, Globe, Instagram, Youtube, Phone, Image as ImageIcon } from 'lucide-react'
+import EmojiPicker from '@/components/network/EmojiPicker'
+import ProfileSheet from '@/components/network/ProfileSheet'
 
 // Chat wallpaper SVG pattern — Kanelijo themed icons
 const ChatWallpaper = () => (
@@ -179,90 +181,8 @@ export function ChatInterface({
 
     return (
         <>
-        {/* Profile Drawer Overlay */}
-        {profileOpen && receiverProfile && (
-            <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-start justify-center pt-20 p-4" onClick={() => setProfileOpen(false)}>
-                <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden animate-in slide-in-from-top-4 duration-300" onClick={e => e.stopPropagation()}>
-                    <div className="bg-gray-900 p-6 pb-16 relative">
-                        <button onClick={() => setProfileOpen(false)} className="absolute top-4 right-4 text-white/60 hover:text-white">
-                            <X className="w-5 h-5" />
-                        </button>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Founder Profile</p>
-                    </div>
-                    <div className="px-6 -mt-10 relative z-10">
-                        <div className="w-20 h-20 rounded-2xl bg-white border-4 border-white shadow-lg overflow-hidden">
-                            {receiverProfile.avatar_url ? (
-                                <img src={receiverProfile.avatar_url} className="w-full h-full object-cover" alt={receiverName} />
-                            ) : (
-                                <div className="w-full h-full bg-orange-100 flex items-center justify-center text-orange-600 font-black text-2xl">
-                                    {receiverName.charAt(0).toUpperCase()}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                    <div className="p-6 pt-3">
-                        <h3 className="text-xl font-black text-gray-900">{receiverProfile.full_name}</h3>
-                        <span className="inline-block mt-1 px-2.5 py-0.5 bg-gray-900 text-white text-[10px] uppercase font-black tracking-widest rounded-md">
-                            {receiverProfile.role_category}
-                        </span>
-                        
-                        {receiverProfile.bio && <p className="mt-4 text-sm text-gray-600 leading-relaxed">{receiverProfile.bio}</p>}
-                        
-                        {receiverProfile.looking_for && (
-                            <div className="mt-4 p-3 bg-orange-50 rounded-xl border border-orange-100 flex items-start gap-2">
-                                <Briefcase className="w-4 h-4 text-orange-500 mt-0.5" />
-                                <div>
-                                    <p className="text-[10px] font-bold text-orange-800 uppercase tracking-wider">Looking For</p>
-                                    <p className="text-xs font-medium text-orange-700">{receiverProfile.looking_for}</p>
-                                </div>
-                            </div>
-                        )}
-
-                        {receiverProfile.skills?.length > 0 && (
-                            <div className="mt-4 flex flex-wrap gap-1.5">
-                                {receiverProfile.skills.map((s: string, i: number) => (
-                                    <span key={i} className="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] font-bold uppercase rounded-md">{s}</span>
-                                ))}
-                            </div>
-                        )}
-
-                        {/* Social Links */}
-                        <div className="mt-5 pt-4 border-t border-gray-100 space-y-2">
-                            {receiverProfile.whatsapp_number && (
-                                <a href={`https://wa.me/${receiverProfile.whatsapp_number.replace(/[^0-9]/g,'')}`} target="_blank" rel="noopener noreferrer"
-                                    className="flex items-center gap-3 p-2.5 bg-green-50 rounded-xl text-sm font-medium text-green-700 hover:bg-green-100 transition-colors">
-                                    <Phone className="w-4 h-4 text-green-600" /> {receiverProfile.whatsapp_number}
-                                </a>
-                            )}
-                            {receiverProfile.instagram_handle && (
-                                <a href={`https://instagram.com/${receiverProfile.instagram_handle.replace('@','')}`} target="_blank" rel="noopener noreferrer"
-                                    className="flex items-center gap-3 p-2.5 bg-pink-50 rounded-xl text-sm font-medium text-pink-700 hover:bg-pink-100 transition-colors">
-                                    <Instagram className="w-4 h-4 text-pink-600" /> {receiverProfile.instagram_handle}
-                                </a>
-                            )}
-                            {receiverProfile.linkedin_url && (
-                                <a href={receiverProfile.linkedin_url} target="_blank" rel="noopener noreferrer"
-                                    className="flex items-center gap-3 p-2.5 bg-blue-50 rounded-xl text-sm font-medium text-blue-700 hover:bg-blue-100 transition-colors">
-                                    <span className="font-serif font-black text-[#0A66C2]">in</span> LinkedIn
-                                </a>
-                            )}
-                            {receiverProfile.youtube_url && (
-                                <a href={receiverProfile.youtube_url} target="_blank" rel="noopener noreferrer"
-                                    className="flex items-center gap-3 p-2.5 bg-red-50 rounded-xl text-sm font-medium text-red-700 hover:bg-red-100 transition-colors">
-                                    <Youtube className="w-4 h-4 text-red-600" /> YouTube
-                                </a>
-                            )}
-                            {receiverProfile.portfolio_url && (
-                                <a href={receiverProfile.portfolio_url} target="_blank" rel="noopener noreferrer"
-                                    className="flex items-center gap-3 p-2.5 bg-gray-50 rounded-xl text-sm font-medium text-gray-700 hover:bg-gray-100 transition-colors">
-                                    <Globe className="w-4 h-4 text-gray-500" /> {receiverProfile.portfolio_url}
-                                </a>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        )}
+        {/* Profile Sheet */}
+        <ProfileSheet isOpen={profileOpen} onClose={() => setProfileOpen(false)} profile={receiverProfile} currentUserId={currentUserId} />
 
         <div className="flex flex-col h-full bg-white overflow-hidden relative">
             {/* Header — Clickable to open profile */}
@@ -393,6 +313,7 @@ export function ChatInterface({
                     >
                         {isUploadingImage ? <Loader2 className="w-5 h-5 animate-spin text-orange-500" /> : <ImageIcon className="w-5 h-5" />}
                     </button>
+                    <EmojiPicker onSelect={(emoji) => setContent(prev => prev + emoji)} />
                     <button 
                         onClick={() => setDrawerOpen(!drawerOpen)}
                         className={`w-10 h-10 flex-shrink-0 flex items-center justify-center rounded-full transition-colors ${drawerOpen ? 'bg-orange-100 text-orange-600' : 'bg-white text-gray-500 hover:bg-gray-100'}`}

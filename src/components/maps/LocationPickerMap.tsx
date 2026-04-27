@@ -3,7 +3,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react'
 import Map, { NavigationControl, GeolocateControl } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
-import { MapPin } from 'lucide-react'
+import { MapPin, Maximize2, Minimize2 } from 'lucide-react'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
@@ -34,6 +34,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
 
     const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
     const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
+    const [isFullscreen, setIsFullscreen] = useState(false)
 
     // Sync state if props change externally (e.g., initial load if they already had coords)
     useEffect(() => {
@@ -91,7 +92,19 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
     }
 
     return (
-        <div className={`relative rounded-2xl overflow-hidden border border-gray-200 shadow-inner z-0 ${className}`}>
+        <div className={`relative rounded-2xl overflow-hidden border border-gray-200 shadow-inner z-0 ${isFullscreen ? 'fixed inset-0 z-[9999] rounded-none border-0' : className}`}>
+            {/* Fullscreen toggle */}
+            <button
+                onClick={() => {
+                    setIsFullscreen(!isFullscreen)
+                    // Force resize after toggle so Mapbox recalculates
+                    setTimeout(() => mapRef.current?.getMap()?.resize(), 100)
+                }}
+                className="absolute top-3 right-3 z-20 bg-white/90 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105"
+                title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
+            >
+                {isFullscreen ? <Minimize2 className="w-5 h-5 text-gray-700" /> : <Maximize2 className="w-5 h-5 text-gray-700" />}
+            </button>
             <Map
                 ref={mapRef}
                 mapboxAccessToken={MAPBOX_TOKEN}

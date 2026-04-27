@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 
 const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false })
+import ThemeToggle from './ThemeToggle';
 
 export default function Navbar() {
     const pathname = usePathname();
@@ -46,8 +47,8 @@ export default function Navbar() {
                         <Link href="/libraries" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/libraries' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Libraries
                         </Link>
-                        <Link href="/network" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/network' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
-                            Founders Hub
+                        <Link href="/network" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/network' || pathname.startsWith('/network/') ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                            ZenZa
                         </Link>
                         <Link href="/contact" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/contact' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Contact
@@ -58,6 +59,7 @@ export default function Navbar() {
                     <div className="hidden md:flex items-center gap-3">
                         {!loading && user ? (
                             <>
+                                <ThemeToggle />
                                 <NotificationBell userId={user.id} />
                                 <Link
                                     href="/dashboard"
@@ -77,10 +79,15 @@ export default function Navbar() {
                             </Link>
                         )}
 
+                        )}
+
                         {!user && (
-                            <Link href="/quick-list" className="whitespace-nowrap px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
-                                Quick List (No Login)
-                            </Link>
+                            <>
+                                <ThemeToggle />
+                                <Link href="/quick-list" className="whitespace-nowrap px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
+                                    Quick List (No Login)
+                                </Link>
+                            </>
                         )}
                         <Link
                             href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
@@ -90,8 +97,9 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    {/* Mobile: Bell + Hamburger */}
+                    {/* Mobile: Theme + Bell + Hamburger */}
                     <div className="flex items-center gap-2 md:hidden">
+                        <ThemeToggle />
                         {!loading && user && <NotificationBell userId={user.id} />}
                         <button
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -110,7 +118,7 @@ export default function Navbar() {
                     <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Home</Link>
                     <Link href="/rooms" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Find Rooms</Link>
                     <Link href="/libraries" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Libraries</Link>
-                    <Link href="/network" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Founders Hub</Link>
+                    <Link href="/network" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">ZenZa</Link>
                     <Link href="/contact" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Contact</Link>
 
                     <div className="pt-3 border-t border-gray-100 space-y-2">

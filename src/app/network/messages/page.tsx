@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { ChevronLeft, MessageSquare, ChevronRight, Check, CheckCheck } from 'lucide-react'
+import ZenZaBottomNav from '@/components/network/ZenZaBottomNav'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,14 +58,14 @@ export default async function MessagesInbox() {
     })).sort((a, b) => new Date(b.lastTime).getTime() - new Date(a.lastTime).getTime())
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] pt-[70px] pb-20">
-            <div className="max-w-3xl mx-auto px-4 py-8">
-                <Link href="/network" className="inline-flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-gray-900 transition-colors mb-6">
-                    <ChevronLeft className="w-4 h-4" /> Founders Hub
-                </Link>
-                
-                <h1 className="text-3xl font-black text-gray-900 tracking-tight mb-2">Messages</h1>
-                <p className="text-gray-500 font-medium mb-8">Your private conversations with other founders.</p>
+        <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] pb-20">
+            {/* Top Bar */}
+            <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-100 dark:border-[#363636]">
+                <div className="max-w-lg mx-auto px-4 h-14 flex items-center">
+                    <h1 className="text-xl font-black text-gray-900 dark:text-white">Messages</h1>
+                </div>
+            </div>
+            <div className="max-w-lg mx-auto px-4 pt-4">
 
                 {conversations.length > 0 ? (
                     <div className="space-y-3">
@@ -120,6 +121,7 @@ export default async function MessagesInbox() {
                     </div>
                 )}
             </div>
+            <ZenZaBottomNav />
         </div>
     )
 }

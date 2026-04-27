@@ -1,9 +1,19 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { usePathname } from 'next/navigation';
 
 export default function WhatsAppButton() {
     const [isHovered, setIsHovered] = useState(false);
+    const [mounted, setMounted] = useState(false);
+    const pathname = usePathname();
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    // Only show on root path (Kanelijo Web Home) and avoid hydration mismatch
+    if (!mounted || pathname !== '/') return null;
 
     // The wa.me link with Kanelijo's official bot phone number
     const whatsappLink = "https://wa.me/919179960232?text=Hey%20Harry%20%F0%9F%91%8B";

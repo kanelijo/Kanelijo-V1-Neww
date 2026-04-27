@@ -1,7 +1,7 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book } from 'lucide-react'
+import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, Navigation } from 'lucide-react'
 
 // Force dynamic rendering so room details are always fresh
 export const dynamic = 'force-dynamic'
@@ -328,6 +328,18 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     className="w-full h-full"
                                 />
                             </div>
+                            {/* Navigate in Google Maps */}
+                            {room.latitude && room.longitude && (
+                                <a
+                                    href={`https://www.google.com/maps/dir/?api=1&destination=${room.latitude},${room.longitude}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-4 w-full flex items-center justify-center gap-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:from-[#D4451A] hover:to-[#E8623A] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+                                >
+                                    <Navigation className="w-5 h-5" />
+                                    Navigate in Google Maps
+                                </a>
+                            )}
                         </div>
 
                         {/* Rate This Room */}
