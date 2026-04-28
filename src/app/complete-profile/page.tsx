@@ -20,20 +20,31 @@ export default function CompleteProfilePage() {
         setError(null)
         setIsLoading(true)
 
-        try {
-            // Validate phone
-            if (phone.length < 10) {
-                throw new Error("Please enter a valid phone number")
-            }
+        // Validate phone before anything async
+        if (phone.length < 10) {
+            setError("Please enter a valid phone number")
+            setIsLoading(false)
+            return
+        }
 
+        const destination = role === 'owner' ? '/dashboard?tab=properties' : '/rooms'
+
+        // Master timeout: if ANYTHING hangs for 10s, force navigate anyway
+        const masterTimeout = setTimeout(() => {
+            console.warn('[CompleteProfile] Master timeout hit — forcing navigation')
+            window.location.replace(destination)
+        }, 10000)
+
+        try {
             const { data: { user } } = await supabase.auth.getUser()
             if (!user) {
+                clearTimeout(masterTimeout)
                 router.push('/login')
                 return
             }
 
-            // Update profile using upsert to prevent silent failures if trigger missed the insert
-            const { error: updateError } = await supabase
+            // Try upsert with its own timeout (5s max)
+            const upsertPromise = supabase
                 .from('profiles')
                 .upsert({ 
                     id: user.id,
@@ -43,42 +54,43 @@ export default function CompleteProfilePage() {
                     full_name: user.user_metadata?.full_name || 'User'
                 })
 
-            if (updateError) throw updateError
+            const timeoutPromise = new Promise<{ error: any }>((resolve) =>
+                setTimeout(() => resolve({ error: { message: 'Database timeout — navigating anyway' } }), 5000)
+            )
 
-            // Sync auth metadata — fire-and-forget (don't block navigation)
-            supabase.auth.updateUser({ data: { role } }).catch(() => {})
+            const { error: updateError } = await Promise.race([upsertPromise, timeoutPromise])
 
-            // Attempt to claim room if claimCode provided
-            if (role === 'owner' && claimCode.trim()) {
-                try {
-                    const res = await fetch('/api/claim-room', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ claim_code: claimCode }),
-                    })
-                    const claimData = await res.json()
-                    if (claimData.error) {
-                        console.warn('Room claim failed:', claimData.error)
-                    }
-                } catch {
-                    console.warn('Room claim request failed')
-                }
+            if (updateError) {
+                console.warn('[CompleteProfile] Upsert issue:', updateError.message || updateError)
+                // Don't throw — try to navigate anyway, the trigger may have created the row
             }
 
-            // Navigate immediately — profile is saved, everything else is non-critical
-            const destination = role === 'owner' ? '/dashboard?tab=properties' : '/rooms'
+            // Fire-and-forget: sync auth metadata
+            supabase.auth.updateUser({ data: { role } }).catch(() => {})
+
+            // Fire-and-forget: claim room if needed
+            if (role === 'owner' && claimCode.trim()) {
+                fetch('/api/claim-room', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ claim_code: claimCode }),
+                }).catch(() => {})
+            }
+
+            // Navigate NOW
+            clearTimeout(masterTimeout)
             window.location.replace(destination)
 
-            // Failsafe: if window.location.replace doesn't trigger within 3s, force it
-            setTimeout(() => {
-                window.location.href = destination
-            }, 3000)
-
-            return // Don't reset isLoading — page will unload
-
         } catch (err: any) {
+            clearTimeout(masterTimeout)
+            console.error('[CompleteProfile] Error:', err)
+            // Even on error, navigate after showing message briefly
             setError(err.message || 'Failed to update profile')
             setIsLoading(false)
+            // Auto-navigate after 3s even on error
+            setTimeout(() => {
+                window.location.replace(destination)
+            }, 3000)
         }
     }
 
