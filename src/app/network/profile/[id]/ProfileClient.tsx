@@ -162,22 +162,22 @@ export default function ProfileClient({ profile, isOwner, currentUserId, followe
                     <div className="flex gap-2 mt-4">
                         {isOwner ? (
                             <>
-                                <Link href="/network/join" className="flex-1 flex items-center justify-center gap-2 py-2 bg-gray-100 dark:bg-[#262626] text-gray-900 dark:text-white rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
-                                    <Pencil className="w-4 h-4" /> Edit Profile
+                                <Link href="/network/join" className="flex-1 flex items-center justify-center py-1.5 bg-gray-100 dark:bg-[#363636] text-gray-900 dark:text-white rounded-lg text-[13px] font-bold hover:bg-gray-200 dark:hover:bg-[#404040] transition-colors">
+                                    Edit profile
                                 </Link>
-                                <button onClick={() => setShowShare(true)} className="flex-1 flex items-center justify-center gap-2 py-2 bg-gray-100 dark:bg-[#262626] text-gray-900 dark:text-white rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
-                                    Share Profile
+                                <button onClick={() => setShowShare(true)} className="flex-1 flex items-center justify-center py-1.5 bg-gray-100 dark:bg-[#363636] text-gray-900 dark:text-white rounded-lg text-[13px] font-bold hover:bg-gray-200 dark:hover:bg-[#404040] transition-colors">
+                                    Share profile
                                 </button>
                             </>
                         ) : (
                             <>
                                 <div className="flex-1">
-                                    <ConnectButton targetUserId={profile.user_id} currentUserId={currentUserId} className="w-full justify-center" />
+                                    <ConnectButton targetUserId={profile.user_id} currentUserId={currentUserId} className="w-full justify-center !py-1.5 !text-[13px] !rounded-lg" />
                                 </div>
-                                <Link href={`/network/messages/${profile.user_id}`} className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-gray-100 dark:bg-[#262626] text-gray-900 dark:text-white rounded-xl text-sm font-bold hover:bg-gray-200 transition-colors">
+                                <Link href={`/network/messages/${profile.user_id}`} className="flex-1 flex items-center justify-center py-1.5 bg-gray-100 dark:bg-[#363636] text-gray-900 dark:text-white rounded-lg text-[13px] font-bold hover:bg-gray-200 dark:hover:bg-[#404040] transition-colors">
                                     Message
                                 </Link>
-                                <button onClick={() => setShowShare(true)} className="px-3 py-2.5 bg-gray-100 dark:bg-[#262626] text-gray-500 rounded-xl hover:bg-gray-200 transition-colors">
+                                <button onClick={() => setShowShare(true)} className="px-3 py-1.5 bg-gray-100 dark:bg-[#363636] text-gray-900 dark:text-white rounded-lg hover:bg-gray-200 dark:hover:bg-[#404040] transition-colors flex items-center justify-center">
                                     <ExternalLink className="w-4 h-4" />
                                 </button>
                             </>

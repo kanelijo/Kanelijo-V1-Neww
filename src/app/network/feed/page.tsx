@@ -15,12 +15,14 @@ import { Users, Search, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 
 export default function FeedPage() {
-    const { user, profile, feedPosts, feedLoaded, isInitialized, refreshFeed, updatePostInFeed, removePostFromFeed, prependPostToFeed } = useZenZa()
+    const { user, profile, feedPosts, feedLoaded, isInitialized, hasMoreFeed, refreshFeed, loadMoreFeed, updatePostInFeed, removePostFromFeed, prependPostToFeed } = useZenZa()
     const [suggested, setSuggested] = useState<any[]>([])
     const [sharePostId, setSharePostId] = useState<string | null>(null)
     const [updateShareCountFn, setUpdateShareCountFn] = useState<any>(null)
     const [isRefreshing, setIsRefreshing] = useState(false)
+    const [isLoadingMore, setIsLoadingMore] = useState(false)
     const loadedRef = useRef(false)
+    const sentinelRef = useRef<HTMLDivElement>(null)
     const supabase = createClient()
 
     // Load feed on mount (uses cached data from context if available)
@@ -44,9 +46,22 @@ export default function FeedPage() {
     }
 
     const handlePostCreated = async () => {
-        // Refresh feed to get the new post with author data
         await refreshFeed()
     }
+
+    // Infinite scroll observer
+    useEffect(() => {
+        if (!sentinelRef.current || !feedLoaded) return
+        const observer = new IntersectionObserver(async ([entry]) => {
+            if (entry.isIntersecting && hasMoreFeed && !isLoadingMore) {
+                setIsLoadingMore(true)
+                await loadMoreFeed()
+                setIsLoadingMore(false)
+            }
+        }, { rootMargin: '200px' })
+        observer.observe(sentinelRef.current)
+        return () => observer.disconnect()
+    }, [feedLoaded, hasMoreFeed, isLoadingMore, loadMoreFeed])
 
     // Show skeleton while initializing
     if (!isInitialized) return (
@@ -116,6 +131,16 @@ export default function FeedPage() {
                                 onDelete={(id) => removePostFromFeed(id)}
                             />
                         ))}
+                        {/* Infinite scroll sentinel */}
+                        <div ref={sentinelRef} className="h-4" />
+                        {isLoadingMore && (
+                            <div className="flex justify-center py-4">
+                                <div className="w-6 h-6 border-2 border-gray-300 border-t-[#E8623A] rounded-full animate-spin" />
+                            </div>
+                        )}
+                        {!hasMoreFeed && feedPosts.length > 5 && (
+                            <p className="text-center text-xs text-gray-400 py-4 font-medium">You're all caught up ✓</p>
+                        )}
                     </div>
                 ) : (
                     <div className="bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#262626] rounded-2xl p-8 text-center">

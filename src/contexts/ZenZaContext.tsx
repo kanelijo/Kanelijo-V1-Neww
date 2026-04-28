@@ -9,10 +9,14 @@ interface ZenZaState {
     feedPosts: any[]
     feedLoaded: boolean
     isInitialized: boolean
+    feedPage: number
+    hasMoreFeed: boolean
+    followingIds: string[]
 }
 
 interface ZenZaContextType extends ZenZaState {
     refreshFeed: () => Promise<void>
+    loadMoreFeed: () => Promise<void>
     refreshProfile: () => Promise<void>
     setFeedPosts: (posts: any[]) => void
     updatePostInFeed: (postId: string, updates: Partial<any>) => void
@@ -35,6 +39,9 @@ export function ZenZaProvider({ children }: { children: React.ReactNode }) {
         feedPosts: [],
         feedLoaded: false,
         isInitialized: false,
+        feedPage: 0,
+        hasMoreFeed: true,
+        followingIds: [],
     })
     const supabase = createClient()
     const initRef = useRef(false)
@@ -71,51 +78,39 @@ export function ZenZaProvider({ children }: { children: React.ReactNode }) {
         init()
     }, [])
 
-    // Load feed (called by feed page, cached for instant tab switching)
-    const refreshFeed = useCallback(async () => {
-        if (!state.user) return
+    const PAGE_SIZE = 20
 
-        const { data: connections } = await supabase
-            .from('zenza_connections')
-            .select('following_id')
-            .eq('follower_id', state.user.id)
-
-        const followingIds = connections?.map(c => c.following_id) || []
-        const feedUserIds = [state.user.id, ...followingIds]
-
-        const { data: postsData } = await supabase
-            .from('zenza_posts')
-            .select('*')
-            .in('user_id', feedUserIds)
-            .order('created_at', { ascending: false })
-            .limit(30)
-
-        if (!postsData || postsData.length === 0) {
-            setState(prev => ({ ...prev, feedPosts: [], feedLoaded: true }))
-            return
-        }
-
+    const enrichPosts = useCallback(async (postsData: any[], userId: string) => {
+        if (!postsData.length) return []
         const authorIds = [...new Set(postsData.map(p => p.user_id))]
         const postIds = postsData.map(p => p.id)
-
         const [authorsResult, likesResult] = await Promise.all([
             supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category, username').in('user_id', authorIds),
-            supabase.from('zenza_post_likes').select('post_id').eq('user_id', state.user.id).in('post_id', postIds),
+            supabase.from('zenza_post_likes').select('post_id').eq('user_id', userId).in('post_id', postIds),
         ])
-
-        const profileMap = (authorsResult.data || []).reduce((acc: any, p: any) => {
-            acc[p.user_id] = p; return acc
-        }, {})
+        const profileMap = (authorsResult.data || []).reduce((acc: any, p: any) => { acc[p.user_id] = p; return acc }, {})
         const likedPostIds = new Set(likesResult.data?.map(l => l.post_id) || [])
+        return postsData.map(post => ({ ...post, author: profileMap[post.user_id] || null, isLiked: likedPostIds.has(post.id) }))
+    }, [supabase])
 
-        const enrichedPosts = postsData.map(post => ({
-            ...post,
-            author: profileMap[post.user_id] || null,
-            isLiked: likedPostIds.has(post.id),
-        }))
+    const refreshFeed = useCallback(async () => {
+        if (!state.user) return
+        const { data: connections } = await supabase.from('zenza_connections').select('following_id').eq('follower_id', state.user.id)
+        const fIds = connections?.map(c => c.following_id) || []
+        const feedUserIds = [state.user.id, ...fIds]
+        const { data: postsData } = await supabase.from('zenza_posts').select('*').in('user_id', feedUserIds).order('created_at', { ascending: false }).limit(PAGE_SIZE)
+        const enriched = await enrichPosts(postsData || [], state.user.id)
+        setState(prev => ({ ...prev, feedPosts: enriched, feedLoaded: true, feedPage: 0, hasMoreFeed: (postsData?.length || 0) >= PAGE_SIZE, followingIds: fIds }))
+    }, [state.user, supabase, enrichPosts])
 
-        setState(prev => ({ ...prev, feedPosts: enrichedPosts, feedLoaded: true }))
-    }, [state.user, supabase])
+    const loadMoreFeed = useCallback(async () => {
+        if (!state.user || !state.hasMoreFeed) return
+        const nextPage = state.feedPage + 1
+        const feedUserIds = [state.user.id, ...state.followingIds]
+        const { data: postsData } = await supabase.from('zenza_posts').select('*').in('user_id', feedUserIds).order('created_at', { ascending: false }).range(nextPage * PAGE_SIZE, (nextPage + 1) * PAGE_SIZE - 1)
+        const enriched = await enrichPosts(postsData || [], state.user.id)
+        setState(prev => ({ ...prev, feedPosts: [...prev.feedPosts, ...enriched], feedPage: nextPage, hasMoreFeed: (postsData?.length || 0) >= PAGE_SIZE }))
+    }, [state.user, state.hasMoreFeed, state.feedPage, state.followingIds, supabase, enrichPosts])
 
     const refreshProfile = useCallback(async () => {
         if (!state.user) return
@@ -152,6 +147,7 @@ export function ZenZaProvider({ children }: { children: React.ReactNode }) {
         <ZenZaContext.Provider value={{
             ...state,
             refreshFeed,
+            loadMoreFeed,
             refreshProfile,
             setFeedPosts,
             updatePostInFeed,

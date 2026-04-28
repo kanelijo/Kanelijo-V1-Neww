@@ -13,6 +13,9 @@ interface StoryViewerProps {
 export default function StoryViewer({ stories, user, onClose, currentUserId }: StoryViewerProps) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const [progress, setProgress] = useState(0)
+    const [isPaused, setIsPaused] = useState(false)
+    const [touchStart, setTouchStart] = useState<number | null>(null)
+    const [touchEnd, setTouchEnd] = useState<number | null>(null)
 
     const story = stories[currentIndex]
     const DURATION = 5000
@@ -32,6 +35,7 @@ export default function StoryViewer({ stories, user, onClose, currentUserId }: S
     }, [currentIndex])
 
     useEffect(() => {
+        if (isPaused) return
         const interval = setInterval(() => {
             setProgress(prev => {
                 if (prev >= 100) { goNext(); return 0 }
@@ -39,7 +43,7 @@ export default function StoryViewer({ stories, user, onClose, currentUserId }: S
             })
         }, 50)
         return () => clearInterval(interval)
-    }, [currentIndex, goNext])
+    }, [currentIndex, goNext, isPaused])
 
     useEffect(() => {
         const handler = (e: KeyboardEvent) => {
@@ -56,8 +60,28 @@ export default function StoryViewer({ stories, user, onClose, currentUserId }: S
 
     const timeAgo = getTimeAgo(story.created_at)
 
+    const minSwipeDistance = 50
+    const onTouchStart = (e: React.TouchEvent) => {
+        setTouchEnd(null)
+        setTouchStart(e.targetTouches[0].clientX)
+        setIsPaused(true)
+    }
+    const onTouchMove = (e: React.TouchEvent) => setTouchEnd(e.targetTouches[0].clientX)
+    const onTouchEndHandler = () => {
+        setIsPaused(false)
+        if (!touchStart || !touchEnd) return
+        const distance = touchStart - touchEnd
+        if (distance > minSwipeDistance) goNext()
+        if (distance < -minSwipeDistance) goPrev()
+    }
+
     return (
-        <div className="fixed inset-0 z-[200] bg-black flex items-center justify-center">
+        <div 
+            className="fixed inset-0 z-[200] bg-black flex items-center justify-center touch-none"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEndHandler}
+        >
             {/* Progress bars */}
             <div className="absolute top-0 left-0 right-0 z-10 flex gap-1 p-2 pt-[env(safe-area-inset-top,8px)]">
                 {stories.map((_, i) => (
@@ -92,10 +116,15 @@ export default function StoryViewer({ stories, user, onClose, currentUserId }: S
             )}
 
             {/* Tap zones */}
-            <div className="absolute inset-0 flex z-[5]">
-                <div className="w-1/3 h-full cursor-pointer" onClick={goPrev} />
+            <div 
+                className="absolute inset-0 flex z-[5]"
+                onPointerDown={() => setIsPaused(true)}
+                onPointerUp={() => setIsPaused(false)}
+                onPointerLeave={() => setIsPaused(false)}
+            >
+                <div className="w-1/3 h-full cursor-pointer" onClick={(e) => { e.stopPropagation(); goPrev() }} />
                 <div className="w-1/3 h-full" />
-                <div className="w-1/3 h-full cursor-pointer" onClick={goNext} />
+                <div className="w-1/3 h-full cursor-pointer" onClick={(e) => { e.stopPropagation(); goNext() }} />
             </div>
         </div>
     )
