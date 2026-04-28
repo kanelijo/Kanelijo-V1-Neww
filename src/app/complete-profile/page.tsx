@@ -45,30 +45,35 @@ export default function CompleteProfilePage() {
 
             if (updateError) throw updateError
 
-            // Sync auth metadata (useful for immediate auth state updates)
-            await supabase.auth.updateUser({
-                data: { role }
-            })
+            // Sync auth metadata — fire-and-forget (don't block navigation)
+            supabase.auth.updateUser({ data: { role } }).catch(() => {})
 
             // Attempt to claim room if claimCode provided
             if (role === 'owner' && claimCode.trim()) {
-                const res = await fetch('/api/claim-room', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ claim_code: claimCode }),
-                })
-                const claimData = await res.json()
-                if (claimData.error) {
-                    throw new Error(`Profile saved, but Room Claim Failed: ${claimData.error}`)
+                try {
+                    const res = await fetch('/api/claim-room', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ claim_code: claimCode }),
+                    })
+                    const claimData = await res.json()
+                    if (claimData.error) {
+                        console.warn('Room claim failed:', claimData.error)
+                    }
+                } catch {
+                    console.warn('Room claim request failed')
                 }
             }
 
-            // Hard navigation to guarantee component unmount + ProfileCompletionGate re-check
-            if (role === 'owner') {
-                window.location.href = '/dashboard?tab=properties'
-            } else {
-                window.location.href = '/rooms'
-            }
+            // Navigate immediately — profile is saved, everything else is non-critical
+            const destination = role === 'owner' ? '/dashboard?tab=properties' : '/rooms'
+            window.location.replace(destination)
+
+            // Failsafe: if window.location.replace doesn't trigger within 3s, force it
+            setTimeout(() => {
+                window.location.href = destination
+            }, 3000)
+
             return // Don't reset isLoading — page will unload
 
         } catch (err: any) {

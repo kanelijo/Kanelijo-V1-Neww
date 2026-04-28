@@ -174,9 +174,27 @@ export default function JoinHubPage() {
                     optimizedUrl = result.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_800/')
                 }
             }
-            const result = await createNetworkProfile({ ...form, avatarUrl: optimizedUrl })
+
+            // Wrap server action in a timeout to prevent infinite hanging
+            const timeoutPromise = new Promise<{ success: boolean; error?: string }>((_, reject) =>
+                setTimeout(() => reject(new Error('Request timed out. Your profile may have been saved — please refresh.')), 15000)
+            )
+
+            const result = await Promise.race([
+                createNetworkProfile({ ...form, avatarUrl: optimizedUrl }),
+                timeoutPromise
+            ])
+
             if (result.success) {
-                window.location.href = '/network/profile'
+                // Navigate immediately
+                window.location.replace('/network/profile')
+
+                // Failsafe: if navigation doesn't fire within 3s, force it
+                setTimeout(() => {
+                    window.location.href = '/network/profile'
+                }, 3000)
+
+                return // Don't reset isSubmitting — page will unload
             } else {
                 setError(result.error || 'Something went wrong.')
                 setIsSubmitting(false)
