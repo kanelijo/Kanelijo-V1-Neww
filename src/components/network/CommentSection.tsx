@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { addComment, deleteComment } from '@/app/network/feed/actions'
 import { createClient } from '@/utils/supabase/client'
-import { Send, Trash2, Loader2 } from 'lucide-react'
+import { Send, Trash2 } from 'lucide-react'
 
 interface CommentSectionProps {
     postId: string
@@ -15,8 +15,8 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
     const [comments, setComments] = useState<any[]>([])
     const [newComment, setNewComment] = useState('')
     const [isLoading, setIsLoading] = useState(true)
-    const [isSending, setIsSending] = useState(false)
     const supabase = createClient()
+    const inputRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         const fetchComments = async () => {
@@ -32,36 +32,62 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
         fetchComments()
     }, [postId, supabase])
 
+    // Optimistic comment: insert into UI immediately, fire-and-forget server call
     const handleSend = async () => {
         if (!newComment.trim() || !currentUserId) return
-        setIsSending(true)
-        const result = await addComment(postId, newComment.trim())
-        if (result.success) {
-            setNewComment('')
-            // Refetch
-            const { data } = await supabase
-                .from('zenza_post_comments')
-                .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
-                .eq('post_id', postId)
-                .order('created_at', { ascending: true })
-            setComments(data || [])
-            onCountChange?.(data?.length || 0)
+
+        const { data: { user } } = await supabase.auth.getUser()
+        const { data: profile } = await supabase.from('network_profiles').select('full_name, avatar_url, username').eq('user_id', currentUserId).single()
+
+        const optimisticComment = {
+            id: `temp-${Date.now()}`,
+            content: newComment.trim(),
+            post_id: postId,
+            user_id: currentUserId,
+            created_at: new Date().toISOString(),
+            author: profile || { full_name: user?.user_metadata?.full_name || 'You', avatar_url: null, username: '' }
         }
-        setIsSending(false)
+
+        const commentText = newComment.trim()
+        setComments(prev => [...prev, optimisticComment])
+        setNewComment('')
+        onCountChange?.((comments.length || 0) + 1)
+
+        // Fire server action
+        addComment(postId, commentText).catch(() => {
+            // Rollback on failure
+            setComments(prev => prev.filter(c => c.id !== optimisticComment.id))
+            onCountChange?.(comments.length || 0)
+        })
     }
 
-    const handleDelete = async (commentId: string) => {
-        const result = await deleteComment(commentId)
-        if (result.success) {
-            setComments(prev => prev.filter(c => c.id !== commentId))
-            onCountChange?.((comments.length || 1) - 1)
-        }
+    // Optimistic delete
+    const handleDelete = (commentId: string) => {
+        const deletedComment = comments.find(c => c.id === commentId)
+        setComments(prev => prev.filter(c => c.id !== commentId))
+        onCountChange?.((comments.length || 1) - 1)
+
+        deleteComment(commentId).catch(() => {
+            // Rollback
+            if (deletedComment) setComments(prev => [...prev, deletedComment])
+            onCountChange?.(comments.length || 0)
+        })
     }
 
     return (
         <div className="border-t border-gray-50 dark:border-[#262626] px-4 py-3">
             {isLoading ? (
-                <div className="flex justify-center py-4"><Loader2 className="w-5 h-5 text-gray-300 animate-spin" /></div>
+                <div className="space-y-3">
+                    {[...Array(2)].map((_, i) => (
+                        <div key={i} className="flex gap-2">
+                            <div className="w-7 h-7 rounded-full bg-gray-200 dark:bg-[#2A2A2A] animate-pulse" />
+                            <div className="flex-1 space-y-1.5">
+                                <div className="h-3 w-20 bg-gray-200 dark:bg-[#2A2A2A] animate-pulse rounded" />
+                                <div className="h-2.5 w-32 bg-gray-200 dark:bg-[#2A2A2A] animate-pulse rounded" />
+                            </div>
+                        </div>
+                    ))}
+                </div>
             ) : (
                 <div className="space-y-3 max-h-60 overflow-y-auto">
                     {comments.map(comment => {
@@ -72,11 +98,16 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
                                     {author.avatar_url ? <img src={author.avatar_url} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center text-xs font-black text-gray-300">{author.full_name?.charAt(0)}</div>}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-xs"><span className="font-bold text-gray-900 dark:text-white">{author.full_name}</span> <span className="text-gray-600 dark:text-gray-300 font-medium">{comment.content}</span></p>
+                                    <p className="text-xs">
+                                        <span className="font-bold text-gray-900 dark:text-white">{author.full_name}</span>{' '}
+                                        <span className="text-gray-600 dark:text-gray-300 font-medium">{comment.content}</span>
+                                    </p>
                                     <p className="text-[10px] text-gray-400 mt-0.5">{getTimeAgo(comment.created_at)}</p>
                                 </div>
                                 {currentUserId === comment.user_id && (
-                                    <button onClick={() => handleDelete(comment.id)} className="opacity-0 group-hover:opacity-100 p-1 text-gray-300 hover:text-red-500 transition-all"><Trash2 className="w-3 h-3" /></button>
+                                    <button onClick={() => handleDelete(comment.id)} className="opacity-0 group-hover:opacity-100 p-1 text-gray-300 hover:text-red-500 transition-all">
+                                        <Trash2 className="w-3 h-3" />
+                                    </button>
                                 )}
                             </div>
                         )
@@ -85,11 +116,21 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
             )}
 
             {currentUserId && (
-                <div className="flex gap-2 mt-3">
-                    <input type="text" value={newComment} onChange={e => setNewComment(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSend()} placeholder="Add a comment..." className="flex-1 bg-gray-50 dark:bg-[#262626] border border-gray-200 dark:border-[#363636] rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-gray-900 dark:text-white" />
-                    <button onClick={handleSend} disabled={isSending || !newComment.trim()} className="p-2.5 bg-[#E8623A] text-white rounded-xl hover:bg-[#D4451A] transition-colors disabled:opacity-30">
-                        {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                    </button>
+                <div className="flex gap-2 mt-3 items-center">
+                    <input
+                        ref={inputRef}
+                        type="text"
+                        value={newComment}
+                        onChange={e => setNewComment(e.target.value)}
+                        onKeyDown={e => e.key === 'Enter' && handleSend()}
+                        placeholder="Add a comment..."
+                        className="flex-1 bg-transparent border-none text-sm font-medium focus:outline-none dark:text-white placeholder:text-gray-400"
+                    />
+                    {newComment.trim() && (
+                        <button onClick={handleSend} className="text-[#0095F6] font-bold text-sm hover:text-[#1877F2] transition-colors">
+                            Post
+                        </button>
+                    )}
                 </div>
             )}
         </div>

@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useTransition } from 'react'
+import { useState, useEffect } from 'react'
 import { connectUser, disconnectUser, getConnectionState, ConnectionState } from '@/app/network/connection-actions'
-import { UserPlus, UserCheck, UserMinus, Loader2 } from 'lucide-react'
+import { UserPlus, UserCheck, UserMinus } from 'lucide-react'
 
 interface ConnectButtonProps {
     targetUserId: string
@@ -14,7 +14,6 @@ interface ConnectButtonProps {
 
 export default function ConnectButton({ targetUserId, currentUserId, initialState, size = 'md', className = '' }: ConnectButtonProps) {
     const [state, setState] = useState<ConnectionState>(initialState || 'none')
-    const [isPending, startTransition] = useTransition()
     const [showDropdown, setShowDropdown] = useState(false)
 
     useEffect(() => {
@@ -25,46 +24,42 @@ export default function ConnectButton({ targetUserId, currentUserId, initialStat
 
     if (!currentUserId || currentUserId === targetUserId) return null
 
+    // Optimistic connect — instant UI, fire-and-forget
     const handleConnect = () => {
-        startTransition(async () => {
-            await connectUser(targetUserId)
-            setState(prev => prev === 'follower' ? 'mutual' : 'following')
-        })
+        const prevState = state
+        const newState = state === 'follower' ? 'mutual' : 'following'
+        setState(newState as ConnectionState)
+        connectUser(targetUserId).catch(() => setState(prevState))
     }
 
+    // Optimistic disconnect
     const handleDisconnect = () => {
         setShowDropdown(false)
-        startTransition(async () => {
-            await disconnectUser(targetUserId)
-            setState(prev => prev === 'mutual' ? 'follower' : 'none')
-        })
+        const prevState = state
+        const newState = state === 'mutual' ? 'follower' : 'none'
+        setState(newState as ConnectionState)
+        disconnectUser(targetUserId).catch(() => setState(prevState))
     }
 
     const isSmall = size === 'sm'
-    const base = isSmall ? 'px-3 py-1.5 text-xs' : 'px-5 py-2.5 text-sm'
 
-    if (isPending) return (
-        <button disabled className={`${base} rounded-xl font-bold flex items-center gap-1.5 bg-gray-100 text-gray-400 ${className}`}>
-            <Loader2 className={`${isSmall ? 'w-3 h-3' : 'w-4 h-4'} animate-spin`} />
-        </button>
-    )
-
+    // Instagram-style Follow button
     if (state === 'none') return (
-        <button onClick={handleConnect} className={`${base} rounded-xl font-bold flex items-center gap-1.5 bg-[#E83A30] hover:bg-[#d03326] text-white transition-all shadow-sm ${className}`}>
-            <UserPlus className={isSmall ? 'w-3 h-3' : 'w-4 h-4'} /> Connect
+        <button onClick={handleConnect} className={`${isSmall ? 'px-4 py-1.5 text-xs' : 'px-6 py-2 text-sm'} rounded-lg font-bold bg-[#0095F6] hover:bg-[#1877F2] text-white transition-all ${className}`}>
+            Follow
         </button>
     )
 
     if (state === 'follower') return (
-        <button onClick={handleConnect} className={`${base} rounded-xl font-bold flex items-center gap-1.5 bg-[#E83A30] hover:bg-[#d03326] text-white transition-all shadow-sm ${className}`}>
-            <UserPlus className={isSmall ? 'w-3 h-3' : 'w-4 h-4'} /> Connect Back
+        <button onClick={handleConnect} className={`${isSmall ? 'px-4 py-1.5 text-xs' : 'px-6 py-2 text-sm'} rounded-lg font-bold bg-[#0095F6] hover:bg-[#1877F2] text-white transition-all ${className}`}>
+            Follow Back
         </button>
     )
 
     if (state === 'following') return (
         <div className="relative">
-            <button onClick={() => setShowDropdown(!showDropdown)} className={`${base} rounded-xl font-bold flex items-center gap-1.5 bg-gray-100 dark:bg-[#262626] text-gray-600 dark:text-gray-300 hover:bg-gray-200 transition-all ${className}`}>
-                <UserCheck className={isSmall ? 'w-3 h-3' : 'w-4 h-4'} /> Following
+            <button onClick={() => setShowDropdown(!showDropdown)} className={`${isSmall ? 'px-4 py-1.5 text-xs' : 'px-6 py-2 text-sm'} rounded-lg font-bold bg-gray-100 dark:bg-[#363636] text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-[#404040] transition-all ${className}`}>
+                Following
             </button>
             {showDropdown && (
                 <>
@@ -79,11 +74,11 @@ export default function ConnectButton({ targetUserId, currentUserId, initialStat
         </div>
     )
 
-    // mutual
+    // Mutual
     return (
         <div className="relative">
-            <button onClick={() => setShowDropdown(!showDropdown)} className={`${base} rounded-xl font-bold flex items-center gap-1.5 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 hover:bg-green-100 transition-all border border-green-200 dark:border-green-800 ${className}`}>
-                <UserCheck className={isSmall ? 'w-3 h-3' : 'w-4 h-4'} /> Connected
+            <button onClick={() => setShowDropdown(!showDropdown)} className={`${isSmall ? 'px-4 py-1.5 text-xs' : 'px-6 py-2 text-sm'} rounded-lg font-bold bg-gray-100 dark:bg-[#363636] text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-[#404040] transition-all flex items-center gap-1.5 ${className}`}>
+                <UserCheck className={isSmall ? 'w-3 h-3' : 'w-4 h-4'} /> Friends
             </button>
             {showDropdown && (
                 <>

@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/client'
 import ConnectButton from '@/components/network/ConnectButton'
 import ZenZaBottomNav from '@/components/network/ZenZaBottomNav'
 import { Search, SlidersHorizontal, X, ChevronDown, Loader2, Users } from 'lucide-react'
+import { DiscoverSkeleton } from '@/components/network/Skeletons'
 import Link from 'next/link'
 
 const ROLE_OPTIONS = ['Tech / Developer', 'Design', 'Content Creation', 'Marketing', 'Business / Founder', 'Investor', 'Community']
@@ -162,7 +163,7 @@ export default function DiscoverPage() {
 
             <div className="max-w-lg mx-auto px-4 pt-4">
                 {isLoading ? (
-                    <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 text-[#E8623A] animate-spin" /></div>
+                    <DiscoverSkeleton />
                 ) : profiles.length > 0 ? (
                     <div className="space-y-3">
                         <p className="text-xs font-bold text-gray-400 uppercase">{profiles.length} Builder{profiles.length !== 1 ? 's' : ''}</p>
