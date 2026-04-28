@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import ConnectButton from '@/components/network/ConnectButton'
 import ZenZaBottomNav from '@/components/network/ZenZaBottomNav'
@@ -76,7 +76,14 @@ export default function DiscoverPage() {
         setIsLoading(false)
     }, [supabase, searchQuery, filters])
 
+    const initialLoadRef = useRef(true)
+
     useEffect(() => {
+        if (initialLoadRef.current) {
+            initialLoadRef.current = false
+            fetchProfiles()
+            return
+        }
         const timeout = setTimeout(fetchProfiles, 300)
         return () => clearTimeout(timeout)
     }, [fetchProfiles])

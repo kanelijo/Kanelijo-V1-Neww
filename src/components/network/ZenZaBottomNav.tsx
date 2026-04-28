@@ -3,18 +3,25 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, Search, MessageCircle, User } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
 
 export default function ZenZaBottomNav() {
     const pathname = usePathname()
     const [unreadCount, setUnreadCount] = useState(0)
+    const [userId, setUserId] = useState<string | null>(null)
     const supabase = createClient()
+    const initRef = useRef(false)
 
     useEffect(() => {
-        const fetchUnread = async () => {
+        if (initRef.current) return
+        initRef.current = true
+
+        const init = async () => {
             const { data: { user } } = await supabase.auth.getUser()
             if (!user) return
+            setUserId(user.id)
+
             const { count } = await supabase
                 .from('network_messages')
                 .select('*', { count: 'exact', head: true })
@@ -22,26 +29,38 @@ export default function ZenZaBottomNav() {
                 .eq('is_read', false)
             setUnreadCount(count || 0)
         }
-        fetchUnread()
+        init()
 
         const channel = supabase.channel('zenza-unread')
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'network_messages' }, () => fetchUnread())
-            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'network_messages' }, () => fetchUnread())
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'network_messages' }, async () => {
+                const { data: { user } } = await supabase.auth.getUser()
+                if (!user) return
+                const { count } = await supabase.from('network_messages').select('*', { count: 'exact', head: true }).eq('receiver_id', user.id).eq('is_read', false)
+                setUnreadCount(count || 0)
+            })
+            .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'network_messages' }, async () => {
+                const { data: { user } } = await supabase.auth.getUser()
+                if (!user) return
+                const { count } = await supabase.from('network_messages').select('*', { count: 'exact', head: true }).eq('receiver_id', user.id).eq('is_read', false)
+                setUnreadCount(count || 0)
+            })
             .subscribe()
 
         return () => { supabase.removeChannel(channel) }
-    }, [supabase])
+    }, [])
+
+    const profileHref = userId ? `/network/profile/${userId}` : '/network/profile'
 
     const tabs = [
         { href: '/network/feed', icon: Home, label: 'Home' },
         { href: '/network/discover', icon: Search, label: 'Search' },
         { href: '/network/messages', icon: MessageCircle, label: 'Messages', badge: unreadCount },
-        { href: '/network/profile', icon: User, label: 'Profile' },
+        { href: profileHref, icon: User, label: 'Profile' },
     ]
 
     const isActive = (href: string) => {
         if (href === '/network/feed') return pathname === '/network/feed' || pathname === '/network'
-        if (href === '/network/profile') return pathname.startsWith('/network/profile')
+        if (href.startsWith('/network/profile')) return pathname.startsWith('/network/profile')
         return pathname.startsWith(href)
     }
 
@@ -52,7 +71,7 @@ export default function ZenZaBottomNav() {
                     const active = isActive(tab.href)
                     const Icon = tab.icon
                     return (
-                        <Link key={tab.href} href={tab.href} className="relative flex flex-col items-center justify-center w-full h-full group">
+                        <Link key={tab.label} href={tab.href} prefetch={true} className="relative flex flex-col items-center justify-center w-full h-full group">
                             <div className="relative">
                                 <Icon
                                     className={`w-6 h-6 transition-all ${active ? 'text-gray-900 dark:text-white' : 'text-gray-400 dark:text-gray-500 group-hover:text-gray-600'}`}
@@ -74,3 +93,4 @@ export default function ZenZaBottomNav() {
         </nav>
     )
 }
+

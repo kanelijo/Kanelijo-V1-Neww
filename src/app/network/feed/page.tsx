@@ -1,12 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { getFeedPosts } from './actions'
-import { getSuggestedProfiles } from '@/app/network/connection-actions'
 import CreatePostBox from '@/components/network/CreatePostBox'
 import PostCard from '@/components/network/PostCard'
-import ProfileSheet from '@/components/network/ProfileSheet'
 import ShareModal from '@/components/network/ShareModal'
 import StoriesBar from '@/components/network/StoriesBar'
 import ZenZaBottomNav from '@/components/network/ZenZaBottomNav'
@@ -20,33 +17,103 @@ export default function FeedPage() {
     const [currentUser, setCurrentUser] = useState<any>(null)
     const [profile, setProfile] = useState<any>(null)
     const [suggested, setSuggested] = useState<any[]>([])
-    const [sheetProfile, setSheetProfile] = useState<any>(null)
     const [sharePostId, setSharePostId] = useState<string | null>(null)
     const [updateShareCountFn, setUpdateShareCountFn] = useState<any>(null)
     const supabase = createClient()
+    const loadedRef = useRef(false)
 
-    const loadData = async () => {
-        const { data: { user } } = await supabase.auth.getUser()
-        if (!user) { setIsLoading(false); return }
-        setCurrentUser(user)
+    useEffect(() => {
+        if (loadedRef.current) return
+        loadedRef.current = true
 
-        const { data: prof } = await supabase.from('network_profiles').select('*').eq('user_id', user.id).single()
-        setProfile(prof)
+        const loadData = async () => {
+            try {
+                const { data: { user } } = await supabase.auth.getUser()
+                if (!user) { setIsLoading(false); return }
+                setCurrentUser(user)
 
-        const [feedPosts, suggestedProfiles] = await Promise.all([
-            getFeedPosts(user.id),
-            getSuggestedProfiles(6),
-        ])
-        setPosts(feedPosts)
-        setSuggested(suggestedProfiles)
+                // Parallel: profile + connections + suggested
+                const [profResult, connectionsResult, suggestedResult] = await Promise.all([
+                    supabase.from('network_profiles').select('*').eq('user_id', user.id).single(),
+                    supabase.from('zenza_connections').select('following_id').eq('follower_id', user.id),
+                    supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category')
+                        .eq('is_active', true).neq('user_id', user.id).limit(6)
+                ])
+
+                if (profResult.data) setProfile(profResult.data)
+                setSuggested(suggestedResult.data || [])
+
+                // Build feed user IDs
+                const followingIds = connectionsResult.data?.map(c => c.following_id) || []
+                const feedUserIds = [user.id, ...followingIds]
+
+                if (feedUserIds.length > 0) {
+                    // Fetch posts + likes in parallel
+                    const { data: postsData } = await supabase.from('zenza_posts')
+                        .select('*')
+                        .in('user_id', feedUserIds)
+                        .order('created_at', { ascending: false })
+                        .limit(20)
+
+                    if (postsData && postsData.length > 0) {
+                        // Parallel: authors + my likes
+                        const authorIds = [...new Set(postsData.map(p => p.user_id))]
+                        const postIds = postsData.map(p => p.id)
+
+                        const [authorsResult, likesResult] = await Promise.all([
+                            supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category, username').in('user_id', authorIds),
+                            supabase.from('zenza_post_likes').select('post_id').eq('user_id', user.id).in('post_id', postIds)
+                        ])
+
+                        const profileMap = (authorsResult.data || []).reduce((acc: any, p: any) => {
+                            acc[p.user_id] = p
+                            return acc
+                        }, {})
+
+                        const likedPostIds = new Set(likesResult.data?.map(l => l.post_id) || [])
+
+                        setPosts(postsData.map(post => ({
+                            ...post,
+                            author: profileMap[post.user_id] || null,
+                            isLiked: likedPostIds.has(post.id),
+                        })))
+                    }
+                }
+            } catch (err) {
+                console.error('[Feed] Load error:', err)
+            }
+            setIsLoading(false)
+        }
+
+        loadData()
+    }, [])
+
+    const handlePostCreated = async () => {
+        if (!currentUser) return
+        loadedRef.current = false
+        setIsLoading(true)
+        // Re-trigger by resetting ref
+        const { data: connections } = await supabase.from('zenza_connections').select('following_id').eq('follower_id', currentUser.id)
+        const feedUserIds = [currentUser.id, ...(connections?.map(c => c.following_id) || [])]
+        const { data: postsData } = await supabase.from('zenza_posts').select('*').in('user_id', feedUserIds).order('created_at', { ascending: false }).limit(20)
+        if (postsData && postsData.length > 0) {
+            const authorIds = [...new Set(postsData.map(p => p.user_id))]
+            const postIds = postsData.map(p => p.id)
+            const [authorsResult, likesResult] = await Promise.all([
+                supabase.from('network_profiles').select('user_id, full_name, avatar_url, role_category, username').in('user_id', authorIds),
+                supabase.from('zenza_post_likes').select('post_id').eq('user_id', currentUser.id).in('post_id', postIds)
+            ])
+            const profileMap = (authorsResult.data || []).reduce((acc: any, p: any) => { acc[p.user_id] = p; return acc }, {})
+            const likedPostIds = new Set(likesResult.data?.map(l => l.post_id) || [])
+            setPosts(postsData.map(post => ({ ...post, author: profileMap[post.user_id] || null, isLiked: likedPostIds.has(post.id) })))
+        }
         setIsLoading(false)
     }
-
-    useEffect(() => { loadData() }, [])
 
     if (isLoading) return (
         <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] flex items-center justify-center pb-20">
             <Loader2 className="w-8 h-8 text-[#E8623A] animate-spin" />
+            <ZenZaBottomNav />
         </div>
     )
 
@@ -68,14 +135,14 @@ export default function FeedPage() {
 
                 {/* Create Post */}
                 {profile && (
-                    <CreatePostBox currentUser={{ id: currentUser.id, full_name: profile.full_name, avatar_url: profile.avatar_url }} onPostCreated={loadData} />
+                    <CreatePostBox currentUser={{ id: currentUser.id, full_name: profile.full_name, avatar_url: profile.avatar_url }} onPostCreated={handlePostCreated} />
                 )}
 
                 {/* Feed */}
                 {posts.length > 0 ? (
                     <div className="space-y-4">
                         {posts.map(post => (
-                            <PostCard key={post.id} post={post} currentUserId={currentUser?.id} onAvatarClick={setSheetProfile} onShare={(id, updateFn) => { setSharePostId(id); setUpdateShareCountFn(() => updateFn); }} />
+                            <PostCard key={post.id} post={post} currentUserId={currentUser?.id} onShare={(id, updateFn) => { setSharePostId(id); setUpdateShareCountFn(() => updateFn); }} />
                         ))}
                     </div>
                 ) : (
@@ -111,9 +178,6 @@ export default function FeedPage() {
                     </div>
                 )}
             </div>
-
-            {/* Profile Sheet */}
-            <ProfileSheet isOpen={!!sheetProfile} onClose={() => setSheetProfile(null)} profile={sheetProfile} currentUserId={currentUser?.id} />
 
             {/* Share Modal */}
             <ShareModal isOpen={!!sharePostId} onClose={() => setSharePostId(null)} shareType="post" shareId={sharePostId || ''} currentUserId={currentUser?.id} onShareComplete={() => updateShareCountFn?.((prev: number) => prev + 1)} />
