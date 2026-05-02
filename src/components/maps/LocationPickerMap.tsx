@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import Map, { NavigationControl, GeolocateControl, Marker } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
 import { MapPin, Maximize2, Minimize2, LocateFixed, X } from 'lucide-react'
@@ -16,158 +17,48 @@ interface LocationPickerProps {
     className?: string
 }
 
-export default function LocationPickerMap({ latitude, longitude, onLocationSelect, className = "w-full h-[400px]" }: LocationPickerProps) {
-    const mapRef = useRef<MapRef>(null)
-    const geoControlRef = useRef<any>(null)
-
-    const defaultCenter = { lat: 23.2599, lng: 77.4126 } // Bhopal
-
-    const lat = latitude ? parseFloat(latitude) : defaultCenter.lat
-    const lng = longitude ? parseFloat(longitude) : defaultCenter.lng
-
-    const [viewState, setViewState] = useState({
-        latitude: lat,
-        longitude: lng,
-        zoom: latitude ? 15 : 4
-    })
-
-    const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
-    const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
-    const [isFullscreen, setIsFullscreen] = useState(false)
-    const [existingLocations, setExistingLocations] = useState<any[]>([])
-    const [isLocating, setIsLocating] = useState(false)
-    const [locateError, setLocateError] = useState('')
-
-    // Fetch existing Kanelijo locations
-    useEffect(() => {
-        const fetchLocations = async () => {
-            const supabase = createClient()
-            const { data: rooms } = await supabase.from('rooms').select('id, title, latitude, longitude').eq('status', 'active')
-            const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
-
-            const locs: any[] = []
-            if (rooms) {
-                rooms.forEach(r => {
-                    const rlat = parseFloat(r.latitude)
-                    const rlng = parseFloat(r.longitude)
-                    if (!isNaN(rlat) && !isNaN(rlng)) locs.push({ ...r, type: 'room', lat: rlat, lng: rlng })
-                })
-            }
-            if (libraries) {
-                libraries.forEach(l => {
-                    const llat = parseFloat(l.latitude)
-                    const llng = parseFloat(l.longitude)
-                    if (!isNaN(llat) && !isNaN(llng)) locs.push({ ...l, type: 'library', lat: llat, lng: llng })
-                })
-            }
-            setExistingLocations(locs)
-        }
-        fetchLocations()
-    }, [])
-
-    // Sync state if props change externally
-    useEffect(() => {
-        if (latitude && longitude) {
-            const parsedLat = parseFloat(latitude)
-            const parsedLng = parseFloat(longitude)
-            if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
-                setViewState(prev => ({ ...prev, latitude: parsedLat, longitude: parsedLng, zoom: prev.zoom < 10 ? 15 : prev.zoom }))
-                setHasLocationSet(true)
-            }
-        }
-    }, [latitude, longitude])
-
-    // Auto-geolocate when map loads (with delay for ref to bind)
-    const onMapLoad = useCallback(() => {
-        if (!latitude && !hasAttemptedGeolocate) {
-            setHasAttemptedGeolocate(true)
-            // Delay so GeolocateControl ref is fully bound
-            setTimeout(() => {
-                try { geoControlRef.current?.trigger() } catch {}
-            }, 600)
-        }
-    }, [latitude, hasAttemptedGeolocate])
-
-    // Manual "Use My Location" button handler
-    const handleManualLocate = useCallback(() => {
-        if (!navigator.geolocation) {
-            setLocateError('Geolocation not supported by your browser.')
-            return
-        }
-        setIsLocating(true)
-        setLocateError('')
-        navigator.geolocation.getCurrentPosition(
-            (pos) => {
-                const newLat = pos.coords.latitude
-                const newLng = pos.coords.longitude
-                onLocationSelect(newLat.toString(), newLng.toString())
-                setViewState({ latitude: newLat, longitude: newLng, zoom: 17 })
-                setHasLocationSet(true)
-                setIsLocating(false)
-                mapRef.current?.flyTo({ center: [newLng, newLat], zoom: 17, duration: 1200 })
-            },
-            (err) => {
-                setIsLocating(false)
-                if (err.code === 1) setLocateError('Location access denied. Please allow location in browser settings.')
-                else setLocateError('Could not get your location. Try again.')
-            },
-            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-        )
-    }, [onLocationSelect])
-
-    const handleGeolocate = (e: any) => {
-        if (e && e.coords) {
-            const newLat = e.coords.latitude
-            const newLng = e.coords.longitude
-            onLocationSelect(newLat.toString(), newLng.toString())
-            setViewState({ latitude: newLat, longitude: newLng, zoom: 17 })
-            setHasLocationSet(true)
-        }
-    }
-
-    const handleMoveEnd = useCallback(() => {
-        const map = mapRef.current?.getMap()
-        if (map) {
-            const center = map.getCenter()
-            onLocationSelect(center.lat.toString(), center.lng.toString())
-            setHasLocationSet(true)
-        }
-    }, [onLocationSelect])
-
-    if (!MAPBOX_TOKEN) {
-        return (
-            <div className={`rounded-2xl border border-red-200 bg-red-50 flex flex-col items-center justify-center p-6 text-center ${className}`}>
-                <MapPin className="w-10 h-10 text-red-500 mb-2" />
-                <h3 className="font-bold text-red-700">Mapbox Setup Required</h3>
-                <p className="text-sm text-red-600 mt-1">Please add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file.</p>
-            </div>
-        )
-    }
-
+// Renders the map. Used both inline and inside a portal for fullscreen.
+function MapCore({
+    viewState,
+    setViewState,
+    mapRef,
+    geoControlRef,
+    onMapLoad,
+    handleMoveEnd,
+    handleGeolocate,
+    existingLocations,
+    hasLocationSet,
+    isLocating,
+    locateError,
+    setLocateError,
+    handleManualLocate,
+    isFullscreen,
+    setIsFullscreen,
+}: any) {
     return (
-        <div className={`relative rounded-2xl overflow-hidden border border-gray-200 shadow-inner z-0 ${isFullscreen ? 'fixed inset-0 z-[9999] rounded-none border-0' : className}`}>
-
-            {/* Top-LEFT controls: Fullscreen + Locate Me */}
+        <div className={isFullscreen ? 'fixed inset-0 z-[9999] bg-black' : 'relative w-full h-full'}>
+            {/* Top-LEFT: Fullscreen + Locate buttons */}
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
-                {/* Fullscreen toggle */}
                 <button
                     type="button"
                     onClick={() => {
                         setIsFullscreen(!isFullscreen)
-                        setTimeout(() => mapRef.current?.getMap()?.resize(), 100)
+                        setTimeout(() => mapRef.current?.getMap()?.resize(), 150)
                     }}
-                    className="bg-white/90 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center"
+                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center"
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
                 >
-                    {isFullscreen ? <Minimize2 className="w-5 h-5 text-gray-700" /> : <Maximize2 className="w-5 h-5 text-gray-700" />}
+                    {isFullscreen
+                        ? <Minimize2 className="w-5 h-5 text-gray-700" />
+                        : <Maximize2 className="w-5 h-5 text-gray-700" />
+                    }
                 </button>
 
-                {/* Locate Me button */}
                 <button
                     type="button"
                     onClick={handleManualLocate}
                     disabled={isLocating}
-                    className="bg-white/90 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60"
+                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60"
                     title="Use My Current Location"
                 >
                     {isLocating
@@ -177,12 +68,13 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 </button>
             </div>
 
-            {/* Close fullscreen button (top-right when in fullscreen) */}
+            {/* X close button only visible in fullscreen (top-right) */}
             {isFullscreen && (
                 <button
                     type="button"
-                    onClick={() => { setIsFullscreen(false); setTimeout(() => mapRef.current?.getMap()?.resize(), 100) }}
-                    className="absolute top-3 right-3 z-20 bg-white/90 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all"
+                    onClick={() => { setIsFullscreen(false); setTimeout(() => mapRef.current?.getMap()?.resize(), 150) }}
+                    className="absolute top-3 right-16 z-20 bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg"
+                    title="Exit Fullscreen"
                 >
                     <X className="w-5 h-5 text-gray-700" />
                 </button>
@@ -198,19 +90,17 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 onLoad={onMapLoad}
                 style={{ width: '100%', height: '100%' }}
             >
-                {/* GeolocateControl: hidden visually but keeps internal ref working */}
                 <GeolocateControl
-                    ref={geoControlRef as any}
+                    ref={geoControlRef}
                     position="top-right"
                     trackUserLocation={false}
                     showAccuracyCircle={false}
                     onGeolocate={handleGeolocate}
                     positionOptions={{ enableHighAccuracy: true }}
-                    style={{ display: 'none' }}
                 />
                 <NavigationControl position="bottom-right" />
 
-                {existingLocations.map((loc) => (
+                {existingLocations.map((loc: any) => (
                     <Marker key={`${loc.type}-${loc.id}`} longitude={loc.lng} latitude={loc.lat}>
                         <div
                             className={`w-3.5 h-3.5 rounded-full border-2 border-white shadow-md cursor-help opacity-80 hover:opacity-100 hover:scale-125 transition-all ${loc.type === 'room' ? 'bg-blue-500' : 'bg-orange-500'}`}
@@ -236,7 +126,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
             {locateError && (
                 <div className="absolute inset-x-4 top-16 z-20 bg-red-50 border border-red-200 rounded-xl px-4 py-3 shadow-lg">
                     <p className="text-sm text-red-600 font-medium">{locateError}</p>
-                    <button onClick={() => setLocateError('')} className="text-xs text-red-500 font-bold mt-1 underline">Dismiss</button>
+                    <button type="button" onClick={() => setLocateError('')} className="text-xs text-red-500 font-bold mt-1 underline">Dismiss</button>
                 </div>
             )}
 
@@ -261,5 +151,140 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
                 </div>
             )}
         </div>
+    )
+}
+
+export default function LocationPickerMap({ latitude, longitude, onLocationSelect, className = "w-full h-[400px]" }: LocationPickerProps) {
+    const mapRef = useRef<MapRef>(null)
+    const geoControlRef = useRef<any>(null)
+
+    const defaultCenter = { lat: 23.2599, lng: 77.4126 }
+    const lat = latitude ? parseFloat(latitude) : defaultCenter.lat
+    const lng = longitude ? parseFloat(longitude) : defaultCenter.lng
+
+    const [viewState, setViewState] = useState({ latitude: lat, longitude: lng, zoom: latitude ? 15 : 4 })
+    const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
+    const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
+    const [isFullscreen, setIsFullscreen] = useState(false)
+    const [existingLocations, setExistingLocations] = useState<any[]>([])
+    const [isLocating, setIsLocating] = useState(false)
+    const [locateError, setLocateError] = useState('')
+    const [mounted, setMounted] = useState(false)
+
+    useEffect(() => { setMounted(true) }, [])
+
+    // Fetch existing locations for context markers
+    useEffect(() => {
+        const fetchLocations = async () => {
+            const supabase = createClient()
+            const { data: rooms } = await supabase.from('rooms').select('id, title, latitude, longitude').eq('status', 'active')
+            const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
+            const locs: any[] = []
+            if (rooms) rooms.forEach(r => {
+                const rlat = parseFloat(r.latitude), rlng = parseFloat(r.longitude)
+                if (!isNaN(rlat) && !isNaN(rlng)) locs.push({ ...r, type: 'room', lat: rlat, lng: rlng })
+            })
+            if (libraries) libraries.forEach(l => {
+                const llat = parseFloat(l.latitude), llng = parseFloat(l.longitude)
+                if (!isNaN(llat) && !isNaN(llng)) locs.push({ ...l, type: 'library', lat: llat, lng: llng })
+            })
+            setExistingLocations(locs)
+        }
+        fetchLocations()
+    }, [])
+
+    // Sync if props change
+    useEffect(() => {
+        if (latitude && longitude) {
+            const parsedLat = parseFloat(latitude), parsedLng = parseFloat(longitude)
+            if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+                setViewState(prev => ({ ...prev, latitude: parsedLat, longitude: parsedLng, zoom: prev.zoom < 10 ? 15 : prev.zoom }))
+                setHasLocationSet(true)
+            }
+        }
+    }, [latitude, longitude])
+
+    const onMapLoad = useCallback(() => {
+        if (!latitude && !hasAttemptedGeolocate) {
+            setHasAttemptedGeolocate(true)
+            setTimeout(() => { try { geoControlRef.current?.trigger() } catch {} }, 600)
+        }
+    }, [latitude, hasAttemptedGeolocate])
+
+    const handleManualLocate = useCallback(() => {
+        if (!navigator.geolocation) { setLocateError('Geolocation not supported by your browser.'); return }
+        setIsLocating(true)
+        setLocateError('')
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const newLat = pos.coords.latitude, newLng = pos.coords.longitude
+                onLocationSelect(newLat.toString(), newLng.toString())
+                setViewState({ latitude: newLat, longitude: newLng, zoom: 17 })
+                setHasLocationSet(true)
+                setIsLocating(false)
+                mapRef.current?.flyTo({ center: [newLng, newLat], zoom: 17, duration: 1200 })
+            },
+            (err) => {
+                setIsLocating(false)
+                if (err.code === 1) setLocateError('Location access denied. Please allow location in browser settings.')
+                else setLocateError('Could not get your location. Try again.')
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        )
+    }, [onLocationSelect])
+
+    const handleGeolocate = (e: any) => {
+        if (e && e.coords) {
+            const newLat = e.coords.latitude, newLng = e.coords.longitude
+            onLocationSelect(newLat.toString(), newLng.toString())
+            setViewState({ latitude: newLat, longitude: newLng, zoom: 17 })
+            setHasLocationSet(true)
+        }
+    }
+
+    const handleMoveEnd = useCallback(() => {
+        const map = mapRef.current?.getMap()
+        if (map) {
+            const center = map.getCenter()
+            onLocationSelect(center.lat.toString(), center.lng.toString())
+            setHasLocationSet(true)
+        }
+    }, [onLocationSelect])
+
+    if (!MAPBOX_TOKEN) {
+        return (
+            <div className={`rounded-2xl border border-red-200 bg-red-50 flex flex-col items-center justify-center p-6 text-center ${className}`}>
+                <MapPin className="w-10 h-10 text-red-500 mb-2" />
+                <h3 className="font-bold text-red-700">Mapbox Setup Required</h3>
+                <p className="text-sm text-red-600 mt-1">Add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file.</p>
+            </div>
+        )
+    }
+
+    const sharedProps = {
+        viewState, setViewState, mapRef, geoControlRef, onMapLoad,
+        handleMoveEnd, handleGeolocate, existingLocations, hasLocationSet,
+        isLocating, locateError, setLocateError, handleManualLocate,
+        isFullscreen, setIsFullscreen,
+    }
+
+    return (
+        <>
+            {/* Inline map (always rendered so mapRef stays valid) */}
+            <div className={`relative rounded-2xl overflow-hidden border border-gray-200 shadow-inner z-0 ${className} ${isFullscreen ? 'invisible' : ''}`}>
+                <MapCore {...sharedProps} isFullscreen={false} />
+            </div>
+
+            {/* Fullscreen Portal — rendered at document.body to escape parent overflow/z-index */}
+            {isFullscreen && mounted && createPortal(
+                <div
+                    className="fixed inset-0 z-[9999] overflow-hidden"
+                    style={{ contain: 'strict' }}
+                >
+                    <MapCore {...sharedProps} />
+                </div>,
+                document.body
+            )}
+        </>
     )
 }

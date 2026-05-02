@@ -75,6 +75,22 @@ export async function addComment(postId: string, content: string) {
     return { success: true }
 }
 
+export async function addReply(postId: string, parentCommentId: string, content: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { success: false, error: 'Unauthorized' }
+
+    const { error } = await supabase.from('zenza_post_comments').insert({
+        post_id: postId,
+        user_id: user.id,
+        content,
+        parent_comment_id: parentCommentId,
+    })
+    if (error) return { success: false, error: error.message }
+    revalidatePath('/network/feed')
+    return { success: true }
+}
+
 export async function deleteComment(commentId: string) {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
