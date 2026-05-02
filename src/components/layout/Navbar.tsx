@@ -24,6 +24,60 @@ export default function Navbar() {
         return null;
     }
 
+    // ZenZa pages: show only a minimal floating hamburger + theme toggle, no full navbar
+    const isZenZa = pathname === '/network' || pathname.startsWith('/network/');
+
+    if (isZenZa) {
+        return (
+            <>
+                {/* Floating ZenZa top bar — just hamburger, theme toggle, and notification */}
+                <div className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div className="flex items-center justify-between h-14">
+                            {/* Hamburger */}
+                            <button
+                                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                                className="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
+                                aria-label="Toggle menu"
+                            >
+                                {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                            </button>
+
+                            {/* ZenZa branding — small centered text */}
+                            <Link href="/network" className="text-lg font-black tracking-tight">
+                                <span className="text-gray-900">Zen</span><span className="text-[#E83A30]">Za</span>
+                            </Link>
+
+                            {/* Right: Theme + Bell */}
+                            <div className="flex items-center gap-2">
+                                <ThemeToggle />
+                                {!loading && user && <NotificationBell userId={user.id} />}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* ZenZa slide-down drawer */}
+                {isMobileMenuOpen && (
+                    <div className="fixed top-14 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-4 space-y-1 shadow-lg">
+                        <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">← Back to Kanelijo</Link>
+                        <Link href="/network" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">ZenZa Home</Link>
+                        <Link href="/network/feed" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Feed</Link>
+                        <Link href="/network/discover" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Discover</Link>
+                        <Link href="/network/messages" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Messages</Link>
+                        <Link href="/network/notifications" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Notifications</Link>
+                        {!loading && user && (
+                            <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
+                                <LayoutDashboard className="w-4 h-4" /> Dashboard
+                            </Link>
+                        )}
+                    </div>
+                )}
+            </>
+        );
+    }
+
+    // Regular Kanelijo Navbar (NO ThemeToggle)
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 w-full">
 
@@ -55,11 +109,10 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    {/* Desktop Right */}
+                    {/* Desktop Right — NO ThemeToggle */}
                     <div className="hidden md:flex items-center gap-3">
                         {!loading && user ? (
                             <>
-                                <ThemeToggle />
                                 <NotificationBell userId={user.id} />
                                 <Link
                                     href="/dashboard"
@@ -80,12 +133,9 @@ export default function Navbar() {
                         )}
 
                         {!user && (
-                            <>
-                                <ThemeToggle />
-                                <Link href="/quick-list" className="whitespace-nowrap px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
-                                    Quick List (No Login)
-                                </Link>
-                            </>
+                            <Link href="/quick-list" className="whitespace-nowrap px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
+                                Quick List (No Login)
+                            </Link>
                         )}
                         <Link
                             href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
@@ -95,9 +145,8 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    {/* Mobile: Theme + Bell + Hamburger */}
+                    {/* Mobile: Bell + Hamburger (NO ThemeToggle) */}
                     <div className="flex items-center gap-2 md:hidden">
-                        <ThemeToggle />
                         {!loading && user && <NotificationBell userId={user.id} />}
                         <button
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
