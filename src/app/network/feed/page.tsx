@@ -10,6 +10,7 @@ import ShareModal from '@/components/network/ShareModal'
 import StoriesBar from '@/components/network/StoriesBar'
 import ZenZaBottomNav from '@/components/network/ZenZaBottomNav'
 import ConnectButton from '@/components/network/ConnectButton'
+import NotificationBell from '@/components/network/NotificationBell'
 import { FeedSkeleton } from '@/components/network/Skeletons'
 import { Users, Search, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
@@ -128,13 +129,11 @@ export default function FeedPage() {
             <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-100 dark:border-[#262626]">
                 <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
                     <h1 className="text-xl font-black bg-gradient-to-r from-[#E8623A] to-[#F0994E] bg-clip-text text-transparent">ZenZa</h1>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1">
                         <button onClick={handleRefresh} disabled={isRefreshing} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg disabled:opacity-50">
                             <RefreshCw className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
                         </button>
-                        <Link href="/network/notifications" className="p-2 text-gray-400 hover:text-gray-600 rounded-lg">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-                        </Link>
+                        {user && <NotificationBell userId={user.id} />}
                     </div>
                 </div>
             </div>
@@ -172,34 +171,43 @@ export default function FeedPage() {
                         )}
                     </div>
                 ) : (
-                    <div className="bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#262626] rounded-2xl p-8 text-center">
-                        <div className="w-16 h-16 bg-orange-50 dark:bg-orange-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Users className="w-8 h-8 text-[#E8623A]" />
-                        </div>
-                        <h3 className="text-lg font-black text-gray-900 dark:text-white mb-2">Connect to see posts!</h3>
-                        <p className="text-sm text-gray-500 mb-6">Follow people to see their posts in your feed.</p>
-
+                    <div className="space-y-4">
+                        {/* Suggestion Carousel — always shown when user has no following */}
                         {suggested.length > 0 && (
-                            <div>
-                                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Suggested For You</p>
-                                <div className="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2">
+                            <div className="bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#262626] rounded-2xl p-4">
+                                <p className="text-xs font-black text-gray-400 uppercase tracking-wider mb-3">Suggested For You</p>
+                                <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
                                     {suggested.map(p => (
-                                        <div key={p.user_id} className="flex-shrink-0 w-36 bg-gray-50 dark:bg-[#262626] rounded-2xl p-4 text-center">
-                                            <div className="w-14 h-14 rounded-full bg-gray-200 dark:bg-[#363636] overflow-hidden mx-auto mb-2">
-                                                {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center text-lg font-black text-gray-300">{p.full_name?.charAt(0)}</div>}
-                                            </div>
+                                        <div key={p.user_id} className="flex-shrink-0 w-36 bg-gray-50 dark:bg-[#262626] rounded-2xl p-4 text-center border border-gray-100 dark:border-[#333]">
+                                            <Link href={`/network/profile/${p.user_id}`}>
+                                                <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#E8623A] to-[#F0994E] p-[2px] mx-auto mb-2">
+                                                    <div className="w-full h-full rounded-full bg-white dark:bg-[#1A1A1A] p-[1px]">
+                                                        <div className="w-full h-full rounded-full bg-gray-100 dark:bg-[#262626] overflow-hidden">
+                                                            {p.avatar_url ? <img src={p.avatar_url} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center text-lg font-black text-gray-300">{p.full_name?.charAt(0)}</div>}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </Link>
                                             <p className="text-xs font-bold text-gray-900 dark:text-white truncate">{p.full_name}</p>
-                                            <p className="text-[10px] text-gray-400 truncate mb-2">{p.role_category?.split(' — ')[0]}</p>
+                                            <p className="text-[10px] text-gray-400 truncate mb-3">{p.role_category?.split(' — ')[0]}</p>
                                             {user && <ConnectButton targetUserId={p.user_id} currentUserId={user.id} size="sm" />}
                                         </div>
                                     ))}
                                 </div>
+                                <Link href="/network/discover" className="mt-3 flex items-center justify-center gap-1.5 text-xs font-bold text-[#E8623A] hover:underline">
+                                    <Search className="w-3 h-3" /> Find more people
+                                </Link>
                             </div>
                         )}
 
-                        <Link href="/network/discover" className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-gray-900 text-white font-bold text-sm rounded-xl hover:bg-black transition-colors">
-                            <Search className="w-4 h-4" /> Explore People
-                        </Link>
+                        {/* Empty state banner */}
+                        <div className="bg-white dark:bg-[#1A1A1A] border border-gray-100 dark:border-[#262626] rounded-2xl px-6 py-5 text-center">
+                            <div className="w-12 h-12 bg-orange-50 dark:bg-orange-900/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <Users className="w-6 h-6 text-[#E8623A]" />
+                            </div>
+                            <h3 className="text-base font-black text-gray-900 dark:text-white mb-1">Follow people to personalise your feed</h3>
+                            <p className="text-xs text-gray-500">In the meantime, here are the latest posts from the community:</p>
+                        </div>
                     </div>
                 )}
             </div>

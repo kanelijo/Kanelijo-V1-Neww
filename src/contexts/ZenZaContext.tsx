@@ -99,8 +99,20 @@ export function ZenZaProvider({ children }: { children: React.ReactNode }) {
         const fIds = connections?.map(c => c.following_id) || []
         const feedUserIds = [state.user.id, ...fIds]
         const { data: postsData } = await supabase.from('zenza_posts').select('*').in('user_id', feedUserIds).order('created_at', { ascending: false }).limit(PAGE_SIZE)
-        const enriched = await enrichPosts(postsData || [], state.user.id)
-        setState(prev => ({ ...prev, feedPosts: enriched, feedLoaded: true, feedPage: 0, hasMoreFeed: (postsData?.length || 0) >= PAGE_SIZE, followingIds: fIds }))
+
+        if ((postsData?.length || 0) > 0) {
+            const enriched = await enrichPosts(postsData!, state.user.id)
+            setState(prev => ({ ...prev, feedPosts: enriched, feedLoaded: true, feedPage: 0, hasMoreFeed: (postsData?.length || 0) >= PAGE_SIZE, followingIds: fIds }))
+        } else {
+            // Fresh user / no following — show public posts so feed isn't empty
+            const { data: publicPosts } = await supabase
+                .from('zenza_posts')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(PAGE_SIZE)
+            const enriched = await enrichPosts(publicPosts || [], state.user.id)
+            setState(prev => ({ ...prev, feedPosts: enriched, feedLoaded: true, feedPage: 0, hasMoreFeed: false, followingIds: fIds }))
+        }
     }, [state.user, supabase, enrichPosts])
 
     const loadMoreFeed = useCallback(async () => {

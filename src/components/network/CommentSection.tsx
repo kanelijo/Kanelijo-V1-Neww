@@ -23,13 +23,32 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
     const replyRef = useRef<HTMLInputElement>(null)
 
     const fetchComments = async () => {
-        const { data } = await supabase
-            .from('zenza_post_comments')
-            .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
-            .eq('post_id', postId)
-            .order('created_at', { ascending: true })
-            .limit(100)
-        setComments(data || [])
+        try {
+            // Use API route that bypasses RLS via service role key
+            const res = await fetch(`/api/network/comments/${postId}`)
+            if (res.ok) {
+                const { comments: data } = await res.json()
+                setComments(data || [])
+            } else {
+                // Fallback to direct Supabase
+                const { data } = await supabase
+                    .from('zenza_post_comments')
+                    .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
+                    .eq('post_id', postId)
+                    .order('created_at', { ascending: true })
+                    .limit(100)
+                setComments(data || [])
+            }
+        } catch {
+            // Fallback
+            const { data } = await supabase
+                .from('zenza_post_comments')
+                .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
+                .eq('post_id', postId)
+                .order('created_at', { ascending: true })
+                .limit(100)
+            setComments(data || [])
+        }
         setIsLoading(false)
     }
 
