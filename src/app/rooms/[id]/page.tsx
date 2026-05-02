@@ -31,24 +31,30 @@ export async function generateMetadata(
     const previousImages = (await parent).openGraph?.images || []
     const roomImage = room.images && room.images.length > 0 ? room.images[0] : null
     
+    // Extract city from address dynamically
+    const knownCities = ['Sehore', 'Bhopal', 'Indore', 'Hoshangabad', 'Raisen', 'Dewas']
+    const city = knownCities.find(c => room.address?.toLowerCase().includes(c.toLowerCase())) || 'Sehore'
+    
     const amenitiesText = room.amenities && room.amenities.length > 0 
-        ? ` Includes: ${room.amenities.slice(0, 3).join(', ')}.` 
+        ? ` Amenities: ${room.amenities.slice(0, 4).join(', ')}.` 
         : '';
         
-    const description = `🏠 ${room.title} is a premium ${room.room_type} located at ${room.landmark || room.address}. Monthly rent is exactly ₹${room.rent_monthly?.toLocaleString('en-IN')}.${amenitiesText} Book instantly on Kanelijo!`
+    const description = `${room.title} — a verified ${room.room_type} near ${room.landmark || room.address} in ${city}. Monthly rent ₹${room.rent_monthly?.toLocaleString('en-IN')}.${amenitiesText} Zero brokerage, book directly on Kanelijo.`
 
     return {
-        title: `${room.title} | ${room.room_type} in Sehore | Kanelijo`,
+        title: `${room.title} — ${room.room_type} for Rent in ${city}`,
         description,
+        keywords: [`${room.room_type?.toLowerCase()} in ${city.toLowerCase()}`, `rooms near ${(room.landmark || '').toLowerCase()}`, `rent room ${city.toLowerCase()}`, `${room.room_type?.toLowerCase()} ${city.toLowerCase()}`, 'kanelijo', 'zero brokerage'],
+        alternates: { canonical: `https://kanelijo.com/rooms/${params.id}` },
         openGraph: {
-            title: room.title,
+            title: `${room.title} — ₹${room.rent_monthly?.toLocaleString('en-IN')}/mo in ${city}`,
             description,
             images: roomImage ? [roomImage, ...previousImages] : previousImages,
             type: 'article',
         },
         twitter: {
             card: 'summary_large_image',
-            title: room.title,
+            title: `${room.title} — ${room.room_type} in ${city}`,
             description,
             images: roomImage ? [roomImage] : [],
         },
@@ -124,30 +130,51 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     const blockStyle = "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:-translate-y-1 animate-in fade-in slide-in-from-bottom-8"
 
     // JSON-LD Structured Data for Google Rich Snippets
+    const knownCities = ['Sehore', 'Bhopal', 'Indore', 'Hoshangabad', 'Raisen', 'Dewas']
+    const detailCity = knownCities.find(c => room.address?.toLowerCase().includes(c.toLowerCase())) || 'Sehore'
+    
     const jsonLd = {
         '@context': 'https://schema.org',
-        '@type': 'Product',
+        '@type': 'LodgingBusiness',
         name: room.title,
         image: images[0],
-        description: `Rent a ${room.room_type} at ${room.landmark || room.address}.`,
-        sku: room.id,
+        description: `Verified ${room.room_type} near ${room.landmark || room.address} in ${detailCity}. Monthly rent ₹${room.rent_monthly?.toLocaleString('en-IN')}. Zero brokerage on Kanelijo.`,
+        url: `https://kanelijo.com/rooms/${room.id}`,
+        address: {
+            '@type': 'PostalAddress',
+            streetAddress: room.landmark || '',
+            addressLocality: detailCity,
+            addressRegion: 'Madhya Pradesh',
+            addressCountry: 'IN',
+        },
+        geo: room.latitude && room.longitude ? {
+            '@type': 'GeoCoordinates',
+            latitude: room.latitude,
+            longitude: room.longitude,
+        } : undefined,
+        priceRange: `₹${room.rent_monthly || 0}/month`,
+        amenityFeature: (room.amenities || []).map((a: string) => ({
+            '@type': 'LocationFeatureSpecification',
+            name: a,
+            value: true,
+        })),
+        aggregateRating: averageRating > 0 ? {
+            '@type': 'AggregateRating',
+            ratingValue: averageRating,
+            reviewCount: totalRatings,
+            bestRating: 5,
+        } : undefined,
         brand: {
             '@type': 'Brand',
-            name: 'Kanelijo'
+            name: 'Kanelijo',
         },
         offers: {
             '@type': 'Offer',
             url: `https://kanelijo.com/rooms/${room.id}`,
             priceCurrency: 'INR',
-            price: room.rent_monthly || room.price || 0,
+            price: room.rent_monthly || 0,
             availability: 'https://schema.org/InStock',
-            itemCondition: 'https://schema.org/NewCondition'
         },
-        aggregateRating: averageRating > 0 ? {
-            '@type': 'AggregateRating',
-            ratingValue: averageRating,
-            reviewCount: totalRatings
-        } : undefined
     }
 
     return (

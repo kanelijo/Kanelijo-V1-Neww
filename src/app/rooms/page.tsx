@@ -10,13 +10,18 @@ import Image from 'next/image'
 // Force dynamic rendering so newly uploaded rooms appear instantly (no stale cache)
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-    title: 'Find Premium Rooms & PGs | Kanelijo Sehore',
-    description: 'Search through verified rooms, PGs, and flats tailored for students and professionals in Sehore.',
-    openGraph: {
-        title: 'Find your perfect student room on Kanelijo',
-        description: 'Discover Sehore’s best rooms, tiffins, libraries, and student gigs in one place.',
-        images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+export async function generateMetadata({ searchParams }: { searchParams: { city?: string } }): Promise<Metadata> {
+    const city = searchParams.city || 'Sehore'
+    return {
+        title: `Rooms for Rent in ${city} — PGs, Hostels & Flats | Kanelijo`,
+        description: `Search through verified rooms, PGs, hostels, and flats in ${city}, Madhya Pradesh. Zero brokerage, direct owner contact. Find boys hostels, girls PGs, single rooms, and 1BHK flats near you on Kanelijo.`,
+        keywords: [`rooms in ${city.toLowerCase()}`, `pg in ${city.toLowerCase()}`, `hostel ${city.toLowerCase()}`, `rooms for rent ${city.toLowerCase()}`, `rooms near me ${city.toLowerCase()}`, `boys hostel ${city.toLowerCase()}`, `girls pg ${city.toLowerCase()}`, `single room ${city.toLowerCase()}`, `flat for rent ${city.toLowerCase()}`, 'kanelijo rooms', 'zero brokerage rooms', 'verified rooms'],
+        alternates: { canonical: `https://kanelijo.com/rooms${searchParams.city ? `?city=${city}` : ''}` },
+        openGraph: {
+            title: `Best Rooms & PGs in ${city} | Kanelijo`,
+            description: `Discover ${city}'s best verified rooms, PGs, hostels & flats. Zero brokerage, direct owner contact.`,
+            images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+        }
     }
 }
 
@@ -103,9 +108,25 @@ export default async function RoomsPage({
         latitude: room.latitude || null,
         longitude: room.longitude || null,
     })) || []
+    // Build ItemList JSON-LD for Google to index all room deep links
+    const itemListJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: `Rooms for Rent in ${city || 'Sehore'}`,
+        description: `Verified rooms, PGs, hostels and flats available in ${city || 'Sehore'}, Madhya Pradesh on Kanelijo`,
+        numberOfItems: formattedRooms.length,
+        itemListElement: formattedRooms.slice(0, 20).map((room, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `https://kanelijo.com/rooms/${room.id}`,
+            name: room.title,
+            image: room.imageUrl,
+        })),
+    };
 
     return (
         <div className="min-h-screen bg-white pb-24">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
             {/* Hero Banner — instant CSS gradient */}
             <div className="w-full border-b border-gray-200 mb-8">

@@ -24,30 +24,56 @@ const lobster = Lobster({
 });
 
 export const metadata: Metadata = {
-    title: "Kanelijo | Premium Rooms, PGs, and Hostels in Sehore",
-    description: "Discover Sehore's premier platform for premium rooms, hostels, tiffins, and student living. Find a place that actually feels like home.",
-    keywords: ["rooms for rent", "pg near me", "hostels", "libraries", "sehore rooms", "kanelijo", "student housing", "premium living"],
+    title: {
+        default: "Kanelijo — Rooms, PGs, Libraries & Student Living in Sehore, Bhopal | Zero Brokerage",
+        template: "%s | Kanelijo"
+    },
+    description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops in Sehore, Bhopal & Madhya Pradesh. Zero brokerage, direct owner contact. Also home to ZenZa — the social network built for students.",
+    keywords: [
+        "kanelijo", "rooms in sehore", "pg in sehore", "hostel sehore", "rooms for rent sehore",
+        "rooms near me bhopal", "pg near me bhopal", "student rooms madhya pradesh",
+        "library in sehore", "study library sehore", "reading room near me",
+        "coaching in sehore", "coaching classes bhopal", "JEE coaching sehore", "NEET coaching sehore",
+        "school in sehore", "CBSE school sehore", "MP board school sehore",
+        "stationery shop sehore", "student supplies bhopal",
+        "rooms for students", "zero brokerage rooms", "verified rooms", "premium pg",
+        "zenza social network", "student social media",
+        "best rooms in sehore", "cheap pg sehore", "boys hostel sehore", "girls hostel sehore",
+        "single room sehore", "flat for rent sehore", "1bhk sehore",
+    ],
     metadataBase: new URL('https://kanelijo.com'),
     alternates: {
         canonical: '/',
     },
     openGraph: {
-        title: "Kanelijo | Premium Rooms, PGs & Deals in Sehore",
-        description: "Sehore's premier platform for premium rooms, hostels, and student living. Find a place that actually feels like home.",
+        title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in Sehore & Bhopal",
+        description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students in Madhya Pradesh.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
         locale: 'en_IN',
         type: 'website',
+        images: [{
+            url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
+            width: 512,
+            height: 512,
+            alt: 'Kanelijo — Student Living Platform',
+        }],
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Kanelijo | Premium Rooms & PGs",
-        description: "Find a place that actually feels like home.",
+        title: "Kanelijo — Rooms, PGs & Libraries in Sehore",
+        description: "Zero brokerage student housing & services. Find rooms, libraries, coaching in Sehore & Bhopal.",
     },
     icons: {
         icon: "/favicon-round.png"
     },
     manifest: "/manifest.json",
+    other: {
+        'geo.region': 'IN-MP',
+        'geo.placename': 'Sehore, Madhya Pradesh',
+        'geo.position': '23.2005;77.0835',
+        'ICBM': '23.2005, 77.0835',
+    },
 };
 
 import NextTopLoader from 'nextjs-toploader';
@@ -62,6 +88,46 @@ export default function RootLayout({
     return (
         <html lang="en">
                 <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
+                    {/* Global SEO: Organization + WebSite structured data */}
+                    <script
+                        type="application/ld+json"
+                        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+                            '@context': 'https://schema.org',
+                            '@graph': [
+                                {
+                                    '@type': 'Organization',
+                                    '@id': 'https://kanelijo.com/#organization',
+                                    name: 'Kanelijo',
+                                    url: 'https://kanelijo.com',
+                                    logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
+                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops in Sehore, Bhopal & Madhya Pradesh. Also home to ZenZa — the social network for students.',
+                                    foundingDate: '2024',
+                                    areaServed: [
+                                        { '@type': 'City', name: 'Sehore', containedInPlace: { '@type': 'State', name: 'Madhya Pradesh' } },
+                                        { '@type': 'City', name: 'Bhopal', containedInPlace: { '@type': 'State', name: 'Madhya Pradesh' } },
+                                    ],
+                                    sameAs: [
+                                        'https://www.instagram.com/kanelijo/',
+                                    ],
+                                },
+                                {
+                                    '@type': 'WebSite',
+                                    '@id': 'https://kanelijo.com/#website',
+                                    url: 'https://kanelijo.com',
+                                    name: 'Kanelijo',
+                                    publisher: { '@id': 'https://kanelijo.com/#organization' },
+                                    potentialAction: {
+                                        '@type': 'SearchAction',
+                                        target: {
+                                            '@type': 'EntryPoint',
+                                            urlTemplate: 'https://kanelijo.com/rooms?q={search_term_string}',
+                                        },
+                                        'query-input': 'required name=search_term_string',
+                                    },
+                                },
+                            ]
+                        }) }}
+                    />
                     <NextTopLoader color="#E83A30" showSpinner={false} />
                     <ProfileCompletionGate>
                         <Navbar />

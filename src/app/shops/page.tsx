@@ -5,11 +5,13 @@ import { Store } from 'lucide-react';
 import ShopCard from '@/components/shops/ShopCard';
 
 export const metadata: Metadata = {
-    title: 'Best Stationary Shops & Essentials | Kanelijo Sehore',
-    description: 'Discover highly-rated stationary shops and student essentials near you.',
+    title: 'Best Stationery Shops & Student Supplies in Sehore & Bhopal | Kanelijo',
+    description: 'Discover top-rated stationery shops, student supplies, and essential stores in Sehore and Bhopal. Compare prices, reviews & get directions. Listed free on Kanelijo.',
+    keywords: ['stationery shop sehore', 'student supplies bhopal', 'notebook shop near me', 'art supplies sehore', 'student store bhopal', 'kanelijo shops'],
+    alternates: { canonical: 'https://kanelijo.com/shops' },
     openGraph: {
-        title: 'Best Stationary Shops | Kanelijo',
-        description: 'Discover highly-rated stationary shops and essential student supplies instantly.',
+        title: 'Best Stationery Shops in Sehore & Bhopal | Kanelijo',
+        description: 'Discover top-rated student supply stores. Compare prices & reviews.',
         images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
     }
 }
@@ -51,9 +53,25 @@ export default async function ShopsPage() {
 
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
+    // ItemList JSON-LD
+    const shopListJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Stationery Shops & Student Supplies in Sehore',
+        description: 'Top-rated student supply shops in Sehore and Bhopal, Madhya Pradesh',
+        numberOfItems: shops?.length || 0,
+        itemListElement: (shops || []).slice(0, 20).map((shop, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `https://kanelijo.com/shops/${shop.id}`,
+            name: shop.title,
+            image: shop.images?.[0],
+        })),
+    };
 
     return (
         <div className="min-h-screen bg-white pb-20">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(shopListJsonLd) }} />
 
             {/* Hero Banner — instant CSS gradient */}
             <div className="w-full border-b border-gray-200 mb-8">

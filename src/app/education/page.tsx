@@ -5,12 +5,47 @@ import Link from 'next/link';
 import BackButton from '@/components/ui/BackButton';
 import Image from 'next/image';
 
-export const metadata: Metadata = {
-    title: 'Education Hub | Kanelijo',
-    description: 'Discover the best Libraries, Coachings, Schools, Stationary, and Shops near you.',
-    openGraph: {
-        title: 'Education Hub | Kanelijo',
-        description: 'Discover the best Libraries, Coachings, Schools, Stationary, and Shops near you.',
+const CATEGORY_SEO: Record<string, { title: string; desc: string; keywords: string[] }> = {
+    library: {
+        title: 'Best Libraries in Sehore & Bhopal — Study Rooms, Silent Zones',
+        desc: 'Find premium study libraries, reading rooms, and silent zones in Sehore and Bhopal. Compare fees, amenities & reviews.',
+        keywords: ['library in sehore', 'study library bhopal', 'reading room near me', 'AC library sehore'],
+    },
+    coaching: {
+        title: 'Top Coaching Classes in Sehore & Bhopal — JEE, NEET, Board',
+        desc: 'Discover the best coaching institutes for JEE, NEET, MPSI, and board exams in Sehore and Bhopal. Compare fees & faculty.',
+        keywords: ['coaching in sehore', 'JEE coaching bhopal', 'NEET coaching sehore', 'MPSI coaching', 'tuition classes sehore'],
+    },
+    school: {
+        title: 'Best Schools in Sehore & Bhopal — CBSE, MP Board, ICSE',
+        desc: 'Find top-rated CBSE, MP Board, and private schools in Sehore and Bhopal. Compare facilities, fees & reviews.',
+        keywords: ['school in sehore', 'CBSE school sehore', 'MP board school bhopal', 'best school near me'],
+    },
+    stationary: {
+        title: 'Stationery Shops in Sehore — Student Supplies & Essentials',
+        desc: 'Find trusted stationery shops for notebooks, art supplies, exam materials in Sehore. Student-verified on Kanelijo.',
+        keywords: ['stationery shop sehore', 'student supplies bhopal', 'notebook shop near me'],
+    },
+    shop: {
+        title: 'Student Shops & Essential Stores in Sehore & Bhopal',
+        desc: 'Discover essential student shops — from print shops to electronic repairs in Sehore and Bhopal.',
+        keywords: ['student shop sehore', 'shop near me bhopal', 'student essentials'],
+    },
+};
+
+export async function generateMetadata({ searchParams }: { searchParams: { category?: string } }): Promise<Metadata> {
+    const cat = searchParams.category || 'library';
+    const seo = CATEGORY_SEO[cat] || CATEGORY_SEO.library;
+    return {
+        title: `${seo.title} | Kanelijo Education Hub`,
+        description: seo.desc,
+        keywords: [...seo.keywords, 'kanelijo education', 'education hub sehore'],
+        alternates: { canonical: `https://kanelijo.com/education${cat !== 'library' ? `?category=${cat}` : ''}` },
+        openGraph: {
+            title: seo.title,
+            description: seo.desc,
+            images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
+        },
     }
 }
 

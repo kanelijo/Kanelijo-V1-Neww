@@ -10,17 +10,50 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Kanelijo | Discover Premium Rooms, Hostels & PGs in Sehore",
-    description: "Find the best rooms, PGs, and hostels in Sehore. Zero brokerage, verified listings, and direct contact with owners. Built for students.",
+    title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in Sehore, Bhopal | Zero Brokerage",
+    description: "Find the best verified rooms, PGs, hostels, libraries, coaching centres & shops in Sehore and Bhopal. Zero brokerage, direct owner contact. Powered by ZenZa — the social network for students in Madhya Pradesh.",
+    alternates: { canonical: 'https://kanelijo.com' },
 };
 
 export default async function Home() {
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
+    const localBusinessJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'LocalBusiness',
+        '@id': 'https://kanelijo.com/#localbusiness',
+        name: 'Kanelijo',
+        description: 'Student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops in Sehore & Bhopal, Madhya Pradesh. Zero brokerage, direct owner contact.',
+        url: 'https://kanelijo.com',
+        logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
+        image: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
+        priceRange: '₹500 - ₹15000',
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Sehore',
+            addressRegion: 'Madhya Pradesh',
+            addressCountry: 'IN',
+            postalCode: '466001',
+        },
+        geo: {
+            '@type': 'GeoCoordinates',
+            latitude: 23.2005,
+            longitude: 77.0835,
+        },
+        areaServed: ['Sehore', 'Bhopal', 'Madhya Pradesh'],
+        serviceType: ['Student Rooms', 'PG Accommodation', 'Hostels', 'Libraries', 'Coaching Classes', 'Stationery Shops'],
+        openingHoursSpecification: {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            opens: '00:00',
+            closes: '23:59',
+        },
+    };
+
     return (
         <div className="flex flex-col min-h-screen bg-[#FAFAFA] relative z-0">
-            {/* Top Light Animated Gradient */}
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }} />
             <div className="absolute top-0 inset-x-0 h-[800px] overflow-hidden -z-10 pointer-events-none">
                 <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-[100%] bg-gradient-to-br from-orange-200/40 to-[#E83A30]/10 blur-[120px] animate-pulse-slow"></div>
                 <div className="absolute top-[10%] -right-[10%] w-[60%] h-[80%] rounded-[100%] bg-gradient-to-bl from-orange-100/60 to-red-200/40 blur-[150px]"></div>

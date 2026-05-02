@@ -6,11 +6,13 @@ import Link from 'next/link';
 import BackButton from '@/components/ui/BackButton';
 
 export const metadata: Metadata = {
-    title: 'Top Student Libraries in Sehore | Kanelijo',
-    description: 'Find premium isolated study zones, focus libraries, and reading rooms equipped with AC, Wi-Fi, and RO water in Sehore.',
+    title: 'Best Study Libraries in Sehore & Bhopal — AC, Wi-Fi, Silent Zones | Kanelijo',
+    description: 'Find premium study libraries and reading rooms in Sehore and Bhopal. AC, Wi-Fi, RO water, silent zones. Compare fees, seating capacity & reviews. List your library free on Kanelijo.',
+    keywords: ['library in sehore', 'study library sehore', 'reading room near me', 'library near me bhopal', 'AC library sehore', 'best library for students', 'library with wifi sehore', 'silent study zone', 'kanelijo library'],
+    alternates: { canonical: 'https://kanelijo.com/libraries' },
     openGraph: {
-        title: 'Top Student Libraries in Sehore | Kanelijo',
-        description: 'Find premium isolated study zones, focus libraries, and reading rooms fully equipped with AC and fast Wi-Fi.',
+        title: 'Top Study Libraries in Sehore & Bhopal | Kanelijo',
+        description: 'Find premium isolated study zones, focus libraries, and reading rooms with AC, Wi-Fi and RO water.',
         images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
     }
 }
@@ -54,9 +56,25 @@ export default async function LibrariesPage() {
         // 3. Recency fallback
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
     });
+    // ItemList JSON-LD for Google to index all library deep links
+    const libListJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: 'Study Libraries in Sehore & Bhopal',
+        description: 'Verified study libraries and reading rooms in Sehore and Bhopal, Madhya Pradesh',
+        numberOfItems: libraries?.length || 0,
+        itemListElement: (libraries || []).slice(0, 20).map((lib, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: `https://kanelijo.com/libraries/${lib.id}`,
+            name: lib.title,
+            image: lib.images?.[0],
+        })),
+    };
 
     return (
         <div className="min-h-screen bg-white pb-20">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(libListJsonLd) }} />
 
             {/* Hero Banner — animated gradient */}
             <div className="w-full border-b border-gray-200 mb-8">

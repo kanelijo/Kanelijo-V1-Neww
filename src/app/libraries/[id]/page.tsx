@@ -5,6 +5,7 @@ import BackButton from '@/components/ui/BackButton'
 import ReviewSection from '@/components/ui/ReviewSection'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
+import { Metadata, ResolvingMetadata } from 'next'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,6 +15,47 @@ const AMENITY_ICONS: Record<string, any> = {
     'Water': Coffee,
     'Personal Desk': Zap,
     'Discussion Room': Users,
+}
+
+// --- SEO: Dynamic Metadata for Library Detail ---
+export async function generateMetadata(
+    { params }: { params: { id: string } },
+    parent: ResolvingMetadata
+): Promise<Metadata> {
+    const supabase = createClient()
+    const { data: library } = await supabase
+        .from('libraries')
+        .select('title, address, landmark, monthly_fee, seating_capacity, images, amenities')
+        .eq('id', params.id)
+        .single()
+
+    if (!library) return { title: 'Library Not Found | Kanelijo' }
+
+    const knownCities = ['Sehore', 'Bhopal', 'Indore', 'Hoshangabad', 'Raisen', 'Dewas']
+    const city = knownCities.find(c => library.address?.toLowerCase().includes(c.toLowerCase())) || 'Sehore'
+    const libImage = library.images?.[0] || null
+    const amenitiesText = library.amenities?.length ? ` Facilities: ${library.amenities.slice(0, 4).join(', ')}.` : ''
+    
+    const description = `${library.title} — a verified study library near ${library.landmark || library.address} in ${city}. ₹${library.monthly_fee?.toLocaleString('en-IN')}/month, ${library.seating_capacity} seats.${amenitiesText} Find & compare on Kanelijo.`
+
+    return {
+        title: `${library.title} — Study Library in ${city} | ₹${library.monthly_fee}/mo`,
+        description,
+        keywords: [`library in ${city.toLowerCase()}`, `study library ${city.toLowerCase()}`, `reading room ${city.toLowerCase()}`, `${library.title?.toLowerCase()}`, 'kanelijo library'],
+        alternates: { canonical: `https://kanelijo.com/libraries/${params.id}` },
+        openGraph: {
+            title: `${library.title} — ₹${library.monthly_fee}/mo in ${city}`,
+            description,
+            images: libImage ? [libImage] : [],
+            type: 'article',
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${library.title} — Study Library in ${city}`,
+            description,
+            images: libImage ? [libImage] : [],
+        },
+    }
 }
 
 export default async function LibraryDetailPage({ params }: { params: { id: string } }) {
@@ -46,9 +88,40 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
 
     const owner = library.profiles as any
     const images = library.images && library.images.length > 0 ? library.images : ['https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2070&auto=format&fit=crop']
+    // Build JSON-LD for individual library
+    const knownCities = ['Sehore', 'Bhopal', 'Indore', 'Hoshangabad', 'Raisen', 'Dewas']
+    const libCity = knownCities.find(c => library.address?.toLowerCase().includes(c.toLowerCase())) || 'Sehore'
+    const libraryJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Library',
+        name: library.title,
+        image: images[0],
+        description: `Verified study library near ${library.landmark || library.address} in ${libCity}. ₹${library.monthly_fee}/month, ${library.seating_capacity} seats.`,
+        url: `https://kanelijo.com/libraries/${library.id}`,
+        address: {
+            '@type': 'PostalAddress',
+            streetAddress: library.landmark || '',
+            addressLocality: libCity,
+            addressRegion: 'Madhya Pradesh',
+            addressCountry: 'IN',
+        },
+        priceRange: `₹${library.monthly_fee}/month`,
+        amenityFeature: (library.amenities || []).map((a: string) => ({
+            '@type': 'LocationFeatureSpecification',
+            name: a,
+            value: true,
+        })),
+        aggregateRating: avgRating ? {
+            '@type': 'AggregateRating',
+            ratingValue: parseFloat(avgRating),
+            reviewCount: totalReviews,
+            bestRating: 5,
+        } : undefined,
+    };
 
     return (
         <div className="min-h-screen bg-white pb-24">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(libraryJsonLd) }} />
             {/* Top Navigation Row */}
             <div className="bg-white border-b border-gray-100 px-4 sm:px-8 pt-20 pb-4 max-w-7xl mx-auto">
                 <BackButton label="Back to Libraries" />
