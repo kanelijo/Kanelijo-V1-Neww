@@ -21,24 +21,28 @@ export async function toggleLike(postId: string) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Unauthorized' }
 
-    const { data: existing } = await supabase.from('zenza_post_likes')
-        .select('id').eq('post_id', postId).eq('user_id', user.id).single()
+    const { data: existing } = await supabase
+        .from('zenza_post_likes')
+        .select('id')
+        .eq('post_id', postId)
+        .eq('user_id', user.id)
+        .maybeSingle()
 
     if (existing) {
+        // Unlike
         await supabase.from('zenza_post_likes').delete().eq('id', existing.id)
-        await supabase.from('zenza_posts').update({ likes_count: supabase.rpc ? undefined : 0 }).eq('id', postId)
-        await supabase.rpc('decrement_likes', { post_id_input: postId }).catch(() => {
-            // Fallback: manual count update
-            supabase.from('zenza_post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId)
-                .then(({ count }) => supabase.from('zenza_posts').update({ likes_count: count || 0 }).eq('id', postId))
-        })
     } else {
+        // Like
         await supabase.from('zenza_post_likes').insert({ post_id: postId, user_id: user.id })
-        await supabase.rpc('increment_likes', { post_id_input: postId }).catch(() => {
-            supabase.from('zenza_post_likes').select('*', { count: 'exact', head: true }).eq('post_id', postId)
-                .then(({ count }) => supabase.from('zenza_posts').update({ likes_count: count || 0 }).eq('id', postId))
-        })
     }
+
+    // Recount and update — reliable fallback, no RPCs needed
+    const { count } = await supabase
+        .from('zenza_post_likes')
+        .select('*', { count: 'exact', head: true })
+        .eq('post_id', postId)
+
+    await supabase.from('zenza_posts').update({ likes_count: count ?? 0 }).eq('id', postId)
 
     revalidatePath('/network/feed')
     return { success: true, liked: !existing }

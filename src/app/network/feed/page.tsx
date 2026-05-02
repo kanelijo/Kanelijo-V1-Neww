@@ -15,7 +15,7 @@ import { Users, Search, RefreshCw } from 'lucide-react'
 import Link from 'next/link'
 
 export default function FeedPage() {
-    const { user, profile, feedPosts, feedLoaded, isInitialized, hasMoreFeed, refreshFeed, loadMoreFeed, updatePostInFeed, removePostFromFeed, prependPostToFeed } = useZenZa()
+    const { user, profile, feedPosts, feedLoaded, isInitialized, hasMoreFeed, refreshFeed, loadMoreFeed, setFeedPosts, updatePostInFeed, removePostFromFeed, prependPostToFeed } = useZenZa()
     const [suggested, setSuggested] = useState<any[]>([])
     const [sharePostId, setSharePostId] = useState<string | null>(null)
     const [updateShareCountFn, setUpdateShareCountFn] = useState<any>(null)
@@ -25,17 +25,46 @@ export default function FeedPage() {
     const sentinelRef = useRef<HTMLDivElement>(null)
     const supabase = createClient()
 
-    // Load feed on mount (uses cached data from context if available)
+    // Fetch public posts for logged-out users (latest 20, no auth needed)
+    const loadPublicFeed = async () => {
+        try {
+            const { data: posts } = await supabase
+                .from('zenza_posts')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(20)
+
+            if (!posts || posts.length === 0) { setFeedPosts([]); return }
+
+            const authorIds = [...new Set(posts.map(p => p.user_id))]
+            const { data: profiles } = await supabase
+                .from('network_profiles')
+                .select('user_id, full_name, avatar_url, role_category, username')
+                .in('user_id', authorIds)
+
+            const profileMap = (profiles || []).reduce((acc: any, p: any) => { acc[p.user_id] = p; return acc }, {})
+            const enriched = posts.map(p => ({ ...p, author: profileMap[p.user_id] || null, isLiked: false }))
+            setFeedPosts(enriched)
+        } catch {}
+    }
+
+    // Load feed on mount — works for both logged-in and logged-out users
     useEffect(() => {
-        if (!isInitialized || !user || loadedRef.current) return
+        if (!isInitialized || loadedRef.current) return
         loadedRef.current = true
 
         if (!feedLoaded) {
-            refreshFeed()
+            if (user) {
+                // Logged in: personalized feed
+                refreshFeed()
+                getSuggestedProfiles(6).then(setSuggested).catch(() => {})
+            } else {
+                // Logged out: load latest public posts
+                loadPublicFeed()
+            }
+        } else if (user) {
+            getSuggestedProfiles(6).then(setSuggested).catch(() => {})
         }
-
-        // Load suggestions in background
-        getSuggestedProfiles(6).then(setSuggested).catch(() => {})
     }, [isInitialized, user, feedLoaded, refreshFeed])
 
     // Pull to refresh

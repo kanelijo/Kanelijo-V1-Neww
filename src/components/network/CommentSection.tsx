@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { addComment, deleteComment } from '@/app/network/feed/actions'
 import { createClient } from '@/utils/supabase/client'
 import { Send, Trash2 } from 'lucide-react'
+import Link from 'next/link'
 
 interface CommentSectionProps {
     postId: string
@@ -115,7 +116,7 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
                 </div>
             )}
 
-            {currentUserId && (
+            {currentUserId ? (
                 <div className="flex gap-2 mt-3 items-center">
                     <input
                         ref={inputRef}
@@ -127,11 +128,18 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
                         className="flex-1 bg-transparent border-none text-sm font-medium focus:outline-none dark:text-white placeholder:text-gray-400"
                     />
                     {newComment.trim() && (
-                        <button onClick={handleSend} className="text-[#0095F6] font-bold text-sm hover:text-[#1877F2] transition-colors">
+                        <button onClick={handleSend} className="text-[#E8623A] font-bold text-sm hover:opacity-80 transition-opacity">
                             Post
                         </button>
                     )}
                 </div>
+            ) : (
+                <Link
+                    href="/network/join"
+                    className="block mt-3 text-center text-xs font-bold text-[#E8623A] hover:underline"
+                >
+                    Log in to comment
+                </Link>
             )}
         </div>
     )

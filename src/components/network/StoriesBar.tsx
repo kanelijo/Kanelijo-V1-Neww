@@ -3,8 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { Plus, Loader2 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
-import { addStory, getActiveStories } from '@/app/network/feed/story-actions'
-import { getFollowingIds } from '@/app/network/connection-actions'
+import { addStory } from '@/app/network/feed/story-actions'
 import StoryViewer from './StoryViewer'
 
 interface StoriesBarProps {
@@ -15,42 +14,92 @@ export default function StoriesBar({ currentUserId }: StoriesBarProps) {
     const [storyGroups, setStoryGroups] = useState<any[]>([])
     const [viewerData, setViewerData] = useState<any>(null)
     const [isUploading, setIsUploading] = useState(false)
+    const [uploadError, setUploadError] = useState('')
     const fileRef = useRef<HTMLInputElement>(null)
+    const supabase = createClient()
+
+    // Load stories using direct client-side query — faster and doesn't require server action
+    const loadStories = async () => {
+        try {
+            // Get following IDs directly
+            const { data: connections } = await supabase
+                .from('zenza_connections')
+                .select('following_id')
+                .eq('follower_id', currentUserId)
+
+            const followingIds = connections?.map(c => c.following_id) || []
+            const allIds = [currentUserId, ...followingIds]
+
+            const now = new Date().toISOString()
+            const { data: stories } = await supabase
+                .from('zenza_stories')
+                .select('*, author:network_profiles!zenza_stories_user_id_fkey(full_name, avatar_url, username, user_id)')
+                .in('user_id', allIds)
+                .gt('expires_at', now)
+                .order('created_at', { ascending: false })
+
+            // Group by user
+            const grouped: Record<string, { user: any; stories: any[] }> = {}
+            for (const story of stories || []) {
+                const author = Array.isArray(story.author) ? story.author[0] : story.author
+                const uid = story.user_id
+                if (!grouped[uid]) grouped[uid] = { user: author, stories: [] }
+                grouped[uid].stories.push(story)
+            }
+            setStoryGroups(Object.values(grouped))
+        } catch (err) {
+            console.error('Failed to load stories:', err)
+        }
+    }
 
     useEffect(() => {
-        const load = async () => {
-            const ids = await getFollowingIds(currentUserId)
-            const allIds = [currentUserId, ...ids]
-            const groups = await getActiveStories(allIds)
-            setStoryGroups(groups)
-        }
-        load()
+        loadStories()
     }, [currentUserId])
 
     const handleAddStory = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (!file) return
+
+        // Reset the input so the same file can be re-selected
+        if (fileRef.current) fileRef.current.value = ''
+
         setIsUploading(true)
+        setUploadError('')
+
         try {
             const signRes = await fetch('/api/cloudinary-sign')
-            if (!signRes.ok) throw new Error('Upload error')
+            if (!signRes.ok) throw new Error('Upload sign failed')
             const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json()
+
             const fd = new FormData()
             fd.append('file', file)
             fd.append('api_key', apiKey)
             fd.append('timestamp', timestamp)
             fd.append('signature', signature)
             fd.append('folder', folder)
-            const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, { method: 'POST', body: fd })
-            if (res.ok) {
-                const { secure_url } = await res.json()
-                await addStory(secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1080/'))
-                // Reload
-                const ids = await getFollowingIds(currentUserId)
-                const groups = await getActiveStories([currentUserId, ...ids])
-                setStoryGroups(groups)
-            }
-        } catch {} finally { setIsUploading(false) }
+
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                method: 'POST',
+                body: fd
+            })
+
+            if (!res.ok) throw new Error('Cloudinary upload failed')
+
+            const { secure_url } = await res.json()
+            const optimizedUrl = secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1080/')
+
+            const result = await addStory(optimizedUrl)
+            if (!result.success) throw new Error(result.error || 'Story save failed')
+
+            // Reload stories immediately after upload
+            await loadStories()
+        } catch (err: any) {
+            console.error('Story upload error:', err)
+            setUploadError('Failed to upload story. Please try again.')
+            setTimeout(() => setUploadError(''), 4000)
+        } finally {
+            setIsUploading(false)
+        }
     }
 
     return (
@@ -58,29 +107,69 @@ export default function StoriesBar({ currentUserId }: StoriesBarProps) {
             <div className="flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide">
                 {/* Add Story */}
                 <div className="flex-shrink-0 text-center">
-                    <button onClick={() => fileRef.current?.click()} disabled={isUploading} className="w-16 h-16 rounded-full bg-gray-50 dark:bg-[#262626] border-2 border-dashed border-gray-300 dark:border-[#363636] flex items-center justify-center hover:border-[#E8623A] transition-colors">
-                        {isUploading ? <Loader2 className="w-5 h-5 text-gray-400 animate-spin" /> : <Plus className="w-6 h-6 text-gray-400" />}
+                    <button
+                        onClick={() => fileRef.current?.click()}
+                        disabled={isUploading}
+                        className={`w-16 h-16 rounded-full border-2 flex items-center justify-center transition-all
+                            ${isUploading
+                                ? 'bg-orange-50 border-[#E8623A] dark:bg-orange-900/20'
+                                : 'bg-gray-50 dark:bg-[#262626] border-dashed border-gray-300 dark:border-[#363636] hover:border-[#E8623A]'
+                            }`}
+                    >
+                        {isUploading
+                            ? <Loader2 className="w-5 h-5 text-[#E8623A] animate-spin" />
+                            : <Plus className="w-6 h-6 text-gray-400" />
+                        }
                     </button>
-                    <p className="text-[10px] font-bold text-gray-400 mt-1">Your Story</p>
-                    <input type="file" ref={fileRef} hidden accept="image/*" onChange={handleAddStory} />
+                    <p className="text-[10px] font-bold text-gray-400 mt-1">
+                        {isUploading ? 'Uploading...' : 'Your Story'}
+                    </p>
+                    <input
+                        type="file"
+                        ref={fileRef}
+                        hidden
+                        accept="image/*,video/*"
+                        onChange={handleAddStory}
+                    />
                 </div>
 
                 {/* Story circles */}
                 {storyGroups.map((group, i) => (
-                    <div key={i} className="flex-shrink-0 text-center cursor-pointer" onClick={() => setViewerData(group)}>
+                    <div
+                        key={`story-group-${i}-${group.user?.user_id}`}
+                        className="flex-shrink-0 text-center cursor-pointer"
+                        onClick={() => setViewerData(group)}
+                    >
                         <div className="w-16 h-16 rounded-full p-[3px] bg-gradient-to-br from-[#E8623A] via-[#F0994E] to-[#D4451A]">
                             <div className="w-full h-full rounded-full bg-white dark:bg-[#1A1A1A] p-[2px]">
                                 <div className="w-full h-full rounded-full bg-gray-100 dark:bg-[#262626] overflow-hidden">
-                                    {group.user?.avatar_url ? <img src={group.user.avatar_url} className="w-full h-full object-cover" alt="" /> : <div className="w-full h-full flex items-center justify-center text-sm font-black text-gray-300">{group.user?.full_name?.charAt(0)}</div>}
+                                    {group.user?.avatar_url
+                                        ? <img src={group.user.avatar_url} className="w-full h-full object-cover" alt="" />
+                                        : <div className="w-full h-full flex items-center justify-center text-sm font-black text-gray-300">{group.user?.full_name?.charAt(0)}</div>
+                                    }
                                 </div>
                             </div>
                         </div>
-                        <p className="text-[10px] font-bold text-gray-600 dark:text-gray-400 mt-1 truncate w-16">{group.user?.full_name?.split(' ')[0]}</p>
+                        <p className="text-[10px] font-bold text-gray-600 dark:text-gray-400 mt-1 truncate w-16">
+                            {group.user?.full_name?.split(' ')[0] || 'User'}
+                        </p>
                     </div>
                 ))}
             </div>
 
-            {viewerData && <StoryViewer stories={viewerData.stories} user={viewerData.user} onClose={() => setViewerData(null)} currentUserId={currentUserId} />}
+            {/* Upload error */}
+            {uploadError && (
+                <div className="text-xs text-red-500 font-medium px-1 -mt-1 mb-1">{uploadError}</div>
+            )}
+
+            {viewerData && (
+                <StoryViewer
+                    stories={viewerData.stories}
+                    user={viewerData.user}
+                    onClose={() => setViewerData(null)}
+                    currentUserId={currentUserId}
+                />
+            )}
         </>
     )
 }

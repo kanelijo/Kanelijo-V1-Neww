@@ -31,13 +31,14 @@ export default function PostCard({ post, currentUserId, onAvatarClick, onShare, 
 
     // Optimistic like — instant UI, fire-and-forget server call
     const handleLike = () => {
-        if (!currentUserId) return
+        if (!currentUserId) {
+            window.location.href = '/network/join'
+            return
+        }
         const newLiked = !isLiked
         setIsLiked(newLiked)
         setLikesCount((prev: number) => newLiked ? prev + 1 : prev - 1)
-        // Fire and forget — don't await
         toggleLike(post.id).catch(() => {
-            // Rollback on failure
             setIsLiked(!newLiked)
             setLikesCount((prev: number) => newLiked ? prev - 1 : prev + 1)
         })
@@ -47,6 +48,7 @@ export default function PostCard({ post, currentUserId, onAvatarClick, onShare, 
     const handleDoubleTap = () => {
         const now = Date.now()
         if (now - lastTapRef.current < 300) {
+            if (!currentUserId) { window.location.href = '/network/join'; return }
             if (!isLiked) handleLike()
             setShowHeartAnimation(true)
             setTimeout(() => setShowHeartAnimation(false), 800)
@@ -123,12 +125,18 @@ export default function PostCard({ post, currentUserId, onAvatarClick, onShare, 
             <div className="flex items-center justify-between px-3 py-2">
                 <div className="flex items-center gap-3">
                     <button onClick={handleLike} className="p-1.5 transition-transform active:scale-125">
-                        <Heart className={`w-6 h-6 transition-colors ${isLiked ? 'text-red-500 fill-red-500' : 'text-gray-900 dark:text-white'}`} />
+                        <Heart className={`w-6 h-6 transition-colors ${isLiked ? 'fill-[#E8623A] text-[#E8623A]' : 'text-gray-900 dark:text-white'}`} />
                     </button>
-                    <button onClick={() => setShowComments(!showComments)} className="p-1.5">
+                    <button onClick={() => {
+                        if (!currentUserId) { window.location.href = '/network/join'; return }
+                        setShowComments(!showComments)
+                    }} className="p-1.5">
                         <MessageCircle className="w-6 h-6 text-gray-900 dark:text-white" />
                     </button>
-                    <button onClick={() => onShare?.(post.id, setSharesCount)} className="p-1.5">
+                    <button onClick={() => {
+                        if (!currentUserId) { window.location.href = '/network/join'; return }
+                        onShare?.(post.id, setSharesCount)
+                    }} className="p-1.5">
                         <Share2 className="w-6 h-6 text-gray-900 dark:text-white" />
                     </button>
                 </div>
