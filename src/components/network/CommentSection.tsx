@@ -24,23 +24,23 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
 
     const fetchComments = async () => {
         try {
-            // Use API route that bypasses RLS via service role key
-            const res = await fetch(`/api/network/comments/${postId}`)
+            // Try API route first (bypasses RLS)
+            const controller = new AbortController()
+            const timeout = setTimeout(() => controller.abort(), 5000)
+            const res = await fetch(`/api/network/comments/${postId}`, { signal: controller.signal })
+            clearTimeout(timeout)
+
             if (res.ok) {
                 const { comments: data } = await res.json()
                 setComments(data || [])
-            } else {
-                // Fallback to direct Supabase
-                const { data } = await supabase
-                    .from('zenza_post_comments')
-                    .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
-                    .eq('post_id', postId)
-                    .order('created_at', { ascending: true })
-                    .limit(100)
-                setComments(data || [])
+                return
             }
         } catch {
-            // Fallback
+            // API route failed or timed out — fall through to direct Supabase
+        }
+
+        // Direct Supabase fallback (works if RLS allows it)
+        try {
             const { data } = await supabase
                 .from('zenza_post_comments')
                 .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
@@ -48,12 +48,20 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
                 .order('created_at', { ascending: true })
                 .limit(100)
             setComments(data || [])
+        } catch {
+            setComments([])
+        } finally {
+            setIsLoading(false)
         }
-        setIsLoading(false)
     }
 
     useEffect(() => {
-        fetchComments()
+        let cancelled = false
+        const run = async () => {
+            await fetchComments()
+        }
+        run()
+        return () => { cancelled = true }
     }, [postId])
 
     // Focus reply input when replyingTo changes
