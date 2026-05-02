@@ -21,7 +21,7 @@ export default function StoriesBar({ currentUserId }: StoriesBarProps) {
     // Load stories using direct client-side query — faster and doesn't require server action
     const loadStories = async () => {
         try {
-            // Get following IDs directly
+            // Get following IDs
             const { data: connections } = await supabase
                 .from('zenza_connections')
                 .select('following_id')
@@ -31,19 +31,33 @@ export default function StoriesBar({ currentUserId }: StoriesBarProps) {
             const allIds = [currentUserId, ...followingIds]
 
             const now = new Date().toISOString()
-            const { data: stories } = await supabase
+
+            // Step 1: fetch stories WITHOUT join (FK doesn't exist in schema cache)
+            const { data: stories, error } = await supabase
                 .from('zenza_stories')
-                .select('*, author:network_profiles!zenza_stories_user_id_fkey(full_name, avatar_url, username, user_id)')
+                .select('id, user_id, image_url, caption, created_at, expires_at')
                 .in('user_id', allIds)
                 .gt('expires_at', now)
                 .order('created_at', { ascending: false })
 
-            // Group by user
+            if (error) { console.error('Stories error:', error.message); return }
+            if (!stories || stories.length === 0) { setStoryGroups([]); return }
+
+            // Step 2: fetch author profiles separately
+            const userIds = [...new Set(stories.map(s => s.user_id))]
+            const { data: profiles } = await supabase
+                .from('network_profiles')
+                .select('user_id, full_name, avatar_url, username')
+                .in('user_id', userIds)
+
+            const profileMap: Record<string, any> = {}
+            for (const p of profiles || []) profileMap[p.user_id] = p
+
+            // Step 3: group by user
             const grouped: Record<string, { user: any; stories: any[] }> = {}
-            for (const story of stories || []) {
-                const author = Array.isArray(story.author) ? story.author[0] : story.author
+            for (const story of stories) {
                 const uid = story.user_id
-                if (!grouped[uid]) grouped[uid] = { user: author, stories: [] }
+                if (!grouped[uid]) grouped[uid] = { user: profileMap[uid] || { user_id: uid, full_name: 'User', avatar_url: null }, stories: [] }
                 grouped[uid].stories.push(story)
             }
             setStoryGroups(Object.values(grouped))

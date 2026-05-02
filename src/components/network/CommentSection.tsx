@@ -24,7 +24,7 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
 
     const fetchComments = async () => {
         try {
-            // Try API route first (bypasses RLS)
+            // Try API route first (service role, bypasses RLS)
             const controller = new AbortController()
             const timeout = setTimeout(() => controller.abort(), 5000)
             const res = await fetch(`/api/network/comments/${postId}`, { signal: controller.signal })
@@ -33,21 +33,39 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
             if (res.ok) {
                 const { comments: data } = await res.json()
                 setComments(data || [])
+                setIsLoading(false)
                 return
             }
         } catch {
-            // API route failed or timed out — fall through to direct Supabase
+            // API route failed — use direct fallback below
         }
 
-        // Direct Supabase fallback (works if RLS allows it)
+        // Direct Supabase fallback: fetch plain then join profiles manually
         try {
-            const { data } = await supabase
+            const { data: raw } = await supabase
                 .from('zenza_post_comments')
-                .select('*, author:network_profiles!zenza_post_comments_user_id_fkey(full_name, avatar_url, username)')
+                .select('id, content, post_id, user_id, parent_comment_id, created_at')
                 .eq('post_id', postId)
                 .order('created_at', { ascending: true })
                 .limit(100)
-            setComments(data || [])
+
+            if (raw && raw.length > 0) {
+                const userIds = [...new Set(raw.map((c: any) => c.user_id))]
+                const { data: profiles } = await supabase
+                    .from('network_profiles')
+                    .select('user_id, full_name, avatar_url, username')
+                    .in('user_id', userIds)
+
+                const profileMap: Record<string, any> = {}
+                for (const p of profiles || []) profileMap[p.user_id] = p
+
+                setComments(raw.map((c: any) => ({
+                    ...c,
+                    author: profileMap[c.user_id] || { full_name: 'User', avatar_url: null, username: '' }
+                })))
+            } else {
+                setComments([])
+            }
         } catch {
             setComments([])
         } finally {
@@ -56,12 +74,7 @@ export default function CommentSection({ postId, currentUserId, onCountChange }:
     }
 
     useEffect(() => {
-        let cancelled = false
-        const run = async () => {
-            await fetchComments()
-        }
-        run()
-        return () => { cancelled = true }
+        fetchComments()
     }, [postId])
 
     // Focus reply input when replyingTo changes

@@ -8,8 +8,14 @@ export async function addStory(imageUrl: string, caption?: string) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return { success: false, error: 'Unauthorized' }
 
+    // Explicitly set expires_at = 24h from now (don't rely on DB default)
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+
     const { error } = await supabase.from('zenza_stories').insert({
-        user_id: user.id, image_url: imageUrl, caption: caption || null,
+        user_id: user.id,
+        image_url: imageUrl,
+        caption: caption || null,
+        expires_at: expiresAt,
     })
     if (error) return { success: false, error: error.message }
     revalidatePath('/network/feed')
