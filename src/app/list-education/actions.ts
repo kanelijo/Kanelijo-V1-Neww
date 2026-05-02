@@ -63,5 +63,5 @@ export async function submitEducationListing(formData: FormData) {
         throw new Error('Failed to save listing. Please try again.')
     }
 
-    return { success: true, id: data.id }
+    return { success: true, id: data.id, category: data.category }
 }

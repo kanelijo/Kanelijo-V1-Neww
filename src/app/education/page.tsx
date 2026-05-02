@@ -24,9 +24,10 @@ const CATEGORIES = [
     { id: 'shop', label: 'Shops', icon: ShoppingBag },
 ];
 
-export default async function EducationPage({ searchParams }: { searchParams: { category?: string } }) {
+export default async function EducationPage({ searchParams }: { searchParams: { category?: string; submitted?: string } }) {
     const supabase = createClient();
     const activeCategory = searchParams.category || 'library';
+    const submitted = searchParams.submitted === 'true';
 
     // Fetch education services
     let query = supabase
@@ -42,7 +43,11 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
 
     return (
         <div className="min-h-screen bg-white pb-20">
-            {/* Hero Banner — animated gradient */}
+            {submitted && (
+                <div className="bg-green-50 border-b border-green-200 px-4 py-3 text-center">
+                    <p className="text-green-700 font-bold text-sm">🎉 Your listing has been submitted successfully! It will go live after admin review.</p>
+                </div>
+            )}
             <div className="w-full border-b border-gray-200 mb-8">
                 <div className="relative w-full pt-5 pb-8 md:pb-10 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden" style={{backgroundSize: '200% 200%', animation: 'gradientShift 8s ease infinite'}}>
                     {/* Animated floating orbs */}

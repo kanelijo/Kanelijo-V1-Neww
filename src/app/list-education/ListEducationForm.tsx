@@ -217,7 +217,7 @@ export default function ListEducationForm() {
             const result = await submitEducationListing(formData)
             
             if (result.success) {
-                window.location.href = `/education/${result.id}?success=true`
+                window.location.href = `/education?category=${result.category}&submitted=true`
             }
         } catch (err: any) {
             setErrors([err.message || 'Something went wrong.'])
@@ -297,17 +297,32 @@ export default function ListEducationForm() {
 
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Contact Number <span className="text-red-500">*</span></label>
-                        <input type="tel" value={contact} onChange={e => setContact(e.target.value)} placeholder="10-digit number" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <input type="tel" value={contact} onChange={e => setContact(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit number" maxLength={10} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">WhatsApp Number (Optional)</label>
-                        <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} placeholder="10-digit number" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">WhatsApp Number <span className="text-gray-400 font-normal">(Optional)</span></label>
+                        <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit number" maxLength={10} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
                     </div>
 
-                    <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Timings (Open - Close)</label>
-                        <input type="text" value={timings} onChange={e => setTimings(e.target.value)} placeholder="e.g., 8:00 AM - 10:00 PM" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                    <div className="sm:col-span-2">
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Timings</label>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-xs text-gray-500 mb-1">Opens at</label>
+                                <select value={timings.split(' - ')[0] || ''} onChange={e => setTimings(`${e.target.value} - ${timings.split(' - ')[1] || ''}`)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] text-sm">
+                                    <option value="">Select time</option>
+                                    {['5:00 AM','6:00 AM','7:00 AM','8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM'].map(t => <option key={t} value={t}>{t}</option>)}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs text-gray-500 mb-1">Closes at</label>
+                                <select value={timings.split(' - ')[1] || ''} onChange={e => setTimings(`${timings.split(' - ')[0] || ''} - ${e.target.value}`)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] text-sm">
+                                    <option value="">Select time</option>
+                                    {['6:00 PM','7:00 PM','8:00 PM','9:00 PM','10:00 PM','11:00 PM','12:00 AM','1:00 AM','2:00 AM'].map(t => <option key={t} value={t}>{t}</option>)}
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 mt-auto">
@@ -329,7 +344,8 @@ export default function ListEducationForm() {
                             <MapPin className="w-3 h-3" /> Get Current Location
                         </button>
                     </div>
-                    <div className="w-full h-[300px] mb-2">
+                    {/* overflow-visible so fullscreen portal is not clipped */}
+                    <div className="w-full rounded-xl" style={{ height: 300, position: 'relative', zIndex: 0 }}>
                         <LocationPickerMap 
                             latitude={latitude} 
                             longitude={longitude} 
@@ -339,6 +355,9 @@ export default function ListEducationForm() {
                             }} 
                         />
                     </div>
+                    {latitude && longitude && (
+                        <p className="text-xs text-green-600 font-bold mt-1.5 flex items-center gap-1">✓ Location pinned successfully</p>
+                    )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
@@ -493,16 +512,16 @@ export default function ListEducationForm() {
                 {/* General Service Tags for Everyone */}
                 <div className="pt-6 border-t border-gray-100">
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Add Other Services or Tags</label>
-                    <div className="flex gap-2 mb-3">
+                    <div className="flex flex-col gap-2 mb-3">
                         <input 
                             type="text" 
                             value={servicesText} 
                             onChange={e => setServicesText(e.target.value)} 
                             onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addServiceTag())}
-                            placeholder="e.g. Parking, Air Conditioned, Peaceful" 
-                            className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" 
+                            placeholder="Type a tag then press Add or Enter" 
+                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" 
                         />
-                        <button type="button" onClick={addServiceTag} className="bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">Add</button>
+                        <button type="button" onClick={addServiceTag} className="w-full bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">+ Add Tag</button>
                     </div>
                     {servicesTags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
