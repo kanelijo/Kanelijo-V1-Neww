@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Map as MapIcon, Image as ImageIcon, Camera, Loader2, IndianRupee, Store } from 'lucide-react'
+import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Map as MapIcon, Image as ImageIcon, Camera, Loader2, IndianRupee, Store, X } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { submitPropertyListing } from './actions'
 import { createClient } from '@/utils/supabase/client'
