@@ -8,14 +8,14 @@
   "theme_color": "#FF4500",
   "icons": [
     {
-      "src": "/favicon-round.png",
+      "src": "/new-favicon.jpeg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/jpeg"
     },
     {
-      "src": "/favicon-round.png",
+      "src": "/new-favicon.jpeg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/jpeg"
     }
   ]
 }
