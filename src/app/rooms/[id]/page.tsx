@@ -123,6 +123,17 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
         }
     }
 
+    // Parse Guest Listing Details if present
+    const guestListingMatch = room.description?.match(/\[🚨 GUEST LISTING - OWNER CONTACT\]\nName: (.*)\nPhone: (.*)/);
+    const isGuestListing = !!guestListingMatch;
+    const guestName = isGuestListing ? guestListingMatch[1].trim() : null;
+    const guestPhone = isGuestListing ? guestListingMatch[2].trim() : null;
+
+    // Remove the guest block from the visible description to clean it up
+    const cleanDescription = isGuestListing 
+        ? room.description.replace(/\[🚨 GUEST LISTING - OWNER CONTACT\]\nName: .*\nPhone: .*\n\n/, '')
+        : room.description;
+
     const defaultImage = "/images/default_room.png"
     const images = room.images && room.images.length > 0 ? room.images : [defaultImage]
 
@@ -259,7 +270,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
                             </h2>
                             <p className="text-gray-600 leading-relaxed whitespace-pre-wrap text-base font-medium mt-6">
-                                {room.description || "No description provided by the owner."}
+                                {cleanDescription || "No description provided by the owner."}
                             </p>
 
                             {room.rules && (
@@ -417,15 +428,23 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 
                                 <div className="flex items-center gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
                                     <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center overflow-hidden">
-                                        {room.profiles?.profile_image ? (
+                                        {isGuestListing ? (
+                                            <div className="text-[#E83A30] font-bold text-xl">{guestName?.charAt(0).toUpperCase()}</div>
+                                        ) : room.profiles?.profile_image ? (
                                             <img src={room.profiles.profile_image} alt="" className="w-full h-full object-cover" />
                                         ) : (
                                             <User className="w-6 h-6 text-[#E83A30]" />
                                         )}
                                     </div>
                                     <div>
-                                        <p className="font-bold text-gray-900">{room.profiles?.full_name || 'Verified Owner'}</p>
-                                        <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-0.5"><Shield className="w-3 h-3 text-green-500"/> Verified Owner</p>
+                                        <p className="font-bold text-gray-900">{guestName || room.profiles?.full_name || 'Verified Owner'}</p>
+                                        <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-0.5">
+                                            {isGuestListing ? (
+                                                <><User className="w-3 h-3 text-orange-500"/> Guest Owner</>
+                                            ) : (
+                                                <><Shield className="w-3 h-3 text-green-500"/> Verified Owner</>
+                                            )}
+                                        </p>
                                     </div>
                                 </div>
 
@@ -433,9 +452,9 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     roomId={room.id}
                                     ownerId={room.owner_id}
                                     isLoggedIn={!!user}
-                                    ownerName={room.profiles?.full_name || "Owner"}
-                                    ownerPhone={room.profiles?.phone || ""}
-                                    ownerImage={room.profiles?.profile_image}
+                                    ownerName={guestName || room.profiles?.full_name || "Owner"}
+                                    ownerPhone={guestPhone || room.profiles?.phone || ""}
+                                    ownerImage={isGuestListing ? undefined : room.profiles?.profile_image}
                                 />
                             </div>
                             

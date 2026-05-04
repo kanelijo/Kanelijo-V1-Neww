@@ -19,7 +19,8 @@ export async function POST(req: NextRequest) {
         const secret = searchParams.get('secret') || req.headers.get('x-digest-secret')
 
         if (secret !== process.env.WEEKLY_DIGEST_SECRET) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+            console.error('Weekly digest auth failed. Secret mismatch or missing.');
+            return NextResponse.json({ error: 'Unauthorized. Check WEEKLY_DIGEST_SECRET in Vercel environment variables.' }, { status: 401 })
         }
 
         const supabase = getAdminClient()
@@ -60,8 +61,10 @@ export async function POST(req: NextRequest) {
         // Fetch all registered users who haven't unsubscribed
         const { data: users, error: usersError } = await supabase
             .from('profiles')
-            .select('id, full_name, preferred_area')
-            .is('email_unsubscribed', null)      // hasn't explicitly unsubscribed
+            .select('id, full_name, preferred_area, email_unsubscribed')
+
+        // Filter out unsubscribed users in JS in case the column doesn't exist yet to prevent 500 crashes
+        const subscribedUsers = users ? users.filter(u => u.email_unsubscribed !== true) : []
 
         if (usersError) {
             console.error('Error fetching users:', usersError)
@@ -86,7 +89,7 @@ export async function POST(req: NextRequest) {
 
         // Build profile map for names and preferred areas
         const profileMap = new Map<string, { name: string; area: string | null }>()
-        users?.forEach(u => {
+        subscribedUsers?.forEach(u => {
             profileMap.set(u.id, {
                 name: u.full_name || 'there',
                 area: u.preferred_area || null,

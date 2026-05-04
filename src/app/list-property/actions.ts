@@ -50,7 +50,7 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
     }
 
     try {
-        const { error } = await supabase.from('properties').insert({
+        const { data, error } = await supabase.from('properties').insert({
             user_id: user.id,
             property_type: propertyType,
             listing_type: formData.get('listingType') as string,
@@ -67,9 +67,22 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
             contact_phone: formData.get('contactPhone') as string,
             contact_whatsapp: formData.get('contactWhatsapp') as string,
             status: 'active'
-        })
+        }).select()
 
         if (error) throw error
+
+        // Fire instant alert to all subscribed users
+        fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                listingId: data?.[0]?.id || 'recent',
+                listingTitle: formData.get('title') as string,
+                listingType: 'property',
+                location: formData.get('address') as string,
+                ownerId: user.id,
+            }),
+        }).catch(console.error)
 
         revalidatePath('/properties')
         return { success: true }

@@ -191,9 +191,14 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 </div>
                 <div className="flex-shrink-0">
                     {isOwner ? (
-                        <Link href="/list-room" className="px-4 py-2 bg-[#E83A30] hover:bg-[#d03326] transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
-                            <Plus className="w-4 h-4" /> List Room
-                        </Link>
+                        <div className="flex gap-2">
+                            <Link href="/list-room" className="px-4 py-2 bg-[#E83A30] hover:bg-[#d03326] transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
+                                <Plus className="w-4 h-4" /> Room
+                            </Link>
+                            <Link href="/list-property" className="px-4 py-2 bg-gray-900 hover:bg-black transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
+                                <Building2 className="w-4 h-4" /> Property
+                            </Link>
+                        </div>
                     ) : (
                         <Link href="/rooms" className="px-4 py-2 bg-gray-900 text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
                             <Search className="w-4 h-4" /> Explore
@@ -206,9 +211,14 @@ export default function DashboardClient({ userEmail, profile, rooms, inquiries, 
                 {/* Main Action Button (List Room / Find Rooms) - Hidden on mobile, shown in top header instead */}
                 <div className="hidden md:block mb-6">
                     {isOwner ? (
-                        <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-black rounded-2xl shadow-lg shadow-red-600/20 active:scale-95 transition-all text-lg">
-                            <Plus className="w-6 h-6" /> List New Room
-                        </Link>
+                        <div className="w-full flex flex-col gap-2">
+                            <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-black rounded-2xl shadow-lg shadow-red-600/20 active:scale-95 transition-all text-lg">
+                                <Plus className="w-6 h-6" /> List New Room
+                            </Link>
+                            <Link href="/list-property" className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-gray-900 hover:bg-black text-white font-black rounded-2xl shadow-lg shadow-gray-900/20 active:scale-95 transition-all text-sm">
+                                <Building2 className="w-5 h-5" /> List Real Estate
+                            </Link>
+                        </div>
                     ) : (
                         <Link href="/rooms" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
                             <Heart className="w-6 h-6 fill-current" /> Find Rooms
