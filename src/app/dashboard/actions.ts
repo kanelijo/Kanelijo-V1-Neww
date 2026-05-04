@@ -120,3 +120,65 @@ export async function transferOwnership(roomId: string, newOwnerId: string) {
     
     return { success: true }
 }
+
+export async function deleteProperty(propertyId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const { error } = await supabase
+        .from('properties')
+        .delete()
+        .eq('id', propertyId)
+        .eq('user_id', user.id) // Verify ownership
+
+    if (error) throw new Error(error.message)
+    
+    revalidatePath('/dashboard')
+    revalidatePath('/properties')
+    
+    return { success: true }
+}
+
+export async function updatePropertyStatus(propertyId: string, status: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const { error } = await supabase
+        .from('properties')
+        .update({ status })
+        .eq('id', propertyId)
+        .eq('user_id', user.id)
+
+    if (error) throw new Error(error.message)
+    
+    revalidatePath('/dashboard')
+    revalidatePath('/properties')
+    revalidatePath(`/properties/${propertyId}`)
+    
+    return { success: true }
+}
+
+export async function updatePropertyDetails(propertyId: string, data: any) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) throw new Error("Not authorized")
+
+    const { error } = await supabase
+        .from('properties')
+        .update(data)
+        .eq('id', propertyId)
+        .eq('user_id', user.id)
+
+    if (error) throw new Error(error.message)
+    
+    revalidatePath('/dashboard')
+    revalidatePath('/properties')
+    revalidatePath(`/properties/${propertyId}`)
+    
+    return { success: true }
+}

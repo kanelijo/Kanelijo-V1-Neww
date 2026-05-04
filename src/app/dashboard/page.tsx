@@ -34,6 +34,7 @@ export default async function Dashboard({
 
     // 3. Fetch Rooms Based on Role
     let rooms: any[] = []
+    let properties: any[] = []
     let inquiries: any[] = []
     let analytics: any = null
 
@@ -132,6 +133,26 @@ export default async function Dashboard({
             }
         }
 
+        // Fetch properties they created (Real Estate)
+        const { data: myProperties } = await supabase
+            .from('properties')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+
+        if (myProperties) {
+            properties = myProperties
+            
+            // Calculate basic analytics for properties
+            const totalPropertyViews = properties.reduce((acc: number, p: any) => acc + (p.views || 0), 0)
+            
+            if (analytics) {
+                analytics.totalPropertyViews = totalPropertyViews
+            } else {
+                analytics = { totalPropertyViews }
+            }
+        }
+
     } else {
         // Fetch properties they saved
         const { data: savedRoomsData } = await supabase
@@ -161,6 +182,7 @@ export default async function Dashboard({
                     userEmail={user.email || ""}
                     profile={profile || {}}
                     rooms={rooms}
+                    properties={properties}
                     inquiries={inquiries}
                     isOwner={isOwner}
                     message={message}
