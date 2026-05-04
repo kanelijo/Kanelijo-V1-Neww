@@ -65,7 +65,7 @@ export const metadata: Metadata = {
         description: "Zero brokerage student housing & services. Find rooms, libraries, coaching in Sehore & Bhopal.",
     },
     icons: {
-        icon: "/new-favicon.jpeg"
+        icon: "/favicon-round.png"
     },
     manifest: "/manifest.json",
     other: {
