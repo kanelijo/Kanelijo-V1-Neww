@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { MapPin, Phone, MessageCircle, Home, Calendar, ShieldCheck, Share2, IndianRupee, Store, Map as MapIcon, CheckCircle2, Bed, Bath, ArrowLeft } from 'lucide-react'
+import PropertyImageSlider from '@/components/properties/PropertyImageSlider'
 
 // Cache at the edge, revalidate every 60 seconds
 export const revalidate = 60
@@ -78,24 +79,15 @@ export default async function PropertyDetailPage({ params }: Props) {
                     {/* Left Column: Media & Details */}
                     <div className="lg:col-span-2 space-y-8">
                         {/* Image Gallery */}
-                        <div className="bg-white rounded-3xl p-2 shadow-sm border border-gray-100">
-                            {property.images && property.images.length > 0 ? (
-                                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                                    <div className="col-span-2 md:col-span-4 aspect-video relative rounded-2xl overflow-hidden">
-                                        <Image src={property.images[0]} alt="Main Image" fill className="object-cover" />
-                                    </div>
-                                    {property.images.slice(1, 5).map((img: string, i: number) => (
-                                        <div key={i} className="aspect-square relative rounded-xl overflow-hidden">
-                                            <Image src={img} alt={`Image ${i+1}`} fill className="object-cover" />
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
+                        {property.images && property.images.length > 0 ? (
+                            <PropertyImageSlider images={property.images} title={property.title} />
+                        ) : (
+                            <div className="bg-white rounded-3xl p-2 shadow-sm border border-gray-100">
                                 <div className="aspect-video bg-gray-100 rounded-2xl flex items-center justify-center">
                                     <Home className="w-16 h-16 text-gray-300" />
                                 </div>
-                            )}
-                        </div>
+                            </div>
+                        )}
 
                         {/* Title & Core Info */}
                         <div>
