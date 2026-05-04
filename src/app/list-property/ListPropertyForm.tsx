@@ -4,7 +4,6 @@ import { useState, useRef } from 'react'
 import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Map as MapIcon, Image as ImageIcon, Camera, Loader2, IndianRupee, Store, X } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { submitPropertyListing } from './actions'
-import { createClient } from '@/utils/supabase/client'
 import LocationPickerMap from '@/components/maps/LocationPickerMap'
 
 export default function ListPropertyForm() {
@@ -58,11 +57,11 @@ export default function ListPropertyForm() {
     const [city, setCity] = useState('')
     const [latitude, setLatitude] = useState('')
     const [longitude, setLongitude] = useState('')
-    const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
 
     // Image State
     const [imageFiles, setImageFiles] = useState<File[]>([])
     const [imagePreviews, setImagePreviews] = useState<string[]>([])
+    const [uploadProgress, setUploadProgress] = useState(0)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     // --- Validation ---
@@ -120,23 +119,6 @@ export default function ListPropertyForm() {
         setStep((s) => Math.max(s - 1, 1))
     }
 
-    // --- Geolocation ---
-    const handleGetLocation = () => {
-        setLocationStatus('loading')
-        if ('geolocation' in navigator) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    setLatitude(position.coords.latitude.toString())
-                    setLongitude(position.coords.longitude.toString())
-                    setLocationStatus('success')
-                },
-                () => setLocationStatus('error'),
-                { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
-            )
-        } else {
-            setLocationStatus('error')
-        }
-    }
 
     // --- Image Handling ---
     const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -178,24 +160,71 @@ export default function ListPropertyForm() {
         setErrors([])
 
         try {
-            const supabase = createClient()
-            const imageUrls: string[] = []
+            // 1. Upload images to Cloudinary via Signed Upload
+            let imageUrls: string[] = []
 
-            // Upload images
-            for (let i = 0; i < imageFiles.length; i++) {
-                const file = imageFiles[i]
-                const fileExt = file.name.split('.').pop()
-                const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`
-                const filePath = `property_listings/${fileName}`
+            if (imageFiles.length > 0) {
+                setUploadProgress(0)
 
-                const { error: uploadError } = await supabase.storage.from('kanelijo-images').upload(filePath, file)
-                if (uploadError) throw uploadError
+                // 1a. Fetch signature from our backend
+                const signRes = await fetch('/api/cloudinary-sign?folder=kanelijo-properties')
+                if (!signRes.ok) {
+                    setErrors(['Failed to securely contact image server. Check configuration.'])
+                    setIsSubmitting(false)
+                    return
+                }
 
-                const { data: { publicUrl } } = supabase.storage.from('kanelijo-images').getPublicUrl(filePath)
-                imageUrls.push(publicUrl)
+                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json()
+
+                if (!cloudName || !apiKey || !signature || !timestamp) {
+                    setErrors(['Server Configuration Error: Missing Cloudinary keys.'])
+                    setIsSubmitting(false)
+                    return
+                }
+
+                // 1b. Upload all images concurrently
+                const uploadPromises = imageFiles.map(async (file) => {
+                    const options = {
+                        maxSizeMB: 0.8,
+                        maxWidthOrHeight: 1200,
+                        useWebWorker: true,
+                        fileType: 'image/jpeg' as const
+                    }
+                    const compressedFile = await imageCompression(file, options)
+                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 50))
+
+                    const uploadData = new FormData()
+                    uploadData.append('file', compressedFile)
+                    uploadData.append('api_key', apiKey)
+                    uploadData.append('timestamp', timestamp)
+                    uploadData.append('signature', signature)
+                    uploadData.append('folder', folder)
+
+                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                        method: 'POST',
+                        body: uploadData,
+                    })
+
+                    const uploadResult = await res.json()
+                    if (!res.ok) throw new Error(uploadResult.error?.message || 'Upload failed')
+
+                    const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/')
+                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 100))
+                    return optimizedUrl
+                })
+
+                try {
+                    imageUrls = await Promise.all(uploadPromises)
+                    setUploadProgress(100)
+                } catch (error: any) {
+                    console.error('Cloudinary Upload error:', error)
+                    setErrors([`Failed to upload images: ${error.message}`])
+                    setIsSubmitting(false)
+                    return
+                }
             }
 
-            // Prepare Form Data
+            // 2. Prepare Form Data
             const formData = new FormData()
             formData.append('propertyType', propertyType)
             formData.append('listingType', listingType)
@@ -540,41 +569,23 @@ export default function ListPropertyForm() {
                         </div>
                     </div>
 
-                    <div className="bg-orange-50 border-2 border-orange-100 rounded-2xl p-6 mt-6">
-                        <div className="flex items-start gap-4">
-                            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                                <MapPin className="w-5 h-5 text-[#E83A30]" />
-                            </div>
-                            <div className="flex-1">
-                                <h3 className="font-bold text-gray-900">Pinpoint on Map *</h3>
-                                <p className="text-sm text-gray-600 mb-4 mt-1">This is mandatory to help buyers/tenants find the exact location.</p>
-                                
-                                {latitude && longitude ? (
-                                    <div className="space-y-3">
-                                        <div className="h-48 rounded-xl overflow-hidden shadow-sm border border-orange-200 relative">
-                                            <LocationPickerMap
-                                                lat={parseFloat(latitude)}
-                                                lng={parseFloat(longitude)}
-                                                onChange={(lat, lng) => {
-                                                    setLatitude(lat.toString())
-                                                    setLongitude(lng.toString())
-                                                }}
-                                            />
-                                        </div>
-                                        <p className="text-xs font-semibold text-green-600 flex items-center gap-1"><CheckCircle2 className="w-3 h-3"/> Location pinned successfully. You can drag the marker to adjust.</p>
-                                    </div>
-                                ) : (
-                                    <button 
-                                        onClick={handleGetLocation}
-                                        disabled={locationStatus === 'loading'}
-                                        className="bg-[#E83A30] hover:bg-[#d03326] text-white px-5 py-2.5 rounded-xl font-bold text-sm transition-colors flex items-center gap-2"
-                                    >
-                                        {locationStatus === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
-                                        Get Current Location
-                                    </button>
-                                )}
-                            </div>
-                        </div>
+                    <div className="mt-6">
+                        <h3 className="font-bold text-gray-900 mb-1 flex items-center gap-2"><MapPin className="w-5 h-5 text-[#E83A30]" /> Pinpoint on Map *</h3>
+                        <p className="text-sm text-gray-600 mb-4">This is mandatory to help buyers/tenants find the exact location.</p>
+                        
+                        <LocationPickerMap
+                            latitude={latitude}
+                            longitude={longitude}
+                            onLocationSelect={(lat, lng) => {
+                                setLatitude(lat)
+                                setLongitude(lng)
+                            }}
+                            className="w-full h-[350px] md:h-[450px]"
+                        />
+                        
+                        {latitude && longitude && (
+                            <p className="text-xs font-semibold text-green-600 flex items-center gap-1 mt-3"><CheckCircle2 className="w-3 h-3"/> Location pinned successfully. You can drag the map to adjust.</p>
+                        )}
                     </div>
                 </div>
             )}
@@ -626,7 +637,16 @@ export default function ListPropertyForm() {
             {step === 5 && (
                 <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                     <h2 className="text-2xl font-bold text-gray-900 mb-2">Upload Property Images</h2>
-                    <p className="text-gray-500 text-sm mb-6">Buyers and tenants rely heavily on images. Add at least 3 clear, high-quality photos. For plots, upload layout documents or real ground images.</p>
+                    <p className="text-gray-500 text-sm mb-4">Buyers and tenants rely heavily on images. Add at least 3 clear, high-quality photos. For plots, upload layout documents or real ground images.</p>
+                    
+                    {uploadProgress > 0 && uploadProgress < 100 && (
+                        <div className="mb-4">
+                            <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-[#E83A30] rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1 font-medium">Uploading images... {Math.round(uploadProgress)}%</p>
+                        </div>
+                    )}
                     
                     <div 
                         onClick={() => fileInputRef.current?.click()}
