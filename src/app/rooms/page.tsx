@@ -7,8 +7,8 @@ import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
 import Image from 'next/image'
 
-// Force dynamic rendering so newly uploaded rooms appear instantly (no stale cache)
-export const dynamic = 'force-dynamic'
+// Cache this page at the edge and revalidate every 60 seconds for extreme performance
+export const revalidate = 60
 
 export async function generateMetadata({ searchParams }: { searchParams: { city?: string } }): Promise<Metadata> {
     const city = searchParams.city || 'Sehore'

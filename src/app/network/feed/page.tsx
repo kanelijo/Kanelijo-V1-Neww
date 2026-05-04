@@ -97,7 +97,7 @@ export default function FeedPage() {
     if (!isInitialized) return (
         <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] pb-20">
             <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-100 dark:border-[#262626]">
-                <div className="max-w-lg mx-auto px-4 h-14 flex items-center">
+                <div className="max-w-lg mx-auto px-4 h-14 flex items-center pl-10">
                     <h1 className="text-xl font-black bg-gradient-to-r from-[#E8623A] to-[#F0994E] bg-clip-text text-transparent">ZenZa</h1>
                 </div>
             </div>
@@ -112,7 +112,7 @@ export default function FeedPage() {
     if (!feedLoaded) return (
         <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] pb-20">
             <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-100 dark:border-[#262626]">
-                <div className="max-w-lg mx-auto px-4 h-14 flex items-center">
+                <div className="max-w-lg mx-auto px-4 h-14 flex items-center pl-10">
                     <h1 className="text-xl font-black bg-gradient-to-r from-[#E8623A] to-[#F0994E] bg-clip-text text-transparent">ZenZa</h1>
                 </div>
             </div>
@@ -128,8 +128,8 @@ export default function FeedPage() {
             {/* Top Bar */}
             <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-100 dark:border-[#262626]">
                 <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between">
-                    <h1 className="text-xl font-black bg-gradient-to-r from-[#E8623A] to-[#F0994E] bg-clip-text text-transparent">ZenZa</h1>
-                    <div className="flex items-center gap-1">
+                    <h1 className="text-xl font-black bg-gradient-to-r from-[#E8623A] to-[#F0994E] bg-clip-text text-transparent pl-10">ZenZa</h1>
+                    <div className="flex items-center gap-1 pr-10">
                         <button onClick={handleRefresh} disabled={isRefreshing} className="p-2 text-gray-400 hover:text-gray-600 rounded-lg disabled:opacity-50">
                             <RefreshCw className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
                         </button>

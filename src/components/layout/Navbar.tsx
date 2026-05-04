@@ -24,34 +24,28 @@ export default function Navbar() {
         return null;
     }
 
-    // ZenZa pages: show only a minimal floating hamburger + theme toggle, no full navbar
+    // ZenZa pages: show only floating hamburger + theme toggle
     const isZenZa = pathname === '/network' || pathname.startsWith('/network/');
 
     if (isZenZa) {
         return (
             <>
-                {/* Floating ZenZa top bar — just hamburger, theme toggle, and notification */}
-                <div className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-100">
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Floating ZenZa controls — transparent background, no stacking */}
+                <div className="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+                    <div className="max-w-lg mx-auto px-4">
                         <div className="flex items-center justify-between h-14">
-                            {/* Hamburger */}
+                            {/* Hamburger (Left) */}
                             <button
                                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                                className="p-2 text-gray-500 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
+                                className="pointer-events-auto p-2 -ml-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white rounded-md transition-colors"
                                 aria-label="Toggle menu"
                             >
                                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
                             </button>
 
-                            {/* ZenZa branding — small centered text */}
-                            <Link href="/network" className="text-lg font-black tracking-tight">
-                                <span className="text-gray-900">Zen</span><span className="text-[#E83A30]">Za</span>
-                            </Link>
-
-                            {/* Right: Theme + Bell */}
-                            <div className="flex items-center gap-2">
+                            {/* Theme Toggle (Right) */}
+                            <div className="pointer-events-auto flex items-center gap-2">
                                 <ThemeToggle />
-                                {!loading && user && <NotificationBell userId={user.id} />}
                             </div>
                         </div>
                     </div>
@@ -59,15 +53,15 @@ export default function Navbar() {
 
                 {/* ZenZa slide-down drawer */}
                 {isMobileMenuOpen && (
-                    <div className="fixed top-14 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-4 space-y-1 shadow-lg">
-                        <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">← Back to Kanelijo</Link>
-                        <Link href="/network" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">ZenZa Home</Link>
-                        <Link href="/network/feed" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Feed</Link>
-                        <Link href="/network/discover" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Discover</Link>
-                        <Link href="/network/messages" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Messages</Link>
-                        <Link href="/network/notifications" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Notifications</Link>
+                    <div className="fixed top-14 left-0 right-0 z-40 bg-white dark:bg-[#1A1A1A] border-b border-gray-200 dark:border-[#262626] px-4 py-4 space-y-1 shadow-lg">
+                        <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">← Back to Kanelijo</Link>
+                        <Link href="/network" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">ZenZa Home</Link>
+                        <Link href="/network/feed" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">Feed</Link>
+                        <Link href="/network/discover" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">Discover</Link>
+                        <Link href="/network/messages" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">Messages</Link>
+                        <Link href="/network/notifications" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">Notifications</Link>
                         {!loading && user && (
-                            <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">
+                            <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#262626] rounded-md transition-colors">
                                 <LayoutDashboard className="w-4 h-4" /> Dashboard
                             </Link>
                         )}
@@ -138,6 +132,12 @@ export default function Navbar() {
                             </Link>
                         )}
                         <Link
+                            href={!user ? '/login' : user.role === 'owner' ? '/list-property' : '/become-a-host'}
+                            className="whitespace-nowrap px-5 py-2 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors shadow-sm"
+                        >
+                            List Property
+                        </Link>
+                        <Link
                             href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
                             className="whitespace-nowrap px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
                         >
@@ -161,7 +161,7 @@ export default function Navbar() {
 
             {/* Mobile Drawer */}
             {isMobileMenuOpen && (
-                <div className="md:hidden border-t border-gray-200 bg-white px-4 py-4 space-y-1">
+                <div className="md:hidden fixed inset-0 top-[64px] z-40 bg-white px-4 py-4 space-y-1 overflow-y-auto pb-24 shadow-xl">
                     <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Home</Link>
                     <Link href="/rooms" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Find Rooms</Link>
                     <Link href="/education" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Education</Link>
@@ -184,6 +184,13 @@ export default function Navbar() {
                                 Quick List (No Login)
                             </Link>
                         )}
+                        <Link
+                            href={!user ? '/login' : user.role === 'owner' ? '/list-property' : '/become-a-host'}
+                            onClick={() => setIsMobileMenuOpen(false)}
+                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                        >
+                            List Property
+                        </Link>
                         <Link
                             href={!user ? '/login' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
                             onClick={() => setIsMobileMenuOpen(false)}

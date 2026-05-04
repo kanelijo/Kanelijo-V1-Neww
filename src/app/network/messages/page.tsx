@@ -61,7 +61,7 @@ export default async function MessagesInbox() {
         <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] pb-20">
             {/* Top Bar */}
             <div className="sticky top-0 z-40 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-100 dark:border-[#363636]">
-                <div className="max-w-lg mx-auto px-4 h-14 flex items-center">
+                <div className="max-w-lg mx-auto px-4 h-14 flex items-center justify-between pl-10 pr-10">
                     <h1 className="text-xl font-black text-gray-900 dark:text-white">Messages</h1>
                 </div>
             </div>

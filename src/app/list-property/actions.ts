@@ -1,0 +1,80 @@
+'use server'
+
+import { createClient } from '@/utils/supabase/server'
+import { revalidatePath } from 'next/cache'
+
+export async function submitPropertyListing(formData: FormData, imageUrls: string[]) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        return { success: false, error: 'Unauthorized' }
+    }
+
+    // Determine metadata based on property type
+    const propertyType = formData.get('propertyType') as string;
+    let metadata: any = {};
+
+    if (propertyType === 'home') {
+        metadata = {
+            bhk_type: formData.get('bhkType'),
+            total_area: formData.get('homeArea'),
+            furnishing: formData.get('homeFurnishing'),
+            floor_number: formData.get('floorNumber'),
+            total_floors: formData.get('totalFloors'),
+            parking: formData.get('parking') === 'yes',
+            age: formData.get('propertyAge'),
+            ready_to_move: formData.get('readyToMove') === 'yes',
+            amenities: formData.getAll('homeAmenities') // Checkbox array
+        };
+    } else if (propertyType === 'plot') {
+        metadata = {
+            area: formData.get('plotArea'),
+            area_unit: formData.get('plotAreaUnit'),
+            length: formData.get('plotLength'),
+            width: formData.get('plotWidth'),
+            facing: formData.get('plotFacing'),
+            boundary_wall: formData.get('plotBoundary') === 'yes',
+            corner_plot: formData.get('plotCorner') === 'yes',
+            authority_approved: formData.get('plotApproved') === 'yes'
+        };
+    } else if (propertyType === 'hall') {
+        metadata = {
+            carpet_area: formData.get('hallArea'),
+            washrooms: formData.get('hallWashrooms'),
+            furnishing: formData.get('hallFurnishing'),
+            power_backup: formData.get('hallPower') === 'yes',
+            ideal_for: formData.get('hallIdealFor'),
+            lock_in_period: formData.get('hallLockIn')
+        };
+    }
+
+    try {
+        const { error } = await supabase.from('properties').insert({
+            user_id: user.id,
+            property_type: propertyType,
+            listing_type: formData.get('listingType') as string,
+            title: formData.get('title') as string,
+            description: formData.get('description') as string,
+            price: parseFloat(formData.get('price') as string),
+            address: formData.get('address') as string,
+            city: formData.get('city') as string,
+            latitude: parseFloat(formData.get('latitude') as string),
+            longitude: parseFloat(formData.get('longitude') as string),
+            images: imageUrls,
+            metadata: metadata,
+            contact_name: formData.get('contactName') as string,
+            contact_phone: formData.get('contactPhone') as string,
+            contact_whatsapp: formData.get('contactWhatsapp') as string,
+            status: 'active'
+        })
+
+        if (error) throw error
+
+        revalidatePath('/properties')
+        return { success: true }
+    } catch (error: any) {
+        console.error('Error listing property:', error)
+        return { success: false, error: error.message }
+    }
+}
