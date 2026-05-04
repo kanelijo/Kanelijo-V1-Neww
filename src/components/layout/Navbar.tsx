@@ -81,7 +81,7 @@ export default function Navbar() {
 
                     {/* Logo */}
                     <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
-                        <Hexagon className="w-7 h-7 text-[#E83A30] group-hover:scale-110 transition-transform" strokeWidth={2.5} />
+                        <Image src="/main-logo.jpeg" alt="Kanelijo Logo" width={32} height={32} className="group-hover:scale-110 transition-transform rounded-md" />
                         <span className="text-xl font-black tracking-tight">
                             <span className="text-gray-900 transition-colors group-hover:text-black">Kane</span><span className="text-[#E83A30]">lijo</span>
                         </span>
