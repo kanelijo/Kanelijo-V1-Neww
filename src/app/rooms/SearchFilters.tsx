@@ -134,7 +134,7 @@ export default function SearchFilters() {
     return (
         <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 sticky top-24">
             <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-                <SlidersHorizontal className="w-5 h-5 text-blue-600" />
+                <SlidersHorizontal className="w-5 h-5 text-[#E83A30]" />
                 <h2 className="font-bold text-lg text-gray-900">Filters</h2>
                 {isPending && <span className="ml-auto text-xs text-gray-400 animate-pulse">Updating...</span>}
             </div>
@@ -165,7 +165,7 @@ export default function SearchFilters() {
                                     { timeout: 6000 }
                                 )
                             }}
-                            className="text-xs text-blue-600 font-semibold flex items-center gap-1 hover:text-blue-800 transition-colors"
+                            className="text-xs text-[#E83A30] font-semibold flex items-center gap-1 hover:text-[#d03326] transition-colors"
                         >
                             {isDetecting ? <Loader2 className="w-3 h-3 animate-spin" /> : <MapPin className="w-3 h-3" />}
                             {isDetecting ? 'Detecting...' : 'Detect my city'}
@@ -235,7 +235,7 @@ export default function SearchFilters() {
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         placeholder="Search area, landmark..."
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
                     />
                 </div>
             </div>
@@ -243,7 +243,7 @@ export default function SearchFilters() {
             {/* Area Filter */}
             <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-blue-600" /> Area in Sehore
+                    <MapPin className="w-4 h-4 text-[#E83A30]" /> Area in Sehore
                 </label>
                 <div className="flex flex-wrap gap-2">
                     {SEHORE_AREAS.map((areaName) => (

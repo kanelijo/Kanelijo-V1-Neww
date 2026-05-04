@@ -104,7 +104,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                             key={idx}
                             onClick={() => handleThumbnailClick(idx)}
                             className={`relative h-20 w-28 flex-shrink-0 rounded-md overflow-hidden transition-all duration-300 ${
-                                currentIndex === idx ? 'ring-2 ring-blue-600 ring-offset-2 opacity-100' : 'opacity-60 hover:opacity-100'
+                                currentIndex === idx ? 'ring-2 ring-[#E83A30] ring-offset-2 opacity-100' : 'opacity-60 hover:opacity-100'
                             }`}
                         >
                             <Image src={src} alt={`Thumb ${idx + 1}`} fill className="object-cover" sizes="150px" />
