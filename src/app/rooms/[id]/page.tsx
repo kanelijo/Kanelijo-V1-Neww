@@ -7,7 +7,7 @@ import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, Graduat
 export const dynamic = 'force-dynamic'
 import LikeButton from '@/components/rooms/LikeButton'
 import BackButton from '@/components/ui/BackButton'
-import RoomDetailGallery from '@/components/rooms/RoomDetailGallery'
+import PropertyImageSlider from '@/components/properties/PropertyImageSlider'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 import StarRating from '@/components/rooms/StarRating'
 import ShareButton from '@/components/rooms/ShareButton'
@@ -234,8 +234,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                          <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative transition-transform hover:scale-110" />
                                     </div>
                                     <div className="mt-8 md:mt-4">
-                                        <div className="text-2xl md:text-3xl font-black text-gray-900 bg-clip-text text-transparent bg-gradient-to-r from-[#E83A30] to-[#F0994E] flex items-center">
-                                            <IndianRupee className="w-6 h-6 md:w-7 md:h-7 mr-1 text-[#E83A30]" />
+                                        <div className="text-2xl md:text-3xl font-black text-[#E83A30] flex items-center">
+                                            <IndianRupee className="w-6 h-6 md:w-7 md:h-7 mr-1" />
                                             {room.rent_monthly}
                                         </div>
                                         <span className="text-sm font-bold text-gray-400 uppercase tracking-widest block text-left md:text-right mt-1">/ month</span>
@@ -250,9 +250,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                         </div>
 
                         {/* Image Gallery Block */}
-                        <div className={`${blockStyle} !p-4 md:!p-6`}>
-                            <RoomDetailGallery images={images} />
-                        </div>
+                        <PropertyImageSlider images={images} title={room.title} />
 
                         {/* Property Description & Rules */}
                         <div className={blockStyle}>
@@ -361,7 +359,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     href={`https://www.google.com/maps/dir/?api=1&destination=${room.latitude},${room.longitude}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="mt-4 w-full flex items-center justify-center gap-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:from-[#D4451A] hover:to-[#E8623A] text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg shadow-orange-500/20 transition-all hover:-translate-y-0.5 active:scale-[0.98]"
+                                    className="mt-4 w-full flex items-center justify-center gap-3 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all"
                                 >
                                     <Navigation className="w-5 h-5" />
                                     Navigate in Google Maps
@@ -389,7 +387,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 ) : (
                                     <>
                                         <p className="text-gray-500 font-medium mb-4">Sign in to leave a rating and help other students.</p>
-                                        <Link href={`/login?redirect=/rooms/${room.id}`} className="px-6 py-2.5 bg-gray-900 text-white font-bold rounded-xl transition-all hover:scale-105 active:scale-95 shadow-md">
+                                        <Link href={`/login?redirect=/rooms/${room.id}`} className="px-6 py-2.5 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl transition-all shadow-md">
                                             Sign In to Rate
                                         </Link>
                                     </>
@@ -403,35 +401,33 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                         <div className="sticky top-28 space-y-6">
                             
                             {/* Owner Info Card */}
-                            <div className="bg-white p-4 md:p-6 rounded-lg shadow-lg shadow-gray-200/50 border border-gray-100 animate-in fade-in slide-in-from-right-8 duration-700">
-                                <h3 className="text-lg font-black text-gray-900 mb-6 uppercase tracking-wider text-center">Owner Contact</h3>
-                                
-                                <div className="flex flex-col items-center justify-center text-center pb-6 border-b border-gray-100">
-                                    <div className="w-20 h-20 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-full p-1 mb-3 shadow-sm">
-                                        <div className="w-full h-full bg-white rounded-full flex items-center justify-center overflow-hidden bg-cover bg-center relative" style={{backgroundImage: `url(${room.profiles?.profile_image || ''})`}}>
-                                            {!room.profiles?.profile_image && <User className="w-10 h-10 text-gray-400" />}
-                                        </div>
-                                    </div>
-                                    <h3 className="text-xl font-bold text-gray-900">
-                                        {room.profiles?.full_name || "Verified Owner"}
-                                    </h3>
-                                    <div className="flex items-center text-sm font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full mt-2">
-                                        <Shield className="w-4 h-4 mr-1" />
-                                        Identity Verified
-                                    </div>
-                                </div>
-                                
-                                <div className="space-y-4 py-6">
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-gray-500 font-medium">Room Type</span>
-                                        <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">{room.room_type}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center text-sm">
-                                        <span className="text-gray-500 font-medium">Deposit</span>
-                                        <span className="font-bold text-gray-900 bg-gray-50 px-2 py-1 rounded">₹{room.security_deposit || 0}</span>
-                                    </div>
+                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                                <p className="text-gray-500 font-semibold mb-1 uppercase tracking-wider text-xs">Monthly Rent</p>
+                                <div className="flex items-end gap-1 mb-6">
+                                    <span className="text-4xl font-black text-[#E83A30] flex items-center">
+                                        <IndianRupee className="w-8 h-8" />
+                                        {room.rent_monthly?.toLocaleString('en-IN')}
+                                    </span>
+                                    <span className="text-gray-500 font-medium mb-1">/month</span>
                                 </div>
 
+                                <div className="h-px bg-gray-100 w-full mb-6"></div>
+
+                                <h3 className="font-bold text-gray-900 mb-4">Contact Owner</h3>
+                                
+                                <div className="flex items-center gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
+                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center overflow-hidden">
+                                        {room.profiles?.profile_image ? (
+                                            <img src={room.profiles.profile_image} alt="" className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User className="w-6 h-6 text-[#E83A30]" />
+                                        )}
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-gray-900">{room.profiles?.full_name || 'Verified Owner'}</p>
+                                        <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-0.5"><Shield className="w-3 h-3 text-green-500"/> Verified Owner</p>
+                                    </div>
+                                </div>
 
                                 <ContactOwnerButton 
                                     roomId={room.id}
@@ -444,10 +440,10 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             </div>
                             
                             {/* Trust Banner */}
-                            <div className="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-2xl shadow-md text-center text-white animate-in fade-in slide-in-from-bottom-8 duration-700 delay-100">
-                                <Shield className="w-8 h-8 mx-auto mb-3 text-[#F0994E]" />
-                                <h4 className="font-bold mb-2">Kanelijo Protection</h4>
-                                <p className="text-xs text-gray-300 font-medium leading-relaxed">
+                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-center">
+                                <Shield className="w-8 h-8 mx-auto mb-3 text-[#E83A30]" />
+                                <h4 className="font-bold text-gray-900 mb-2">Kanelijo Protection</h4>
+                                <p className="text-xs text-gray-500 font-medium leading-relaxed">
                                     We verify room details, but always visit the property before making any payment. We never charge brokerage fees.
                                 </p>
                             </div>
