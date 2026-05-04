@@ -175,26 +175,26 @@ export default function Navbar() {
                             </Link>
                         ) : (
                             <>
-                                <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Log in</Link>
-                                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors">Sign up free</Link>
+                                <Link href="/login" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Log in</Link>
+                                <Link href="/signup" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm">Sign up free</Link>
                             </>
                         )}
                         {!user && (
-                            <Link href="/quick-list" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors">
+                            <Link href="/quick-list" onClick={() => setIsMobileMenuOpen(false)} className="block w-full text-center px-4 py-2.5 text-sm font-bold text-gray-700 border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors">
                                 Quick List (No Login)
                             </Link>
                         )}
                         <Link
                             href={!user ? '/login' : user.role === 'owner' ? '/list-property' : '/become-a-host'}
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-gray-700 border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors"
                         >
                             List Property
                         </Link>
                         <Link
                             href={!user ? '/login' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors"
+                            className="block w-full text-center px-4 py-2.5 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
                         >
                             List Room
                         </Link>
