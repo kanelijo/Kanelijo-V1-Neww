@@ -872,10 +872,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </div>
                 )}
 
-                {/* ZenZa Moderation Tab */}
-                {activeTab === 'zenza' && (
-                    <ZenZaModerationTab />
-                )}
+
 
                 {/* Mobile Logout Button (At the very bottom of the workspace) */}
                 <div className="md:hidden mt-12 bg-white rounded-3xl p-4 shadow-sm border border-gray-100 text-center">
