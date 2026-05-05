@@ -11,7 +11,7 @@ import { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in Sehore, Bhopal | Zero Brokerage",
-    description: "Find the best verified rooms, PGs, hostels, libraries, coaching centres & shops in Sehore and Bhopal. Zero brokerage, direct owner contact. Powered by ZenZa — the social network for students in Madhya Pradesh.",
+    description: "Find the best verified rooms, PGs, hostels, libraries, coaching centres & shops in Sehore and Bhopal. Zero brokerage, direct owner contact.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 

@@ -7,7 +7,6 @@ import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership, deleteProperty, updatePropertyStatus } from './actions'
 import EditRoomModal from './EditRoomModal'
 import EditPropertyModal from './EditPropertyModal'
-import ZenZaModerationTab from './ZenZaModerationTab'
 import BookingsTab from '@/components/dashboard/BookingsTab'
 import Image from 'next/image'
 import Link from 'next/link' // Added Link import
@@ -29,10 +28,10 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     
     // Support deep-linking via ?tab=bookings from the notification bell
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'real-estate', 'inquiries', 'bookings', ...(isOwner ? ['analytics', 'zenza'] : [])]
-    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics' | 'zenza'
+    const validTabs = ['profile', 'properties', 'real-estate', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
+    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'
     
-    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics' | 'zenza'>(initialTab)
+    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'>(initialTab)
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -324,16 +323,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </button>
                 )}
 
-                {isOwner && (
-                    <button 
-                        onClick={() => setActiveTab('zenza')}
-                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'zenza' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-lg shadow-orange-500/20' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
-                    >
-                        <span className="flex items-center gap-3">
-                            <Shield className="w-5 h-5" /> ZenZa Moderation
-                        </span>
-                    </button>
-                )}
+
 
                 {/* Logout Button (Desktop only, mobile version is at the absolute bottom) */}
                 <div className="hidden md:block pt-6 mt-4 border-t border-gray-100">

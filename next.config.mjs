@@ -33,6 +33,20 @@ const nextConfig = {
     typescript: {
         ignoreBuildErrors: true,
     },
+    async redirects() {
+        return [
+            {
+                source: '/network',
+                destination: '/',
+                permanent: true,
+            },
+            {
+                source: '/network/:path*',
+                destination: '/',
+                permanent: true,
+            },
+        ];
+    },
 };
 
 export default nextConfig;

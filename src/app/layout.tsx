@@ -28,7 +28,7 @@ export const metadata: Metadata = {
         default: "Kanelijo — Rooms, PGs, Libraries & Student Living in Sehore, Bhopal | Zero Brokerage",
         template: "%s | Kanelijo"
     },
-    description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops in Sehore, Bhopal & Madhya Pradesh. Zero brokerage, direct owner contact. Also home to ZenZa — the social network built for students.",
+    description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops in Sehore, Bhopal & Madhya Pradesh. Zero brokerage, direct owner contact.",
     keywords: [
         "kanelijo", "rooms in sehore", "pg in sehore", "hostel sehore", "rooms for rent sehore",
         "rooms near me bhopal", "pg near me bhopal", "student rooms madhya pradesh",
@@ -36,8 +36,7 @@ export const metadata: Metadata = {
         "coaching in sehore", "coaching classes bhopal", "JEE coaching sehore", "NEET coaching sehore",
         "school in sehore", "CBSE school sehore", "MP board school sehore",
         "stationery shop sehore", "student supplies bhopal",
-        "rooms for students", "zero brokerage rooms", "verified rooms", "premium pg",
-        "zenza social network", "student social media",
+        "premium pg",
         "best rooms in sehore", "cheap pg sehore", "boys hostel sehore", "girls hostel sehore",
         "single room sehore", "flat for rent sehore", "1bhk sehore",
     ],
@@ -100,7 +99,7 @@ export default function RootLayout({
                                     name: 'Kanelijo',
                                     url: 'https://kanelijo.com',
                                     logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops in Sehore, Bhopal & Madhya Pradesh. Also home to ZenZa — the social network for students.',
+                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops in Sehore, Bhopal & Madhya Pradesh.',
                                     foundingDate: '2024',
                                     areaServed: [
                                         { '@type': 'City', name: 'Sehore', containedInPlace: { '@type': 'State', name: 'Madhya Pradesh' } },

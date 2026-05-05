@@ -111,10 +111,14 @@ export async function transferOwnership(roomId: string, newOwnerId: string) {
         
         const isAdmin = profile?.role === 'admin'
 
-        // 2. Perform the transfer
-        // If admin, we don't check current owner_id
-        // If not admin, we must be the current owner_id
-        let query = supabase
+        // 2. Perform the transfer using the Service Role Key to bypass RLS
+        const { createClient: createSupabaseClient } = await import('@supabase/supabase-js')
+        const supabaseAdmin = createSupabaseClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.SUPABASE_SERVICE_ROLE_KEY!
+        )
+
+        let query = supabaseAdmin
             .from('rooms')
             .update({ owner_id: newOwnerId })
             .eq('id', roomId)
@@ -123,7 +127,7 @@ export async function transferOwnership(roomId: string, newOwnerId: string) {
             query = query.eq('owner_id', user.id)
         }
 
-        const { error, count } = await query.select()
+        const { error } = await query.select()
 
         if (error) return { error: error.message }
         
