@@ -102,32 +102,11 @@ export async function transferOwnership(roomId: string, newOwnerId: string) {
     if (!user) return { error: "Not authorized" }
 
     try {
-        // 1. Verify if current user is admin
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('role')
-            .eq('id', user.id)
-            .single()
-        
-        const isAdmin = profile?.role === 'admin'
-
-        // 2. Perform the transfer using the Service Role Key to bypass RLS
-        const { createClient: createSupabaseClient } = await import('@supabase/supabase-js')
-        const supabaseAdmin = createSupabaseClient(
-            process.env.NEXT_PUBLIC_SUPABASE_URL!,
-            process.env.SUPABASE_SERVICE_ROLE_KEY!
-        )
-
-        let query = supabaseAdmin
-            .from('rooms')
-            .update({ owner_id: newOwnerId })
-            .eq('id', roomId)
-        
-        if (!isAdmin) {
-            query = query.eq('owner_id', user.id)
-        }
-
-        const { error } = await query.select()
+        // Call the SECURITY DEFINER RPC function to bypass RLS safely
+        const { error } = await supabase.rpc('transfer_room_ownership', {
+            p_room_id: roomId,
+            p_new_owner_id: newOwnerId
+        })
 
         if (error) return { error: error.message }
         
