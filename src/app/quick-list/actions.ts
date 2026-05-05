@@ -37,7 +37,7 @@ export async function submitGuestRoomListing(formData: {
         .single()
 
     if (!fallbackProfile) {
-        throw new Error('Critical Error: Admin profile not found. Cannot assign room.')
+        return { error: 'Critical Error: Admin profile not found. Please contact support.' }
     }
 
     // 2. Insert into Supabase 'rooms' table assigned to Admin

@@ -205,34 +205,6 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
     }, [latitude, longitude])
 
     const onMapLoad = useCallback(() => {
-        // Hide noisy label layers — keep only essential road + major city names
-        const map = mapRef.current?.getMap()
-        if (map) {
-            const layersToHide = [
-                // Points of Interest (shops, restaurants, banks, etc.)
-                'poi-label',
-                // Transit stations (bus, metro, etc.)
-                'transit-label',
-                // Airports
-                'airport-label',
-                // Minor settlements / suburbs / neighbourhoods
-                'settlement-minor-label',
-                'settlement-subdivision-label',
-                // Natural features (hills, forests, rivers)
-                'natural-point-label',
-                'waterway-label',
-                // National parks / land use labels
-                'landuse-label',
-            ]
-            layersToHide.forEach(layerId => {
-                try {
-                    if (map.getLayer(layerId)) {
-                        map.setLayoutProperty(layerId, 'visibility', 'none')
-                    }
-                } catch {}
-            })
-        }
-
         // Auto-geolocate if no coords set yet
         if (!latitude && !hasAttemptedGeolocate) {
             setHasAttemptedGeolocate(true)

@@ -175,13 +175,17 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
 
         setIsTransferring(true)
         try {
-            await transferOwnership(transferringRoomId, transferOwnerId.trim())
-            alert('Ownership transferred successfully!')
-            setTransferringRoomId(null)
-            setTransferOwnerId('')
-            // UI will reload via revalidatePath
+            const result = await transferOwnership(transferringRoomId, transferOwnerId.trim())
+            
+            if (result?.error) {
+                alert('Failed to transfer ownership: ' + result.error)
+            } else {
+                alert('Ownership transferred successfully!')
+                setTransferringRoomId(null)
+                setTransferOwnerId('')
+            }
         } catch (err: any) {
-            alert('Failed to transfer ownership: ' + err.message)
+            alert('Failed to transfer ownership: ' + (err.message || 'Unknown error'))
         } finally {
             setIsTransferring(false)
         }
@@ -206,24 +210,19 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
             )}
             
             {/* Mobile Header (Hidden on Desktop) */}
-            <div className="md:hidden bg-white rounded-3xl p-5 shadow-sm border border-gray-100 mb-6 flex items-center justify-between gap-2">
+            <div className="md:hidden bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4 flex items-center justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                    <h1 className="text-xl font-black text-gray-900 leading-tight">
-                        Welcome, <br/><span className="text-[#E83A30] truncate block">{fullName || userEmail.split('@')[0]}</span>
+                    <h1 className="text-base font-black text-gray-900 truncate">
+                        Welcome, <span className="text-[#E83A30]">{fullName || userEmail.split('@')[0]}</span>
                     </h1>
                 </div>
                 <div className="flex-shrink-0">
                     {isOwner ? (
-                        <div className="flex gap-2">
-                            <Link href="/list-room" className="px-4 py-2 bg-[#E83A30] hover:bg-[#d03326] transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
-                                <Plus className="w-4 h-4" /> Room
-                            </Link>
-                            <Link href="/list-property" className="px-4 py-2 bg-gray-900 hover:bg-black transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
-                                <Building2 className="w-4 h-4" /> Property
-                            </Link>
-                        </div>
+                        <Link href="/list-room" className="px-4 py-2 bg-[#E83A30] hover:bg-[#d03326] transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-xs">
+                            <Plus className="w-4 h-4" /> Room
+                        </Link>
                     ) : (
-                        <Link href="/rooms" className="px-4 py-2 bg-gray-900 text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-sm bg-cover">
+                        <Link href="/rooms" className="px-4 py-2 bg-gray-900 text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-xs">
                             <Search className="w-4 h-4" /> Explore
                         </Link>
                     )}

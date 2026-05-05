@@ -33,7 +33,7 @@ export async function submitRoomListing(formData: {
     } = await supabase.auth.getUser()
 
     if (authError || !user) {
-        throw new Error('You must be logged in to post a property.')
+        return { error: 'You must be logged in to post a property.' }
     }
 
     // 2. Fetch Phone + Email

@@ -252,10 +252,7 @@ export default function ListEducationForm() {
             )}
 
             {/* STEP 1: Select Category */}
-            <div className={step === 1 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> What are you listing?
-                </h2>
+            <div className={step === 1 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {CATEGORIES.map((cat) => {
                         const Icon = cat.icon
@@ -279,10 +276,7 @@ export default function ListEducationForm() {
             </div>
 
             {/* STEP 2: Common Details */}
-            <div className={step === 2 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> Basic Information
-                </h2>
+            <div className={step === 2 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="sm:col-span-2">
@@ -337,7 +331,7 @@ export default function ListEducationForm() {
                 </div>
 
                 {/* Map Location */}
-                <div className="pt-4 border-t border-gray-100">
+                <div className="pt-2">
                     <div className="flex items-center justify-between mb-2">
                         <label className="block text-sm font-semibold text-gray-700">Pinpoint Exact Location <span className="text-red-500">*</span></label>
                         <button type="button" onClick={handleGetLocation} className="text-xs font-bold text-[#E83A30] hover:bg-orange-50 px-3 py-1.5 rounded-full border border-orange-200 transition-colors flex items-center gap-1">
@@ -345,7 +339,7 @@ export default function ListEducationForm() {
                         </button>
                     </div>
                     {/* overflow-visible so fullscreen portal is not clipped */}
-                    <div className="w-full rounded-xl" style={{ height: 300, position: 'relative', zIndex: 0 }}>
+                    <div className="w-full -mx-5 sm:mx-0 sm:w-auto sm:rounded-xl overflow-hidden" style={{ height: 320, position: 'relative', zIndex: 0 }}>
                         <LocationPickerMap 
                             latitude={latitude} 
                             longitude={longitude} 
@@ -373,10 +367,7 @@ export default function ListEducationForm() {
             </div>
 
             {/* STEP 3: Specific Details */}
-            <div className={step === 3 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2 capitalize">
-                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> {category} Details
-                </h2>
+            <div className={step === 3 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     {category === 'library' && (
@@ -539,10 +530,7 @@ export default function ListEducationForm() {
             </div>
 
             {/* STEP 4: Images & Media */}
-            <div className={step === 4 ? "space-y-6 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6 text-[#E83A30]" /> Media & Photos
-                </h2>
+            <div className={step === 4 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
                 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-3">Upload Photos <span className="text-red-500">*</span></label>
@@ -591,7 +579,7 @@ export default function ListEducationForm() {
             </div>
 
             {/* Bottom Controls */}
-            <div className="flex items-center justify-between pt-8 mt-8 border-t border-gray-200">
+            <div className="flex items-center justify-between pt-4 mt-4 border-t border-gray-200">
                 <button
                     type="button"
                     onClick={prevStep}
@@ -605,7 +593,7 @@ export default function ListEducationForm() {
                     <button
                         type="button"
                         onClick={nextStep}
-                        className="bg-gray-900 hover:bg-black text-white font-bold rounded-xl px-8 py-3.5 transition-all shadow-md flex items-center gap-2 hover:shadow-xl hover:-translate-y-0.5"
+                        className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl px-8 py-3.5 transition-all shadow-md flex items-center gap-2 hover:shadow-xl hover:-translate-y-0.5"
                     >
                         Next Step <ChevronRight className="w-5 h-5" />
                     </button>

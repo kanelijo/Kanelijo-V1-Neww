@@ -33,11 +33,11 @@ export default async function ListEducationPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-24 pb-12 relative">
+        <div className="min-h-screen bg-gray-50 pt-14 md:pt-24 pb-12 relative">
             <BackButton label="Back to Education Hub" url="/education" />
             
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-8 text-center">
+                <div className="mb-4 text-center">
                     <h1 className="text-3xl font-black text-gray-900 tracking-tight flex items-center justify-center gap-3">
                         <GraduationCap className="w-8 h-8 text-[#E83A30]" />
                         List Your Education Service
@@ -46,7 +46,7 @@ export default async function ListEducationPage() {
                         Join the Kanelijo ecosystem and attract thousands of students.
                     </p>
                 </div>
-                <div className="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-gray-100">
+                <div className="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-gray-100">
                     <ListEducationForm />
                 </div>
             </div>

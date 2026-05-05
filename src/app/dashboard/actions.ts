@@ -99,26 +99,42 @@ export async function transferOwnership(roomId: string, newOwnerId: string) {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
-    if (!user) throw new Error("Not authorized")
+    if (!user) return { error: "Not authorized" }
 
-    // Verify user is actually admin or owner of this room
-    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
-    
-    // We update the owner_id to the newOwnerId
-    // If the admin is doing it, they own it because the guest listing was assigned to them
-    const { error } = await supabase
-        .from('rooms')
-        .update({ owner_id: newOwnerId })
-        .eq('id', roomId)
-        .eq('owner_id', user.id) // Only allow if they currently own it
+    try {
+        // 1. Verify if current user is admin
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', user.id)
+            .single()
+        
+        const isAdmin = profile?.role === 'admin'
 
-    if (error) throw new Error(error.message)
-    
-    revalidatePath('/dashboard')
-    revalidatePath('/rooms')
-    revalidatePath(`/rooms/${roomId}`)
-    
-    return { success: true }
+        // 2. Perform the transfer
+        // If admin, we don't check current owner_id
+        // If not admin, we must be the current owner_id
+        let query = supabase
+            .from('rooms')
+            .update({ owner_id: newOwnerId })
+            .eq('id', roomId)
+        
+        if (!isAdmin) {
+            query = query.eq('owner_id', user.id)
+        }
+
+        const { error, count } = await query.select()
+
+        if (error) return { error: error.message }
+        
+        revalidatePath('/dashboard')
+        revalidatePath('/rooms')
+        revalidatePath(`/rooms/${roomId}`)
+        
+        return { success: true }
+    } catch (err: any) {
+        return { error: err.message || "An unexpected error occurred during transfer." }
+    }
 }
 
 export async function deleteProperty(propertyId: string) {

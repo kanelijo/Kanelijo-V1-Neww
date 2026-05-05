@@ -339,24 +339,29 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             if (result?.error) {
                 setErrors([result.error])
                 setIsSubmitting(false)
+            } else if (!result) {
+                // If result is undefined, it might be a silent crash in the server action
+                setErrors(['The server did not respond correctly. Please check your internet and try again.'])
+                setIsSubmitting(false)
             }
-            // If successful, the server action will redirect
-        } catch (err) {
-            setErrors(['Something went wrong. Please try again.'])
+            // If successful, the server action will redirect automatically
+        } catch (err: any) {
+            console.error('Submission error:', err)
+            setErrors([err.message || 'Something went wrong during publication. Please try again.'])
             setIsSubmitting(false)
         }
     }
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4">
 
             {/* Step Indicators */}
             <div className="flex items-center justify-between mb-8 px-4 relative">
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 -z-10 rounded-full"></div>
-                <div className={`absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-blue-600 -z-10 rounded-full transition-all duration-500`} style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
+                <div className={`absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#E83A30] -z-10 rounded-full transition-all duration-500`} style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
 
                 {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${step >= i ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30' : 'bg-white border-2 border-gray-200 text-gray-400'}`}>
+                    <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${step >= i ? 'bg-[#E83A30] text-white shadow-md shadow-red-600/30' : 'bg-white border-2 border-gray-200 text-gray-400'}`}>
                         {step > i ? <CheckCircle2 className="w-5 h-5 text-white" /> : i}
                     </div>
                 ))}
@@ -372,10 +377,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             )}
 
             {/* STEP 1: Basics */}
-            <div className={step === 1 ? "space-y-6" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <Home className="w-6 h-6 text-blue-600" /> Basic Information
-                </h2>
+            <div className={step === 1 ? "space-y-4" : "hidden"}>
 
                 {isGuestMode && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-orange-50 border border-orange-200 rounded-xl mb-6">
@@ -413,7 +415,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
                         placeholder="e.g., Premium Single Room near MP Nagar"
-                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
                     />
                 </div>
 
@@ -456,10 +458,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             </div>
 
             {/* STEP 2: Location */}
-            <div className={step === 2 ? "space-y-6" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <MapPin className="w-6 h-6 text-blue-600" /> Location Details
-                </h2>
+            <div className={step === 2 ? "space-y-4" : "hidden"}>
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address <span className="text-red-500">*</span></label>
@@ -513,7 +512,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         )}
                     </div>
                     
-                    <div className="w-full h-[400px]">
+                    <div className="w-full -mx-5 sm:mx-0 sm:w-auto h-[400px]">
                         <LocationPickerMap 
                             latitude={latitude} 
                             longitude={longitude} 
@@ -596,7 +595,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             <select
                                 value={newPlaceCategory}
                                 onChange={(e) => setNewPlaceCategory(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#E83A30]"
                             >
                                 <option value="library">Library</option>
                                 <option value="school">School / College</option>
@@ -658,7 +657,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         type="button"
                         onClick={addNearbyPlace}
                         disabled={!newPlaceName.trim() || !newPlaceDistance.trim()}
-                        className="mt-3 w-full sm:w-auto bg-blue-50 text-blue-600 font-bold px-4 py-2.5 rounded-xl border border-blue-200 hover:bg-blue-100 transition-colors text-sm disabled:opacity-50"
+                        className="mt-3 w-full sm:w-auto bg-red-50 text-[#E83A30] font-bold px-4 py-2.5 rounded-xl border border-red-200 hover:bg-red-100 transition-colors text-sm disabled:opacity-50"
                     >
                         + Add Place
                     </button>
@@ -666,10 +665,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             </div>
 
             {/* STEP 3: Pricing & Description */}
-            <div className={step === 3 ? "space-y-6" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <Building2 className="w-6 h-6 text-blue-600" /> Pricing & Description
-                </h2>
+            <div className={step === 3 ? "space-y-4" : "hidden"}>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
@@ -718,7 +714,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                     onClick={() => setSeaterType(type)}
                                     className={`p-3 border rounded-xl text-sm font-semibold transition-all ${
                                         seaterType === type
-                                            ? 'bg-blue-600 border-blue-600 text-white shadow-md'
+                                            ? 'bg-[#E83A30] border-[#E83A30] text-white shadow-md'
                                             : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
                                     }`}
                                 >
@@ -752,10 +748,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             </div>
 
             {/* STEP 4: Amenities & Images */}
-            <div className={step === 4 ? "space-y-6" : "hidden"}>
-                <h2 className="text-2xl font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                    <CheckCircle2 className="w-6 h-6 text-blue-600" /> Facilities & Photos
-                </h2>
+            <div className={step === 4 ? "space-y-4" : "hidden"}>
 
                 {/* Amenities Checkboxes */}
                 <div>
@@ -765,6 +758,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             'Wi-Fi', 'AC', 'Fan', 'Cooler', 'Geyser', 'RO Water',
                             'Food Included', 'Attached Bath', 'Study Table', 'Parking',
                             'Washing Machine', 'Balcony', 'Tiffin Service',
+                            'CCTV', 'Power Backup', 'Housekeeping', 'Wardrobe', 'Fridge',
+                            'Study Lamp', 'Mirror', 'Curtains', 'Dustbin',
                             ...(roomType === 'PG / Hostel' ? ['Mess', 'Beds Provided', 'Almirah', 'Light Bill Included'] : [])
                         ].map((amenity) => (
                             <button
@@ -773,11 +768,11 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 onClick={() => toggleAmenity(amenity)}
                                 className={`flex items-center gap-2 p-3 border rounded-xl text-sm font-medium transition-all ${
                                     amenities.includes(amenity)
-                                        ? 'bg-blue-50 border-blue-300 text-blue-700'
+                                        ? 'bg-red-50 border-red-300 text-[#E83A30]'
                                         : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
                                 }`}
                             >
-                                <div className={`w-4 h-4 rounded border flex items-center justify-center ${amenities.includes(amenity) ? 'bg-blue-600 border-blue-600' : 'border-gray-300'}`}>
+                                <div className={`w-4 h-4 rounded border flex items-center justify-center ${amenities.includes(amenity) ? 'bg-[#E83A30] border-[#E83A30]' : 'border-gray-300'}`}>
                                     {amenities.includes(amenity) && <CheckCircle2 className="w-3 h-3 text-white" />}
                                 </div>
                                 {amenity}
@@ -818,7 +813,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
-                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer"
+                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-red-400 hover:text-[#E83A30] hover:bg-red-50/50 transition-all cursor-pointer"
                             >
                                 <Upload className="w-8 h-8" />
                                 <span className="text-sm font-medium">Upload Photos</span>
@@ -828,7 +823,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             <button
                                 type="button"
                                 onClick={() => cameraInputRef.current?.click()}
-                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all cursor-pointer"
+                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-red-400 hover:text-[#E83A30] hover:bg-red-50/50 transition-all cursor-pointer"
                             >
                                 <Camera className="w-8 h-8" />
                                 <span className="text-sm font-medium">Take Photo</span>
@@ -861,19 +856,19 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
                 {/* Upload Progress */}
                 {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
-                    <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                        <p className="text-sm font-medium text-blue-700 mb-2">
+                    <div className="bg-red-50 p-4 rounded-xl border border-red-100">
+                        <p className="text-sm font-medium text-[#E83A30] mb-2">
                             {uploadProgress < 50 ? 'Compressing photos...' : 'Uploading photos...'} {Math.round(uploadProgress)}%
                         </p>
-                        <div className="w-full bg-blue-200 rounded-full h-2">
-                            <div className="bg-blue-600 h-2 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
+                        <div className="w-full bg-red-100 rounded-full h-2">
+                            <div className="bg-[#E83A30] h-2 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
                         </div>
                     </div>
                 )}
             </div>
 
             {/* Form Controls */}
-            <div className="flex items-center justify-between pt-6 border-t border-gray-100 mt-4">
+            <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-2">
                 <button
                     type="button"
                     onClick={prevStep}
@@ -887,7 +882,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     <button
                         type="button"
                         onClick={nextStep}
-                        className="bg-gray-900 hover:bg-black text-white font-bold rounded-xl px-6 py-3 transition-shadow shadow-md flex items-center gap-1"
+                        className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl px-6 py-3 transition-shadow shadow-md flex items-center gap-1"
                     >
                         Next Step <ChevronRight className="w-5 h-5" />
                     </button>
@@ -896,7 +891,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl px-8 py-3 transition-shadow shadow-md shadow-blue-600/20 disabled:opacity-50 flex items-center gap-2"
+                        className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl px-8 py-3 transition-shadow shadow-md shadow-red-600/20 disabled:opacity-50 flex items-center gap-2"
                     >
                         {isSubmitting ? 'Publishing...' : 'Publish Listing'}
                     </button>
