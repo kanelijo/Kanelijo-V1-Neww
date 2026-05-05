@@ -11,6 +11,7 @@ import PropertyImageSlider from '@/components/properties/PropertyImageSlider'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 import StarRating from '@/components/rooms/StarRating'
 import ShareButton from '@/components/rooms/ShareButton'
+import BookWithDeposit from '@/components/rooms/BookWithDeposit'
 import RoomMap from '@/components/maps/RoomMap'
 import { Metadata, ResolvingMetadata } from 'next'
 
@@ -455,6 +456,15 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     ownerName={guestName || room.profiles?.full_name || "Owner"}
                                     ownerPhone={guestPhone || room.profiles?.phone || ""}
                                     ownerImage={isGuestListing ? undefined : room.profiles?.profile_image}
+                                />
+
+                                <BookWithDeposit
+                                    roomId={room.id}
+                                    ownerId={room.owner_id}
+                                    roomTitle={room.title}
+                                    depositAmount={room.security_deposit || 0}
+                                    rentAmount={room.rent_monthly || 0}
+                                    isLoggedIn={!!user}
                                 />
                             </div>
                             
