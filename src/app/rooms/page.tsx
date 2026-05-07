@@ -56,13 +56,14 @@ export default async function RoomsPage({
         
         if (nearMatch) {
             const searchTerm = nearMatch[1].trim()
+            const mapboxSearchQuery = city ? `${searchTerm} ${city}` : searchTerm
             
             // Geocode the place via Mapbox — works for ANY place in India
             try {
                 const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
                 if (mapboxToken) {
                     const geoRes = await fetch(
-                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchTerm)}.json?country=IN&language=en&limit=1&types=poi,place,locality,neighborhood,address&access_token=${mapboxToken}`
+                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(mapboxSearchQuery)}.json?country=IN&language=en&limit=1&types=poi,place,locality,neighborhood,address&access_token=${mapboxToken}`
                     )
                     const geoData = await geoRes.json()
                     if (geoData.features?.[0]) {
