@@ -42,7 +42,8 @@ export default async function RoomsPage({
     const city = searchParams.city as string
 
     // ============================================================
-    // SMART SEARCH: Detect "near X" queries and resolve to geo-coordinates
+    // SMART SEARCH: Detect "near X" and geocode ANY place via Mapbox
+    // Works for any city, any place — no hardcoded landmarks needed
     // ============================================================
     let searchText = q || null
     let nearLat: number | null = null
@@ -50,33 +51,18 @@ export default async function RoomsPage({
     let resolvedLandmark: string | null = null
 
     if (q) {
-        // Check for "near X" pattern
+        // Check for "near X" / "around X" / "close to X" pattern
         const nearMatch = q.match(/^(?:near|around|close\s+to|nearby)\s+(.+)$/i)
-        const searchTerm = nearMatch ? nearMatch[1].trim() : q
-
-        // Try to resolve against local landmarks table (fast, no API call)
-        try {
-            const { data: landmark } = await supabase
-                .rpc('find_landmark', { search_text: searchTerm })
-
-            if (landmark && landmark.length > 0) {
-                nearLat = landmark[0].landmark_lat
-                nearLng = landmark[0].landmark_lng
-                resolvedLandmark = landmark[0].landmark_name
-                // For "near" queries, don't text-filter — just geo-sort
-                if (nearMatch) searchText = null
-            }
-        } catch (e) {
-            // find_landmark RPC not available yet — fallback to basic search
-        }
-
-        // If no local landmark found AND it's a "near" query, try Mapbox geocoding
-        if (!nearLat && nearMatch) {
+        
+        if (nearMatch) {
+            const searchTerm = nearMatch[1].trim()
+            
+            // Geocode the place via Mapbox — works for ANY place in India
             try {
                 const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
                 if (mapboxToken) {
                     const geoRes = await fetch(
-                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchTerm)}.json?country=IN&proximity=77.0849,23.2599&language=en&limit=1&access_token=${mapboxToken}`
+                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchTerm)}.json?country=IN&language=en&limit=1&types=poi,place,locality,neighborhood,address&access_token=${mapboxToken}`
                     )
                     const geoData = await geoRes.json()
                     if (geoData.features?.[0]) {
@@ -84,12 +70,16 @@ export default async function RoomsPage({
                         nearLat = lat
                         nearLng = lng
                         resolvedLandmark = geoData.features[0].text
-                        searchText = null // geo-sort only
+                        // For geo search, don't text-filter — just sort by distance
+                        searchText = null
+                    } else {
+                        // Mapbox didn't find the place — fallback to text search with the term
+                        searchText = searchTerm
                     }
                 }
             } catch (e) {
-                // Mapbox unavailable — fallback to text search
-                searchText = searchTerm
+                // Mapbox unavailable — fallback to plain text search
+                searchText = nearMatch[1].trim()
             }
         }
     }

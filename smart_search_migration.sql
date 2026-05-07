@@ -1,70 +1,9 @@
--- Kanelijo Smart Search: Landmarks + Haversine + Smart Search RPC
+-- Kanelijo Smart Search: Haversine + Smart Search RPC
+-- Works for ANY city, ANY place — uses Mapbox geocoding on frontend
 -- Run this in Supabase SQL Editor
--- Generated on 2026-05-07
 
 -- ============================================================
--- 1. LANDMARKS TABLE
--- ============================================================
-CREATE TABLE IF NOT EXISTS public.landmarks (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    name TEXT NOT NULL,
-    aliases TEXT[] DEFAULT '{}',
-    category TEXT NOT NULL,
-    latitude DOUBLE PRECISION NOT NULL,
-    longitude DOUBLE PRECISION NOT NULL,
-    city TEXT DEFAULT 'Sehore',
-    created_at TIMESTAMPTZ DEFAULT now()
-);
-
-CREATE INDEX IF NOT EXISTS idx_landmarks_name ON public.landmarks USING gin (to_tsvector('english', name));
-
--- ============================================================
--- 2. SEED SEHORE + BHOPAL LANDMARKS (coordinates from Mapbox, manually corrected)
--- ============================================================
-INSERT INTO public.landmarks (name, aliases, category, latitude, longitude, city) VALUES
-  -- Colleges
-  ('SV College Sehore', ARRAY['sv', 'sv clg', 'sarojini vilas', 'sv college'], 'college', 23.2005, 77.0880, 'Sehore'),
-  ('Govt PG College Sehore', ARRAY['govt college', 'government college', 'pg college'], 'college', 23.1985, 77.0850, 'Sehore'),
-  ('LNCT Bhopal', ARRAY['lnct', 'lakshmi narain'], 'college', 23.2584, 77.4020, 'Bhopal'),
-  ('MANIT Bhopal', ARRAY['manit', 'maulana azad', 'nit bhopal'], 'college', 23.2074, 77.0966, 'Bhopal'),
-  ('RGPV Bhopal', ARRAY['rgpv', 'rajiv gandhi university'], 'college', 23.2490, 77.4463, 'Bhopal'),
-  
-  -- Libraries
-  ('Chanakya Library Sehore', ARRAY['chanakya', 'chanakya lib', 'chanakya library'], 'library', 23.1975, 77.1068, 'Sehore'),
-  ('District Library Sehore', ARRAY['district library', 'govt library'], 'library', 23.1990, 77.0900, 'Sehore'),
-  
-  -- Hospitals
-  ('District Hospital Sehore', ARRAY['govt hospital', 'district hospital', 'sehore hospital'], 'hospital', 23.2010, 77.0870, 'Sehore'),
-  ('Bansal Hospital Sehore', ARRAY['bansal', 'bansal hospital'], 'hospital', 23.2020, 77.0920, 'Sehore'),
-  
-  -- Temples
-  ('Salkanpur Temple', ARRAY['salkanpur', 'bijasan mata'], 'temple', 22.7261, 77.4934, 'Sehore'),
-  
-  -- Transport
-  ('Sehore Bus Stand', ARRAY['bus stand', 'bus station', 'sehore bus'], 'transport', 23.2044, 77.0957, 'Sehore'),
-  ('Sehore Railway Station', ARRAY['railway station', 'sehore station'], 'transport', 23.2124, 77.0780, 'Sehore'),
-  ('Bhopal Junction Railway Station', ARRAY['bhopal station', 'bhopal junction'], 'transport', 23.2723, 77.3363, 'Bhopal'),
-  ('Habibganj Railway Station', ARRAY['habibganj', 'rani kamlapati'], 'transport', 23.2373, 77.4317, 'Bhopal'),
-  
-  -- Areas in Sehore
-  ('Englishpura', ARRAY['englishpura', 'english pura'], 'area', 23.2057, 77.0959, 'Sehore'),
-  ('Chanakyapuri', ARRAY['chanakyapuri', 'chanakya puri'], 'area', 23.2035, 77.0996, 'Sehore'),
-  ('Avadhpuri', ARRAY['avadhpuri', 'avadh puri'], 'area', 23.2050, 77.1040, 'Sehore'),
-  ('Ganga Ashram', ARRAY['ganga ashram', 'gangashram'], 'area', 23.1980, 77.0820, 'Sehore'),
-  ('Ichhapuram', ARRAY['ichhapuram'], 'area', 23.2100, 77.0900, 'Sehore'),
-  
-  -- Schools
-  ('Kendriya Vidyalaya Sehore', ARRAY['kv', 'kendriya vidyalaya', 'kv sehore'], 'school', 23.2000, 77.0850, 'Sehore'),
-  ('DAV School Sehore', ARRAY['dav', 'dav school'], 'school', 23.1990, 77.0870, 'Sehore'),
-  
-  -- Markets / Government
-  ('Sehore Collectorate', ARRAY['collector office', 'collectorate'], 'government', 23.2000, 77.0840, 'Sehore'),
-  ('Sehore Main Market', ARRAY['main market', 'bazar', 'market'], 'market', 23.2000, 77.0900, 'Sehore'),
-  ('DB Mall Bhopal', ARRAY['db mall', 'db city'], 'market', 23.2337, 77.4304, 'Bhopal');
-
-
--- ============================================================
--- 3. HAVERSINE DISTANCE FUNCTION
+-- 1. HAVERSINE DISTANCE FUNCTION (km)
 -- ============================================================
 CREATE OR REPLACE FUNCTION haversine_distance(
     lat1 DOUBLE PRECISION, lng1 DOUBLE PRECISION,
@@ -85,30 +24,10 @@ $$ LANGUAGE plpgsql IMMUTABLE;
 
 
 -- ============================================================
--- 4. FIND LANDMARK BY SEARCH TEXT
--- ============================================================
-CREATE OR REPLACE FUNCTION find_landmark(search_text TEXT)
-RETURNS TABLE (
-    landmark_name TEXT,
-    landmark_lat DOUBLE PRECISION,
-    landmark_lng DOUBLE PRECISION
-) AS $$
-BEGIN
-    RETURN QUERY
-    SELECT l.name, l.latitude, l.longitude
-    FROM public.landmarks l
-    WHERE 
-        l.name ILIKE '%' || search_text || '%'
-        OR search_text ILIKE ANY(SELECT '%' || unnest(l.aliases) || '%')
-    ORDER BY 
-        CASE WHEN l.name ILIKE search_text || '%' THEN 0 ELSE 1 END
-    LIMIT 1;
-END;
-$$ LANGUAGE plpgsql STABLE;
-
-
--- ============================================================
--- 5. SMART SEARCH RPC FUNCTION
+-- 2. SMART SEARCH RPC FUNCTION
+-- Accepts optional lat/lng for geo-distance sorting
+-- Searches title, address, landmark AND nearby_places JSON
+-- Returns rooms sorted by relevance score
 -- ============================================================
 CREATE OR REPLACE FUNCTION search_rooms_smart(
     search_text TEXT DEFAULT NULL,
@@ -165,7 +84,7 @@ BEGIN
             -- Distance score (0-40 pts): closer = higher
             CASE 
                 WHEN near_lat IS NOT NULL AND r.latitude IS NOT NULL 
-                THEN GREATEST(0, 40 - (haversine_distance(near_lat, near_lng, r.latitude, r.longitude) * 8))
+                THEN GREATEST(0, 40 - (haversine_distance(near_lat, near_lng, r.latitude, r.longitude) * 4))
                 ELSE 20
             END
             -- Rating score (0-25 pts)
@@ -179,7 +98,7 @@ BEGIN
               END
             -- Listing quality (0-10 pts): photos + amenities
             + LEAST(10, COALESCE(array_length(r.images, 1), 0) * 2 + COALESCE(array_length(r.amenities, 1), 0))
-            -- Recency boost (0-10 pts): newer = higher
+            -- Recency boost (0-10 pts)
             + GREATEST(0, 10 - EXTRACT(DAY FROM (NOW() - r.created_at)))
         )::DOUBLE PRECISION AS relevance_score
 
