@@ -46,30 +46,7 @@ export default function SearchFilters() {
         }
     }, [area])
 
-    // Auto-detect user's city on first load
-    useEffect(() => {
-        if (city || !navigator.geolocation) return
-        setIsDetecting(true)
-        navigator.geolocation.getCurrentPosition(
-            async (pos) => {
-                try {
-                    const { latitude, longitude } = pos.coords
-                    const res = await fetch(
-                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${longitude},${latitude}.json?types=place,locality,district&language=en&access_token=${MAPBOX_TOKEN}`
-                    )
-                    const data = await res.json()
-                    const detected = data?.features?.[0]?.text
-                    if (detected) {
-                        setCity(detected)
-                        setCityInput(detected)
-                    }
-                } catch { /* silent fail */ }
-                finally { setIsDetecting(false) }
-            },
-            () => setIsDetecting(false),
-            { timeout: 6000 }
-        )
-    }, [])
+
 
     // Fetch city/village suggestions from Mapbox as user types
     const fetchCitySuggestions = useCallback((value: string) => {
