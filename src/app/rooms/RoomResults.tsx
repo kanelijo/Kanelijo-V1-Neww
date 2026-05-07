@@ -20,6 +20,8 @@ interface RoomData {
     initialIsSaved: boolean
     latitude?: number | null
     longitude?: number | null
+    distance_km?: number | null
+    relevance_score?: number | null
 }
 
 const ROOMS_PER_PAGE = 10
@@ -69,6 +71,7 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                             images={room.images}
                             amenities={room.amenities}
                             initialIsSaved={room.initialIsSaved}
+                            distance_km={room.distance_km}
                         />
                     ))}
                 </div>

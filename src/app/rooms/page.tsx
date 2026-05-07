@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
 import Image from 'next/image'
+import { MapPin } from 'lucide-react'
 
 // Cache this page at the edge and revalidate every 60 seconds for extreme performance
 export const revalidate = 60
@@ -32,10 +33,7 @@ export default async function RoomsPage({
 }) {
     const supabase = createClient()
 
-    // 1. Build the base query
-    let query = supabase.from('rooms_with_ratings').select('*').order('created_at', { ascending: false })
-
-    // 2. Apply Filters from URL Search Params
+    // Extract search params
     const q = searchParams.q as string
     const type = searchParams.type as string
     const tenant = searchParams.tenant as string
@@ -43,40 +41,106 @@ export default async function RoomsPage({
     const area = searchParams.area as string
     const city = searchParams.city as string
 
+    // ============================================================
+    // SMART SEARCH: Detect "near X" queries and resolve to geo-coordinates
+    // ============================================================
+    let searchText = q || null
+    let nearLat: number | null = null
+    let nearLng: number | null = null
+    let resolvedLandmark: string | null = null
+
     if (q) {
-        query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
+        // Check for "near X" pattern
+        const nearMatch = q.match(/^(?:near|around|close\s+to|nearby)\s+(.+)$/i)
+        const searchTerm = nearMatch ? nearMatch[1].trim() : q
+
+        // Try to resolve against local landmarks table (fast, no API call)
+        try {
+            const { data: landmark } = await supabase
+                .rpc('find_landmark', { search_text: searchTerm })
+
+            if (landmark && landmark.length > 0) {
+                nearLat = landmark[0].landmark_lat
+                nearLng = landmark[0].landmark_lng
+                resolvedLandmark = landmark[0].landmark_name
+                // For "near" queries, don't text-filter — just geo-sort
+                if (nearMatch) searchText = null
+            }
+        } catch (e) {
+            // find_landmark RPC not available yet — fallback to basic search
+        }
+
+        // If no local landmark found AND it's a "near" query, try Mapbox geocoding
+        if (!nearLat && nearMatch) {
+            try {
+                const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
+                if (mapboxToken) {
+                    const geoRes = await fetch(
+                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchTerm)}.json?country=IN&proximity=77.0849,23.2599&language=en&limit=1&access_token=${mapboxToken}`
+                    )
+                    const geoData = await geoRes.json()
+                    if (geoData.features?.[0]) {
+                        const [lng, lat] = geoData.features[0].center
+                        nearLat = lat
+                        nearLng = lng
+                        resolvedLandmark = geoData.features[0].text
+                        searchText = null // geo-sort only
+                    }
+                }
+            } catch (e) {
+                // Mapbox unavailable — fallback to text search
+                searchText = searchTerm
+            }
+        }
     }
 
-    if (type) {
-        query = query.eq('room_type', type)
-    }
+    // ============================================================
+    // EXECUTE: Use smart search RPC if available, else fallback to basic query
+    // ============================================================
+    const maxPrice = (priceStr && priceStr !== '15000') ? parseInt(priceStr, 10) : null
+    let rooms: any[] | null = null
+    let error: any = null
+    let usedSmartSearch = false
 
-    if (tenant) {
-        query = query.eq('tenant_type', tenant)
-    }
+    // Try smart search RPC first
+    try {
+        const { data, error: rpcError } = await supabase.rpc('search_rooms_smart', {
+            search_text: searchText,
+            near_lat: nearLat,
+            near_lng: nearLng,
+            filter_type: type || null,
+            filter_tenant: tenant || null,
+            max_budget: maxPrice,
+            filter_area: area || null,
+            filter_city: city || null,
+            result_limit: 50,
+        })
 
-    if (priceStr && priceStr !== '15000') {
-        const maxPrice = parseInt(priceStr, 10)
-        query = query.lte('rent_monthly', maxPrice)
+        if (!rpcError && data) {
+            rooms = data
+            usedSmartSearch = true
+        } else {
+            throw rpcError || new Error('RPC returned no data')
+        }
+    } catch (e) {
+        // Fallback: basic query (works even before SQL migration is run)
+        let query = supabase.from('rooms_with_ratings').select('*').order('created_at', { ascending: false })
+        if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
+        if (type) query = query.eq('room_type', type)
+        if (tenant) query = query.eq('tenant_type', tenant)
+        if (maxPrice) query = query.lte('rent_monthly', maxPrice)
+        if (area) query = query.eq('landmark', area)
+        if (city) query = query.ilike('address', `%${city}%`)
+        const result = await query
+        rooms = result.data
+        error = result.error
     }
-
-    if (area) {
-        query = query.eq('landmark', area)
-    }
-
-    // City filter: matches anywhere in the address string
-    if (city) {
-        query = query.ilike('address', `%${city}%`)
-    }
-
-    // 3. Execute the query
-    const { data: rooms, error } = await query
 
     if (error) {
         console.error("Error fetching rooms:", error)
     }
 
-    // 4. Determine which rooms are already saved by the user
+    // Determine which rooms are already saved by the user
     const { data: { user } } = await supabase.auth.getUser()
 
     let savedRoomIds = new Set<string>()
@@ -85,15 +149,15 @@ export default async function RoomsPage({
             .from('saved_rooms')
             .select('room_id')
             .eq('user_id', user.id)
-            .in('room_id', rooms.map(r => r.id))
+            .in('room_id', rooms.map((r: any) => r.id))
 
         if (savedRoomsData) {
-            savedRoomIds = new Set(savedRoomsData.map(sr => sr.room_id))
+            savedRoomIds = new Set(savedRoomsData.map((sr: any) => sr.room_id))
         }
     }
 
-    // 5. Format rooms data for the client component
-    const formattedRooms = rooms?.map(room => ({
+    // Format rooms data for the client component
+    const formattedRooms = rooms?.map((room: any) => ({
         id: room.id,
         title: room.title,
         type: room.room_type,
@@ -107,7 +171,15 @@ export default async function RoomsPage({
         initialIsSaved: savedRoomIds.has(room.id),
         latitude: room.latitude || null,
         longitude: room.longitude || null,
+        distance_km: room.distance_km || null,
+        relevance_score: room.relevance_score || null,
     })) || []
+
+    // Smart search context for the UI
+    const searchContext = resolvedLandmark ? {
+        landmark: resolvedLandmark,
+        isGeoSearch: true,
+    } : null
     // Build ItemList JSON-LD for Google to index all room deep links
     const itemListJsonLd = {
         '@context': 'https://schema.org',
@@ -169,6 +241,17 @@ export default async function RoomsPage({
 
                     {/* Right Side: Results */}
                     <main className="flex-1 w-full pt-8 lg:pt-0">
+                        {/* Smart Search Context Banner */}
+                        {searchContext && (
+                            <div className="mb-4 flex items-center gap-2 bg-[#E83A30]/5 border border-[#E83A30]/20 rounded-xl px-4 py-3">
+                                <MapPin className="w-4 h-4 text-[#E83A30] flex-shrink-0" />
+                                <p className="text-sm font-bold text-gray-800">
+                                    Showing rooms near <span className="text-[#E83A30]">{searchContext.landmark}</span>
+                                    <span className="text-gray-400 font-medium ml-1">· sorted by distance</span>
+                                </p>
+                            </div>
+                        )}
+
                         {!formattedRooms || formattedRooms.length === 0 ? (
                             <div className="bg-white rounded-xl overflow-hidden border border-gray-200">
                                 {/* Illustration — fully visible */}
@@ -185,7 +268,7 @@ export default async function RoomsPage({
                                 <div className="p-8 text-center">
                                     <h3 className="text-xl font-bold text-gray-900 mb-2">No matching rooms found</h3>
                                     <p className="text-gray-500 max-w-md mx-auto">
-                                        We couldn't find any properties matching your filters. Try adjusting your budget, changing the room type, or clearing the search.
+                                        We couldn&apos;t find any properties matching your filters. Try adjusting your budget, changing the room type, or clearing the search.
                                     </p>
                                 </div>
                             </div>

@@ -26,10 +26,11 @@ interface RoomCardProps {
     images?: string[];
     amenities?: string[];
     initialIsSaved?: boolean;
+    distance_km?: number | null;
 }
 
 export default function RoomCard({
-    id, title, type, location, price, rating, imageUrl, images, amenities, initialIsSaved = false
+    id, title, type, location, price, rating, imageUrl, images, amenities, initialIsSaved = false, distance_km
 }: RoomCardProps) {
     // Build the gallery images array (up to 5)
     const galleryImages = (images && images.length > 0)
@@ -80,6 +81,16 @@ export default function RoomCard({
                         <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
+
+                    {/* Distance Badge — shown during geo search */}
+                    {distance_km != null && (
+                        <div className="flex items-center gap-1.5 mb-3 -mt-1">
+                            <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-lg border border-blue-100">
+                                <MapPin className="w-3 h-3" />
+                                {distance_km < 1 ? `${Math.round(distance_km * 1000)}m away` : `${distance_km.toFixed(1)} km away`}
+                            </span>
+                        </div>
+                    )}
 
                     {/* Amenities Tags */}
                     <div className="flex flex-wrap gap-1.5 mb-3 pb-3 border-b border-gray-100">
