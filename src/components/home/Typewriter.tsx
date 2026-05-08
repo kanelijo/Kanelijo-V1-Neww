@@ -36,7 +36,7 @@ export function TypewriterAnimation() {
     }, [displayedText, isDeleting, currentWordIndex]);
 
     return (
-        <span className="text-[#E83A30] inline-block min-w-[120px] md:min-w-[200px]">
+        <span className="text-[#E83A30] inline-block min-w-[280px] md:min-w-[450px]">
             {displayedText}
             <span className="animate-blink text-[#E83A30]">|</span>
         </span>

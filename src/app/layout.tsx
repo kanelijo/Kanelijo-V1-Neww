@@ -13,14 +13,14 @@ const poppins = Poppins({
     subsets: ["latin"],
     weight: ["400", "500", "600", "700", "800", "900"],
     variable: "--font-poppins",
-    display: "optional",
+    display: "swap",
 });
 
 const lobster = Lobster({
     weight: "400",
     subsets: ["latin"],
     variable: "--font-lobster",
-    display: "optional",
+    display: "swap",
 });
 
 export const metadata: Metadata = {

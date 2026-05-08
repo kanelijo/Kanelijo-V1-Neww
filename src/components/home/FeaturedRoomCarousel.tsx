@@ -96,8 +96,8 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                                 fill
                                 className="object-cover group-hover/card:scale-105 transition-transform duration-700"
                                 sizes="256px"
-                                priority={idx === 0}
-                                loading={idx === 0 ? undefined : "lazy"}
+                                priority={idx < 3}
+                                loading={idx < 3 ? undefined : "lazy"}
                             />
                             {/* Gradient */}
                             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 flex flex-col justify-end">
