@@ -34,8 +34,6 @@ export default async function PostJobPage() {
             contact_phone
         }).select().single();
 
-        }
-
         redirect('/jobs');
     }
 
