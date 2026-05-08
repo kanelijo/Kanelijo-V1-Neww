@@ -50,7 +50,9 @@ export default async function RoomsPage({
         let query = supabase.from('rooms_with_ratings').select('*').order('created_at', { ascending: false })
         if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
         if (type) query = query.eq('room_type', type)
-        if (tenant) query = query.eq('tenant_type', tenant)
+        if (tenant) {
+            query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
+        }
         if (maxPrice) query = query.lte('rent_monthly', maxPrice)
         if (area) query = query.eq('landmark', area)
         if (city) query = query.ilike('address', `%${city}%`)

@@ -40,15 +40,24 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
     }
 
     return (
-        <div className="relative h-52 w-full bg-gray-100 overflow-hidden group/gallery">
-            {/* Current Image */}
-            <img
-                src={getOptimizedUrl(images[currentIndex])}
-                alt={`${alt} - Image ${currentIndex + 1}`}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover/gallery:scale-105"
-            />
+        <div className="relative h-52 w-full bg-gray-100 overflow-hidden group/gallery rounded-t-xl">
+            {/* Image Slider */}
+            <div 
+                className="flex w-full h-full transition-transform duration-300 ease-out"
+                style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+            >
+                {images.map((img, idx) => (
+                    <div key={idx} className="w-full h-full flex-shrink-0 relative overflow-hidden">
+                        <img
+                            src={getOptimizedUrl(img)}
+                            alt={`${alt} - Image ${idx + 1}`}
+                            loading={idx === 0 ? "eager" : "lazy"}
+                            decoding="async"
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover/gallery:scale-105"
+                        />
+                    </div>
+                ))}
+            </div>
 
             {/* Navigation Arrows (visible on hover) */}
             {images.length > 1 && (
