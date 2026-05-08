@@ -42,79 +42,11 @@ export default async function RoomsPage({
     const city = searchParams.city as string
 
     // ============================================================
-    // SMART SEARCH: Detect "near X" and geocode ANY place via Mapbox
-    // Works for any city, any place — no hardcoded landmarks needed
-    // ============================================================
-    let searchText = q || null
-    let nearLat: number | null = null
-    let nearLng: number | null = null
-    let resolvedLandmark: string | null = null
-
-    if (q) {
-        // Check for "near X" / "around X" / "close to X" pattern
-        const nearMatch = q.match(/^(?:near|around|close\s+to|nearby)\s+(.+)$/i)
-        
-        if (nearMatch) {
-            const searchTerm = nearMatch[1].trim()
-            const mapboxSearchQuery = city ? `${searchTerm} ${city}` : searchTerm
-            
-            // Geocode the place via Mapbox — works for ANY place in India
-            try {
-                const mapboxToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
-                if (mapboxToken) {
-                    const geoRes = await fetch(
-                        `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(mapboxSearchQuery)}.json?country=IN&language=en&limit=1&types=poi,place,locality,neighborhood,address&access_token=${mapboxToken}`
-                    )
-                    const geoData = await geoRes.json()
-                    if (geoData.features?.[0]) {
-                        const [lng, lat] = geoData.features[0].center
-                        nearLat = lat
-                        nearLng = lng
-                        resolvedLandmark = geoData.features[0].text
-                        // For geo search, don't text-filter — just sort by distance
-                        searchText = null
-                    } else {
-                        // Mapbox didn't find the place — fallback to text search with the term
-                        searchText = searchTerm
-                    }
-                }
-            } catch (e) {
-                // Mapbox unavailable — fallback to plain text search
-                searchText = nearMatch[1].trim()
-            }
-        }
-    }
-
-    // ============================================================
-    // EXECUTE: Use smart search RPC if available, else fallback to basic query
+    // EXECUTE: Basic query search
     // ============================================================
     const maxPrice = (priceStr && priceStr !== '15000') ? parseInt(priceStr, 10) : null
     let rooms: any[] | null = null
     let error: any = null
-    let usedSmartSearch = false
-
-    // Try smart search RPC first
-    try {
-        const { data, error: rpcError } = await supabase.rpc('search_rooms_smart', {
-            search_text: searchText,
-            near_lat: nearLat,
-            near_lng: nearLng,
-            filter_type: type || null,
-            filter_tenant: tenant || null,
-            max_budget: maxPrice,
-            filter_area: area || null,
-            filter_city: city || null,
-            result_limit: 50,
-        })
-
-        if (!rpcError && data) {
-            rooms = data
-            usedSmartSearch = true
-        } else {
-            throw rpcError || new Error('RPC returned no data')
-        }
-    } catch (e) {
-        // Fallback: basic query (works even before SQL migration is run)
         let query = supabase.from('rooms_with_ratings').select('*').order('created_at', { ascending: false })
         if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
         if (type) query = query.eq('room_type', type)
@@ -125,7 +57,6 @@ export default async function RoomsPage({
         const result = await query
         rooms = result.data
         error = result.error
-    }
 
     if (error) {
         console.error("Error fetching rooms:", error)
@@ -166,11 +97,7 @@ export default async function RoomsPage({
         relevance_score: room.relevance_score || null,
     })) || []
 
-    // Smart search context for the UI
-    const searchContext = resolvedLandmark ? {
-        landmark: resolvedLandmark,
-        isGeoSearch: true,
-    } : null
+    const searchContext = null
     // Build ItemList JSON-LD for Google to index all room deep links
     const itemListJsonLd = {
         '@context': 'https://schema.org',
