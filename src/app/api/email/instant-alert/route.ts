@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
         const { data: interestedUsers, error: usersError } = await supabase
             .from('profiles')
             .select('id, full_name, email_unsubscribed')
-            .neq('id', ownerId) // Don't notify the owner about their own listing
+            .eq('role', 'student') // Only notify students/end-users, not owners
+            .neq('id', ownerId)
 
         if (usersError) {
             console.error('Error fetching users for instant alert:', usersError)

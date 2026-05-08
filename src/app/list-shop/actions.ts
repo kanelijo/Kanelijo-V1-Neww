@@ -48,21 +48,6 @@ export async function submitShopListing(formData: {
     const { data: profile } = await supabase.from('profiles').select('phone, email, full_name').eq('id', user.id).single();
     const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
 
-    const targetEmail = user.email || profile?.email;
-
-    if (targetEmail && newShop) {
-        const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kanelijo.com'}/shops/${newShop.id}`;
-        await sendListingPublishedEmail(targetEmail, firstName, 'Shop', formData.title, listingUrl).catch(console.error);
-    }
-
-    // Fire WhatsApp asynchronously
-    if (profile?.phone) {
-        await sendWhatsAppMessage(profile.phone, 'listing_published_success', [
-            firstName,
-            formData.title
-        ]).catch(console.error)
-    }
-
     // Notify Kanelijo team about the new shop listing
     resend.emails.send({
         from: FROM_EMAIL,

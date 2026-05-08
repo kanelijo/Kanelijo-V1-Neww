@@ -34,11 +34,6 @@ export default async function PostJobPage() {
             contact_phone
         }).select().single();
 
-        if (!error && newJob && user.email) {
-            const fullName = user.user_metadata?.full_name || 'Employer'
-            const firstName = fullName.split(' ')[0]
-            const listingUrl = `https://team.kanelijo.com/jobs` // Jobs don't have individual dynamic routes yet
-            sendListingPublishedEmail(user.email, firstName, 'Job', title, listingUrl).catch(console.error)
         }
 
         redirect('/jobs');

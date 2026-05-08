@@ -29,13 +29,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, message: 'Welcome email sent.' });
     }
 
-    if (type === 'listing') {
-      if (!listingTitle || !listingType || !listingUrl) {
-        return NextResponse.json({ error: 'Missing listing fields' }, { status: 400 });
-      }
-      await sendListingPublishedEmail(email, name || 'there', listingTitle, listingType, listingUrl);
-      return NextResponse.json({ success: true, message: 'Listing email sent.' });
-    }
+    // listing type removed as per user request to stop notifications to owners
 
     return NextResponse.json({ error: 'Unknown notification type' }, { status: 400 });
 

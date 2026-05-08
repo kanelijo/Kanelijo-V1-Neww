@@ -50,21 +50,6 @@ export async function submitLibraryListing(formData: {
     const { data: profile } = await supabase.from('profiles').select('phone, email, full_name').eq('id', user.id).single();
     const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
 
-    const targetEmail = user.email || profile?.email;
-
-    if (targetEmail && newLibrary) {
-        const listingUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://kanelijo.com'}/libraries/${newLibrary.id}`;
-        await sendListingPublishedEmail(targetEmail, firstName, 'Library', formData.title, listingUrl).catch(console.error);
-    }
-
-    // Fire WhatsApp asynchronously (Awaiting for Vercel TCP lock)
-    if (profile?.phone) {
-        await sendWhatsAppMessage(profile.phone, 'listing_published_success', [
-            firstName,
-            formData.title
-        ]).catch(console.error)
-    }
-
     // Notify Kanelijo team about the new library listing
     resend.emails.send({
         from: FROM_EMAIL,

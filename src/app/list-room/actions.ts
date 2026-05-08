@@ -78,24 +78,7 @@ export async function submitRoomListing(formData: {
 
 
 
-    // Fire email asynchronously using the explicit Profile Email
     const fullName = user.user_metadata?.full_name || 'Owner'
-    const firstName = fullName.split(' ')[0]
-    
-    const targetEmail = user.email || profile?.email
-
-    if (targetEmail) {
-        const listingUrl = `https://kanelijo.com/rooms/${data.id}`
-        await sendListingPublishedEmail(targetEmail, firstName, 'Room', formData.title, listingUrl).catch(console.error)
-    }
-
-    // Fire WhatsApp asynchronously (Vercel requires await so connection isn't aborted)
-    if (profile?.phone) {
-        await sendWhatsAppMessage(profile.phone, 'listing_published_success', [
-            firstName,
-            formData.title
-        ]).catch(console.error)
-    }
 
     // Notify Kanelijo team about the new room listing
     resend.emails.send({
