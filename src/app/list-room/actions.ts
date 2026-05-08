@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
@@ -25,6 +26,7 @@ export async function submitRoomListing(formData: {
     nearbyPlaces: { name: string, category: string, distance: string }[]
 }) {
     const supabase = createClient()
+    const adminSupabase = createAdminClient()
 
     // 1. Get the current logged in user
     const {
@@ -44,7 +46,7 @@ export async function submitRoomListing(formData: {
         .single()
 
     // 3. Insert into Supabase 'rooms' table
-    const { data, error } = await supabase
+    const { data, error } = await adminSupabase
         .from('rooms')
         .insert([
             {

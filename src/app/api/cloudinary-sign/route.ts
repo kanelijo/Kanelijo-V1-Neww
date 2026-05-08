@@ -23,8 +23,15 @@ export async function GET(request: Request) {
   const stringToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto.createHash('sha1').update(stringToSign).digest('hex');
 
+  const apiKey = process.env.CLOUDINARY_API_KEY || process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY;
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+
+  if (!apiKey || !cloudName) {
+    console.error('Cloudinary Configuration Error:', { apiKey: !!apiKey, cloudName: !!cloudName });
+  }
+
   return NextResponse.json(
-    { timestamp, signature, folder, apiKey: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY, cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME },
+    { timestamp, signature, folder, apiKey, cloudName },
     {
       headers: {
         'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',

@@ -1,10 +1,12 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
 
 export async function submitPropertyListing(formData: FormData, imageUrls: string[]) {
     const supabase = createClient()
+    const adminSupabase = createAdminClient()
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
@@ -50,7 +52,7 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
     }
 
     try {
-        const { data, error } = await supabase.from('properties').insert({
+        const { data, error } = await adminSupabase.from('properties').insert({
             user_id: user.id,
             property_type: propertyType,
             listing_type: formData.get('listingType') as string,

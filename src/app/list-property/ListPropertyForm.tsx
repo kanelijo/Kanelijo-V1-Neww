@@ -177,9 +177,9 @@ export default function ListPropertyForm() {
                 const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json()
 
                 if (!cloudName || !apiKey || !signature || !timestamp) {
-                    setErrors(['Server Configuration Error: Missing Cloudinary keys.'])
-                    setIsSubmitting(false)
-                    return
+                    setErrors([`Server Configuration Error: Missing Cloudinary keys. (API Key: ${apiKey ? 'Present' : 'Missing'}, Cloud: ${cloudName ? 'Present' : 'Missing'})`]);
+                    setIsSubmitting(false);
+                    return;
                 }
 
                 // 1b. Upload all images concurrently
@@ -203,6 +203,7 @@ export default function ListPropertyForm() {
                     const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
                         method: 'POST',
                         body: uploadData,
+                        signal: AbortSignal.timeout(600000) // 10 minute timeout
                     })
 
                     const uploadResult = await res.json()
@@ -218,7 +219,21 @@ export default function ListPropertyForm() {
                     setUploadProgress(100)
                 } catch (error: any) {
                     console.error('Cloudinary Upload error:', error)
-                    setErrors([`Failed to upload images: ${error.message}`])
+                    
+                    // Robust error message extraction
+                    let errorMessage = 'Unknown upload error';
+                    if (error && typeof error === 'object' && error.message) {
+                        errorMessage = String(error.message);
+                    } else if (typeof error === 'string') {
+                        errorMessage = error;
+                    }
+                    
+                    const lowerMsg = errorMessage.toLowerCase();
+                    if (lowerMsg.includes('fetch') || lowerMsg.includes('timeout') || lowerMsg.includes('abort') || lowerMsg.includes('network')) {
+                        errorMessage = "Network Timeout. Your internet connection is too slow to upload images. Please move to a better network area and try again.";
+                    }
+                    
+                    setErrors([`Failed to upload images: ${errorMessage}`])
                     setIsSubmitting(false)
                     return
                 }

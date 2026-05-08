@@ -251,7 +251,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
 
                 if (!cloudName || !apiKey || !signature || !timestamp) {
-                    setErrors(['Server Configuration Error: Missing Cloudinary keys.']);
+                    setErrors([`Server Configuration Error: Missing Cloudinary keys. (API Key: ${apiKey ? 'Present' : 'Missing'}, Cloud: ${cloudName ? 'Present' : 'Missing'})`]);
                     setIsSubmitting(false);
                     return;
                 }
@@ -288,7 +288,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
                         method: 'POST',
                         body: uploadData,
-                        signal: AbortSignal.timeout(300000) // 5 minute timeout per image for slow 2G networks
+                        signal: AbortSignal.timeout(600000) // 10 minute timeout per image for extremely slow networks (2 KB/s)
                     });
 
                     const uploadResult = await res.json();
@@ -312,10 +312,18 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     setUploadProgress(100);
                 } catch (error: any) {
                     console.error('Room Upload Error:', error);
-                    let errorMessage = error.message || (typeof error === 'string' ? error : 'Unknown upload error');
+                    
+                    // Robust error message extraction
+                    let errorMessage = 'Unknown upload error';
+                    if (error && typeof error === 'object' && error.message) {
+                        errorMessage = String(error.message);
+                    } else if (typeof error === 'string') {
+                        errorMessage = error;
+                    }
                     
                     // Add a helpful hint for slow networks
-                    if (errorMessage.includes('fetch') || errorMessage.includes('timeout') || errorMessage.includes('Abort')) {
+                    const lowerMsg = errorMessage.toLowerCase();
+                    if (lowerMsg.includes('fetch') || lowerMsg.includes('timeout') || lowerMsg.includes('abort') || lowerMsg.includes('network')) {
                         errorMessage = "Network Timeout. Your internet connection (2 KB/s) is too slow to upload images. Please move to a better network area and try again.";
                     }
                     
