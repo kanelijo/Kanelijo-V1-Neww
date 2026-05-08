@@ -261,12 +261,19 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     
                     // 1b. Dramatically compress the image before sending over the network
                     const options = {
-                        maxSizeMB: 0.8, // Crush large 10MB images down to ~800KB
+                        maxSizeMB: 0.4, // Further reduced for faster uploads on slow networks
                         maxWidthOrHeight: 1200,
                         useWebWorker: true,
                         fileType: 'image/jpeg'
                     };
-                    const compressedFile = await imageCompression(file, options);
+                    
+                    let compressedFile;
+                    try {
+                        compressedFile = await imageCompression(file, options);
+                    } catch (compressErr) {
+                        console.warn("Worker compression failed, trying main thread...", compressErr);
+                        compressedFile = await imageCompression(file, { ...options, useWebWorker: false });
+                    }
                     
                     // Update progress (combines roughly 0->50% for compression step across all images)
                     setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 50));
@@ -281,12 +288,14 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
                         method: 'POST',
                         body: uploadData,
+                        signal: AbortSignal.timeout(300000) // 5 minute timeout per image for slow 2G networks
                     });
 
                     const uploadResult = await res.json();
 
                     if (!res.ok) {
-                        throw new Error(uploadResult.error?.message || 'Upload failed');
+                        const errorMsg = uploadResult.error?.message || uploadResult.error || uploadResult.message || 'Upload failed';
+                        throw new Error(errorMsg);
                     }
 
                     // Optimize URL
@@ -302,10 +311,17 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     imageUrls = await Promise.all(uploadPromises);
                     setUploadProgress(100);
                 } catch (error: any) {
-                    console.error('Cloudinary Upload error:', error)
-                    setErrors([`Failed to upload images: ${error.message}`])
-                    setIsSubmitting(false)
-                    return
+                    console.error('Room Upload Error:', error);
+                    let errorMessage = error.message || (typeof error === 'string' ? error : 'Unknown upload error');
+                    
+                    // Add a helpful hint for slow networks
+                    if (errorMessage.includes('fetch') || errorMessage.includes('timeout') || errorMessage.includes('Abort')) {
+                        errorMessage = "Network Timeout. Your internet connection (2 KB/s) is too slow to upload images. Please move to a better network area and try again.";
+                    }
+                    
+                    setErrors([`Failed to upload images: ${errorMessage}`]);
+                    setIsSubmitting(false);
+                    return;
                 }
             }
 
