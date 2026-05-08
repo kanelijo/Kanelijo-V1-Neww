@@ -44,6 +44,11 @@ export const metadata: Metadata = {
     alternates: {
         canonical: '/',
     },
+    icons: {
+        icon: '/favicon-round.png',
+        shortcut: '/favicon-round.png',
+        apple: '/favicon-round.png',
+    },
     openGraph: {
         title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in Sehore & Bhopal",
         description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students in Madhya Pradesh.",

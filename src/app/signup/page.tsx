@@ -214,14 +214,12 @@ export default function Signup() {
             </div>
 
             {/* RIGHT: Form Panel */}
-            <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-10 pb-20 relative">
+            <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-2 pb-20 relative">
                 <BackButton />
 
                 <div className="flex justify-center mb-4">
                     <Link href="/" className="flex items-center gap-2">
-                        <div className="w-12 h-12 bg-gradient-to-tr from-[#E83A30] to-[#F0994E] rounded-xl flex items-center justify-center shadow-lg shadow-orange-600/20">
-                            <MapPin className="text-white w-7 h-7" />
-                        </div>
+                        <Image src="/favicon-round.png" alt="Kanelijo" width={48} height={48} className="w-12 h-12 object-contain" />
                         <span className="text-3xl font-black tracking-tight text-gray-900">
                             Kanelijo
                         </span>
@@ -237,6 +235,7 @@ export default function Signup() {
                             fill
                             className="object-cover object-center"
                             sizes="100vw"
+                            priority
                         />
                         <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-black/60 to-transparent" />
                         <div className="absolute bottom-4 left-4 right-4">

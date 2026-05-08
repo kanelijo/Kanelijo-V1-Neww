@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
                 '/verify-otp',
                 '/admin',
                 '/complete-profile',
+                '/network/',
             ],
         },
         sitemap: `${baseUrl}/sitemap.xml`,
