@@ -65,3 +65,29 @@ export async function deleteSystemEntity(entityId: string, table: 'rooms' | 'lib
     revalidatePath('/admin')
     return { success: true }
 }
+
+export async function toggleFeaturedRoom(roomId: string, isFeatured: boolean) {
+    if (!roomId) throw new Error('No room ID provided.')
+
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Unauthorized')
+    
+    const { data: callerProfile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (callerProfile?.role !== 'admin') throw new Error('Access Denied: Admin only.')
+
+    const admin = createAdminClient()
+    const { error } = await admin
+        .from('rooms')
+        .update({ is_featured: isFeatured })
+        .eq('id', roomId)
+
+    if (error) {
+        console.error('Failed to toggle featured:', error.message)
+        throw new Error(error.message)
+    }
+
+    revalidatePath('/admin')
+    revalidatePath('/rooms')
+    return { success: true }
+}

@@ -1,9 +1,10 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe } from 'lucide-react'
+import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe, Flame } from 'lucide-react'
 import DeleteUserButton from '@/components/admin/DeleteUserButton'
 import DeleteEntityButton from '@/components/admin/DeleteEntityButton'
 import GenerateCodeButton from '@/components/admin/GenerateCodeButton'
+import ToggleFeaturedButton from '@/components/admin/ToggleFeaturedButton'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -63,7 +64,7 @@ export default async function AdminDashboard() {
         supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false }),
         supabase.from('unlocked_contacts').select('*, profiles!student_id(full_name)', { count: 'exact' }).order('created_at', { ascending: false }),
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
-        supabase.from('rooms').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
+        supabase.from('rooms').select('id, title, landmark, created_at, is_featured, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
         supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
         supabase.from('shops').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20)
     ])
@@ -236,6 +237,7 @@ export default async function AdminDashboard() {
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Owner</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase">Location</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Published</th>
+                                        <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-center">Featured</th>
                                         <th className="py-4 font-bold text-gray-400 text-xs tracking-wider uppercase text-right">Actions</th>
                                     </tr>
                                 </thead>
@@ -258,6 +260,11 @@ export default async function AdminDashboard() {
                                             </td>
                                             <td className="py-4 text-right text-sm text-gray-500 font-medium whitespace-nowrap">
                                                 {new Date(entity.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                            </td>
+                                            <td className="py-4 text-center">
+                                                {entity.type === 'Room' && (
+                                                    <ToggleFeaturedButton roomId={entity.id} initialFeatured={!!(entity as any).is_featured} />
+                                                )}
                                             </td>
                                             <td className="py-4 text-right flex items-center justify-end gap-1">
                                                 {entity.type === 'Room' && (

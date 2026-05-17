@@ -28,7 +28,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     
     // Support deep-linking via ?tab=bookings from the notification bell
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'real-estate', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
+    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
     const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'
     
     const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'>(initialTab)
@@ -236,9 +236,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                             <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-black rounded-2xl shadow-lg shadow-red-600/20 active:scale-95 transition-all text-lg">
                                 <Plus className="w-6 h-6" /> List New Room
                             </Link>
-                            <Link href="/list-property" className="w-full flex items-center justify-center gap-2 px-5 py-3 bg-gray-900 hover:bg-black text-white font-black rounded-2xl shadow-lg shadow-gray-900/20 active:scale-95 transition-all text-sm">
-                                <Building2 className="w-5 h-5" /> List Real Estate
-                            </Link>
+
                         </div>
                     ) : (
                         <Link href="/rooms" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
@@ -270,21 +268,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     )}
                 </button>
 
-                {isOwner && (
-                    <button 
-                        onClick={() => setActiveTab('real-estate')}
-                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'real-estate' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
-                    >
-                        <span className="flex items-center gap-3">
-                            <Building2 className="w-5 h-5" /> Real Estate
-                        </span>
-                        {(properties?.length ?? 0) > 0 && (
-                            <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'real-estate' ? 'bg-gray-700 text-white' : 'bg-gray-100'}`}>
-                                {properties?.length}
-                            </span>
-                        )}
-                    </button>
-                )}
+
 
                 <button 
                     onClick={() => setActiveTab('inquiries')}
@@ -570,104 +554,8 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </div>
                 )}
 
-                {/* --- REAL ESTATE TAB --- */}
-                {activeTab === 'real-estate' && isOwner && (
-                    <div className="animate-in fade-in duration-300">
-                        <div className="flex items-center justify-between mb-6">
-                            <h2 className="text-2xl font-black text-gray-900">Manage Real Estate</h2>
-                            <Link href="/list-property" className="px-5 py-2.5 bg-gray-900 hover:bg-black text-white font-bold rounded-xl shadow-lg shadow-gray-900/20 active:scale-95 transition-all text-sm flex items-center gap-2">
-                                <Plus className="w-4 h-4" /> Add Property
-                            </Link>
-                        </div>
 
-                        {(!properties || properties.length === 0) ? (
-                            <div className="bg-white p-12 rounded-2xl shadow-sm border border-gray-100 text-center">
-                                <Building2 className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-                                <h3 className="text-base font-bold text-gray-900">No Properties Listed</h3>
-                                <p className="text-sm text-gray-400 font-medium mt-1 mb-6">
-                                    You haven't listed any real estate properties yet.
-                                </p>
-                                <Link href="/list-property" className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E83A30] hover:bg-[#d03326] text-white font-black rounded-xl shadow-lg transition-all text-sm">
-                                    <Plus className="w-4 h-4" /> List Your First Property
-                                </Link>
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 gap-4">
-                                {properties.map((prop: any) => (
-                                    <div key={prop.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden flex flex-col sm:flex-row group transition-all hover:shadow-md">
-                                        <div className="sm:w-64 h-48 sm:h-auto relative bg-gray-100 flex-shrink-0">
-                                            {prop.images && prop.images.length > 0 ? (
-                                                <Image src={prop.images[0]} alt={prop.title} layout="fill" objectFit="cover" />
-                                            ) : (
-                                                <div className="w-full h-full flex items-center justify-center">
-                                                    <Building2 className="w-10 h-10 text-gray-300" />
-                                                </div>
-                                            )}
-                                            <div className="absolute top-3 left-3 flex gap-2 flex-col">
-                                                <span className={`px-2.5 py-1 text-xs font-black rounded-lg uppercase tracking-wider backdrop-blur-md shadow-sm border ${
-                                                    prop.status === 'Available' ? 'bg-green-500/90 text-white border-green-400/50' :
-                                                    prop.status === 'Sold' ? 'bg-red-500/90 text-white border-red-400/50' :
-                                                    'bg-gray-900/90 text-white border-gray-700/50'
-                                                }`}>
-                                                    {prop.status}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div className="p-5 flex-1 flex flex-col justify-between min-w-0">
-                                            <div>
-                                                <div className="flex justify-between items-start mb-1">
-                                                    <h3 className="font-black text-xl text-gray-900 leading-tight truncate pr-4">{prop.title}</h3>
-                                                    <div className="text-right">
-                                                        <div className="font-black text-[#E83A30] text-lg">₹{prop.price.toLocaleString('en-IN')}</div>
-                                                    </div>
-                                                </div>
-                                                <p className="text-sm text-gray-500 font-medium mb-4 flex items-center gap-1.5 truncate">
-                                                    <MapPin className="w-4 h-4" /> {prop.city}, {prop.state}
-                                                </p>
 
-                                                {/* Stats */}
-                                                <div className="flex gap-4 mb-4">
-                                                    <div className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-100">
-                                                        <Eye className="w-4 h-4 text-gray-400" />
-                                                        <span className="text-sm font-bold text-gray-700">{prop.views || 0}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-100">
-                                                <div className="flex items-center gap-2">
-                                                    <button 
-                                                        onClick={() => setEditingProperty(prop)}
-                                                        className="p-2 text-blue-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors group-hover:opacity-100 sm:opacity-0 focus:opacity-100"
-                                                        title="Edit Property"
-                                                    >
-                                                        <Edit3 className="w-5 h-5" />
-                                                    </button>
-                                                    <button 
-                                                        onClick={() => confirmDeleteProperty(prop.id)}
-                                                        className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors group-hover:opacity-100 sm:opacity-0 focus:opacity-100"
-                                                        title="Delete Property"
-                                                    >
-                                                        <Trash2 className="w-5 h-5" />
-                                                    </button>
-                                                </div>
-                                                
-                                                <div className="flex items-center gap-2">
-                                                    <Link 
-                                                        href={`/properties/${prop.id}`} 
-                                                        className="px-4 py-2 text-sm font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors flex items-center gap-1"
-                                                    >
-                                                        <Eye className="w-4 h-4" /> View Page
-                                                    </Link>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                )}
 
                 {/* --- INQUIRIES TAB --- */}
                 {activeTab === 'inquiries' && (

@@ -3,11 +3,13 @@
 import { useState, useRef, useEffect } from 'react'
 import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
-import { submitRoomListing, fetchNearbyEcosystem } from './actions'
+import { submitRoomListing, fetchNearbyEcosystem, checkRoomListingEligibility } from './actions'
 import { submitGuestRoomListing } from '@/app/quick-list/actions'
 import { createClient } from '@/utils/supabase/client'
 import LocationPickerMap from '@/components/maps/LocationPickerMap'
 import { calculateDistance } from '@/utils/distance'
+import CelebrationScreen from '@/components/ui/CelebrationScreen'
+
 
 export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: boolean }) {
     const [step, setStep] = useState(1)
@@ -49,6 +51,18 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [uploadProgress, setUploadProgress] = useState(0)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const cameraInputRef = useRef<HTMLInputElement>(null)
+
+    // Payment state
+    const [paymentRequired, setPaymentRequired] = useState(false)
+    const [paymentCompleted, setPaymentCompleted] = useState(false)
+    const [paymentId, setPaymentId] = useState<string | null>(null)
+    const [listingCount, setListingCount] = useState(0)
+    const [checkingEligibility, setCheckingEligibility] = useState(false)
+
+    // Celebration state
+    const [showCelebration, setShowCelebration] = useState(false)
+    const [publishedRoomId, setPublishedRoomId] = useState<string | null>(null)
+
 
     // Geolocation state
     const [latitude, setLatitude] = useState('')
@@ -217,6 +231,72 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
         setNearbyPlaces(prev => prev.filter((_, i) => i !== index))
     }
 
+    // ---- RAZORPAY PAYMENT FLOW ----
+    const initiateRazorpay = (): Promise<string> => {
+        return new Promise(async (resolve, reject) => {
+            try {
+                const orderRes = await fetch('/api/razorpay/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: 49, paymentFor: 'room_listing_pack' }),
+                })
+                const orderData = await orderRes.json()
+                if (!orderRes.ok || !orderData.orderId) {
+                    reject(new Error(orderData.error || 'Failed to create payment order'))
+                    return
+                }
+
+                // Load Razorpay script if not already loaded
+                if (!(window as any).Razorpay) {
+                    const script = document.createElement('script')
+                    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+                    script.async = true
+                    document.head.appendChild(script)
+                    await new Promise(r => script.onload = r)
+                }
+
+                const options = {
+                    key: orderData.keyId,
+                    amount: orderData.amount,
+                    currency: orderData.currency,
+                    name: 'Kanelijo',
+                    description: 'Room Listing Pack — List more rooms',
+                    order_id: orderData.orderId,
+                    handler: async function (response: any) {
+                        // Verify payment
+                        const verifyRes = await fetch('/api/razorpay/verify-payment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                                paymentFor: 'room_listing_pack',
+                            }),
+                        })
+                        if (verifyRes.ok) {
+                            resolve(response.razorpay_payment_id)
+                        } else {
+                            reject(new Error('Payment verification failed'))
+                        }
+                    },
+                    modal: {
+                        ondismiss: function () {
+                            reject(new Error('Payment was cancelled'))
+                        },
+                    },
+                    prefill: {},
+                    theme: { color: '#E83A30' },
+                }
+
+                const razorpay = new (window as any).Razorpay(options)
+                razorpay.open()
+            } catch (err: any) {
+                reject(err)
+            }
+        })
+    }
+
     // ---- FORM SUBMISSION ----
     const handleSubmit = async () => {
         // Final validation for the current step (Step 4)
@@ -230,8 +310,34 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             return
         }
 
-        setIsSubmitting(true)
         setErrors([])
+
+        // ---- PAYMENT CHECK (only for logged-in users, not guests) ----
+        if (!isGuestMode) {
+            setCheckingEligibility(true)
+            try {
+                const eligibility = await checkRoomListingEligibility()
+                setListingCount(eligibility.currentCount)
+
+                if (eligibility.needsPayment && !paymentCompleted) {
+                    setCheckingEligibility(false)
+                    // Show payment modal
+                    try {
+                        const pId = await initiateRazorpay()
+                        setPaymentCompleted(true)
+                        setPaymentId(pId)
+                    } catch (payErr: any) {
+                        setErrors([payErr.message || 'Payment failed. Please try again.'])
+                        return
+                    }
+                }
+            } catch (err) {
+                console.error('Eligibility check failed:', err)
+            }
+            setCheckingEligibility(false)
+        }
+
+        setIsSubmitting(true)
 
         try {
             // 1. Upload images to Cloudinary via Signed Upload
@@ -363,12 +469,16 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             if (result?.error) {
                 setErrors([result.error])
                 setIsSubmitting(false)
+            } else if (result && 'success' in result && result.success) {
+                // Show celebration screen!
+                setPublishedRoomId((result as any).roomId)
+                setShowCelebration(true)
+                setIsSubmitting(false)
             } else if (!result) {
                 // If result is undefined, it might be a silent crash in the server action
                 setErrors(['The server did not respond correctly. Please check your internet and try again.'])
                 setIsSubmitting(false)
             }
-            // If successful, the server action will redirect automatically
         } catch (err: any) {
             console.error('Submission error:', err)
             setErrors([err.message || 'Something went wrong during publication. Please try again.'])
@@ -376,8 +486,18 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
         }
     }
 
+
     return (
         <div className="flex flex-col gap-4">
+
+            {/* Celebration Screen Overlay */}
+            {showCelebration && publishedRoomId && (
+                <CelebrationScreen 
+                    listingId={publishedRoomId} 
+                    listingType="room" 
+                    title={title} 
+                />
+            )}
 
             {/* Step Indicators */}
             <div className="flex items-center justify-between mb-8 px-4 relative">

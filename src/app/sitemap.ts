@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const routes = [
         { path: '', priority: 1, changeFrequency: 'daily' as const },
         { path: '/rooms', priority: 0.9, changeFrequency: 'daily' as const },
-        { path: '/properties', priority: 0.9, changeFrequency: 'daily' as const },
+
         { path: '/libraries', priority: 0.9, changeFrequency: 'daily' as const },
         { path: '/education', priority: 0.9, changeFrequency: 'daily' as const },
         { path: '/shops', priority: 0.8, changeFrequency: 'daily' as const },
@@ -17,7 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { path: '/list-library', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/list-education', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/list-room', priority: 0.6, changeFrequency: 'weekly' as const },
-        { path: '/list-property', priority: 0.6, changeFrequency: 'weekly' as const },
+
         { path: '/list-shop', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/about', priority: 0.5, changeFrequency: 'monthly' as const },
         { path: '/contact', priority: 0.5, changeFrequency: 'monthly' as const },
@@ -33,12 +33,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 2. Dynamic Deep-Link Routes — every listing gets its own indexed page
     try {
-        const [roomsReq, libsReq, shopsReq, eduReq, propReq] = await Promise.all([
+        const [roomsReq, libsReq, shopsReq, eduReq] = await Promise.all([
             supabase.from('rooms').select('id, created_at'),
             supabase.from('libraries').select('id, created_at'),
             supabase.from('shops').select('id, created_at'),
             supabase.from('education_services').select('id, created_at'),
-            supabase.from('properties').select('id, created_at'),
+
         ]);
 
         const roomRoutes = (roomsReq.data || []).map(room => ({
@@ -69,14 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.7,
         }))
 
-        const propRoutes = (propReq.data || []).map(prop => ({
-            url: `${baseUrl}/properties/${prop.id}`,
-            lastModified: new Date(prop.created_at),
-            changeFrequency: 'weekly' as const,
-            priority: 0.8,
-        }))
-
-        return [...routes, ...roomRoutes, ...libRoutes, ...shopRoutes, ...eduRoutes, ...propRoutes]
+        return [...routes, ...roomRoutes, ...libRoutes, ...shopRoutes, ...eduRoutes]
     } catch (error) {
         return routes
     }

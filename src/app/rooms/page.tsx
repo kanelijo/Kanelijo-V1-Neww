@@ -5,6 +5,7 @@ import { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
+import KanelijoPicksCarousel from '@/components/rooms/KanelijoPicksCarousel'
 import Image from 'next/image'
 import { MapPin } from 'lucide-react'
 
@@ -99,6 +100,24 @@ export default async function RoomsPage({
         relevance_score: room.relevance_score || null,
     })) || []
 
+    // Fetch featured rooms (admin-curated "Kanelijo Picks")
+    const { data: featuredRoomsRaw } = await supabase
+        .from('rooms_with_ratings')
+        .select('*')
+        .eq('is_featured', true)
+        .order('created_at', { ascending: false })
+        .limit(10)
+
+    const featuredRooms = (featuredRoomsRaw || []).map((room: any) => ({
+        id: room.id,
+        title: room.title,
+        location: room.landmark ? `${room.landmark}, ${room.address}` : room.address,
+        price: room.rent_monthly,
+        type: room.room_type,
+        imageUrl: room.images && room.images.length > 0 ? room.images[0] : '/images/default_room.png',
+        rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
+    }))
+
     const searchContext = null
     // Build ItemList JSON-LD for Google to index all room deep links
     const itemListJsonLd = {
@@ -171,6 +190,12 @@ export default async function RoomsPage({
                                 </p>
                             </div>
                         )}
+
+                        {/* Kanelijo Picks — Admin-curated featured rooms */}
+                        {featuredRooms.length > 0 && (
+                            <KanelijoPicksCarousel rooms={featuredRooms} />
+                        )}
+
 
                         {!formattedRooms || formattedRooms.length === 0 ? (
                             <div className="bg-white rounded-xl overflow-hidden border border-gray-200">

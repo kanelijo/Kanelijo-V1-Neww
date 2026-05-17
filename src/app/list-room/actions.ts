@@ -2,12 +2,58 @@
 
 import { createClient } from '@/utils/supabase/server'
 import { createAdminClient } from '@/utils/supabase/admin'
-import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp'
 import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
 import { newListingEmailHtml } from '@/lib/emails/new-listing'
+
+/**
+ * Check if the current user needs to pay to list another room.
+ * Returns: { needsPayment, currentCount, nextPackStart }
+ * Pack logic: 1st room free. Rooms 2-4 = ₹49. Rooms 5-8 = another ₹49. Infinite blocks of 4.
+ */
+export async function checkRoomListingEligibility() {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+        return { error: 'Not authenticated', needsPayment: false, currentCount: 0 }
+    }
+
+    const { count, error } = await supabase
+        .from('rooms')
+        .select('id', { count: 'exact', head: true })
+        .eq('owner_id', user.id)
+
+    if (error) {
+        return { error: error.message, needsPayment: false, currentCount: 0 }
+    }
+
+    const currentCount = count || 0
+
+    // 1st room = free (index 0, count = 0)
+    // Rooms 2-4 = pack 1 (count 1, 2, 3 → need payment at count 1)
+    // Rooms 5-8 = pack 2 (count 4, 5, 6, 7 → need payment at count 4)
+    // Rooms 9-12 = pack 3 (count 8 → need payment at count 8)
+    // Pattern: payment needed when count >= 1 and (count - 1) % 4 === 0
+    let needsPayment = false
+    if (currentCount === 0) {
+        needsPayment = false // first room is free
+    } else if (currentCount === 1) {
+        needsPayment = true // entering pack 1 (rooms 2-4)
+    } else {
+        // After the first paid pack (rooms 2-4), every 4 rooms triggers a new pack
+        // Pack boundaries: 1, 5, 9, 13, ... → (count - 1) % 4 === 0
+        needsPayment = (currentCount - 1) % 4 === 0
+    }
+
+    return {
+        needsPayment,
+        currentCount,
+        nextPackStart: currentCount + 1,
+    }
+}
 
 export async function submitRoomListing(formData: {
     title: string
@@ -112,9 +158,10 @@ export async function submitRoomListing(formData: {
     // Force Next.js to purge the edge cache and instantly show the new room globally
     revalidatePath('/rooms')
 
-    // 3. Redirect to the newly created room
-    redirect(`/rooms/${data.id}`)
+    // Return success with the new room ID (client will show celebration screen)
+    return { success: true, roomId: data.id }
 }
+
 
 export async function fetchNearbyEcosystem(lat: number, lng: number) {
     const supabase = createClient()
@@ -122,10 +169,13 @@ export async function fetchNearbyEcosystem(lat: number, lng: number) {
     // Fetch strictly verified data
     const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
     const { data: shops } = await supabase.from('shops').select('id, title, shop_type, latitude, longitude')
+    // Also fetch nearby_places from other rooms to propagate ecosystem knowledge
+    const { data: nearbyRooms } = await supabase.from('rooms').select('id, latitude, longitude, nearby_places')
     
     const results: any[] = []
+    const seenNames = new Set<string>()
     
-    // Haversine calculation to find places within 3km
+    // Haversine calculation to find places within radius
     function calculateServerDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
         const R = 6371; // km
         const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -141,15 +191,19 @@ export async function fetchNearbyEcosystem(lat: number, lng: number) {
             if (lib.latitude && lib.longitude) {
                 const dist = calculateServerDistance(lat, lng, lib.latitude, lib.longitude)
                 if (dist <= 3) {
-                    results.push({
-                        id: lib.id,
-                        name: lib.title,
-                        category: 'library',
-                        distance: dist < 1 ? `${Math.round(dist * 1000)}m away` : `${Math.round(dist * 10) / 10}km away`,
-                        distValue: dist, // for sorting
-                        lat: lib.latitude.toString(),
-                        lng: lib.longitude.toString()
-                    })
+                    const name = lib.title
+                    if (!seenNames.has(name)) {
+                        seenNames.add(name)
+                        results.push({
+                            id: lib.id,
+                            name,
+                            category: 'library',
+                            distance: dist < 1 ? `${Math.round(dist * 1000)}m away` : `${Math.round(dist * 10) / 10}km away`,
+                            distValue: dist,
+                            lat: lib.latitude.toString(),
+                            lng: lib.longitude.toString()
+                        })
+                    }
                 }
             }
         }
@@ -160,20 +214,50 @@ export async function fetchNearbyEcosystem(lat: number, lng: number) {
             if (shop.latitude && shop.longitude) {
                 const dist = calculateServerDistance(lat, lng, shop.latitude, shop.longitude)
                 if (dist <= 3) {
-                    results.push({
-                        id: shop.id,
-                        name: shop.title,
-                        category: shop.shop_type || 'shop',
-                        distance: dist < 1 ? `${Math.round(dist * 1000)}m away` : `${Math.round(dist * 10) / 10}km away`,
-                        distValue: dist, // for sorting
-                        lat: shop.latitude.toString(),
-                        lng: shop.longitude.toString()
-                    })
+                    const name = shop.title
+                    if (!seenNames.has(name)) {
+                        seenNames.add(name)
+                        results.push({
+                            id: shop.id,
+                            name,
+                            category: shop.shop_type || 'shop',
+                            distance: dist < 1 ? `${Math.round(dist * 1000)}m away` : `${Math.round(dist * 10) / 10}km away`,
+                            distValue: dist,
+                            lat: shop.latitude.toString(),
+                            lng: shop.longitude.toString()
+                        })
+                    }
                 }
             }
         }
     }
 
-    // Sort by closest first and return top 5
-    return results.sort((a, b) => a.distValue - b.distValue).slice(0, 5)
+    // Cross-room propagation: surface nearby_places from rooms within 200m
+    if (nearbyRooms) {
+        for (const room of nearbyRooms) {
+            if (room.latitude && room.longitude && room.nearby_places && Array.isArray(room.nearby_places)) {
+                const roomDist = calculateServerDistance(lat, lng, room.latitude, room.longitude)
+                if (roomDist <= 0.2) { // 200m radius
+                    for (const place of room.nearby_places) {
+                        const placeName = place.name || place.title
+                        if (placeName && !seenNames.has(placeName)) {
+                            seenNames.add(placeName)
+                            results.push({
+                                id: `room-place-${room.id}-${placeName}`,
+                                name: placeName,
+                                category: place.category || 'nearby',
+                                distance: place.distance || `~${Math.round(roomDist * 1000)}m away`,
+                                distValue: roomDist,
+                                source: 'community' // indicates this was shared by another room lister
+                            })
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Sort by closest first and return top 8
+    return results.sort((a, b) => a.distValue - b.distValue).slice(0, 8)
 }
+

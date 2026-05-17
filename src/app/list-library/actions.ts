@@ -1,7 +1,6 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
-import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp';
@@ -69,5 +68,7 @@ export async function submitLibraryListing(formData: {
     // Force Next.js to purge the edge cache and instantly show the new library
     revalidatePath('/libraries');
 
-    redirect('/libraries');
+    // Return success with library ID (client shows celebration screen)
+    return { success: true, libraryId: newLibrary.id };
 }
+

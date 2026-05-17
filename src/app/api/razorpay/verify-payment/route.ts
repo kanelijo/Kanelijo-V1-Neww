@@ -33,11 +33,12 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Payment verification failed — invalid signature' }, { status: 400 })
         }
 
-        // Signature valid — activate premium
+        // Signature valid — process payment
         const adminClient = createAdminClient()
 
         let updatePayload: Record<string, boolean> = {}
         let serviceLabel = ''
+        let skipProfileUpdate = false
 
         if (paymentFor === 'premium_library') {
             updatePayload = { is_premium_library: true }
@@ -48,17 +49,26 @@ export async function POST(request: NextRequest) {
         } else if (paymentFor === 'host_pack') {
             updatePayload = { is_premium_host: true }
             serviceLabel = 'Host Pack'
+        } else if (paymentFor === 'room_listing_pack') {
+            serviceLabel = 'Room Listing Pack (₹49)'
+            skipProfileUpdate = true // Room count is checked dynamically, no profile flag needed
+        } else if (paymentFor === 'library_listing') {
+            serviceLabel = 'Library Listing Fee (₹49)'
+            skipProfileUpdate = true // No profile flag needed, payment is per-listing
         }
 
-        const { error: updateError } = await adminClient
-            .from('profiles')
-            .update(updatePayload)
-            .eq('id', user.id)
+        if (!skipProfileUpdate) {
+            const { error: updateError } = await adminClient
+                .from('profiles')
+                .update(updatePayload)
+                .eq('id', user.id)
 
-        if (updateError) {
-            console.error('Profile update error:', updateError)
-            return NextResponse.json({ error: 'Failed to activate premium' }, { status: 500 })
+            if (updateError) {
+                console.error('Profile update error:', updateError)
+                return NextResponse.json({ error: 'Failed to activate premium' }, { status: 500 })
+            }
         }
+
 
         // Send success email to the user
         try {
