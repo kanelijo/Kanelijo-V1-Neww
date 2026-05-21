@@ -9,9 +9,15 @@ interface ShareButtonProps {
     url: string
     className?: string
     variant?: 'icon' | 'full'
+    // Rich share data (optional — for detailed WhatsApp messages)
+    rent?: number
+    deposit?: number
+    location?: string
+    roomType?: string
+    ownerName?: string
 }
 
-export default function ShareButton({ title, text, url, className = "", variant = 'icon' }: ShareButtonProps) {
+export default function ShareButton({ title, text, url, className = "", variant = 'icon', rent, deposit, location, roomType, ownerName }: ShareButtonProps) {
     const [isSharing, setIsSharing] = useState(false)
     const [copied, setCopied] = useState(false)
     const [showFallback, setShowFallback] = useState(false)
@@ -31,9 +37,10 @@ export default function ShareButton({ title, text, url, className = "", variant 
         if (navigator.share && navigator.canShare && navigator.canShare({ title, text, url: absoluteUrl })) {
             setIsSharing(true)
             try {
+                const richText = (rent || location || roomType) ? buildRichMessage() : text
                 await navigator.share({
                     title: title,
-                    text: text,
+                    text: richText,
                     url: absoluteUrl,
                 })
             } catch (error) {
@@ -58,8 +65,27 @@ export default function ShareButton({ title, text, url, className = "", variant 
         }
     }
 
+    // Build a rich descriptive message for WhatsApp sharing
+    const buildRichMessage = () => {
+        const lines: string[] = []
+        lines.push(`🏠 *${title}*`)
+        lines.push('')
+        if (location) lines.push(`📍 Location: ${location}`)
+        if (rent) lines.push(`💰 Rent: ₹${rent.toLocaleString('en-IN')}/month`)
+        if (deposit) lines.push(`🔐 Deposit: ₹${deposit.toLocaleString('en-IN')}`)
+        if (roomType) lines.push(`🏷️ Type: ${roomType}`)
+        if (ownerName) lines.push(`👤 Owner: ${ownerName}`)
+        lines.push('')
+        lines.push('✅ Verified on Kanelijo — Zero Brokerage!')
+        lines.push('')
+        lines.push(`👉 See photos & full details:`)
+        lines.push(absoluteUrl)
+        return lines.join('\n')
+    }
+
     const shareToWhatsApp = () => {
-        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(`${title} - ${text} \n\nCheck it out here: ${absoluteUrl}`)}`
+        const message = (rent || location || roomType) ? buildRichMessage() : `${title} - ${text} \n\nCheck it out here: ${absoluteUrl}`
+        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`
         window.open(whatsappUrl, '_blank')
     }
 

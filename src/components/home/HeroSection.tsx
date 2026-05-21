@@ -59,6 +59,11 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         Rooms near Colleges
                     </Link>
 
+                    <Link href="/properties" className="flex items-center gap-2 bg-white text-gray-600 px-3 py-1.5 rounded-md border border-gray-200 transition-colors hover:border-[#E83A30] hover:text-[#E83A30]">
+                        <Home className="w-3.5 h-3.5" />
+                        Properties
+                    </Link>
+
                     <Link href="/libraries" className="flex items-center gap-2 bg-white text-gray-600 px-3 py-1.5 rounded-md border border-gray-200 transition-colors hover:border-gray-400 hover:text-gray-900">
                         <BookOpen className="w-3.5 h-3.5" />
                         Top Libraries

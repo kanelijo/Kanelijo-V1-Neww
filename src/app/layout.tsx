@@ -25,20 +25,19 @@ const lobster = Lobster({
 
 export const metadata: Metadata = {
     title: {
-        default: "Kanelijo — Rooms, PGs, Libraries & Student Living in Sehore, Bhopal | Zero Brokerage",
+        default: "Kanelijo — Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
         template: "%s | Kanelijo"
     },
-    description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops in Sehore, Bhopal & Madhya Pradesh. Zero brokerage, direct owner contact.",
+    description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops. Zero brokerage, direct owner contact.",
     keywords: [
-        "kanelijo", "rooms in sehore", "pg in sehore", "hostel sehore", "rooms for rent sehore",
-        "rooms near me bhopal", "pg near me bhopal", "student rooms madhya pradesh",
-        "library in sehore", "study library sehore", "reading room near me",
-        "coaching in sehore", "coaching classes bhopal", "JEE coaching sehore", "NEET coaching sehore",
-        "school in sehore", "CBSE school sehore", "MP board school sehore",
-        "stationery shop sehore", "student supplies bhopal",
-        "premium pg",
-        "best rooms in sehore", "cheap pg sehore", "boys hostel sehore", "girls hostel sehore",
-        "single room sehore", "flat for rent sehore", "1bhk sehore",
+        "kanelijo", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
+        "student rooms india", "pg accommodation", "verified rooms",
+        "library near me", "study library", "reading room near me",
+        "coaching near me", "coaching classes", "JEE coaching", "NEET coaching",
+        "stationery shop", "student supplies",
+        "premium pg", "zero brokerage rooms",
+        "best rooms", "cheap pg", "boys hostel", "girls hostel",
+        "single room", "flat for rent", "1bhk",
     ],
     metadataBase: new URL('https://kanelijo.com'),
     alternates: {
@@ -50,8 +49,8 @@ export const metadata: Metadata = {
         apple: '/favicon-round.png',
     },
     openGraph: {
-        title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in Sehore & Bhopal",
-        description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students in Madhya Pradesh.",
+        title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India",
+        description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students across India.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
         locale: 'en_IN',
@@ -65,18 +64,16 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Kanelijo — Rooms, PGs & Libraries in Sehore",
-        description: "Zero brokerage student housing & services. Find rooms, libraries, coaching in Sehore & Bhopal.",
+        title: "Kanelijo — Rooms, PGs & Libraries in India",
+        description: "Zero brokerage student housing & services. Find rooms, libraries, coaching across India.",
     },
     icons: {
         icon: "/favicon-round.png"
     },
     manifest: "/manifest.json",
     other: {
-        'geo.region': 'IN-MP',
-        'geo.placename': 'Sehore, Madhya Pradesh',
-        'geo.position': '23.2005;77.0835',
-        'ICBM': '23.2005, 77.0835',
+        'geo.region': 'IN',
+        'geo.placename': 'India',
     },
 };
 
@@ -104,11 +101,10 @@ export default function RootLayout({
                                     name: 'Kanelijo',
                                     url: 'https://kanelijo.com',
                                     logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops in Sehore, Bhopal & Madhya Pradesh.',
+                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact.',
                                     foundingDate: '2024',
                                     areaServed: [
-                                        { '@type': 'City', name: 'Sehore', containedInPlace: { '@type': 'State', name: 'Madhya Pradesh' } },
-                                        { '@type': 'City', name: 'Bhopal', containedInPlace: { '@type': 'State', name: 'Madhya Pradesh' } },
+                                        { '@type': 'Country', name: 'India' },
                                     ],
                                     sameAs: [
                                         'https://www.instagram.com/kanelijo/',

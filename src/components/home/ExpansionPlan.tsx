@@ -34,7 +34,7 @@ export default function ExpansionPlan() {
                         </h2>
 
                         <p className="text-lg md:text-xl text-gray-600 font-medium max-w-2xl leading-relaxed">
-                            Kanelijo is open to everyone — list your room or find your next place from any city, town, or village in India. We started in Sehore, but we're growing everywhere students need a home.
+                            Kanelijo is open to everyone — list your room or find your next place from any city, town, or village in India. Wherever students need a home, we're there.
                         </p>
 
                         <div className="mt-8 bg-white/80 backdrop-blur-sm border border-gray-200 px-6 py-3 rounded-full text-gray-500 font-bold text-sm tracking-widest uppercase shadow-sm">

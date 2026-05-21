@@ -36,8 +36,7 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
     const fileInputRef = useRef<HTMLInputElement>(null)
     const cameraInputRef = useRef<HTMLInputElement>(null)
 
-    // Payment state
-    const [paymentCompleted, setPaymentCompleted] = useState(false)
+
 
     // Celebration state
     const [showCelebration, setShowCelebration] = useState(false)
@@ -92,70 +91,7 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // ---- RAZORPAY PAYMENT FLOW ----
-    const initiateLibraryPayment = (): Promise<string> => {
-        return new Promise(async (resolve, reject) => {
-            try {
-                const orderRes = await fetch('/api/razorpay/create-order', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ amount: 49, paymentFor: 'library_listing' }),
-                })
-                const orderData = await orderRes.json()
-                if (!orderRes.ok || !orderData.orderId) {
-                    reject(new Error(orderData.error || 'Failed to create payment order'))
-                    return
-                }
 
-                // Load Razorpay script
-                if (!(window as any).Razorpay) {
-                    const script = document.createElement('script')
-                    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-                    script.async = true
-                    document.head.appendChild(script)
-                    await new Promise(r => script.onload = r)
-                }
-
-                const options = {
-                    key: orderData.keyId,
-                    amount: orderData.amount,
-                    currency: orderData.currency,
-                    name: 'Kanelijo',
-                    description: 'Library Listing Fee — ₹49',
-                    order_id: orderData.orderId,
-                    handler: async function (response: any) {
-                        const verifyRes = await fetch('/api/razorpay/verify-payment', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                razorpay_order_id: response.razorpay_order_id,
-                                razorpay_payment_id: response.razorpay_payment_id,
-                                razorpay_signature: response.razorpay_signature,
-                                paymentFor: 'library_listing',
-                            }),
-                        })
-                        if (verifyRes.ok) {
-                            resolve(response.razorpay_payment_id)
-                        } else {
-                            reject(new Error('Payment verification failed'))
-                        }
-                    },
-                    modal: {
-                        ondismiss: function () {
-                            reject(new Error('Payment was cancelled'))
-                        },
-                    },
-                    prefill: {},
-                    theme: { color: '#E83A30' },
-                }
-
-                const razorpay = new (window as any).Razorpay(options)
-                razorpay.open()
-            } catch (err: any) {
-                reject(err)
-            }
-        })
-    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -188,16 +124,7 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
 
         setError(null);
 
-        // ---- MANDATORY PAYMENT for library listing (₹49) ----
-        if (!isGuestMode && !paymentCompleted) {
-            try {
-                await initiateLibraryPayment()
-                setPaymentCompleted(true)
-            } catch (payErr: any) {
-                setError(payErr.message || 'Payment failed. Please try again.')
-                return
-            }
-        }
+
 
         setIsSubmitting(true);
 
@@ -317,13 +244,7 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
                 />
             )}
 
-            {/* Payment Info Banner */}
-            {!isGuestMode && (
-                <div className="p-4 bg-orange-50 border border-orange-200 rounded-xl">
-                    <p className="text-sm font-bold text-orange-800">💰 Library Listing Fee: ₹49</p>
-                    <p className="text-xs text-orange-600 mt-1">A one-time payment of ₹49 is required to publish your library. Payment will be collected when you hit "Publish".</p>
-                </div>
-            )}
+
 
             {error && (
                 <div className="p-4 bg-red-50 text-red-600 rounded-xl border border-red-100 font-medium text-sm">

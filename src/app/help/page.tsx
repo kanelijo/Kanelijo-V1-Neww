@@ -221,7 +221,7 @@ export default function HelpPage() {
                         </div>
                         <h3 className="text-2xl font-bold text-gray-900 mb-3">Student Guide</h3>
                         <p className="text-gray-600 mb-6">
-                            Master the art of finding PGs in Sehore. Learn how to spot scams, negotiate rent, and find the best locations.
+                            Master the art of finding PGs near you. Learn how to spot scams, negotiate rent, and find the best locations.
                         </p>
                         <Link href="/help/student-guide" className="inline-flex items-center text-blue-600 font-bold hover:gap-2 transition-all">
                             Read Guide <ArrowRight className="w-4 h-4 ml-1" />

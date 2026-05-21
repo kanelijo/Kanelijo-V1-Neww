@@ -242,6 +242,11 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                              text={`Check out this ${room.room_type} in ${room.address.split(',')[0]} on Kanelijo!`}
                                              url={`/rooms/${room.id}`}
                                              variant="icon"
+                                             rent={room.rent_monthly}
+                                             deposit={room.security_deposit}
+                                             location={room.landmark ? `${room.landmark}, ${room.address}` : room.address}
+                                             roomType={room.room_type}
+                                             ownerName={isGuestListing ? guestName || undefined : room.profiles?.full_name || undefined}
                                          />
                                          <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative transition-transform hover:scale-110" />
                                     </div>

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { MapPin } from "lucide-react";
 
 export function DetectedCityText() {
-    const [city, setCity] = useState("Sehore");
+    const [city, setCity] = useState("your city");
 
     useEffect(() => {
         if (!navigator.geolocation) return;
@@ -35,7 +35,7 @@ export function DetectedCityText() {
 }
 
 export function DetailedCityFooter() {
-    const [city, setCity] = useState("Sehore");
+    const [city, setCity] = useState("your city");
 
     useEffect(() => {
         if (!navigator.geolocation) return;

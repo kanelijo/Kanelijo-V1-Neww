@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { User, Menu, X, LayoutDashboard, ChevronDown, Hexagon } from "lucide-react";
+import { User, Menu, X, LayoutDashboard, ChevronDown, Hexagon, Home } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePathname } from "next/navigation";
@@ -43,6 +43,10 @@ export default function Navbar() {
                     <div className="hidden md:flex items-center gap-1">
                         <Link prefetch={true} href="/rooms" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/rooms' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
                             Find Rooms
+                        </Link>
+
+                        <Link prefetch={true} href="/properties" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/properties' || pathname.startsWith('/properties/') ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                            Properties
                         </Link>
 
                         <Link prefetch={true} href="/education" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/education' || pathname.startsWith('/education/') ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
@@ -110,6 +114,7 @@ export default function Navbar() {
                 <div className="md:hidden fixed inset-0 top-[64px] z-40 bg-white px-4 py-4 space-y-1 overflow-y-auto pb-24 shadow-xl">
                     <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Home</Link>
                     <Link href="/rooms" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Find Rooms</Link>
+                    <Link href="/properties" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Properties</Link>
 
                     <Link href="/education" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-md transition-colors">Education</Link>
 

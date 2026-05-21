@@ -13,15 +13,15 @@ import { MapPin } from 'lucide-react'
 export const revalidate = 60
 
 export async function generateMetadata({ searchParams }: { searchParams: { city?: string } }): Promise<Metadata> {
-    const city = searchParams.city || 'Sehore'
+    const city = searchParams.city || ''
     return {
-        title: `Rooms for Rent in ${city} — PGs, Hostels & Flats | Kanelijo`,
-        description: `Search through verified rooms, PGs, hostels, and flats in ${city}, Madhya Pradesh. Zero brokerage, direct owner contact. Find boys hostels, girls PGs, single rooms, and 1BHK flats near you on Kanelijo.`,
-        keywords: [`rooms in ${city.toLowerCase()}`, `pg in ${city.toLowerCase()}`, `hostel ${city.toLowerCase()}`, `rooms for rent ${city.toLowerCase()}`, `rooms near me ${city.toLowerCase()}`, `boys hostel ${city.toLowerCase()}`, `girls pg ${city.toLowerCase()}`, `single room ${city.toLowerCase()}`, `flat for rent ${city.toLowerCase()}`, 'kanelijo rooms', 'zero brokerage rooms', 'verified rooms'],
+        title: city ? `Rooms for Rent in ${city} — PGs, Hostels & Flats | Kanelijo` : `Rooms for Rent — PGs, Hostels & Flats | Kanelijo`,
+        description: city ? `Search through verified rooms, PGs, hostels, and flats in ${city}. Zero brokerage, direct owner contact on Kanelijo.` : `Search through verified rooms, PGs, hostels, and flats across India. Zero brokerage, direct owner contact on Kanelijo.`,
+        keywords: city ? [`rooms in ${city.toLowerCase()}`, `pg in ${city.toLowerCase()}`, `hostel ${city.toLowerCase()}`, `rooms for rent ${city.toLowerCase()}`, `rooms near me`, 'kanelijo rooms', 'zero brokerage rooms', 'verified rooms'] : ['rooms for rent', 'pg near me', 'hostel near me', 'rooms near me', 'kanelijo rooms', 'zero brokerage rooms', 'verified rooms'],
         alternates: { canonical: `https://kanelijo.com/rooms${searchParams.city ? `?city=${city}` : ''}` },
         openGraph: {
-            title: `Best Rooms & PGs in ${city} | Kanelijo`,
-            description: `Discover ${city}'s best verified rooms, PGs, hostels & flats. Zero brokerage, direct owner contact.`,
+            title: city ? `Best Rooms & PGs in ${city} | Kanelijo` : `Best Rooms & PGs in India | Kanelijo`,
+            description: city ? `Discover ${city}'s best verified rooms, PGs, hostels & flats. Zero brokerage, direct owner contact.` : `Discover India's best verified rooms, PGs, hostels & flats. Zero brokerage, direct owner contact.`,
             images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
         }
     }
@@ -123,8 +123,8 @@ export default async function RoomsPage({
     const itemListJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: `Rooms for Rent in ${city || 'Sehore'}`,
-        description: `Verified rooms, PGs, hostels and flats available in ${city || 'Sehore'}, Madhya Pradesh on Kanelijo`,
+        name: `Rooms for Rent${city ? ` in ${city}` : ' in India'}`,
+        description: `Verified rooms, PGs, hostels and flats available${city ? ` in ${city}` : ' across India'} on Kanelijo`,
         numberOfItems: formattedRooms.length,
         itemListElement: formattedRooms.slice(0, 20).map((room, i) => ({
             '@type': 'ListItem',
@@ -154,7 +154,7 @@ export default async function RoomsPage({
                             Find Your Perfect Room
                         </h1>
                         <p className="text-white/90 text-lg max-w-xl font-medium drop-shadow-sm">
-                            Verified rooms, PGs, and flats tailored for students in Sehore.
+                            Verified rooms, PGs, and flats tailored for students across India.
                         </p>
                     </div>
                 </div>

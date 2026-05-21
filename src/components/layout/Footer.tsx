@@ -48,6 +48,7 @@ export default function Footer() {
                             <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Explore</h3>
                             <ul className="space-y-2.5">
                                 <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Find Room</Link></li>
+                                <li><Link href="/properties" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Properties</Link></li>
                                 <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Study Spaces</Link></li>
                                 <li><Link href="/network" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Founders Hub</Link></li>
                             </ul>

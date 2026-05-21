@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect, useTransition, useRef, useCallback } from 'react'
 import { Search, SlidersHorizontal, MapPin, Loader2, X } from 'lucide-react'
 
-const SEHORE_AREAS = ['Englishpura', 'Chanakyapuri', 'Avadhpuri', 'Ganga Ashram']
+const POPULAR_AREAS = ['Englishpura', 'Chanakyapuri', 'Avadhpuri', 'Ganga Ashram']
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
 export default function SearchFilters() {
@@ -136,10 +136,10 @@ export default function SearchFilters() {
             {/* Area Filter */}
             <div className="mb-6">
                 <label className="block text-sm font-semibold text-gray-700 mb-3 flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-[#E83A30]" /> Area in Sehore
+                    <MapPin className="w-4 h-4 text-[#E83A30]" /> Popular Areas
                 </label>
                 <div className="flex flex-wrap gap-2">
-                    {SEHORE_AREAS.map((areaName) => (
+                    {POPULAR_AREAS.map((areaName) => (
                         <button
                             key={areaName}
                             onClick={() => setArea(area === areaName ? '' : areaName)}

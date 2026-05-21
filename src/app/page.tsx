@@ -12,8 +12,8 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in Sehore, Bhopal | Zero Brokerage",
-    description: "Find the best verified rooms, PGs, hostels, libraries, coaching centres & shops in Sehore and Bhopal. Zero brokerage, direct owner contact.",
+    title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
+    description: "Find the best verified rooms, PGs, hostels, libraries, coaching centres & shops across India. Zero brokerage, direct owner contact.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 
@@ -26,7 +26,7 @@ export default async function Home() {
         '@type': 'LocalBusiness',
         '@id': 'https://kanelijo.com/#localbusiness',
         name: 'Kanelijo',
-        description: 'Student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops in Sehore & Bhopal, Madhya Pradesh. Zero brokerage, direct owner contact.',
+        description: 'Student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops across India. Zero brokerage, direct owner contact.',
         url: 'https://kanelijo.com',
         logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
         image: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
@@ -43,7 +43,7 @@ export default async function Home() {
             latitude: 23.2005,
             longitude: 77.0835,
         },
-        areaServed: ['Sehore', 'Bhopal', 'Madhya Pradesh'],
+        areaServed: ['India'],
         serviceType: ['Student Rooms', 'PG Accommodation', 'Hostels', 'Libraries', 'Coaching Classes', 'Stationery Shops'],
         openingHoursSpecification: {
             '@type': 'OpeningHoursSpecification',

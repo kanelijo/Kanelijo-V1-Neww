@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const routes = [
         { path: '', priority: 1, changeFrequency: 'daily' as const },
         { path: '/rooms', priority: 0.9, changeFrequency: 'daily' as const },
-
+        { path: '/properties', priority: 0.9, changeFrequency: 'daily' as const },
         { path: '/libraries', priority: 0.9, changeFrequency: 'daily' as const },
         { path: '/education', priority: 0.9, changeFrequency: 'daily' as const },
         { path: '/shops', priority: 0.8, changeFrequency: 'daily' as const },
@@ -17,13 +17,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         { path: '/list-library', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/list-education', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/list-room', priority: 0.6, changeFrequency: 'weekly' as const },
-
+        { path: '/list-property', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/list-shop', priority: 0.6, changeFrequency: 'weekly' as const },
         { path: '/about', priority: 0.5, changeFrequency: 'monthly' as const },
         { path: '/contact', priority: 0.5, changeFrequency: 'monthly' as const },
+        { path: '/join', priority: 0.5, changeFrequency: 'monthly' as const },
+        { path: '/trust-and-safety', priority: 0.4, changeFrequency: 'monthly' as const },
         { path: '/help', priority: 0.4, changeFrequency: 'monthly' as const },
         { path: '/terms', priority: 0.3, changeFrequency: 'monthly' as const },
         { path: '/privacy', priority: 0.3, changeFrequency: 'monthly' as const },
+        { path: '/refund-policy', priority: 0.3, changeFrequency: 'monthly' as const },
+        { path: '/shipping-policy', priority: 0.3, changeFrequency: 'monthly' as const },
     ].map(r => ({
         url: `${baseUrl}${r.path}`,
         lastModified: new Date(),
@@ -33,12 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 2. Dynamic Deep-Link Routes — every listing gets its own indexed page
     try {
-        const [roomsReq, libsReq, shopsReq, eduReq] = await Promise.all([
+        const [roomsReq, libsReq, shopsReq, eduReq, propsReq] = await Promise.all([
             supabase.from('rooms').select('id, created_at'),
             supabase.from('libraries').select('id, created_at'),
             supabase.from('shops').select('id, created_at'),
             supabase.from('education_services').select('id, created_at'),
-
+            supabase.from('properties').select('id, created_at'),
         ]);
 
         const roomRoutes = (roomsReq.data || []).map(room => ({
@@ -69,7 +73,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.7,
         }))
 
-        return [...routes, ...roomRoutes, ...libRoutes, ...shopRoutes, ...eduRoutes]
+        const propRoutes = (propsReq.data || []).map(prop => ({
+            url: `${baseUrl}/properties/${prop.id}`,
+            lastModified: new Date(prop.created_at),
+            changeFrequency: 'weekly' as const,
+            priority: 0.7,
+        }))
+
+        return [...routes, ...roomRoutes, ...libRoutes, ...shopRoutes, ...eduRoutes, ...propRoutes]
     } catch (error) {
         return routes
     }

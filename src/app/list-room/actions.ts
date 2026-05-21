@@ -11,7 +11,7 @@ import { newListingEmailHtml } from '@/lib/emails/new-listing'
 /**
  * Check if the current user needs to pay to list another room.
  * Returns: { needsPayment, currentCount, nextPackStart }
- * Pack logic: 1st room free. Rooms 2-4 = ₹49. Rooms 5-8 = another ₹49. Infinite blocks of 4.
+ * Pack logic: 1st & 2nd rooms free. Rooms 3-5 = ₹49. Rooms 6-9 = another ₹49. Infinite blocks of 4.
  */
 export async function checkRoomListingEligibility() {
     const supabase = createClient()
@@ -32,20 +32,20 @@ export async function checkRoomListingEligibility() {
 
     const currentCount = count || 0
 
-    // 1st room = free (index 0, count = 0)
-    // Rooms 2-4 = pack 1 (count 1, 2, 3 → need payment at count 1)
-    // Rooms 5-8 = pack 2 (count 4, 5, 6, 7 → need payment at count 4)
-    // Rooms 9-12 = pack 3 (count 8 → need payment at count 8)
-    // Pattern: payment needed when count >= 1 and (count - 1) % 4 === 0
+    // 1st & 2nd rooms = free (count 0, 1)
+    // Rooms 3-5 = pack 1 (count 2, 3, 4 → need payment at count 2)
+    // Rooms 6-9 = pack 2 (count 5, 6, 7, 8 → need payment at count 5)
+    // Rooms 10-13 = pack 3 (count 9 → need payment at count 9)
+    // Pattern: payment needed when count >= 2 and (count - 2) % 4 === 0
     let needsPayment = false
-    if (currentCount === 0) {
-        needsPayment = false // first room is free
-    } else if (currentCount === 1) {
-        needsPayment = true // entering pack 1 (rooms 2-4)
+    if (currentCount < 2) {
+        needsPayment = false // first 2 rooms are free
+    } else if (currentCount === 2) {
+        needsPayment = true // entering pack 1 (rooms 3-5)
     } else {
-        // After the first paid pack (rooms 2-4), every 4 rooms triggers a new pack
-        // Pack boundaries: 1, 5, 9, 13, ... → (count - 1) % 4 === 0
-        needsPayment = (currentCount - 1) % 4 === 0
+        // After the first paid pack (rooms 3-5), every 4 rooms triggers a new pack
+        // Pack boundaries: 2, 6, 10, 14, ... → (count - 2) % 4 === 0
+        needsPayment = (currentCount - 2) % 4 === 0
     }
 
     return {

@@ -208,7 +208,7 @@ export default function Signup() {
                 {/* Subtle brand overlay at bottom */}
                 <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/40 to-transparent" />
                 <div className="absolute bottom-8 left-8 right-8">
-                    <p className="text-white font-black text-2xl">Find your home in Sehore.</p>
+                    <p className="text-white font-black text-2xl">Find your perfect home.</p>
                     <p className="text-white/80 font-medium text-sm mt-1">Join thousands of students already on Kanelijo.</p>
                 </div>
             </div>
@@ -239,7 +239,7 @@ export default function Signup() {
                         />
                         <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-black/60 to-transparent" />
                         <div className="absolute bottom-4 left-4 right-4">
-                            <p className="text-white font-black text-lg">Find your home in Sehore.</p>
+                            <p className="text-white font-black text-lg">Find your perfect home.</p>
                         </div>
                     </div>
                 </div>

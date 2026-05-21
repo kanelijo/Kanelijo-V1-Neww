@@ -18,7 +18,7 @@ export default function AboutPage() {
                         About <span className="text-blue-600">Kanelijo</span>
                     </h1>
                     <p className="text-xl text-gray-600">
-                        We are on a mission to simplify student and professional housing in Sehore. Finding a room shouldn't be harder than passing your exams.
+                        We are on a mission to simplify student and professional housing across India. Finding a room shouldn't be harder than passing your exams.
                     </p>
                 </div>
 
@@ -39,7 +39,7 @@ export default function AboutPage() {
                         </div>
                         <h3 className="text-xl font-bold text-gray-900 mb-3">Local Focus</h3>
                         <p className="text-gray-600 text-sm leading-relaxed">
-                            Specifically built for Sehore. We know the local colleges, libraries, and the best neighborhoods for students.
+                            Hyper-local in every city. We understand the local colleges, libraries, and the best neighborhoods for students wherever you are.
                         </p>
                     </div>
 

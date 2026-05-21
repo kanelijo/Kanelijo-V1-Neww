@@ -6,12 +6,12 @@ import Link from 'next/link';
 import BackButton from '@/components/ui/BackButton';
 
 export const metadata: Metadata = {
-    title: 'Best Study Libraries in Sehore & Bhopal — AC, Wi-Fi, Silent Zones | Kanelijo',
-    description: 'Find premium study libraries and reading rooms in Sehore and Bhopal. AC, Wi-Fi, RO water, silent zones. Compare fees, seating capacity & reviews. List your library free on Kanelijo.',
-    keywords: ['library in sehore', 'study library sehore', 'reading room near me', 'library near me bhopal', 'AC library sehore', 'best library for students', 'library with wifi sehore', 'silent study zone', 'kanelijo library'],
+    title: 'Best Study Libraries — AC, Wi-Fi, Silent Zones | Kanelijo',
+    description: 'Find premium study libraries and reading rooms near you. AC, Wi-Fi, RO water, silent zones. Compare fees, seating capacity & reviews. List your library free on Kanelijo.',
+    keywords: ['study library near me', 'reading room near me', 'library near me', 'AC library', 'best library for students', 'library with wifi', 'silent study zone', 'kanelijo library'],
     alternates: { canonical: 'https://kanelijo.com/libraries' },
     openGraph: {
-        title: 'Top Study Libraries in Sehore & Bhopal | Kanelijo',
+        title: 'Top Study Libraries | Kanelijo',
         description: 'Find premium isolated study zones, focus libraries, and reading rooms with AC, Wi-Fi and RO water.',
         images: ['https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'],
     }
@@ -60,8 +60,8 @@ export default async function LibrariesPage() {
     const libListJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
-        name: 'Study Libraries in Sehore & Bhopal',
-        description: 'Verified study libraries and reading rooms in Sehore and Bhopal, Madhya Pradesh',
+        name: 'Study Libraries on Kanelijo',
+        description: 'Verified study libraries and reading rooms across India',
         numberOfItems: libraries?.length || 0,
         itemListElement: (libraries || []).slice(0, 20).map((lib, i) => ({
             '@type': 'ListItem',
@@ -98,7 +98,7 @@ export default async function LibrariesPage() {
                                     Top Libraries
                                 </h1>
                                 <p className="text-white/90 text-lg font-medium drop-shadow-sm">
-                                    Find the perfect silent space to conquer your syllabus in Sehore.
+                                    Find the perfect silent space to conquer your syllabus.
                                 </p>
                             </div>
                             <Link 

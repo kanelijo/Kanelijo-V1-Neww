@@ -8,7 +8,7 @@ import { MapPin, Home, IndianRupee, Bed, Bath, Store, Map as MapIcon } from 'luc
 export const revalidate = 60
 
 export async function generateMetadata({ searchParams }: { searchParams: { city?: string } }): Promise<Metadata> {
-    const city = searchParams.city || 'Sehore'
+    const city = searchParams.city || ''
     return {
         title: `Real Estate Properties in ${city} — Homes, Plots & Halls | Kanelijo`,
         description: `Find verified homes, apartments, plots, and commercial halls for sale or rent in ${city}. Buy or rent directly from owners on Kanelijo.`,
