@@ -136,6 +136,13 @@ export default function Login({
                                     Sign up
                                 </Link>
                             </div>
+
+                            <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+                                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Or quick list without account</p>
+                                <Link href="/quick-list" className="inline-flex items-center justify-center w-full px-5 py-3 text-sm font-bold text-gray-900 border border-gray-300 hover:bg-gray-50 rounded-xl transition-all shadow-sm">
+                                    ⚡ Quick List (No Login)
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>

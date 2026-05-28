@@ -263,6 +263,13 @@ export default function Signup() {
                     <Suspense fallback={<div className="h-64 flex items-center justify-center text-gray-400">Loading signup...</div>}>
                         <SignupForm />
                     </Suspense>
+
+                    <div className="mt-6 pt-6 border-t border-gray-100 text-center">
+                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Or quick list without account</p>
+                        <Link href="/quick-list" className="inline-flex items-center justify-center w-full px-5 py-3 text-sm font-bold text-gray-900 border border-gray-300 hover:bg-gray-50 rounded-xl transition-all shadow-sm">
+                            ⚡ Quick List (No Login)
+                        </Link>
+                    </div>
                 </div>
 
                 <p className="text-center font-medium text-gray-400 text-sm mt-8 flex items-center justify-center gap-1">

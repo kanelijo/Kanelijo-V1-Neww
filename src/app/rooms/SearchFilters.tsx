@@ -18,6 +18,7 @@ export default function SearchFilters() {
     const [tenantType, setTenantType] = useState(searchParams.get('tenant') || '')
     const [maxPrice, setMaxPrice] = useState(searchParams.get('price') || '15000')
     const [area, setArea] = useState(searchParams.get('area') || '')
+    const [isOpen, setIsOpen] = useState(false)
 
     // City filter state
     const [city, setCity] = useState(searchParams.get('city') || '')
@@ -109,12 +110,33 @@ export default function SearchFilters() {
     }
 
     return (
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 sticky top-24">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
-                <SlidersHorizontal className="w-5 h-5 text-[#E83A30]" />
-                <h2 className="font-bold text-lg text-gray-900">Filters</h2>
-                {isPending && <span className="ml-auto text-xs text-gray-400 animate-pulse">Updating...</span>}
-            </div>
+        <div className="w-full">
+            {/* Collapsible Trigger for Mobile */}
+            <button
+                onClick={() => setIsOpen(!isOpen)}
+                className="w-full lg:hidden flex items-center justify-between bg-white border border-gray-200 rounded-2xl px-5 py-3.5 shadow-sm font-bold text-gray-900 mb-4 transition-all hover:bg-gray-50 active:scale-[0.98]"
+            >
+                <div className="flex items-center gap-2">
+                    <SlidersHorizontal className="w-5 h-5 text-[#E83A30]" />
+                    <span>Filter & Search</span>
+                    {(roomType || tenantType || maxPrice !== '15000' || area || query || city) && (
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#E83A30] animate-pulse" />
+                    )}
+                </div>
+                <span className="text-[#E83A30] text-sm font-bold">
+                    {isOpen ? 'Hide Filters' : 'Show Filters'}
+                </span>
+            </button>
+
+            {/* Main Filters Panel */}
+            <div className={`bg-white p-6 rounded-3xl shadow-sm border border-gray-100 sticky top-20 transition-all duration-300
+                ${isOpen ? 'block' : 'hidden lg:block'}
+            `}>
+                <div className="flex items-center gap-2 mb-6 pb-4 border-b border-gray-100">
+                    <SlidersHorizontal className="w-5 h-5 text-[#E83A30]" />
+                    <h2 className="font-bold text-lg text-gray-900">Filters</h2>
+                    {isPending && <span className="ml-auto text-xs text-gray-400 animate-pulse">Updating...</span>}
+                </div>
 
 
 
@@ -216,6 +238,7 @@ export default function SearchFilters() {
                 </div>
             </div>
 
+            </div>
         </div>
     )
 }

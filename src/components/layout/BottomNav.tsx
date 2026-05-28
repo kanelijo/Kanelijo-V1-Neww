@@ -2,15 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Search, Plus, User } from 'lucide-react'
+import { Home, Search, Plus, User, Building2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-
-const tabs = [
-    { key: 'home', label: 'Home', icon: Home, href: '/' },
-    { key: 'explore', label: 'Explore', icon: Search, href: '/rooms' },
-    { key: 'add', label: 'Add', icon: Plus, href: '' }, // Dynamic — resolved at render
-    { key: 'profile', label: 'Profile', icon: User, href: '' }, // Dynamic — resolved at render
-]
 
 export default function BottomNav() {
     const pathname = usePathname()
@@ -23,7 +16,7 @@ export default function BottomNav() {
     // Resolve dynamic hrefs based on auth state
     const addHref = user
         ? user.role === 'owner' ? '/list-room' : '/become-a-host'
-        : '/quick-list'
+        : '/login'
 
     const profileHref = user ? '/dashboard' : '/login'
 
@@ -32,11 +25,13 @@ export default function BottomNav() {
         if (pathname === '/') return 'home'
         if (
             pathname.startsWith('/rooms') ||
-            pathname.startsWith('/properties') ||
             pathname.startsWith('/libraries') ||
             pathname.startsWith('/shops') ||
             pathname.startsWith('/education')
         ) return 'explore'
+        if (
+            pathname.startsWith('/properties')
+        ) return 'property'
         if (
             pathname.startsWith('/list-room') ||
             pathname.startsWith('/list-library') ||
@@ -55,30 +50,40 @@ export default function BottomNav() {
 
     const activeTab = getActive()
 
+    const tabs = [
+        { key: 'home', label: 'Home', icon: Home, href: '/' },
+        { key: 'explore', label: 'Explore', icon: Search, href: '/rooms' },
+        { key: 'add', label: 'List', icon: Plus, href: addHref },
+        { key: 'property', label: 'Property', icon: Building2, href: '/properties' },
+        { key: 'profile', label: 'Profile', icon: User, href: profileHref },
+    ]
+
     return (
         <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-gray-200 safe-area-bottom">
-            <div className="flex items-stretch h-16">
+            <div className="flex items-stretch h-[60px]">
                 {tabs.map(tab => {
                     const isActive = activeTab === tab.key
-                    const href = tab.key === 'add' ? addHref
-                        : tab.key === 'profile' ? profileHref
-                        : tab.href
                     const Icon = tab.icon
                     const isAddButton = tab.key === 'add'
 
                     return (
                         <Link
                             key={tab.key}
-                            href={href}
+                            href={tab.href}
                             className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors relative
                                 ${isAddButton ? '' : isActive ? 'text-[#E83A30]' : 'text-gray-400'}
                             `}
                         >
                             {isAddButton ? (
-                                /* Floating-style center "Add" button */
-                                <div className="absolute -top-5 w-14 h-14 rounded-full bg-[#E83A30] flex items-center justify-center shadow-lg shadow-[#E83A30]/30 border-4 border-white">
-                                    <Plus className="w-7 h-7 text-white" strokeWidth={2.5} />
-                                </div>
+                                /* Floating-style center "List" button */
+                                <>
+                                    <div className="absolute -top-4 w-12 h-12 rounded-full bg-[#E83A30] flex items-center justify-center shadow-lg shadow-[#E83A30]/30 border-[3px] border-white">
+                                        <Plus className="w-6 h-6 text-white" strokeWidth={2.5} />
+                                    </div>
+                                    <span className="absolute bottom-1 text-[10px] font-semibold text-gray-400">
+                                        List
+                                    </span>
+                                </>
                             ) : (
                                 <>
                                     {/* Active indicator dot */}
@@ -90,13 +95,6 @@ export default function BottomNav() {
                                         {tab.label}
                                     </span>
                                 </>
-                            )}
-
-                            {/* Label under the Add button */}
-                            {isAddButton && (
-                                <span className="absolute bottom-1.5 text-[10px] font-semibold text-gray-400">
-                                    Add
-                                </span>
                             )}
                         </Link>
                     )

@@ -132,7 +132,7 @@ export default function RootLayout({
                     <NextTopLoader color="#E83A30" showSpinner={false} />
                     <ProfileCompletionGate>
                         <Navbar />
-                        <main className="flex-grow pt-16 pb-20 md:pb-0">
+                        <main className="flex-grow pt-14 pb-20 md:pb-0">
                             {children}
                         </main>
                     </ProfileCompletionGate>
