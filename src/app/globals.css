@@ -140,3 +140,8 @@ button:active:not(:disabled) {
   transition: transform 80ms ease;
 }
 
+/* ─── Safe Area for Bottom Nav (iOS Notch Devices) ─────────────────────── */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+

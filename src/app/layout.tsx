@@ -80,6 +80,7 @@ export const metadata: Metadata = {
 import NextTopLoader from 'nextjs-toploader';
 import Script from 'next/script';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
+import BottomNav from '@/components/layout/BottomNav';
 
 export default function RootLayout({
     children,
@@ -131,10 +132,11 @@ export default function RootLayout({
                     <NextTopLoader color="#E83A30" showSpinner={false} />
                     <ProfileCompletionGate>
                         <Navbar />
-                        <main className="flex-grow pt-16">
+                        <main className="flex-grow pt-16 pb-20 md:pb-0">
                             {children}
                         </main>
                     </ProfileCompletionGate>
+                    <BottomNav />
                     <WhatsAppButton />
                     <AppPromoBanner />
                     <Analytics />
