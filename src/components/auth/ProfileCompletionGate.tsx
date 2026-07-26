@@ -19,29 +19,37 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
                 return
             }
 
-            const { data: { session } } = await supabase.auth.getSession()
-            
-            if (session?.user) {
-                // Fetch user profile from database
-                const { data: profile } = await supabase
-                    .from('profiles')
-                    .select('phone, role')
-                    .eq('id', session.user.id)
-                    .single()
+            try {
+                const { data: { session } } = await supabase.auth.getSession()
                 
-                // If profile exists but is missing critical enforced data (e.g. from Google OAuth)
-                if (profile && (!profile.phone || !profile.role)) {
-                    setIsComplete(false)
-                    router.push('/complete-profile')
+                if (session?.user) {
+                    // Fetch user profile from database
+                    const { data: profile } = await supabase
+                        .from('profiles')
+                        .select('phone, role')
+                        .eq('id', session.user.id)
+                        .maybeSingle()
+                    
+                    // If profile exists and is a referrer, they are automatically complete
+                    if (profile && profile.role === 'referrer') {
+                        setIsComplete(true)
+                    } else if (profile && (!profile.phone || !profile.role)) {
+                        // If standard profile is missing critical enforced data (e.g. from Google OAuth)
+                        setIsComplete(false)
+                        router.push('/complete-profile')
+                    } else {
+                        setIsComplete(true)
+                    }
                 } else {
+                    // Not logged in, can browse freely
                     setIsComplete(true)
                 }
-            } else {
-                // Not logged in, can browse freely
-                setIsComplete(true)
+            } catch (err) {
+                console.error('Error checking profile status in gate:', err)
+                setIsComplete(true) // Fail-safe: let user browse if DB check fails
+            } finally {
+                setIsChecking(false)
             }
-            
-            setIsChecking(false)
         }
 
         checkProfileStatus()
