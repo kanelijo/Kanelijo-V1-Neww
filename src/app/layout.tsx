@@ -23,6 +23,14 @@ const lobster = Lobster({
     display: "swap",
 });
 
+export const viewport = {
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 1,
+    userScalable: false,
+    viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
     title: {
         default: "Kanelijo — Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
@@ -67,8 +75,10 @@ export const metadata: Metadata = {
         title: "Kanelijo — Rooms, PGs & Libraries in India",
         description: "Zero brokerage student housing & services. Find rooms, libraries, coaching across India.",
     },
-    icons: {
-        icon: "/favicon-round.png"
+    appleWebApp: {
+        capable: true,
+        title: "Kanelijo",
+        statusBarStyle: "default",
     },
     manifest: "/manifest.json",
     other: {

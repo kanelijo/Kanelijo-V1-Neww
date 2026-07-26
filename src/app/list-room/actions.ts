@@ -7,6 +7,7 @@ import { sendListingPublishedEmail } from '@/utils/sendListingEmail'
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp'
 import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
 import { newListingEmailHtml } from '@/lib/emails/new-listing'
+import { sendAdminListingAlert } from '@/lib/emails/admin-notifications'
 
 /**
  * Check if the current user needs to pay to list another room.
@@ -70,6 +71,7 @@ export async function submitRoomListing(formData: {
     amenities: string[]
     images: string[]
     nearbyPlaces: { name: string, category: string, distance: string }[]
+    imageHashes?: string[]
 }) {
     const supabase = createClient()
     const adminSupabase = createAdminClient()
@@ -84,14 +86,58 @@ export async function submitRoomListing(formData: {
         return { error: 'You must be logged in to post a property.' }
     }
 
-    // 2. Fetch Phone + Email
+    // 2. Fetch Phone + Email + Role
     const { data: profile } = await supabase
         .from('profiles')
-        .select('phone, email')
+        .select('phone, email, role')
         .eq('id', user.id)
         .single()
 
-    // 3. Insert into Supabase 'rooms' table
+    const isReferrer = profile?.role === 'referrer'
+    const roomStatus = isReferrer ? 'Pending' : 'Available'
+
+    // Helper for Haversine distance
+    function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
+        const R = 6371; // km
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLon = (lon2 - lon1) * Math.PI / 180;
+        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                  Math.sin(dLon/2) * Math.sin(dLon/2);
+        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+    }
+
+    // 3. Proximity check (10 meters = 0.01 km)
+    if (formData.latitude && formData.longitude) {
+        const { data: existingRooms } = await adminSupabase
+            .from('rooms')
+            .select('id, latitude, longitude')
+        
+        if (existingRooms) {
+            for (const room of existingRooms) {
+                if (room.latitude && room.longitude) {
+                    const dist = calculateDistance(formData.latitude, formData.longitude, room.latitude, room.longitude)
+                    if (dist <= 0.01) { // 10 meters
+                        return { error: 'A room listing already exists within 10 meters of these coordinates.' }
+                    }
+                }
+            }
+        }
+    }
+
+    // 4. Duplicate Image hash check
+    if (formData.imageHashes && formData.imageHashes.length > 0) {
+        const { data: duplicateHashes } = await adminSupabase
+            .from('room_image_hashes')
+            .select('hash')
+            .in('hash', formData.imageHashes)
+        
+        if (duplicateHashes && duplicateHashes.length > 0) {
+            return { error: 'One or more of your uploaded images has already been submitted on our platform. Duplicate listings are blocked.' }
+        }
+    }
+
+    // 5. Insert into Supabase 'rooms' table
     const { data, error } = await adminSupabase
         .from('rooms')
         .insert([
@@ -112,6 +158,7 @@ export async function submitRoomListing(formData: {
                 amenities: formData.amenities,
                 images: formData.images,
                 nearby_places: formData.nearbyPlaces,
+                status: roomStatus
             }
         ])
         .select()
@@ -122,38 +169,62 @@ export async function submitRoomListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` }
     }
 
-
+    // 6. Save image hashes if successful
+    if (formData.imageHashes && formData.imageHashes.length > 0) {
+        const hashInserts = formData.imageHashes.map(h => ({
+            hash: h,
+            room_id: data.id
+        }))
+        const { error: hashError } = await adminSupabase
+            .from('room_image_hashes')
+            .insert(hashInserts)
+        if (hashError) {
+            console.error('Error inserting image hashes:', hashError)
+        }
+    }
 
     const fullName = user.user_metadata?.full_name || 'Owner'
 
-    // Notify Kanelijo team about the new room listing
-    resend.emails.send({
-        from: FROM_EMAIL,
-        to: [TEAM_EMAIL],
-        subject: `[New Room] "${formData.title}" just listed on Kanelijo`,
-        html: newListingEmailHtml({
-            type: 'room',
-            title: formData.title,
-            ownerName: fullName,
-            ownerEmail: user.email || '',
-            listingId: data.id,
-            location: formData.landmark || formData.address,
-            price: `${formData.rentMonthly}/month`,
-        }),
-    }).catch(console.error)
+    // 7. Send Notifications
+    if (isReferrer) {
+        // Send alert to admin for referrer review
+        await sendAdminListingAlert({
+            referrerName: fullName,
+            roomTitle: formData.title,
+            roomId: data.id,
+            price: formData.rentMonthly,
+            location: formData.landmark || formData.address
+        })
+    } else {
+        // Standard owner listing notifications
+        resend.emails.send({
+            from: FROM_EMAIL,
+            to: [TEAM_EMAIL],
+            subject: `[New Room] "${formData.title}" just listed on Kanelijo`,
+            html: newListingEmailHtml({
+                type: 'room',
+                title: formData.title,
+                ownerName: fullName,
+                ownerEmail: user.email || '',
+                listingId: data.id,
+                location: formData.landmark || formData.address,
+                price: `${formData.rentMonthly}/month`,
+            }),
+        }).catch(console.error)
 
-    // F2: Fire instant alert to all subscribed students
-    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            listingId: data.id,
-            listingTitle: formData.title,
-            listingType: 'room',
-            location: formData.landmark || formData.address,
-            ownerId: user.id,
-        }),
-    }).catch(console.error)
+        // Fire instant alert to all subscribed students
+        fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                listingId: data.id,
+                listingTitle: formData.title,
+                listingType: 'room',
+                location: formData.landmark || formData.address,
+                ownerId: user.id,
+            }),
+        }).catch(console.error)
+    }
 
     // Force Next.js to purge the edge cache and instantly show the new room globally
     revalidatePath('/rooms')

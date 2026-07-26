@@ -70,7 +70,7 @@ export default function FeedbackWidget() {
     if (isNearFooter) return null
 
     return (
-        <div className="fixed bottom-6 right-4 sm:right-6 z-[500] flex flex-col items-end gap-3">
+        <div className="fixed bottom-[76px] md:bottom-6 right-4 sm:right-6 z-[500] flex flex-col items-end gap-3 feedback-widget-container transition-all duration-300">
             {/* Popup Panel */}
             {isOpen && (
                 <div className="bg-white rounded-2xl shadow-2xl shadow-gray-900/20 border border-gray-100 w-[calc(100vw-2rem)] sm:w-80 overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">

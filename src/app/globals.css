@@ -145,3 +145,13 @@ button:active:not(:disabled) {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Push floating widgets up when App Install Banner is visible on mobile */
+@media (max-width: 767px) {
+  html.app-banner-visible .feedback-widget-container {
+    bottom: 144px !important;
+  }
+  html.app-banner-visible .whatsapp-btn-container {
+    bottom: 204px !important;
+  }
+}
+

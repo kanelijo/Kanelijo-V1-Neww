@@ -1,0 +1,108 @@
+'use server'
+
+import { createClient } from '@/utils/supabase/server'
+import { revalidatePath } from 'next/cache'
+import { sendAdminWithdrawalAlert } from '@/lib/emails/admin-notifications'
+
+export async function registerReferrer(formData: {
+    address: string
+    profession: string
+    whatsappNumber: string
+    contactNumber: string
+    bankAccountName: string
+    phonepeNumber: string
+    upiId: string
+    profileImage: string
+}) {
+    const supabase = createClient()
+    
+    // Get current authenticated user
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: 'Not authenticated' }
+
+    try {
+        // 1. Update profiles role to 'referrer' and save avatar URL
+        const { error: profileError } = await supabase
+            .from('profiles')
+            .update({
+                role: 'referrer',
+                profile_image: formData.profileImage
+            })
+            .eq('id', user.id)
+
+        if (profileError) throw profileError
+
+        // 2. Insert the detailed referrer data
+        const { error: referrerError } = await supabase
+            .from('referrer_profiles')
+            .insert({
+                user_id: user.id,
+                address: formData.address,
+                profession: formData.profession,
+                whatsapp_number: formData.whatsappNumber,
+                contact_number: formData.contactNumber,
+                bank_account_name: formData.bankAccountName,
+                phonepe_number: formData.phonepeNumber,
+                upi_id: formData.upiId
+            })
+
+        if (referrerError) throw referrerError
+
+        revalidatePath('/referral')
+        return { success: true }
+    } catch (err: any) {
+        console.error('Error registering referrer:', err)
+        return { error: err.message || 'Failed to complete registration.' }
+    }
+}
+
+export async function requestWithdrawal(amount: number) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: 'Not authenticated' }
+
+    try {
+        // 1. Fetch user's profile and referrer profile details for email alerts
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('full_name')
+            .eq('id', user.id)
+            .single()
+
+        const { data: referrerProfile } = await supabase
+            .from('referrer_profiles')
+            .select('upi_id, phonepe_number')
+            .eq('user_id', user.id)
+            .single()
+
+        if (!referrerProfile) {
+            throw new Error('Referrer profile not found. Complete your payout details first.')
+        }
+
+        // 2. Log transaction row as 'withdrawal' pending
+        const { error } = await supabase
+            .from('wallet_transactions')
+            .insert({
+                user_id: user.id,
+                amount: amount,
+                type: 'withdrawal',
+                status: 'pending'
+            })
+
+        if (error) throw error
+
+        // 3. Immediately send admin notification email
+        await sendAdminWithdrawalAlert({
+            referrerName: profile?.full_name || 'Referrer',
+            amount: amount,
+            upiId: referrerProfile.upi_id,
+            phonepeNumber: referrerProfile.phonepe_number || ''
+        })
+
+        revalidatePath('/referral')
+        return { success: true }
+    } catch (err: any) {
+        console.error('Error requesting withdrawal:', err)
+        return { error: err.message || 'Failed to request withdrawal.' }
+    }
+}

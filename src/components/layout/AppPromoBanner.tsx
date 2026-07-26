@@ -15,11 +15,17 @@ export default function AppPromoBanner() {
         const dismissed = localStorage.getItem('kanelijo_app_banner_dismissed');
         if (!dismissed) {
             setIsVisible(true);
-            // Auto hide after 10 seconds per user request
+            document.documentElement.classList.add('app-banner-visible');
+            
+            // Auto hide after 3 seconds per user request
             const timer = setTimeout(() => {
                 setIsVisible(false);
-            }, 10000);
-            return () => clearTimeout(timer);
+                document.documentElement.classList.remove('app-banner-visible');
+            }, 3000);
+            return () => {
+                clearTimeout(timer);
+                document.documentElement.classList.remove('app-banner-visible');
+            };
         }
     }, []);
 
@@ -27,6 +33,7 @@ export default function AppPromoBanner() {
 
     const handleDismiss = () => {
         setIsVisible(false);
+        document.documentElement.classList.remove('app-banner-visible');
         localStorage.setItem('kanelijo_app_banner_dismissed', 'true');
     };
 
@@ -37,6 +44,7 @@ export default function AppPromoBanner() {
             const { outcome } = await deferredPrompt.userChoice;
             if (outcome === 'accepted') {
                 setIsVisible(false);
+                document.documentElement.classList.remove('app-banner-visible');
             }
             setDeferredPrompt(null);
         } else {
@@ -45,7 +53,7 @@ export default function AppPromoBanner() {
     };
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-500 to-red-500 text-white p-4 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] flex items-center justify-between">
+        <div className="fixed bottom-[60px] md:bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-orange-500 to-red-500 text-white p-4 shadow-[0_-10px_40px_-15px_rgba(0,0,0,0.3)] flex items-center justify-between">
             <div className="flex items-center space-x-4 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
                 <div className="bg-white/20 p-2 rounded-xl hidden sm:block">
                     <Smartphone className="w-8 h-8 text-white" />

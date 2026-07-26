@@ -1,5 +1,6 @@
 'use client'
 
+import React, { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, Search, Plus, User, Building2 } from 'lucide-react'
@@ -8,6 +9,16 @@ import { useAuth } from '@/hooks/useAuth'
 export default function BottomNav() {
     const pathname = usePathname()
     const { user, loading } = useAuth()
+
+    useEffect(() => {
+        // Scroll slightly on load to auto-hide mobile browser address/navigation bar
+        const timer = setTimeout(() => {
+            if (window.scrollY === 0) {
+                window.scrollTo(0, 1)
+            }
+        }, 600)
+        return () => clearTimeout(timer)
+    }, [pathname])
 
     // Hide on auth/listing form pages for cleaner UX
     const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp']

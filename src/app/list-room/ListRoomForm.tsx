@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle } from 'lucide-react'
+import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle, ArrowRight, ShieldCheck } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import imageCompression from 'browser-image-compression'
 import { submitRoomListing, fetchNearbyEcosystem, checkRoomListingEligibility } from './actions'
 import { submitGuestRoomListing } from '@/app/quick-list/actions'
@@ -11,8 +12,40 @@ import { calculateDistance } from '@/utils/distance'
 import CelebrationScreen from '@/components/ui/CelebrationScreen'
 
 
+// Native browser SHA-256 helper for client-side file verification
+async function computeFileHash(file: File): Promise<string> {
+    const buffer = await file.arrayBuffer()
+    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer)
+    const hashArray = Array.from(new Uint8Array(hashBuffer))
+    const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+    return hashHex
+}
+
 export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: boolean }) {
+    const router = useRouter()
     const [step, setStep] = useState(1)
+    const [userRole, setUserRole] = useState<string | null>(null)
+    const [showReferrerSuccess, setShowReferrerSuccess] = useState(false)
+
+    useEffect(() => {
+        if (!isGuestMode) {
+            const fetchRole = async () => {
+                const supabase = createClient()
+                const { data: { user } } = await supabase.auth.getUser()
+                if (user) {
+                    const { data: profile } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', user.id)
+                        .single()
+                    if (profile) {
+                        setUserRole(profile.role)
+                    }
+                }
+            }
+            fetchRole()
+        }
+    }, [isGuestMode])
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errors, setErrors] = useState<string[]>([])
 
@@ -312,6 +345,14 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
         setErrors([])
 
+        // Compute SHA-256 image hashes early for duplicate listing protection
+        let hashes: string[] = []
+        try {
+            hashes = await Promise.all(imageFiles.map(file => computeFileHash(file)))
+        } catch (hashErr) {
+            console.error("Error computing image hashes:", hashErr)
+        }
+
         // ---- PAYMENT CHECK (only for logged-in users, not guests) ----
         if (!isGuestMode) {
             setCheckingEligibility(true)
@@ -459,6 +500,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 ],
                 images: imageUrls,
                 nearbyPlaces,
+                imageHashes: hashes,
                 ...(isGuestMode ? { ownerName, ownerPhone } : {})
             }
 
@@ -470,9 +512,14 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 setErrors([result.error])
                 setIsSubmitting(false)
             } else if (result && 'success' in result && result.success) {
-                // Show celebration screen!
-                setPublishedRoomId((result as any).roomId)
-                setShowCelebration(true)
+                if (userRole === 'referrer') {
+                    // Show custom referrer success screen instead of standard CelebrationScreen
+                    setShowReferrerSuccess(true)
+                } else {
+                    // Show standard celebration screen!
+                    setPublishedRoomId((result as any).roomId)
+                    setShowCelebration(true)
+                }
                 setIsSubmitting(false)
             } else if (!result) {
                 // If result is undefined, it might be a silent crash in the server action
@@ -497,6 +544,36 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     listingType="room" 
                     title={title} 
                 />
+            )}
+
+            {/* Referrer Pending Verification Screen Overlay */}
+            {showReferrerSuccess && (
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
+                    <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8 border border-gray-100 text-center animate-in scale-in duration-300">
+                        <span className="text-6xl block mb-4 animate-bounce">⏰</span>
+                        <h2 className="text-2xl font-black text-gray-900 tracking-tight">Verification Pending!</h2>
+                        <p className="text-gray-500 text-sm mt-3 leading-relaxed">
+                            Our team is currently verifying your submitted room data. Please wait, verification is guaranteed to complete in under <strong>1 hour</strong>.
+                        </p>
+
+                        <div className="bg-orange-50 border border-orange-100 rounded-xl p-4 text-xs text-orange-800 text-left space-y-2 mt-6">
+                            <p className="font-bold flex items-center gap-1.5">
+                                <ShieldCheck className="w-4 h-4 text-orange-600" />
+                                Claim Your Payout Now:
+                            </p>
+                            <p className="leading-relaxed">
+                                You can go to your Payout details page, double check your bank/UPI information, and request your withdrawal of ₹5 immediately. Your payout will be approved as soon as the listing verification completes!
+                            </p>
+                        </div>
+
+                        <button
+                            onClick={() => router.push('/referral')}
+                            className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl py-3.5 mt-6 transition-all shadow-lg shadow-[#E83A30]/20 text-sm active:scale-95 flex items-center justify-center gap-2"
+                        >
+                            Go to Payout Dashboard & Withdraw <ArrowRight className="w-4 h-4" />
+                        </button>
+                    </div>
+                </div>
             )}
 
             {/* Step Indicators */}

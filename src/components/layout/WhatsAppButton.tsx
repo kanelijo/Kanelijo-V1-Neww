@@ -23,7 +23,7 @@ export default function WhatsAppButton() {
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="fixed bottom-24 right-6 z-[9999] flex items-center justify-center group"
+            className="fixed bottom-32 md:bottom-24 right-6 z-[9999] flex items-center justify-center group whatsapp-btn-container transition-all duration-300"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >

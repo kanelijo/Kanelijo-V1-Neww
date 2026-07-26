@@ -28,7 +28,8 @@ export default async function ListRoomPage() {
     }
 
     // Role check — students must complete identity verification first
-    if (profile && profile.role !== 'owner') {
+    // Owners and referrers are allowed to list properties.
+    if (profile && profile.role !== 'owner' && profile.role !== 'referrer') {
         redirect('/become-a-host');
     }
 
