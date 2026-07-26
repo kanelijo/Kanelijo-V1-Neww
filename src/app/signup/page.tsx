@@ -191,7 +191,7 @@ function SignupForm() {
     )
 }
 
-export default function Signup() {
+function SignupComponent() {
     return (
         <div className="min-h-screen flex flex-col lg:flex-row">
 
@@ -277,5 +277,17 @@ export default function Signup() {
                 </p>
             </div>
         </div>
+    )
+}
+
+export default function Signup() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <div className="text-center font-bold text-gray-500">Loading signup page...</div>
+            </div>
+        }>
+            <SignupComponent />
+        </Suspense>
     )
 }

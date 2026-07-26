@@ -160,7 +160,7 @@ function OTPForm() {
     )
 }
 
-export default function VerifyOtpPage() {
+function VerifyOtpComponent() {
     return (
         <div className="min-h-screen flex flex-col justify-center py-12 px-2 sm:px-6 lg:px-8 bg-gray-50 relative">
             <BackButton />
@@ -193,5 +193,17 @@ export default function VerifyOtpPage() {
                 </div>
             </div>
         </div>
+    )
+}
+
+export default function VerifyOtpPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <div className="text-center font-bold text-gray-500">Loading verification page...</div>
+            </div>
+        }>
+            <VerifyOtpComponent />
+        </Suspense>
     )
 }

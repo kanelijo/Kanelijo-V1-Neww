@@ -153,5 +153,9 @@ button:active:not(:disabled) {
   html.app-banner-visible .whatsapp-btn-container {
     bottom: 204px !important;
   }
+  /* Force mobile browser to allow 1px scroll to auto-hide navigation bars */
+  html, body {
+    min-height: calc(100vh + 1px) !important;
+  }
 }
 
