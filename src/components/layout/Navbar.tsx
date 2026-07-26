@@ -62,6 +62,12 @@ export default function Navbar() {
                                     <LayoutDashboard className="w-4 h-4" />
                                     Dashboard
                                 </Link>
+                                <Link
+                                    href="/referral"
+                                    className="whitespace-nowrap flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                                >
+                                    🤝 Referral
+                                </Link>
                             </>
                         ) : (
                             <Link
@@ -80,7 +86,7 @@ export default function Navbar() {
                         )}
 
                         <Link
-                            href={!user ? '/signup' : user.role === 'owner' ? '/list-room' : '/become-a-host'}
+                            href={!user ? '/signup' : (user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'}
                             className="whitespace-nowrap px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
                         >
                             {!user ? 'Sign up free' : 'List Room'}

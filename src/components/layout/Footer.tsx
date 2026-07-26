@@ -59,6 +59,7 @@ export default function Footer() {
                             <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Partners</h3>
                             <ul className="space-y-2.5">
                                 <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">List Property</Link></li>
+                                <li><Link href="/referral" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Referral Program</Link></li>
                                 <li><Link href="/trust-and-safety" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Trust & Safety</Link></li>
                                 <li><Link href="/join" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Join the Team</Link></li>
                             </ul>

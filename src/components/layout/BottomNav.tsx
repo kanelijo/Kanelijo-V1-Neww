@@ -26,7 +26,7 @@ export default function BottomNav() {
 
     // Resolve dynamic hrefs based on auth state
     const addHref = user
-        ? user.role === 'owner' ? '/list-room' : '/become-a-host'
+        ? (user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'
         : '/login'
 
     const profileHref = user ? '/dashboard' : '/login'
