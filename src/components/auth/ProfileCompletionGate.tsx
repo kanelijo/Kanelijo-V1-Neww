@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 
+const supabase = createClient()
+
 export default function ProfileCompletionGate({ children }: { children: React.ReactNode }) {
     const [isChecking, setIsChecking] = useState(true)
     const [isComplete, setIsComplete] = useState(true)
     const router = useRouter()
     const pathname = usePathname()
-    const supabase = createClient()
 
     useEffect(() => {
         const checkProfileStatus = async () => {
@@ -53,7 +54,7 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
         }
 
         checkProfileStatus()
-    }, [pathname, router, supabase])
+    }, [pathname, router])
 
     // Wait for the check to finish before rendering protected content
     if (isChecking) {
