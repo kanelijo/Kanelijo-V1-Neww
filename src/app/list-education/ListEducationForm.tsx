@@ -2,9 +2,19 @@
 
 import { useState, useRef } from 'react'
 import { MapPin, CheckCircle2, ChevronRight, ChevronLeft, Upload, Camera, X, GraduationCap, BookOpen, Book, PenTool, ShoppingBag } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import imageCompression from 'browser-image-compression'
-import LocationPickerMap from '@/components/maps/LocationPickerMap'
 import { submitEducationListing } from './actions'
+
+const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
+    ssr: false,
+    loading: () => (
+        <div className="w-full h-[400px] flex items-center justify-center bg-gray-50 text-gray-500 font-bold border border-gray-200 rounded-xl">
+            <div className="w-8 h-8 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+            Loading interactive location picker...
+        </div>
+    )
+})
 
 const CATEGORIES = [
     { id: 'library', label: 'Library', icon: BookOpen, desc: 'Quiet study spaces, Wi-Fi, AC' },

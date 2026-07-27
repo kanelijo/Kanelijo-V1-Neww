@@ -48,7 +48,9 @@ export default async function RoomsPage({
     const maxPrice = (priceStr && priceStr !== '15000') ? parseInt(priceStr, 10) : null
     let rooms: any[] | null = null
     let error: any = null
-        let query = supabase.from('rooms_with_ratings').select('*').order('created_at', { ascending: false })
+        let query = supabase.from('rooms_with_ratings')
+            .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude, distance_km, relevance_score')
+            .order('created_at', { ascending: false })
         if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
         if (type) query = query.eq('room_type', type)
         if (tenant) {
@@ -103,7 +105,7 @@ export default async function RoomsPage({
     // Fetch featured rooms (admin-curated "Kanelijo Picks")
     const { data: featuredRoomsRaw } = await supabase
         .from('rooms_with_ratings')
-        .select('*')
+        .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
         .eq('is_featured', true)
         .order('created_at', { ascending: false })
         .limit(10)

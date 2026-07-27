@@ -7,8 +7,18 @@ import imageCompression from 'browser-image-compression'
 import { submitRoomListing, fetchNearbyEcosystem, checkRoomListingEligibility } from './actions'
 import { submitGuestRoomListing } from '@/app/quick-list/actions'
 import { createClient } from '@/utils/supabase/client'
-import LocationPickerMap from '@/components/maps/LocationPickerMap'
+import dynamic from 'next/dynamic'
 import { calculateDistance } from '@/utils/distance'
+
+const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
+    ssr: false,
+    loading: () => (
+        <div className="w-full h-[400px] flex items-center justify-center bg-gray-50 text-gray-500 font-bold border border-gray-200 rounded-xl">
+            <div className="w-8 h-8 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+            Loading interactive location picker...
+        </div>
+    )
+})
 import CelebrationScreen from '@/components/ui/CelebrationScreen'
 
 

@@ -3,8 +3,17 @@
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import RoomCard from '@/components/rooms/RoomCard'
-import InnerMap from '@/components/maps/InnerMap'
 import { Map as MapIcon, List } from 'lucide-react'
+
+const InnerMap = dynamic(() => import('@/components/maps/InnerMap'), {
+    ssr: false,
+    loading: () => (
+        <div className="h-full w-full flex items-center justify-center bg-gray-50 text-gray-500 font-bold">
+            <div className="w-8 h-8 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+            Loading interactive map...
+        </div>
+    )
+})
 
 
 interface RoomData {
