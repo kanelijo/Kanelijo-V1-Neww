@@ -105,7 +105,7 @@ export async function submitRoomListing(formData: {
         .single()
 
     const isReferrer = profile?.role === 'referrer'
-    const roomStatus = isReferrer ? 'Pending' : 'Available'
+    const roomStatus = 'Available'
 
     // Helper for Haversine distance
     // Proximity check removed to allow multiple rooms in same building
