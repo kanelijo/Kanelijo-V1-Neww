@@ -58,19 +58,22 @@ export async function updateSession(request: NextRequest) {
     // supabase.auth.getUser(). A simple mistake could make it very hard to debug
     // issues with users being randomly logged out.
 
-    const {
-        data: { user },
-    } = await supabase.auth.getUser()
-
     // Protect restricted routes
-    if (
-        !user &&
-        request.nextUrl.pathname.startsWith('/dashboard')
-    ) {
-        // no user, potentially respond by redirecting the user to the login page
-        const url = request.nextUrl.clone()
-        url.pathname = '/login'
-        return NextResponse.redirect(url)
+    const isProtectedRoute = request.nextUrl.pathname.startsWith('/dashboard') || 
+                             request.nextUrl.pathname.startsWith('/admin')
+                             
+    if (isProtectedRoute) {
+        // ONLY call getUser on protected routes to avoid hitting rate limits on public pages
+        // Rapidly refreshing public pages (like /referral) could trigger a rate limit error from 
+        // Supabase, causing the SSR client to assume the session is invalid and aggressively delete the cookie!
+        const { data: { user } } = await supabase.auth.getUser()
+        
+        if (!user) {
+            // no user, potentially respond by redirecting the user to the login page
+            const url = request.nextUrl.clone()
+            url.pathname = '/login'
+            return NextResponse.redirect(url)
+        }
     }
 
     return supabaseResponse

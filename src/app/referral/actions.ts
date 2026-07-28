@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { createAdminClient } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
 import { sendAdminWithdrawalAlert } from '@/lib/emails/admin-notifications'
 
@@ -15,6 +16,7 @@ export async function registerReferrer(formData: {
     profileImage: string
 }) {
     const supabase = createClient()
+    const admin = createAdminClient()
     
     // Get current authenticated user
     const { data: { user } } = await supabase.auth.getUser()
@@ -22,7 +24,8 @@ export async function registerReferrer(formData: {
 
     try {
         // 1. Update profiles role to 'referrer' and save avatar URL
-        const { error: profileError } = await supabase
+        // We use admin client because users don't have RLS to update their own role
+        const { error: profileError } = await admin
             .from('profiles')
             .update({
                 role: 'referrer',
@@ -33,7 +36,7 @@ export async function registerReferrer(formData: {
         if (profileError) throw profileError
 
         // 2. Insert the detailed referrer data
-        const { error: referrerError } = await supabase
+        const { error: referrerError } = await admin
             .from('referrer_profiles')
             .insert({
                 user_id: user.id,
