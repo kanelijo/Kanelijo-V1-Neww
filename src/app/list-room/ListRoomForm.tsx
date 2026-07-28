@@ -117,10 +117,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
         const stepErrors: string[] = []
 
         if (currentStep === 1) {
-            if (isGuestMode) {
-                if (!ownerName.trim()) stepErrors.push('Owner Name is required')
-                if (!ownerPhone.trim() || ownerPhone.length < 10) stepErrors.push('Valid 10-digit Phone Number is required')
-            }
+            if (!ownerName.trim()) stepErrors.push('Room Owner / Landlord Name is required')
+            if (!ownerPhone.trim() || ownerPhone.length < 10) stepErrors.push('Valid 10-digit Owner Phone Number is required')
             if (!title.trim()) stepErrors.push('Property title is required')
             if (!roomType) stepErrors.push('Property type must be selected')
             if (!tenantType) stepErrors.push('Tenant type must be selected')
@@ -511,7 +509,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 images: imageUrls,
                 nearbyPlaces,
                 imageHashes: hashes,
-                ...(isGuestMode ? { ownerName, ownerPhone } : {})
+                ownerName,
+                ownerPhone
             }
 
             const result = isGuestMode 
@@ -610,35 +609,34 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             {/* STEP 1: Basics */}
             <div className={step === 1 ? "space-y-4" : "hidden"}>
 
-                {isGuestMode && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-orange-50 border border-orange-200 rounded-xl mb-6">
-                        <div className="col-span-1 md:col-span-2">
-                            <h3 className="font-bold text-orange-800 flex items-center gap-2">
-                                <Sparkles className="w-4 h-4" /> Guest Contact Details
-                            </h3>
-                            <p className="text-xs text-orange-600 mt-1">We need this so students and admins can contact you about your listing.</p>
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">Owner Name <span className="text-red-500">*</span></label>
-                            <input
-                                value={ownerName}
-                                onChange={(e) => setOwnerName(e.target.value)}
-                                placeholder="Your full name"
-                                className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-colors"
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-semibold text-gray-700 mb-2">WhatsApp / Call Number <span className="text-red-500">*</span></label>
-                            <input
-                                type="tel"
-                                value={ownerPhone}
-                                onChange={(e) => setOwnerPhone(e.target.value.replace(/\\D/g, '').slice(0, 10))}
-                                placeholder="10 digit number"
-                                className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 transition-colors"
-                            />
-                        </div>
+                {/* Property Owner / Landlord Contact Info */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-orange-50 border border-orange-200 rounded-xl mb-6">
+                    <div className="col-span-1 md:col-span-2">
+                        <h3 className="font-bold text-orange-800 flex items-center gap-2">
+                            <User className="w-4 h-4 text-[#E83A30]" /> Property Owner / Landlord Details
+                        </h3>
+                        <p className="text-xs text-orange-600 mt-1">Please enter the actual Room Owner's name and contact number for verification and student contact.</p>
                     </div>
-                )}
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Room Owner Name <span className="text-red-500">*</span></label>
+                        <input
+                            value={ownerName}
+                            onChange={(e) => setOwnerName(e.target.value)}
+                            placeholder="e.g. Ramesh Kumar (Property Owner)"
+                            className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Owner WhatsApp / Call Number <span className="text-red-500">*</span></label>
+                        <input
+                            type="tel"
+                            value={ownerPhone}
+                            onChange={(e) => setOwnerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                            placeholder="10 digit contact number"
+                            className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                        />
+                    </div>
+                </div>
 
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Property Title <span className="text-red-500">*</span></label>

@@ -83,6 +83,8 @@ export async function submitRoomListing(formData: {
     images: string[]
     nearbyPlaces: { name: string, category: string, distance: string }[]
     imageHashes?: string[]
+    ownerName?: string
+    ownerPhone?: string
 }) {
     const supabase = createClient()
     const adminSupabase = createAdminClient()
@@ -128,6 +130,8 @@ export async function submitRoomListing(formData: {
         .insert([
             {
                 owner_id: user.id,
+                owner_name: formData.ownerName || null,
+                owner_phone: formData.ownerPhone || null,
                 title: formData.title,
                 description: formData.description,
                 room_type: formData.roomType,
