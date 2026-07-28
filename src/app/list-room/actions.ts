@@ -170,21 +170,13 @@ export async function submitRoomListing(formData: {
 
     const fullName = user.user_metadata?.full_name || 'Owner'
 
-    // 7. Send Notifications
-    if (isReferrer) {
-        // Send alert to admin for referrer review
-        await sendAdminListingAlert({
-            referrerName: fullName,
-            roomTitle: formData.title,
-            roomId: data.id,
-            price: formData.rentMonthly,
-            location: formData.landmark || formData.address
-        })
-    } else {
-        // Standard owner listing notifications
+    // 7. Send Notifications & Rewards
+
+    // Send a confirmation email to the Kanelijo team AND the user
+    if (user.email) {
         resend.emails.send({
             from: FROM_EMAIL,
-            to: [TEAM_EMAIL],
+            to: [user.email, TEAM_EMAIL],
             subject: `[New Room] "${formData.title}" just listed on Kanelijo`,
             html: newListingEmailHtml({
                 type: 'room',
@@ -196,7 +188,32 @@ export async function submitRoomListing(formData: {
                 price: `${formData.rentMonthly}/month`,
             }),
         }).catch(console.error)
+    }
 
+    if (isReferrer) {
+        // Send alert to admin for referrer review
+        await sendAdminListingAlert({
+            referrerName: fullName,
+            roomTitle: formData.title,
+            roomId: data.id,
+            price: formData.rentMonthly,
+            location: formData.landmark || formData.address
+        })
+
+        // Automatically credit ₹50 to the referrer's wallet since the room is marked 'Available' immediately
+        const { error: walletError } = await adminSupabase
+            .from('wallet_transactions')
+            .insert({
+                user_id: user.id,
+                amount: 50,
+                type: 'listing_credit',
+                status: 'completed'
+            })
+            
+        if (walletError) {
+            console.error('Error inserting wallet credit:', walletError)
+        }
+    } else {
         // Fire instant alert to all subscribed students
         fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
             method: 'POST',
