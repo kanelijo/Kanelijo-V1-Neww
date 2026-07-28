@@ -4,8 +4,6 @@ import { useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 
-const supabase = createClient()
-
 export default function ProfileCompletionGate({ children }: { children: React.ReactNode }) {
     const [isChecking, setIsChecking] = useState(true)
     const [isComplete, setIsComplete] = useState(true)
@@ -13,6 +11,7 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
     const pathname = usePathname()
 
     useEffect(() => {
+        const supabase = createClient()
         const checkProfileStatus = async () => {
             // Only enforce this if they are NOT on the completion page itself, and not logging out
             if (pathname === '/complete-profile' || pathname.startsWith('/auth/')) {
