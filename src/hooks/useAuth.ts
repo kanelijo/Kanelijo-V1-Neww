@@ -1,44 +1,51 @@
 'use client'
 
 import { createClient } from '@/utils/supabase/client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 
 export function useAuth() {
     const [user, setUser] = useState<any>(null)
     const [loading, setLoading] = useState(true)
-    const supabase = createClient()
+    const supabase = useMemo(() => createClient(), [])
 
     useEffect(() => {
-        // Fetch initial session
+        let mounted = true
+
+        // Safety timeout: if auth check hasn't resolved in 5 seconds, force loading=false
+        const timeout = setTimeout(() => {
+            if (mounted && loading) {
+                console.warn('useAuth: safety timeout — forcing loading=false')
+                setLoading(false)
+            }
+        }, 5000)
+
         const getSession = async () => {
             try {
                 const { data } = await supabase.auth.getSession()
                 const session = data?.session ?? null
                 const authUser = session?.user ?? null
-                
+
                 if (authUser) {
-                    // Fetch profile with role
                     const { data: profile } = await supabase
                         .from('profiles')
                         .select('role')
                         .eq('id', authUser.id)
                         .maybeSingle()
-                    
-                    setUser({ ...authUser, role: profile?.role })
+
+                    if (mounted) setUser({ ...authUser, role: profile?.role })
                 } else {
-                    setUser(null)
+                    if (mounted) setUser(null)
                 }
             } catch (err) {
-                console.error("Error fetching initial session:", err)
-                setUser(null)
+                console.error('useAuth getSession error:', err)
+                if (mounted) setUser(null)
             } finally {
-                setLoading(false)
+                if (mounted) setLoading(false)
             }
         }
 
         getSession()
 
-        // Listen for changes
         const authState = supabase.auth.onAuthStateChange(
             async (_event, session) => {
                 try {
@@ -49,15 +56,15 @@ export function useAuth() {
                             .select('role')
                             .eq('id', authUser.id)
                             .maybeSingle()
-                        setUser({ ...authUser, role: profile?.role })
+                        if (mounted) setUser({ ...authUser, role: profile?.role })
                     } else {
-                        setUser(null)
+                        if (mounted) setUser(null)
                     }
                 } catch (err) {
-                    console.error("Error in onAuthStateChange:", err)
-                    setUser(null)
+                    console.error('useAuth onAuthStateChange error:', err)
+                    if (mounted) setUser(null)
                 } finally {
-                    setLoading(false)
+                    if (mounted) setLoading(false)
                 }
             }
         )
@@ -65,9 +72,11 @@ export function useAuth() {
         const subscription = authState?.data?.subscription
 
         return () => {
+            mounted = false
+            clearTimeout(timeout)
             if (subscription) subscription.unsubscribe()
         }
-    }, [])
+    }, [supabase])
 
     return { user, loading }
 }
