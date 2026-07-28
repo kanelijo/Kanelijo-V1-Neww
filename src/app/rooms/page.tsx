@@ -49,7 +49,7 @@ export default async function RoomsPage({
     let rooms: any[] | null = null
     let error: any = null
         let query = supabase.from('rooms_with_ratings')
-            .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude, distance_km, relevance_score')
+            .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
             .order('created_at', { ascending: false })
         if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
         if (type) query = query.eq('room_type', type)
