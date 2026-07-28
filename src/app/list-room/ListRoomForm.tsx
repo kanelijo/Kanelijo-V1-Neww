@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle, ArrowRight, ShieldCheck } from 'lucide-react'
+import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle, ArrowRight, ShieldCheck, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import imageCompression from 'browser-image-compression'
 import { submitRoomListing, fetchNearbyEcosystem, checkRoomListingEligibility } from './actions'
