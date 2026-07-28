@@ -105,7 +105,7 @@ export async function submitRoomListing(formData: {
         .single()
 
     const isReferrer = profile?.role === 'referrer'
-    const roomStatus = 'Available'
+    const roomStatus = isReferrer ? 'Pending' : 'Available'
 
     // Helper for Haversine distance
     // Proximity check removed to allow multiple rooms in same building
@@ -177,7 +177,9 @@ export async function submitRoomListing(formData: {
         resend.emails.send({
             from: FROM_EMAIL,
             to: [user.email, TEAM_EMAIL],
-            subject: `[New Room] "${formData.title}" just listed on Kanelijo`,
+            subject: isReferrer 
+                ? `[KRP] New Room "${formData.title}" listed by Referrer`
+                : `[New Room] "${formData.title}" just listed on Kanelijo`,
             html: newListingEmailHtml({
                 type: 'room',
                 title: formData.title,
@@ -207,7 +209,7 @@ export async function submitRoomListing(formData: {
                 user_id: user.id,
                 amount: 50,
                 type: 'listing_credit',
-                status: 'completed'
+                status: 'pending'
             })
             
         if (walletError) {

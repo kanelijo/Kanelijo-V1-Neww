@@ -15,7 +15,8 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
         totalEarned: 0,
         totalWithdrawn: 0,
         pendingPayouts: 0,
-        withdrawable: 0
+        withdrawable: 0,
+        pendingWallet: 0
     })
     
     const [minWithdraw, setMinWithdraw] = useState(5)
@@ -64,6 +65,10 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                 .filter(t => t.type === 'withdrawal' && t.status === 'pending')
                 .reduce((sum, t) => sum + Number(t.amount), 0)
 
+            const pendingWallet = txList
+                .filter(t => t.type === 'listing_credit' && t.status === 'pending')
+                .reduce((sum, t) => sum + Number(t.amount), 0)
+
             // Total credits minus completed withdrawals and pending withdrawals
             const withdrawable = Math.max(0, totalEarned - totalWithdrawn - pendingPayouts)
 
@@ -89,7 +94,8 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                 totalEarned,
                 totalWithdrawn,
                 pendingPayouts,
-                withdrawable
+                withdrawable,
+                pendingWallet
             })
 
             // 4. Fetch leaderboard (Top Referrers)
@@ -246,7 +252,15 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                         </div>
                         <div>
                             <p className="text-gray-400 text-xs font-bold uppercase">Total Earned</p>
-                            <p className="text-2xl font-black text-gray-900 tracking-tight">₹{stats.totalEarned}</p>
+                        </div>
+                    </div>
+                    <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
+                        <div className="w-12 h-12 rounded-xl bg-yellow-50 flex items-center justify-center text-yellow-600">
+                            <Activity className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <p className="text-gray-400 text-xs font-bold uppercase">Pending Wallet</p>
+                            <p className="text-2xl font-black text-gray-900 tracking-tight">₹{stats.pendingWallet}</p>
                         </div>
                     </div>
                 </div>
@@ -297,6 +311,13 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                     )}
                                     {withdrawError && (
                                         <p className="text-xs font-semibold text-red-600 bg-red-50 border border-red-100 rounded-lg p-3">{withdrawError}</p>
+                                    )}
+
+                                    {stats.pendingWallet > 0 && (
+                                        <div className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 rounded-xl p-3 flex gap-2 items-start mt-2">
+                                            <span className="text-lg">⚠️</span>
+                                            <p>Caution: You have ₹{stats.pendingWallet} in pending credits. These cannot be withdrawn until the Admin manually verifies the newly listed rooms.</p>
+                                        </div>
                                     )}
 
                                     <button

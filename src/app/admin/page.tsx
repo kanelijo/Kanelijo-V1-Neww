@@ -1,10 +1,11 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe, Flame } from 'lucide-react'
+import { IndianRupee, Users, Home, BookOpen, ShoppingBag, ShieldAlert, Activity, CreditCard, Lock, ExternalLink, Database, Globe, Flame, CheckCircle2 } from 'lucide-react'
 import DeleteUserButton from '@/components/admin/DeleteUserButton'
 import DeleteEntityButton from '@/components/admin/DeleteEntityButton'
 import GenerateCodeButton from '@/components/admin/GenerateCodeButton'
 import ToggleFeaturedButton from '@/components/admin/ToggleFeaturedButton'
+import AdminRoomApproval from '@/components/admin/AdminRoomApproval'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -54,7 +55,8 @@ export default async function AdminDashboard() {
         { data: recentUsers },
         { data: recentRooms },
         { data: recentLibraries },
-        { data: recentShops }
+        { data: recentShops },
+        { data: pendingRooms }
     ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).in('role', ['student']), 
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'owner'),
@@ -66,7 +68,8 @@ export default async function AdminDashboard() {
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
         supabase.from('rooms').select('id, title, landmark, created_at, is_featured, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
         supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
-        supabase.from('shops').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20)
+        supabase.from('shops').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
+        supabase.from('rooms').select('id, title, address, landmark, created_at, owner_id, profiles!owner_id(full_name)').eq('status', 'Pending').order('created_at', { ascending: false })
     ])
 
     // Calculate total incoming UPI revenue in Rupees
@@ -162,6 +165,26 @@ export default async function AdminDashboard() {
                     <StatCard title="Listed Rooms" value={roomCount || 0} icon={<Home className="w-7 h-7 text-green-500" />} />
                     <StatCard title="Total Unlocks" subtitle="₹9 Student Contact Sales" value={unlockCount || 0} icon={<Activity className="w-7 h-7 text-pink-500" />} />
                     <StatCard title="Ecosystem Entities" subtitle="(Shops + Libraries)" value={(libraryCount || 0) + (shopCount || 0)} icon={<ShoppingBag className="w-7 h-7 text-purple-500" />} />
+                 </div>
+
+                 {/* Pending Referrer Listings */}
+                 <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-orange-200 mb-8">
+                     <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tight text-gray-900">
+                         <ShieldAlert className="w-6 h-6 text-orange-500" /> Pending Referrer Listings
+                     </h3>
+                     
+                     {pendingRooms && pendingRooms.length > 0 ? (
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                             {pendingRooms.map((room) => (
+                                 <AdminRoomApproval key={room.id} room={room as any} />
+                             ))}
+                         </div>
+                     ) : (
+                         <div className="text-center py-10 bg-orange-50/50 rounded-2xl border border-dashed border-orange-100">
+                             <CheckCircle2 className="w-10 h-10 text-orange-200 mx-auto mb-3" />
+                             <p className="text-orange-600 font-bold">All caught up! No pending room verifications.</p>
+                         </div>
+                     )}
                  </div>
 
                  {/* Financial Ledger Table */}
