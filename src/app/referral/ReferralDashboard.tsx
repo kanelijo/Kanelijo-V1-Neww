@@ -138,7 +138,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
             })
             // Sort by earnings first, then room count desc
             .sort((a, b) => b.earned - a.earned || b.roomsCount - a.roomsCount)
-            .slice(0, 5)
+            .slice(0, 10)
 
             setLeaderboard(board)
 
