@@ -26,6 +26,10 @@ export function useAuth() {
                 const authUser = session?.user ?? null
 
                 if (authUser) {
+                    // Set user immediately so UI knows they are logged in
+                    if (mounted) setUser(authUser)
+
+                    // Then fetch role in background
                     const { data: profile } = await supabase
                         .from('profiles')
                         .select('role')
@@ -51,6 +55,10 @@ export function useAuth() {
                 try {
                     const authUser = session?.user ?? null
                     if (authUser) {
+                        // Set user immediately so UI knows they are logged in
+                        if (mounted) setUser(authUser)
+
+                        // Then fetch role in background
                         const { data: profile } = await supabase
                             .from('profiles')
                             .select('role')
