@@ -67,8 +67,8 @@ export default async function RoomsPage({
         console.error("Error fetching rooms:", error)
     }
 
-    // Determine which rooms are already saved by the user\r
-    const { data: userData } = await supabase.auth.getUser()\r
+    // Determine which rooms are already saved by the user
+    const { data: userData } = await supabase.auth.getUser()
     const user = userData?.user ?? null
 
     let savedRoomIds = new Set<string>()
