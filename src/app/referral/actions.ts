@@ -35,10 +35,10 @@ export async function registerReferrer(formData: {
 
         if (profileError) throw profileError
 
-        // 2. Insert the detailed referrer data
+        // 2. Insert or Update the detailed referrer data
         const { error: referrerError } = await admin
             .from('referrer_profiles')
-            .insert({
+            .upsert({
                 user_id: user.id,
                 address: formData.address,
                 profession: formData.profession,
@@ -47,7 +47,7 @@ export async function registerReferrer(formData: {
                 bank_account_name: formData.bankAccountName,
                 phonepe_number: formData.phonepeNumber,
                 upi_id: formData.upiId
-            })
+            }, { onConflict: 'user_id' })
 
         if (referrerError) throw referrerError
 
