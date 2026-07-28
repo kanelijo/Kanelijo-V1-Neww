@@ -338,6 +338,41 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                     )}
                                 </div>
                             )}
+
+                            {/* Transaction History & Denial Reasons */}
+                            {payouts && payouts.length > 0 && (
+                                <div className="mt-8 pt-6 border-t border-gray-100 space-y-3">
+                                    <h3 className="text-xs font-black uppercase text-gray-400 tracking-wider">Recent Payout Activity</h3>
+                                    <div className="space-y-2">
+                                        {payouts.slice(0, 5).map((t, idx) => (
+                                            <div key={idx} className="p-3 bg-gray-50 rounded-xl border border-gray-100 flex flex-col gap-1">
+                                                <div className="flex items-center justify-between text-xs">
+                                                    <span className="font-bold text-gray-800">
+                                                        {t.type === 'withdrawal' ? 'Payout Withdrawal' : 'Listing Credit'}
+                                                    </span>
+                                                    <div className="flex items-center gap-2">
+                                                        <span className="font-black text-gray-900">₹{t.amount}</span>
+                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                                            t.status === 'completed' 
+                                                                ? 'bg-green-100 text-green-700' 
+                                                                : t.status === 'rejected'
+                                                                ? 'bg-red-100 text-red-700'
+                                                                : 'bg-orange-100 text-orange-700'
+                                                        }`}>
+                                                            {t.status === 'completed' ? 'Payment Sent' : t.status === 'rejected' ? 'Denied' : 'Pending'}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                {t.status === 'rejected' && t.denial_reason && (
+                                                    <p className="text-[11px] font-bold text-red-600 bg-red-50 p-2 rounded-lg border border-red-100 mt-1">
+                                                        ❌ Denied Reason: {t.denial_reason}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Collapsible Listed Rooms */}
@@ -360,11 +395,14 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                     {rooms.map((room) => {
                                         const isExpanded = expandedRoomId === room.id
                                         const isVerified = room.status === 'Available'
+                                        const isRejected = room.status === 'Rejected'
 
                                         return (
                                             <div 
                                                 key={room.id}
-                                                className="border border-gray-100 rounded-xl overflow-hidden transition-all duration-300 bg-white hover:shadow-md"
+                                                className={`border rounded-xl overflow-hidden transition-all duration-300 bg-white hover:shadow-md ${
+                                                    isRejected ? 'border-red-200 bg-red-50/10' : 'border-gray-100'
+                                                }`}
                                             >
                                                 {/* Header Row */}
                                                 <div 
@@ -389,9 +427,11 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                                         <span className={`px-3 py-1 rounded-full text-[10px] font-bold ${
                                                             isVerified 
                                                                 ? 'bg-green-50 text-green-600 border border-green-100' 
+                                                                : isRejected
+                                                                ? 'bg-red-50 text-red-600 border border-red-200'
                                                                 : 'bg-orange-50 text-orange-500 border border-orange-100'
                                                         }`}>
-                                                            {isVerified ? 'Verified & Paid' : 'Verification Pending'}
+                                                            {isVerified ? 'Verified & Paid' : isRejected ? 'Listing Rejected' : 'Verification Pending'}
                                                         </span>
                                                         {isExpanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
                                                     </div>
@@ -400,6 +440,15 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                                 {/* Collapsible Details */}
                                                 {isExpanded && (
                                                     <div className="p-5 border-t border-gray-50 bg-gray-50/50 space-y-4 animate-in slide-in-from-top-2 duration-300">
+                                                        {/* Rejection Alert Box */}
+                                                        {isRejected && (
+                                                            <div className="p-3 bg-red-100/70 border border-red-200 rounded-xl text-xs text-red-900 font-medium">
+                                                                <strong className="font-black flex items-center gap-1 text-red-700">
+                                                                    ❌ Listing Rejected by Admin
+                                                                </strong>
+                                                                <p className="mt-1 font-semibold">{room.denial_reason || 'This room listing did not pass manual verification.'}</p>
+                                                            </div>
+                                                        )}
                                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                                                             <div>
                                                                 <p className="font-bold text-gray-400 uppercase tracking-wider mb-1">Pricing Details</p>

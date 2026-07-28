@@ -102,10 +102,12 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
     const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
     if (profile?.role !== 'admin') throw new Error("Unauthorized: Admin only")
 
+    const admin = createAdminClient()
+
     // 2. Update Room Status to 'Available'
-    const { error: roomError } = await supabase
+    const { error: roomError } = await admin
         .from('rooms')
-        .update({ status: 'Available' })
+        .update({ status: 'Available', denial_reason: null })
         .eq('id', roomId)
 
     if (roomError) {
@@ -114,7 +116,7 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
     }
 
     // 3. Find the pending wallet transaction for this listing credit and complete it
-    const { data: pendingTxs } = await supabase
+    const { data: pendingTxs } = await admin
         .from('wallet_transactions')
         .select('*')
         .eq('user_id', ownerId)
@@ -124,7 +126,7 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
         .limit(1)
 
     if (pendingTxs && pendingTxs.length > 0) {
-        const { error: walletError } = await supabase
+        const { error: walletError } = await admin
             .from('wallet_transactions')
             .update({ status: 'completed' })
             .eq('id', pendingTxs[0].id)
@@ -132,6 +134,119 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
         if (walletError) {
             console.error("Error updating wallet transaction:", walletError)
         }
+    }
+
+    revalidatePath('/admin')
+    revalidatePath('/referral')
+    revalidatePath('/rooms')
+    
+    return { success: true }
+}
+
+export async function denyPendingRoom(roomId: string, ownerId: string, reason: string) {
+    const supabase = createClient()
+    
+    // 1. Verify admin role
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+    
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (profile?.role !== 'admin') throw new Error("Unauthorized: Admin only")
+
+    const admin = createAdminClient()
+
+    // 2. Update Room Status to 'Rejected' and set denial reason
+    const { error: roomError } = await admin
+        .from('rooms')
+        .update({ 
+            status: 'Rejected',
+            denial_reason: reason || 'Listing details do not meet verification criteria.'
+        })
+        .eq('id', roomId)
+
+    if (roomError) {
+        console.error("Error rejecting room status:", roomError)
+        return { error: roomError.message }
+    }
+
+    // 3. Mark corresponding listing_credit transaction as rejected with denial reason
+    const { data: pendingTxs } = await admin
+        .from('wallet_transactions')
+        .select('*')
+        .eq('user_id', ownerId)
+        .eq('type', 'listing_credit')
+        .eq('status', 'pending')
+        .order('created_at', { ascending: true })
+        .limit(1)
+
+    if (pendingTxs && pendingTxs.length > 0) {
+        await admin
+            .from('wallet_transactions')
+            .update({ 
+                status: 'rejected',
+                denial_reason: reason || 'Room listing verification was rejected by admin.'
+            })
+            .eq('id', pendingTxs[0].id)
+    }
+
+    revalidatePath('/admin')
+    revalidatePath('/referral')
+    revalidatePath('/rooms')
+    
+    return { success: true }
+}
+
+export async function approveWithdrawalRequest(transactionId: string) {
+    const supabase = createClient()
+    
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+    
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (profile?.role !== 'admin') throw new Error("Unauthorized: Admin only")
+
+    const admin = createAdminClient()
+
+    const { error } = await admin
+        .from('wallet_transactions')
+        .update({ status: 'completed' })
+        .eq('id', transactionId)
+        .eq('type', 'withdrawal')
+
+    if (error) {
+        console.error("Error approving withdrawal:", error)
+        return { error: error.message }
+    }
+
+    revalidatePath('/admin')
+    revalidatePath('/referral')
+    
+    return { success: true }
+}
+
+export async function denyWithdrawalRequest(transactionId: string, reason: string) {
+    const supabase = createClient()
+    
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+    
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (profile?.role !== 'admin') throw new Error("Unauthorized: Admin only")
+
+    const admin = createAdminClient()
+
+    const { error } = await admin
+        .from('wallet_transactions')
+        .update({ 
+            status: 'rejected',
+            denial_reason: reason || 'Withdrawal request rejected by admin.'
+        })
+        .eq('id', transactionId)
+        .eq('type', 'withdrawal')
+
+    if (error) {
+        console.error("Error denying withdrawal:", error)
+        return { error: error.message }
     }
 
     revalidatePath('/admin')

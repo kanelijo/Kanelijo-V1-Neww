@@ -193,16 +193,7 @@ export async function submitRoomListing(formData: {
     }
 
     if (isReferrer) {
-        // Send alert to admin for referrer review
-        await sendAdminListingAlert({
-            referrerName: fullName,
-            roomTitle: formData.title,
-            roomId: data.id,
-            price: formData.rentMonthly,
-            location: formData.landmark || formData.address
-        })
-
-        // Automatically credit ₹50 to the referrer's wallet since the room is marked 'Available' immediately
+        // Automatically credit ₹50 (pending verification) to the referrer's wallet
         const { error: walletError } = await adminSupabase
             .from('wallet_transactions')
             .insert({

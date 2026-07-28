@@ -6,6 +6,7 @@ import DeleteEntityButton from '@/components/admin/DeleteEntityButton'
 import GenerateCodeButton from '@/components/admin/GenerateCodeButton'
 import ToggleFeaturedButton from '@/components/admin/ToggleFeaturedButton'
 import AdminRoomApproval from '@/components/admin/AdminRoomApproval'
+import AdminWithdrawalApproval from '@/components/admin/AdminWithdrawalApproval'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -56,7 +57,8 @@ export default async function AdminDashboard() {
         { data: recentRooms },
         { data: recentLibraries },
         { data: recentShops },
-        { data: pendingRooms }
+        { data: pendingRooms },
+        { data: pendingWithdrawals }
     ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).in('role', ['student']), 
         supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'owner'),
@@ -69,7 +71,8 @@ export default async function AdminDashboard() {
         supabase.from('rooms').select('id, title, landmark, created_at, is_featured, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
         supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
         supabase.from('shops').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
-        supabase.from('rooms').select('id, title, address, landmark, created_at, owner_id, profiles!owner_id(full_name)').eq('status', 'Pending').order('created_at', { ascending: false })
+        supabase.from('rooms').select('id, title, description, rent_monthly, security_deposit, room_type, tenant_type, address, landmark, amenities, images, created_at, owner_id, profiles!owner_id(full_name, phone, email)').eq('status', 'Pending').order('created_at', { ascending: false }),
+        supabase.from('wallet_transactions').select('id, amount, created_at, user_id, profiles!user_id(full_name, email, phone), referrer_profiles!user_id(upi_id, phonepe_number, bank_account_name)').eq('type', 'withdrawal').eq('status', 'pending').order('created_at', { ascending: false })
     ])
 
     // Calculate total incoming UPI revenue in Rupees
@@ -167,14 +170,34 @@ export default async function AdminDashboard() {
                     <StatCard title="Ecosystem Entities" subtitle="(Shops + Libraries)" value={(libraryCount || 0) + (shopCount || 0)} icon={<ShoppingBag className="w-7 h-7 text-purple-500" />} />
                  </div>
 
+                 {/* Pending Withdrawal / Payout Requests */}
+                 <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-green-200 mb-8">
+                     <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tight text-gray-900">
+                         <CreditCard className="w-6 h-6 text-green-600" /> Pending Payout Requests ({pendingWithdrawals?.length || 0})
+                     </h3>
+                     
+                     {pendingWithdrawals && pendingWithdrawals.length > 0 ? (
+                         <div className="space-y-4">
+                             {pendingWithdrawals.map((tx) => (
+                                 <AdminWithdrawalApproval key={tx.id} transaction={tx as any} />
+                             ))}
+                         </div>
+                     ) : (
+                         <div className="text-center py-10 bg-green-50/50 rounded-2xl border border-dashed border-green-100">
+                             <CheckCircle2 className="w-10 h-10 text-green-200 mx-auto mb-3" />
+                             <p className="text-green-700 font-bold">No pending withdrawal requests.</p>
+                         </div>
+                     )}
+                 </div>
+
                  {/* Pending Referrer Listings */}
                  <div className="bg-white rounded-[2rem] p-8 shadow-sm border border-orange-200 mb-8">
                      <h3 className="text-xl font-black mb-6 flex items-center gap-3 tracking-tight text-gray-900">
-                         <ShieldAlert className="w-6 h-6 text-orange-500" /> Pending Referrer Listings
+                         <ShieldAlert className="w-6 h-6 text-orange-500" /> Pending Referrer Listings ({pendingRooms?.length || 0})
                      </h3>
                      
                      {pendingRooms && pendingRooms.length > 0 ? (
-                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                         <div className="space-y-4">
                              {pendingRooms.map((room) => (
                                  <AdminRoomApproval key={room.id} room={room as any} />
                              ))}
