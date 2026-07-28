@@ -31,6 +31,17 @@ export async function checkRoomListingEligibility() {
         return { error: error.message, needsPayment: false, currentCount: 0 }
     }
 
+    // Check if user is a referrer (referrers get free listings)
+    const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', user.id)
+        .single()
+        
+    if (profile?.role === 'referrer') {
+        return { needsPayment: false, currentCount: count || 0, nextPackStart: (count || 0) + 1 }
+    }
+
     const currentCount = count || 0
 
     // 1st & 2nd rooms = free (count 0, 1)
@@ -97,33 +108,7 @@ export async function submitRoomListing(formData: {
     const roomStatus = isReferrer ? 'Pending' : 'Available'
 
     // Helper for Haversine distance
-    function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number) {
-        const R = 6371; // km
-        const dLat = (lat2 - lat1) * Math.PI / 180;
-        const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                  Math.sin(dLon/2) * Math.sin(dLon/2);
-        return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
-    }
-
-    // 3. Proximity check (10 meters = 0.01 km)
-    if (formData.latitude && formData.longitude) {
-        const { data: existingRooms } = await adminSupabase
-            .from('rooms')
-            .select('id, latitude, longitude')
-        
-        if (existingRooms) {
-            for (const room of existingRooms) {
-                if (room.latitude && room.longitude) {
-                    const dist = calculateDistance(formData.latitude, formData.longitude, room.latitude, room.longitude)
-                    if (dist <= 0.01) { // 10 meters
-                        return { error: 'A room listing already exists within 10 meters of these coordinates.' }
-                    }
-                }
-            }
-        }
-    }
+    // Proximity check removed to allow multiple rooms in same building
 
     // 4. Duplicate Image hash check
     if (formData.imageHashes && formData.imageHashes.length > 0) {
