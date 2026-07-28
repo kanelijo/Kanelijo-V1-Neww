@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useMemo } from 'react'
 import { useAuth } from '@/hooks/useAuth'
 import { createClient } from '@/utils/supabase/client'
 import ReferralRegistration from './ReferralRegistration'
@@ -10,7 +10,7 @@ export default function ReferralPage() {
     const { user, loading: authLoading } = useAuth()
     const [referrerProfile, setReferrerProfile] = useState<any>(null)
     const [dbLoading, setDbLoading] = useState(true)
-    const supabase = createClient()
+    const supabase = useMemo(() => createClient(), [])
 
     useEffect(() => {
         const fetchReferrerProfile = async () => {

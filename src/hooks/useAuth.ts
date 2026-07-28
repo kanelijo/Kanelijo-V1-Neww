@@ -11,22 +11,28 @@ export function useAuth() {
     useEffect(() => {
         // Fetch initial session
         const getSession = async () => {
-            const { data: { session } } = await supabase.auth.getSession()
-            const authUser = session?.user ?? null
-            
-            if (authUser) {
-                // Fetch profile with role
-                const { data: profile } = await supabase
-                    .from('profiles')
-                    .select('role')
-                    .eq('id', authUser.id)
-                    .single()
+            try {
+                const { data: { session } } = await supabase.auth.getSession()
+                const authUser = session?.user ?? null
                 
-                setUser({ ...authUser, role: profile?.role })
-            } else {
+                if (authUser) {
+                    // Fetch profile with role
+                    const { data: profile } = await supabase
+                        .from('profiles')
+                        .select('role')
+                        .eq('id', authUser.id)
+                        .maybeSingle()
+                    
+                    setUser({ ...authUser, role: profile?.role })
+                } else {
+                    setUser(null)
+                }
+            } catch (err) {
+                console.error("Error fetching initial session:", err)
                 setUser(null)
+            } finally {
+                setLoading(false)
             }
-            setLoading(false)
         }
 
         getSession()
@@ -34,18 +40,24 @@ export function useAuth() {
         // Listen for changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (_event, session) => {
-                const authUser = session?.user ?? null
-                if (authUser) {
-                    const { data: profile } = await supabase
-                        .from('profiles')
-                        .select('role')
-                        .eq('id', authUser.id)
-                        .single()
-                    setUser({ ...authUser, role: profile?.role })
-                } else {
+                try {
+                    const authUser = session?.user ?? null
+                    if (authUser) {
+                        const { data: profile } = await supabase
+                            .from('profiles')
+                            .select('role')
+                            .eq('id', authUser.id)
+                            .maybeSingle()
+                        setUser({ ...authUser, role: profile?.role })
+                    } else {
+                        setUser(null)
+                    }
+                } catch (err) {
+                    console.error("Error in onAuthStateChange:", err)
                     setUser(null)
+                } finally {
+                    setLoading(false)
                 }
-                setLoading(false)
             }
         )
 
