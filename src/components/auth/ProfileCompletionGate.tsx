@@ -20,7 +20,8 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
             }
 
             try {
-                const { data: { session } } = await supabase.auth.getSession()
+                const { data } = await supabase.auth.getSession()
+                const session = data?.session ?? null
                 
                 if (session?.user) {
                     // Fetch user profile from database

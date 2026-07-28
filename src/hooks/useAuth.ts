@@ -12,7 +12,8 @@ export function useAuth() {
         // Fetch initial session
         const getSession = async () => {
             try {
-                const { data: { session } } = await supabase.auth.getSession()
+                const { data } = await supabase.auth.getSession()
+                const session = data?.session ?? null
                 const authUser = session?.user ?? null
                 
                 if (authUser) {
@@ -38,7 +39,7 @@ export function useAuth() {
         getSession()
 
         // Listen for changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        const authState = supabase.auth.onAuthStateChange(
             async (_event, session) => {
                 try {
                     const authUser = session?.user ?? null
@@ -61,7 +62,11 @@ export function useAuth() {
             }
         )
 
-        return () => subscription.unsubscribe()
+        const subscription = authState?.data?.subscription
+
+        return () => {
+            if (subscription) subscription.unsubscribe()
+        }
     }, [])
 
     return { user, loading }
