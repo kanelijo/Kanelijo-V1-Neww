@@ -22,7 +22,7 @@ export default function ReferralPage() {
             try {
                 const { data, error } = await supabase
                     .from('referrer_profiles')
-                    .select('*')
+                    .select('*, profiles(full_name, profile_image)')
                     .eq('user_id', user.id)
                     .maybeSingle()
 

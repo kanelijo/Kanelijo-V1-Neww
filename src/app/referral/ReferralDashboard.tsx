@@ -190,16 +190,16 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                 <div className="bg-white rounded-2xl p-6 md:p-8 border border-gray-100 shadow-xl shadow-gray-100 flex flex-col md:flex-row items-center justify-between gap-6 mb-8">
                     <div className="flex items-center gap-4 text-center md:text-left">
                         <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-orange-100">
-                            {user.photoURL || profile.profileImage ? (
-                                <img src={profile.profileImage || user.photoURL} alt="Avatar" className="w-full h-full object-cover" />
+                            {profile.profiles?.profile_image || user.user_metadata?.avatar_url || user.photoURL ? (
+                                <img src={profile.profiles?.profile_image || user.user_metadata?.avatar_url || user.photoURL} alt="Avatar" className="w-full h-full object-cover" />
                             ) : (
                                 <div className="w-full h-full bg-orange-50 flex items-center justify-center text-lg font-black text-[#E83A30]">
-                                    {profile.bankAccountName?.substring(0, 1)}
+                                    {(profile.profiles?.full_name || profile.bank_account_name || 'U').substring(0, 1)}
                                 </div>
                             )}
                         </div>
                         <div>
-                            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Welcome, {profile.bankAccountName}!</h1>
+                            <h1 className="text-2xl font-black text-gray-900 tracking-tight">Welcome, {profile.profiles?.full_name || profile.bank_account_name}!</h1>
                             <p className="text-sm text-gray-500 font-medium mt-1">Kanelijo Ambassador Program Dashboard</p>
                         </div>
                     </div>
@@ -287,7 +287,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                         <div>
                                             <p className="text-xs text-green-800 font-bold">Withdrawal Available!</p>
                                             <p className="text-xs text-green-700/95 mt-0.5">
-                                                You can withdraw ₹{stats.withdrawable} directly to your registered UPI: <strong>{profile.upiId}</strong>
+                                                You can withdraw ₹{stats.withdrawable} directly to your registered UPI: <strong>{profile.upi_id}</strong>
                                             </p>
                                         </div>
                                     </div>
@@ -452,7 +452,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                                     <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                                                 ) : (
                                                     <div className="w-full h-full bg-orange-50 flex items-center justify-center text-xs font-bold text-[#E83A30]">
-                                                        {item.name.substring(0, 1)}
+                                                        {(item.name || 'L').substring(0, 1)}
                                                     </div>
                                                 )}
                                             </div>
