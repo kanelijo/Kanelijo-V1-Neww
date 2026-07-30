@@ -6,6 +6,7 @@ const FoundersHubFeature = dynamic(() => import('@/components/home/FoundersHubFe
 const FeaturesHighlight = dynamic(() => import('@/components/home/FeaturesHighlight'));
 const ExpansionPlan = dynamic(() => import('@/components/home/ExpansionPlan'));
 const SupportSection = dynamic(() => import('@/components/home/SupportSection'));
+import ReferralPromo from '@/components/home/ReferralPromo';
 import { createClient } from "@/utils/supabase/server";
 import Footer from "@/components/layout/Footer";
 import FeedbackWidget from "@/components/layout/FeedbackWidget";
@@ -53,9 +54,24 @@ export default async function Home() {
         },
     };
 
+    const referralProgramJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        '@id': 'https://kanelijo.com/referral#webpage',
+        name: 'Kanelijo Referral Program (KRP) - Earn Payouts',
+        description: 'Earn real cash rewards and direct wallet payouts by listing verified student accommodations in Sehore, Indore, and across India on Kanelijo.',
+        url: 'https://kanelijo.com/referral',
+        isPartOf: {
+            '@type': 'WebSite',
+            name: 'Kanelijo',
+            url: 'https://kanelijo.com'
+        }
+    };
+
     return (
         <div className="flex flex-col min-h-screen bg-[#FAFAFA] relative z-0">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(referralProgramJsonLd) }} />
             <div className="absolute top-0 inset-x-0 h-[800px] overflow-hidden -z-10 pointer-events-none">
                 <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-[100%] bg-gradient-to-br from-orange-200/40 to-[#E83A30]/10 blur-[120px] animate-pulse-slow will-change-transform"></div>
                 <div className="absolute top-[10%] -right-[10%] w-[60%] h-[80%] rounded-[100%] bg-gradient-to-bl from-orange-100/60 to-red-200/40 blur-[150px] will-change-transform"></div>
@@ -70,6 +86,7 @@ export default async function Home() {
                     <FeaturedSlideshow />
                 </div>
                 <FoundersHubFeature />
+                <ReferralPromo />
                 <div className="section-card overflow-hidden">
                     <FeaturesHighlight />
                 </div>

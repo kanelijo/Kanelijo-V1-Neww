@@ -9,6 +9,14 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
         <div className="pt-8 pb-16 md:pt-16 md:pb-24">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
 
+                {/* KRP Promotion Badge */}
+                <Link
+                    href="/referral"
+                    className="inline-flex items-center gap-2 bg-[#E83A30]/10 hover:bg-[#E83A30]/15 text-[#E83A30] px-4 py-1.5 rounded-full text-xs font-black tracking-wide mb-6 border border-[#E83A30]/20 transition-all hover:scale-105 active:scale-95"
+                >
+                    ✨ Earn ₹100+ via Kanelijo Referral Program (KRP) ➜
+                </Link>
+
                 {/* Giant Heading — matching Founders Hub styling */}
                 <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-gray-900 leading-[1.1] tracking-tight mb-5 flex flex-col items-center gap-1">
                     <span>Find the perfect</span>

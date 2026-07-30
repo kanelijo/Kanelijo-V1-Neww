@@ -42,6 +42,7 @@ const NAV_ITEMS = [
     { id: 'listings',     label: 'All Listings',     icon: Home,             badge: null },
     { id: 'users',        label: 'User Directory',   icon: Users,            badge: null },
     { id: 'transactions', label: 'Transactions',     icon: CreditCard,       badge: null },
+    { id: 'bot-docs',     label: 'Bot & Passcodes',  icon: Flame,            badge: null },
 ]
 
 // ─── Quick Action Cards for Overview ─────────────────────────────────────────
@@ -516,6 +517,54 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     {allTransactions.length === 0 && (
                                         <div className="py-16 text-center text-[#444] font-medium">No transactions yet</div>
                                     )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ═══ BOT & PASSCODES ════════════════════════════════ */}
+                    {activeView === 'bot-docs' && (
+                        <div className="space-y-6 max-w-4xl">
+                            <SectionHeader icon={Flame} title="WhatsApp Bot & Passcode Operations" />
+                            
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Passcode creation */}
+                                <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-6 space-y-4">
+                                    <h3 className="text-white text-lg font-black tracking-tight">🔑 Secret Passcodes (Claim Codes)</h3>
+                                    <p className="text-[#888] text-sm leading-relaxed">
+                                        Claim codes are unique keys generated for rooms that were listed on behalf of landlords or parsed automatically by the bot. They allow property owners to securely link a room to their account.
+                                    </p>
+                                    <div className="bg-[#1a1a1a] p-4 rounded-xl border border-[#2a2a2a] space-y-3">
+                                        <p className="text-xs text-white font-bold">How it works:</p>
+                                        <ol className="list-decimal pl-4 text-xs text-[#666] space-y-2">
+                                            <li>Admin generates a code using the key button in <strong className="text-white">All Listings</strong> table.</li>
+                                            <li>The generated code (e.g. <strong className="text-yellow-500 font-mono">ROOM-A1B2</strong>) is stored in the database.</li>
+                                            <li>Give this code to the real property owner via WhatsApp or Call.</li>
+                                            <li>When the owner completes their profile, they input this code, and ownership is instantly transferred to them.</li>
+                                        </ol>
+                                    </div>
+                                </div>
+
+                                {/* WhatsApp Bot */}
+                                <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-6 space-y-4">
+                                    <h3 className="text-white text-lg font-black tracking-tight">💬 WhatsApp Bot Listing Schedule</h3>
+                                    <p className="text-[#888] text-sm leading-relaxed">
+                                        Our WhatsApp chatbot handles student/owner queries, room requirements, and automatic room listings directly from the phone.
+                                    </p>
+                                    <div className="bg-[#1a1a1a] p-4 rounded-xl border border-[#2a2a2a] space-y-3">
+                                        <p className="text-xs text-white font-bold">Timelines & Listing Process:</p>
+                                        <ul className="list-disc pl-4 text-xs text-[#666] space-y-2">
+                                            <li>
+                                                <strong className="text-white">Instant Sync:</strong> As soon as an owner finishes listing a room via the WhatsApp chatbot, the details are immediately inserted into the database in real-time.
+                                            </li>
+                                            <li>
+                                                <strong className="text-white">Verification Tag:</strong> Listings submitted via the WhatsApp bot appear as <strong className="text-[#E83A30]">Pending</strong> in the admin panel and require manual review.
+                                            </li>
+                                            <li>
+                                                <strong className="text-white">Automated Notifications:</strong> The bot alerts the student group instantly when a new area gets verified.
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
                         </div>
