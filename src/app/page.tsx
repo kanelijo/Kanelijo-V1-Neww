@@ -2,7 +2,6 @@ import dynamic from 'next/dynamic';
 import HeroSection from "@/components/home/HeroSection";
 
 const FeaturedSlideshow = dynamic(() => import('@/components/home/FeaturedSlideshow'));
-const FoundersHubFeature = dynamic(() => import('@/components/home/FoundersHubFeature'));
 const FeaturesHighlight = dynamic(() => import('@/components/home/FeaturesHighlight'));
 const ExpansionPlan = dynamic(() => import('@/components/home/ExpansionPlan'));
 const SupportSection = dynamic(() => import('@/components/home/SupportSection'));
@@ -85,7 +84,6 @@ export default async function Home() {
                 <div className="section-card overflow-hidden">
                     <FeaturedSlideshow />
                 </div>
-                <FoundersHubFeature />
                 <ReferralPromo />
                 <div className="section-card overflow-hidden">
                     <FeaturesHighlight />
