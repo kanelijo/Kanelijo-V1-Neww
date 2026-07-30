@@ -11,78 +11,62 @@ export function useAuth() {
     useEffect(() => {
         let mounted = true
 
-        // Safety timeout: if auth check hasn't resolved in 5 seconds, force loading=false
-        const timeout = setTimeout(() => {
-            if (mounted && loading) {
-                console.warn('useAuth: safety timeout — forcing loading=false')
-                setLoading(false)
+        // 1. Immediately try getSession for a fast initial load
+        //    This is fine to read from localStorage/cookie synchronously
+        supabase.auth.getSession().then(({ data }) => {
+            if (!mounted) return
+            const authUser = data?.session?.user ?? null
+            if (authUser) {
+                setUser(authUser)
+                // Fetch role in background
+                supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', authUser.id)
+                    .maybeSingle()
+                    .then(({ data: profile }) => {
+                        if (mounted) setUser({ ...authUser, role: profile?.role })
+                    })
             }
-        }, 5000)
+            // Don't setLoading(false) here — let onAuthStateChange handle it
+            // because getSession can return stale data before the token is refreshed
+        })
 
-        const getSession = async () => {
-            try {
-                const { data } = await supabase.auth.getSession()
-                const session = data?.session ?? null
+        // 2. Subscribe to real auth state changes — this is the authoritative source
+        const { data: { subscription } } = supabase.auth.onAuthStateChange(
+            async (event, session) => {
+                if (!mounted) return
+
                 const authUser = session?.user ?? null
-
                 if (authUser) {
-                    // Set user immediately so UI knows they are logged in
-                    if (mounted) setUser(authUser)
-
-                    // Then fetch role in background
-                    const { data: profile } = await supabase
+                    setUser(authUser)
+                    // Fetch role in background
+                    supabase
                         .from('profiles')
                         .select('role')
                         .eq('id', authUser.id)
                         .maybeSingle()
-
-                    if (mounted) setUser({ ...authUser, role: profile?.role })
+                        .then(({ data: profile }) => {
+                            if (mounted) setUser({ ...authUser, role: profile?.role })
+                        })
                 } else {
-                    if (mounted) setUser(null)
+                    setUser(null)
                 }
-            } catch (err) {
-                console.error('useAuth getSession error:', err)
-                if (mounted) setUser(null)
-            } finally {
+                // Auth state is now fully resolved
                 if (mounted) setLoading(false)
-            }
-        }
-
-        getSession()
-
-        const authState = supabase.auth.onAuthStateChange(
-            async (_event, session) => {
-                try {
-                    const authUser = session?.user ?? null
-                    if (authUser) {
-                        // Set user immediately so UI knows they are logged in
-                        if (mounted) setUser(authUser)
-
-                        // Then fetch role in background
-                        const { data: profile } = await supabase
-                            .from('profiles')
-                            .select('role')
-                            .eq('id', authUser.id)
-                            .maybeSingle()
-                        if (mounted) setUser({ ...authUser, role: profile?.role })
-                    } else {
-                        if (mounted) setUser(null)
-                    }
-                } catch (err) {
-                    console.error('useAuth onAuthStateChange error:', err)
-                    if (mounted) setUser(null)
-                } finally {
-                    if (mounted) setLoading(false)
-                }
             }
         )
 
-        const subscription = authState?.data?.subscription
+        // Safety fallback: if onAuthStateChange never fires (network issue), 
+        // unblock UI after 4 seconds
+        const fallback = setTimeout(() => {
+            if (mounted) setLoading(false)
+        }, 4000)
 
         return () => {
             mounted = false
-            clearTimeout(timeout)
-            if (subscription) subscription.unsubscribe()
+            clearTimeout(fallback)
+            subscription.unsubscribe()
         }
     }, [supabase])
 

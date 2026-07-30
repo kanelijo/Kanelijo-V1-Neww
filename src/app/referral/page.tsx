@@ -9,35 +9,42 @@ import ReferralDashboard from './ReferralDashboard'
 export default function ReferralPage() {
     const { user, loading: authLoading } = useAuth()
     const [referrerProfile, setReferrerProfile] = useState<any>(null)
-    const [dbLoading, setDbLoading] = useState(true)
+    const [dbLoading, setDbLoading] = useState(false)
+    // Track whether we have attempted to fetch the referrer profile at least once
+    const [profileChecked, setProfileChecked] = useState(false)
     const supabase = useMemo(() => createClient(), [])
 
     useEffect(() => {
+        // Only run once auth is fully resolved
+        if (authLoading) return
+
+        // If no user after auth resolves, nothing to fetch
+        if (!user) {
+            setProfileChecked(true)
+            return
+        }
+
         const fetchReferrerProfile = async () => {
-            if (!user) {
-                setReferrerProfile(null)
-                setDbLoading(false)
-                return
-            }
+            setDbLoading(true)
             try {
-                const { data, error } = await supabase
+                const { data } = await supabase
                     .from('referrer_profiles')
                     .select('*, profiles(full_name, profile_image)')
                     .eq('user_id', user.id)
                     .maybeSingle()
 
-                if (data) {
-                    setReferrerProfile(data)
-                }
+                setReferrerProfile(data ?? null)
             } catch (err) {
                 console.error('Error fetching referrer profile:', err)
+                setReferrerProfile(null)
             } finally {
                 setDbLoading(false)
+                setProfileChecked(true)
             }
         }
 
         fetchReferrerProfile()
-    }, [user])
+    }, [authLoading, user?.id])
 
     const handleGoogleLogin = async () => {
         const origin = window.location.origin
@@ -49,7 +56,8 @@ export default function ReferralPage() {
         })
     }
 
-    if (authLoading || (user && dbLoading)) {
+    // ── Loading state: auth not yet resolved OR profile fetch in progress ──
+    if (authLoading || dbLoading || (user && !profileChecked)) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="text-center">
@@ -63,6 +71,7 @@ export default function ReferralPage() {
         )
     }
 
+    // ── No user confirmed after auth resolved → show login screen ──
     if (!user) {
         return (
             <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
@@ -97,7 +106,7 @@ export default function ReferralPage() {
                                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
                                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                             </svg>
-                            Sign in with Google only
+                            Sign in with Google
                         </button>
                     </div>
                 </div>
@@ -105,6 +114,7 @@ export default function ReferralPage() {
         )
     }
 
+    // ── User is logged in but no referrer profile → show registration form ──
     if (!referrerProfile) {
         return (
             <ReferralRegistration 
@@ -114,6 +124,7 @@ export default function ReferralPage() {
         )
     }
 
+    // ── User is logged in AND has referrer profile → show dashboard ──
     return (
         <ReferralDashboard 
             user={user} 
