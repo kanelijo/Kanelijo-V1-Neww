@@ -28,14 +28,14 @@ export async function POST(req: NextRequest) {
 
         let dbQuery = adminSupabase
             .from('rooms')
-            .select('id, title, rent_monthly, location_area, room_type, status, images, amenities, landmark, address, tenant_type')
-            .eq('status', 'available')
+            .select('id, title, rent_monthly, room_type, status, images, amenities, landmark, address, tenant_type')
+            .eq('status', 'Available')
             .lte('rent_monthly', maxBudget)
             .order('created_at', { ascending: false })
             .limit(5)
 
         if (area && area !== 'Unknown') {
-            dbQuery = dbQuery.ilike('location_area', `%${area}%`)
+            dbQuery = dbQuery.ilike('landmark', `%${area}%`)
         }
 
         const { data: rooms, error } = await dbQuery
