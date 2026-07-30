@@ -1,0 +1,527 @@
+'use client'
+
+import React, { useState } from 'react'
+import {
+    LayoutDashboard, Users, Home, ShoppingBag, BookOpen, 
+    CreditCard, ShieldAlert, Activity, Database, Flame,
+    IndianRupee, Globe, LogOut, ChevronRight, Star,
+    CheckCircle2, XCircle, Trash2, Zap, BarChart3,
+    Clock, TrendingUp, Package
+} from 'lucide-react'
+import DeleteUserButton from './DeleteUserButton'
+import DeleteEntityButton from './DeleteEntityButton'
+import GenerateCodeButton from './GenerateCodeButton'
+import ToggleFeaturedButton from './ToggleFeaturedButton'
+import AdminRoomApproval from './AdminRoomApproval'
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+interface AdminShellProps {
+    stats: {
+        studentCount: number
+        ownerCount: number
+        roomCount: number
+        libraryCount: number
+        shopCount: number
+        unlockCount: number
+        totalRevenue: number
+        paymentRevenue: number
+        unlockRevenue: number
+        transactionCount: number
+    }
+    allTransactions: any[]
+    allListings: any[]
+    recentUsers: any[]
+    pendingRooms: any[]
+    adminUser: { email?: string; id: string }
+}
+
+// ─── Sidebar Nav Items ────────────────────────────────────────────────────────
+const NAV_ITEMS = [
+    { id: 'overview',     label: 'Overview',         icon: LayoutDashboard,  badge: null },
+    { id: 'pending',      label: 'Pending Reviews',  icon: ShieldAlert,      badge: 'pending' },
+    { id: 'listings',     label: 'All Listings',     icon: Home,             badge: null },
+    { id: 'users',        label: 'User Directory',   icon: Users,            badge: null },
+    { id: 'transactions', label: 'Transactions',     icon: CreditCard,       badge: null },
+]
+
+// ─── Quick Action Cards for Overview ─────────────────────────────────────────
+function QuickAction({ icon: Icon, label, color, onClick }: {
+    icon: any; label: string; color: string; onClick: () => void
+}) {
+    return (
+        <button
+            onClick={onClick}
+            className={`flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border transition-all hover:scale-105 active:scale-95 cursor-pointer group ${color}`}
+        >
+            <Icon className="w-7 h-7 transition-transform group-hover:scale-110" />
+            <span className="text-xs font-bold text-center leading-tight">{label}</span>
+        </button>
+    )
+}
+
+// ─── Stat Card ────────────────────────────────────────────────────────────────
+function StatTile({ label, value, sub, icon: Icon, color }: {
+    label: string; value: string | number; sub?: string; icon: any; color: string
+}) {
+    return (
+        <div className={`rounded-2xl p-5 flex items-center gap-4 ${color}`}>
+            <div className="p-3 rounded-xl bg-white/10">
+                <Icon className="w-5 h-5 text-white" />
+            </div>
+            <div>
+                <p className="text-white/70 text-[11px] font-bold uppercase tracking-widest">{label}</p>
+                <p className="text-white text-2xl font-black">{value}</p>
+                {sub && <p className="text-white/50 text-[10px] font-medium mt-0.5">{sub}</p>}
+            </div>
+        </div>
+    )
+}
+
+// ─── Role Badge ───────────────────────────────────────────────────────────────
+function RoleBadge({ role }: { role: string }) {
+    const map: Record<string, string> = {
+        admin:    'bg-red-500/20 text-red-300 border border-red-500/30',
+        owner:    'bg-orange-500/20 text-orange-300 border border-orange-500/30',
+        referrer: 'bg-purple-500/20 text-purple-300 border border-purple-500/30',
+        student:  'bg-blue-500/20 text-blue-300 border border-blue-500/30',
+    }
+    return (
+        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${map[role] || map.student}`}>
+            {role || 'student'}
+        </span>
+    )
+}
+
+// ─── Section Header ───────────────────────────────────────────────────────────
+function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string; count?: number }) {
+    return (
+        <div className="flex items-center gap-3 mb-6">
+            <div className="p-2.5 rounded-xl bg-[#1c1c1c] border border-[#2a2a2a]">
+                <Icon className="w-5 h-5 text-[#E83A30]" />
+            </div>
+            <div>
+                <h2 className="text-white font-black text-xl tracking-tight">{title}</h2>
+                {count !== undefined && (
+                    <p className="text-[#555] text-xs font-bold mt-0.5">{count} records</p>
+                )}
+            </div>
+        </div>
+    )
+}
+
+// ─── Main Shell ───────────────────────────────────────────────────────────────
+export default function AdminShell({ stats, allTransactions, allListings, recentUsers, pendingRooms, adminUser }: AdminShellProps) {
+    const [activeView, setActiveView] = useState('overview')
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+
+    const pendingCount = pendingRooms?.length || 0
+
+    return (
+        <div className="flex h-full bg-[#0a0a0a] overflow-hidden font-sans">
+            {/* ── Left Sidebar ─────────────────────────────────────── */}
+            <aside className={`flex flex-col bg-[#111111] border-r border-[#1e1e1e] transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
+                {/* Logo / Brand */}
+                <div className="flex items-center gap-3 px-4 py-5 border-b border-[#1e1e1e]">
+                    <div className="w-8 h-8 bg-[#E83A30] rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Zap className="w-4 h-4 text-white" />
+                    </div>
+                    {!sidebarCollapsed && (
+                        <div className="overflow-hidden">
+                            <p className="text-white font-black text-sm leading-none">Kanelijo</p>
+                            <p className="text-[#555] text-[10px] font-bold mt-0.5">Admin Console</p>
+                        </div>
+                    )}
+                    <button
+                        onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                        className="ml-auto text-[#444] hover:text-white transition-colors flex-shrink-0"
+                    >
+                        <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${sidebarCollapsed ? '' : 'rotate-180'}`} />
+                    </button>
+                </div>
+
+                {/* Status indicator */}
+                {!sidebarCollapsed && (
+                    <div className="mx-3 mt-3 mb-1 px-3 py-2 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center gap-2">
+                        <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse flex-shrink-0" />
+                        <span className="text-green-400 text-[10px] font-bold uppercase tracking-wider">System Healthy</span>
+                    </div>
+                )}
+
+                {/* Nav Links */}
+                <nav className="flex-1 px-2 py-3 space-y-1 overflow-y-auto">
+                    {NAV_ITEMS.map(item => {
+                        const Icon = item.icon
+                        const isActive = activeView === item.id
+                        const badgeCount = item.badge === 'pending' ? pendingCount : null
+
+                        return (
+                            <button
+                                key={item.id}
+                                onClick={() => setActiveView(item.id)}
+                                title={sidebarCollapsed ? item.label : undefined}
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all group text-left ${
+                                    isActive
+                                        ? 'bg-[#E83A30]/15 text-white border border-[#E83A30]/30'
+                                        : 'text-[#666] hover:text-[#aaa] hover:bg-[#1a1a1a]'
+                                }`}
+                            >
+                                <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#E83A30]' : ''}`} />
+                                {!sidebarCollapsed && (
+                                    <>
+                                        <span className="text-sm font-bold flex-1">{item.label}</span>
+                                        {badgeCount !== null && badgeCount > 0 && (
+                                            <span className="ml-auto bg-[#E83A30] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                                {badgeCount}
+                                            </span>
+                                        )}
+                                    </>
+                                )}
+                                {sidebarCollapsed && badgeCount !== null && badgeCount > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-[#E83A30] text-white text-[8px] font-black w-4 h-4 flex items-center justify-center rounded-full">
+                                        {badgeCount}
+                                    </span>
+                                )}
+                            </button>
+                        )
+                    })}
+
+                    {/* Divider */}
+                    <div className="border-t border-[#1e1e1e] my-2" />
+
+                    {/* External Links */}
+                    {!sidebarCollapsed && (
+                        <>
+                            <a href="https://vercel.com/kanelijo" target="_blank" rel="noopener noreferrer"
+                               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#555] hover:text-[#aaa] hover:bg-[#1a1a1a] transition-all text-left">
+                                <Globe className="w-4 h-4 flex-shrink-0" />
+                                <span className="text-sm font-bold">Vercel</span>
+                                <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
+                            </a>
+                            <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer"
+                               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#555] hover:text-[#aaa] hover:bg-[#1a1a1a] transition-all text-left">
+                                <Database className="w-4 h-4 flex-shrink-0" />
+                                <span className="text-sm font-bold">Supabase</span>
+                                <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
+                            </a>
+                        </>
+                    )}
+                </nav>
+
+                {/* Bottom User Info */}
+                <div className={`border-t border-[#1e1e1e] p-3 flex items-center gap-3 ${sidebarCollapsed ? 'justify-center' : ''}`}>
+                    <div className="w-8 h-8 rounded-lg bg-[#E83A30]/20 border border-[#E83A30]/30 flex items-center justify-center flex-shrink-0">
+                        <span className="text-[#E83A30] text-xs font-black">A</span>
+                    </div>
+                    {!sidebarCollapsed && (
+                        <div className="overflow-hidden flex-1">
+                            <p className="text-white text-xs font-bold truncate">Admin</p>
+                            <p className="text-[#444] text-[10px] truncate">{adminUser?.email || 'founder@kanelijo.com'}</p>
+                        </div>
+                    )}
+                </div>
+            </aside>
+
+            {/* ── Main Content ─────────────────────────────────────── */}
+            <main className="flex-1 overflow-y-auto">
+                {/* Top Bar */}
+                <header className="sticky top-0 z-10 bg-[#111111]/80 backdrop-blur-xl border-b border-[#1e1e1e] px-6 py-3 flex items-center justify-between">
+                    <div>
+                        <p className="text-[#666] text-[10px] font-bold uppercase tracking-widest">Kanelijo Admin</p>
+                        <h1 className="text-white font-black text-base tracking-tight">
+                            {NAV_ITEMS.find(n => n.id === activeView)?.label || 'Overview'}
+                        </h1>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 bg-[#1a1a1a] border border-[#2a2a2a] px-3 py-1.5 rounded-xl">
+                            <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                            <span className="text-[#888] text-xs font-bold">Production · v1.0</span>
+                        </div>
+                    </div>
+                </header>
+
+                <div className="p-6 lg:p-8">
+                    {/* ═══ OVERVIEW ═══════════════════════════════════════ */}
+                    {activeView === 'overview' && (
+                        <div className="space-y-8">
+                            {/* Revenue Hero */}
+                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1a0a09] via-[#1e1010] to-[#0f0f0f] border border-[#E83A30]/20 p-8">
+                                <div className="absolute top-0 right-0 opacity-5">
+                                    <IndianRupee className="w-64 h-64 -mt-10 -mr-10" />
+                                </div>
+                                <p className="text-[#E83A30]/80 text-xs font-bold uppercase tracking-widest mb-2">Total Lifetime Revenue</p>
+                                <div className="flex items-end gap-3">
+                                    <h2 className="text-white text-6xl font-black tracking-tighter">
+                                        ₹{stats.totalRevenue.toLocaleString()}
+                                    </h2>
+                                    <span className="text-green-400 text-sm font-bold mb-2 flex items-center gap-1">
+                                        <TrendingUp className="w-4 h-4" /> Live
+                                    </span>
+                                </div>
+                                <div className="flex gap-4 mt-6">
+                                    <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-xl">
+                                        <p className="text-[#666] text-[10px] uppercase tracking-wider font-bold">Transactions</p>
+                                        <p className="text-white font-black text-lg">{stats.transactionCount}</p>
+                                    </div>
+                                    <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-xl">
+                                        <p className="text-[#666] text-[10px] uppercase tracking-wider font-bold">Unlocks ₹</p>
+                                        <p className="text-white font-black text-lg">₹{stats.unlockRevenue}</p>
+                                    </div>
+                                    <div className="bg-white/5 border border-white/10 px-4 py-2 rounded-xl">
+                                        <p className="text-[#666] text-[10px] uppercase tracking-wider font-bold">Payments ₹</p>
+                                        <p className="text-white font-black text-lg">₹{stats.paymentRevenue}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Stat Tiles */}
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                                <StatTile label="Students" value={stats.studentCount} icon={Users} color="bg-blue-600/20 border border-blue-600/20" />
+                                <StatTile label="Owners" value={stats.ownerCount} icon={Home} color="bg-orange-600/20 border border-orange-600/20" />
+                                <StatTile label="Rooms Listed" value={stats.roomCount} icon={Package} color="bg-green-600/20 border border-green-600/20" />
+                                <StatTile label="Unlocks" value={stats.unlockCount} sub="₹9 each" icon={Activity} color="bg-pink-600/20 border border-pink-600/20" />
+                                <StatTile label="Shops+Libs" value={stats.libraryCount + stats.shopCount} icon={ShoppingBag} color="bg-purple-600/20 border border-purple-600/20" />
+                            </div>
+
+                            {/* Quick Actions Grid */}
+                            <div>
+                                <p className="text-[#555] text-xs font-bold uppercase tracking-widest mb-4">Quick Actions</p>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                                    <QuickAction icon={ShieldAlert} label="Review Pending Listings" color="bg-orange-500/10 border-orange-500/20 text-orange-300 hover:bg-orange-500/20" onClick={() => setActiveView('pending')} />
+                                    <QuickAction icon={Users} label="Manage Users" color="bg-blue-500/10 border-blue-500/20 text-blue-300 hover:bg-blue-500/20" onClick={() => setActiveView('users')} />
+                                    <QuickAction icon={Home} label="All Listings" color="bg-green-500/10 border-green-500/20 text-green-300 hover:bg-green-500/20" onClick={() => setActiveView('listings')} />
+                                    <QuickAction icon={CreditCard} label="Transactions" color="bg-purple-500/10 border-purple-500/20 text-purple-300 hover:bg-purple-500/20" onClick={() => setActiveView('transactions')} />
+                                    <QuickAction icon={BarChart3} label="Analytics" color="bg-[#1a1a1a] border-[#2a2a2a] text-[#888] hover:bg-[#222]" onClick={() => window.open('https://vercel.com/kanelijo/kanelijo-v1-neww/analytics', '_blank')} />
+                                </div>
+                            </div>
+
+                            {/* Pending Alert */}
+                            {pendingCount > 0 && (
+                                <button onClick={() => setActiveView('pending')}
+                                    className="w-full flex items-center gap-4 bg-orange-500/10 border border-orange-500/30 rounded-2xl p-5 hover:bg-orange-500/15 transition-all group text-left">
+                                    <div className="p-3 rounded-xl bg-orange-500/20">
+                                        <ShieldAlert className="w-6 h-6 text-orange-400" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <p className="text-orange-300 font-black text-sm">
+                                            {pendingCount} Room Listing{pendingCount > 1 ? 's' : ''} Awaiting Your Review
+                                        </p>
+                                        <p className="text-orange-400/60 text-xs font-medium mt-0.5">Click to review and approve or deny referral payouts</p>
+                                    </div>
+                                    <ChevronRight className="w-5 h-5 text-orange-400 group-hover:translate-x-1 transition-transform" />
+                                </button>
+                            )}
+
+                            {/* Recent Transactions Preview */}
+                            <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl overflow-hidden">
+                                <div className="flex items-center justify-between px-6 py-4 border-b border-[#1e1e1e]">
+                                    <span className="text-white font-black text-sm">Recent Transactions</span>
+                                    <button onClick={() => setActiveView('transactions')} className="text-[#E83A30] text-xs font-bold hover:underline">View All →</button>
+                                </div>
+                                <div className="divide-y divide-[#1a1a1a]">
+                                    {allTransactions.slice(0, 5).map((tx, i) => (
+                                        <div key={i} className="flex items-center justify-between px-6 py-3">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-8 rounded-lg bg-green-500/10 flex items-center justify-center">
+                                                    <IndianRupee className="w-4 h-4 text-green-400" />
+                                                </div>
+                                                <div>
+                                                    <p className="text-white text-sm font-bold">₹{tx.amount}</p>
+                                                    <p className="text-[#555] text-[10px]">{tx.type}</p>
+                                                </div>
+                                            </div>
+                                            <span className="text-[#444] text-xs font-mono">
+                                                {new Date(tx.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                                            </span>
+                                        </div>
+                                    ))}
+                                    {allTransactions.length === 0 && (
+                                        <div className="px-6 py-8 text-center text-[#444] text-sm font-medium">No transactions yet</div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ═══ PENDING REVIEWS ════════════════════════════════ */}
+                    {activeView === 'pending' && (
+                        <div className="space-y-4">
+                            <SectionHeader icon={ShieldAlert} title="Pending Referrer Listings & Payouts" count={pendingCount} />
+                            {pendingRooms && pendingRooms.length > 0 ? (
+                                <div className="space-y-4">
+                                    {pendingRooms.map((room) => (
+                                        <AdminRoomApproval key={room.id} room={room as any} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl p-16 text-center">
+                                    <CheckCircle2 className="w-12 h-12 text-green-500/30 mx-auto mb-4" />
+                                    <p className="text-[#555] font-bold text-sm">All clear! No pending listings to review.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* ═══ ALL LISTINGS ════════════════════════════════════ */}
+                    {activeView === 'listings' && (
+                        <div>
+                            <SectionHeader icon={Home} title="All Listings" count={allListings.length} />
+                            <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left">
+                                        <thead>
+                                            <tr className="border-b border-[#1e1e1e]">
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Property</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Type</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Owner</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Location</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Published</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest text-center">Featured</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest text-right">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-[#161616]">
+                                            {allListings.map((entity, i) => (
+                                                <tr key={i} className="hover:bg-[#151515] transition-colors">
+                                                    <td className="px-6 py-4 text-white font-bold text-sm max-w-[180px] truncate">{entity.title}</td>
+                                                    <td className="px-6 py-4">
+                                                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
+                                                            entity.type === 'Room' ? 'bg-green-500/20 text-green-300' :
+                                                            entity.type === 'Library' ? 'bg-purple-500/20 text-purple-300' :
+                                                            'bg-orange-500/20 text-orange-300'
+                                                        }`}>
+                                                            {entity.type}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-[#888] text-sm font-bold">{(entity.profiles as any)?.full_name || 'Anon'}</td>
+                                                    <td className="px-6 py-4 text-[#555] text-xs font-medium">{entity.landmark || '—'}</td>
+                                                    <td className="px-6 py-4 text-[#444] text-xs font-mono whitespace-nowrap">
+                                                        {new Date(entity.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-center">
+                                                        {entity.type === 'Room' && (
+                                                            <ToggleFeaturedButton roomId={entity.id} initialFeatured={!!(entity as any).is_featured} />
+                                                        )}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            {entity.type === 'Room' && <GenerateCodeButton roomId={entity.id} />}
+                                                            <DeleteEntityButton
+                                                                entityId={entity.id}
+                                                                entityName={entity.title}
+                                                                table={entity.type === 'Room' ? 'rooms' : entity.type === 'Library' ? 'libraries' : 'shops'}
+                                                            />
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                    {allListings.length === 0 && (
+                                        <div className="py-16 text-center text-[#444] font-medium">No listings yet</div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ═══ USER DIRECTORY ══════════════════════════════════ */}
+                    {activeView === 'users' && (
+                        <div>
+                            <SectionHeader icon={Users} title="User Directory" count={recentUsers?.length} />
+                            <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl overflow-hidden">
+                                <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="sticky top-0 bg-[#111] z-10 border-b border-[#1e1e1e]">
+                                            <tr>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">User</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Role</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Phone</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Joined</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest text-right">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-[#161616]">
+                                            {(recentUsers || []).map((u, i) => (
+                                                <tr key={i} className="hover:bg-[#151515] transition-colors">
+                                                    <td className="px-6 py-4">
+                                                        <p className="text-white text-sm font-bold">{u.full_name || 'Anonymous'}</p>
+                                                        <p className="text-[#444] text-xs font-mono mt-0.5">{u.email || '—'}</p>
+                                                    </td>
+                                                    <td className="px-6 py-4"><RoleBadge role={u.role} /></td>
+                                                    <td className="px-6 py-4 text-[#555] text-xs font-mono">{u.phone || '—'}</td>
+                                                    <td className="px-6 py-4 text-[#444] text-xs font-mono whitespace-nowrap">
+                                                        {new Date(u.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: '2-digit' })}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        {u.role !== 'admin' && (
+                                                            <DeleteUserButton userId={u.id} userName={u.full_name || 'User'} />
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                    {(!recentUsers || recentUsers.length === 0) && (
+                                        <div className="py-16 text-center text-[#444] font-medium">No users found</div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ═══ TRANSACTIONS ════════════════════════════════════ */}
+                    {activeView === 'transactions' && (
+                        <div>
+                            <SectionHeader icon={CreditCard} title="Financial Transactions" count={allTransactions.length} />
+                            <div className="bg-[#111] border border-[#1e1e1e] rounded-2xl overflow-hidden">
+                                <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
+                                    <table className="w-full text-left">
+                                        <thead className="sticky top-0 bg-[#111] z-10 border-b border-[#1e1e1e]">
+                                            <tr>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Amount</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Type</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">User</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest">Date</th>
+                                                <th className="px-6 py-4 text-[#555] text-[10px] font-black uppercase tracking-widest text-right">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-[#161616]">
+                                            {allTransactions.map((tx, i) => (
+                                                <tr key={i} className="hover:bg-[#151515] transition-colors">
+                                                    <td className="px-6 py-4">
+                                                        <p className="text-white font-black text-sm">₹{tx.amount}</p>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${tx.color || 'bg-gray-500/20 text-gray-300'}`}>
+                                                            {tx.type}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4">
+                                                        <p className="text-[#888] text-sm font-bold">{tx.user_name}</p>
+                                                        <p className="text-[#444] text-[10px] font-mono">{tx.user_id?.substring(0, 12)}...</p>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-[#444] text-xs font-mono whitespace-nowrap">
+                                                        {new Date(tx.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-green-500/15 text-green-400 text-[10px] font-black uppercase">
+                                                            <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                                                            {tx.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                    {allTransactions.length === 0 && (
+                                        <div className="py-16 text-center text-[#444] font-medium">No transactions yet</div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            </main>
+        </div>
+    )
+}
