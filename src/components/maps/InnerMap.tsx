@@ -169,43 +169,75 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         nearbyMarkersRef.current.forEach(m => m.setMap(null))
         nearbyMarkersRef.current = []
 
+        // Define dynamic HTML Overlay view class to prevent SSR crash
+        const HTMLOverlay = class extends window.google.maps.OverlayView {
+            latlng: any
+            element: HTMLDivElement
+            constructor(latlng: any, element: HTMLDivElement, map: any) {
+                super()
+                this.latlng = latlng
+                this.element = element
+                this.setMap(map)
+            }
+            onAdd() {
+                const panes = this.getPanes()
+                if (panes && panes.overlayMouseTarget) {
+                    panes.overlayMouseTarget.appendChild(this.element)
+                }
+            }
+            draw() {
+                const projection = this.getProjection()
+                if (!projection) return
+                const point = projection.fromLatLngToDivPixel(this.latlng)
+                if (point) {
+                    this.element.style.left = (point.x - this.element.offsetWidth / 2) + 'px'
+                    this.element.style.top = (point.y - this.element.offsetHeight - 12) + 'px'
+                    this.element.style.position = 'absolute'
+                }
+            }
+            onRemove() {
+                if (this.element.parentNode) {
+                    this.element.parentNode.removeChild(this.element)
+                }
+            }
+        }
+
         resolvedRooms.forEach((room) => {
             const isPremium = room.rent_monthly > 10000
             const price = room.rent_monthly || room.price || 0
             const priceText = price >= 1000 ? (price/1000).toFixed(1) + 'k' : price
 
-            // Custom price marker HTML element
-            const priceEl = document.createElement('div')
-            priceEl.className = `px-3 py-1.5 rounded-full border-2 cursor-pointer shadow-lg text-xs font-black whitespace-nowrap transition-all duration-300 hover:scale-110 mb-2 ${
-                isPremium ? 'bg-white border-[#E83A30] text-[#E83A30]' : 'bg-gray-900 border-white text-white'
-            }`
-            priceEl.innerText = `₹${priceText}`
+            // Create custom branding pinpoint element
+            const pinContainer = document.createElement('div')
+            pinContainer.className = 'relative cursor-pointer transition-all duration-350 hover:scale-115 active:scale-95 group'
+            pinContainer.style.zIndex = isPremium ? '10' : '1'
 
-            const marker = new window.google.maps.Marker({
-                position: { lat: room._lat, lng: room._lng },
-                map: mapInstanceRef.current,
-                icon: {
-                    path: window.google.maps.SymbolPath.CIRCLE,
-                    scale: 0 // Invisible default marker so custom DOM element takes styling
-                },
-                label: {
-                    text: `₹${priceText}`,
-                    color: isPremium ? '#E83A30' : '#FFFFFF',
-                    fontWeight: '900',
-                    fontSize: '12px'
-                }
-            })
+            pinContainer.innerHTML = `
+                <div class="flex items-center justify-center bg-[#E83A30] text-white px-2.5 py-1.5 rounded-full border border-white shadow-[0_4px_12px_rgba(232,58,48,0.3)] relative z-10 font-black text-xs whitespace-nowrap hover:bg-[#ff4035] transition-colors">
+                    <span>₹${priceText}</span>
+                </div>
+                <div class="w-2.5 h-2.5 bg-[#E83A30] rotate-45 border-r border-b border-white absolute -bottom-1 left-1/2 -translate-x-1/2 z-0"></div>
+            `
 
-            // Alternatively use Custom Overlay View for full rich HTML layout
-            // For stability, standard marker click fits perfectly
-            marker.addListener('click', () => {
+            // Add click handler to toggle popup details
+            pinContainer.addEventListener('click', (e) => {
+                e.stopPropagation()
                 if (interactive) {
                     setActiveRoom(room)
                     setActiveNearby(null)
+                    if (mapInstanceRef.current) {
+                        mapInstanceRef.current.panTo({ lat: room._lat, lng: room._lng })
+                    }
                 }
             })
 
-            markersRef.current.push(marker)
+            const overlay = new HTMLOverlay(
+                new window.google.maps.LatLng(room._lat, room._lng),
+                pinContainer,
+                mapInstanceRef.current
+            )
+
+            markersRef.current.push(overlay)
 
             // Render nearby places
             if (rooms.length === 1 && room.nearby_places && room.nearby_places.length > 0) {
