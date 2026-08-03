@@ -11,7 +11,7 @@ interface AddressAutocompleteProps {
 }
 
 export default function AddressAutocomplete({ onLocationSelect, placeholder = "Search for city, street, or mohalla...", className = "" }: AddressAutocompleteProps) {
-    const isLoaded = useGoogleMaps()
+    const { isLoaded, error } = useGoogleMaps()
     const [query, setQuery] = useState('')
     const [results, setResults] = useState<any[]>([])
     const [isSearching, setIsSearching] = useState(false)

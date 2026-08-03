@@ -12,7 +12,7 @@ interface LocationPickerProps {
 }
 
 export default function LocationPickerMap({ latitude, longitude, onLocationSelect, className = "" }: LocationPickerProps) {
-    const isLoaded = useGoogleMaps()
+    const { isLoaded, error } = useGoogleMaps()
     const mapDivRef = useRef<HTMLDivElement>(null)
     const mapInstanceRef = useRef<any>(null)
     const markerRef = useRef<any>(null)
@@ -131,6 +131,16 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
 
     const toggleMapType = () => {
         setMapType(prev => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
+    }
+
+    if (error) {
+        return (
+            <div className={`${className} bg-red-50 rounded-2xl flex flex-col items-center justify-center gap-2 border border-red-200 p-6 min-h-[300px]`}>
+                <MapPin className="w-8 h-8 text-red-500" />
+                <p className="text-sm text-red-700 font-bold text-center">Google Maps failed to load</p>
+                <p className="text-xs text-red-500 text-center max-w-md">{error}</p>
+            </div>
+        )
     }
 
     if (!isLoaded) {

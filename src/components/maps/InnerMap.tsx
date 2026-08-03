@@ -40,7 +40,7 @@ interface MapProps {
 }
 
 export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14, className = "h-full w-full", interactive = true, showNavigation = false }: MapProps) {
-    const isLoaded = useGoogleMaps()
+    const { isLoaded, error: mapsError } = useGoogleMaps()
     const mapDivRef = useRef<HTMLDivElement>(null)
     const mapInstanceRef = useRef<any>(null)
     const markersRef = useRef<any[]>([])
@@ -309,6 +309,16 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
 
     const toggleMapType = () => {
         setMapType(prev => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
+    }
+
+    if (mapsError) {
+        return (
+            <div className={`${className} rounded-xl bg-red-50 flex flex-col items-center justify-center gap-2 border border-red-200 p-6 min-h-[300px]`}>
+                <MapPin className="w-8 h-8 text-red-500" />
+                <p className="text-sm text-red-700 font-bold text-center">Google Maps failed to load</p>
+                <p className="text-xs text-red-500 text-center max-w-md">{mapsError}</p>
+            </div>
+        )
     }
 
     if (!isLoaded || resolving) {
