@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import { Search, MapPin, Loader2, X } from 'lucide-react'
-
-const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
+import { useGoogleMaps } from '@/hooks/useGoogleMaps'
 
 interface AddressAutocompleteProps {
     onLocationSelect: (lat: number, lng: number, placeName: string) => void
@@ -12,21 +11,33 @@ interface AddressAutocompleteProps {
 }
 
 export default function AddressAutocomplete({ onLocationSelect, placeholder = "Search for city, street, or mohalla...", className = "" }: AddressAutocompleteProps) {
+    const isLoaded = useGoogleMaps()
     const [query, setQuery] = useState('')
     const [results, setResults] = useState<any[]>([])
     const [isSearching, setIsSearching] = useState(false)
     const [isOpen, setIsOpen] = useState(false)
     const wrapperRef = useRef<HTMLDivElement>(null)
+    const autocompleteServiceRef = useRef<any>(null)
+    const placesServiceRef = useRef<any>(null)
 
-    // Debounced search
+    // Initialize Google Autocomplete Service once loaded
+    useEffect(() => {
+        if (isLoaded && window.google) {
+            autocompleteServiceRef.current = new window.google.maps.places.AutocompleteService()
+            const dummy = document.createElement('div')
+            placesServiceRef.current = new window.google.maps.places.PlacesService(dummy)
+        }
+    }, [isLoaded])
+
+    // Debounced search using Google Autocomplete Service
     useEffect(() => {
         const timer = setTimeout(() => {
-            if (query.trim().length > 2) {
+            if (query.trim().length > 2 && autocompleteServiceRef.current) {
                 fetchPlaces(query)
             } else {
                 setResults([])
             }
-        }, 500)
+        }, 400)
 
         return () => clearTimeout(timer)
     }, [query])
@@ -42,30 +53,46 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
         return () => document.removeEventListener("mousedown", handleClickOutside)
     }, [])
 
-    const fetchPlaces = async (searchQuery: string) => {
-        if (!MAPBOX_TOKEN) return
+    const fetchPlaces = (searchQuery: string) => {
         setIsSearching(true)
         setIsOpen(true)
-        try {
-            // Focus on India (country=in) and include neighborhoods, addresses, and POIs for granular mohalla search
-            const endpoint = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(searchQuery)}.json?access_token=${MAPBOX_TOKEN}&country=in&types=place,postcode,address,poi,neighborhood,locality&limit=5`
-            const response = await fetch(endpoint)
-            const data = await response.json()
-            setResults(data.features || [])
-        } catch (error) {
-            console.error("Error fetching mapbox places:", error)
-            setResults([])
-        } finally {
-            setIsSearching(false)
-        }
+        
+        // Restrict search to India for higher accuracy
+        autocompleteServiceRef.current.getPlacePredictions(
+            {
+                input: searchQuery,
+                componentRestrictions: { country: 'in' }
+            },
+            (predictions: any, status: any) => {
+                setIsSearching(false)
+                if (status === 'OK' && predictions) {
+                    setResults(predictions)
+                } else {
+                    setResults([])
+                }
+            }
+        )
     }
 
-    const handleSelect = (feature: any) => {
-        const [lng, lat] = feature.center
-        const placeName = feature.place_name
-        setQuery(placeName)
+    const handleSelect = (prediction: any) => {
         setIsOpen(false)
-        onLocationSelect(lat, lng, placeName)
+        setIsSearching(true)
+        setQuery(prediction.description)
+
+        if (placesServiceRef.current) {
+            placesServiceRef.current.getDetails(
+                { placeId: prediction.place_id, fields: ['geometry', 'formatted_address'] },
+                (place: any, status: any) => {
+                    setIsSearching(false)
+                    if (status === 'OK' && place && place.geometry && place.geometry.location) {
+                        const lat = place.geometry.location.lat()
+                        const lng = place.geometry.location.lng()
+                        const address = place.formatted_address || prediction.description
+                        onLocationSelect(lat, lng, address)
+                    }
+                }
+            )
+        }
     }
 
     const clearSelection = () => {
@@ -83,8 +110,9 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => { if (query.length > 2) setIsOpen(true) }}
-                    placeholder={placeholder}
-                    className="w-full bg-transparent px-3 py-3 md:py-3.5 text-sm md:text-base outline-none font-medium placeholder:font-normal"
+                    placeholder={!isLoaded ? "Loading maps search..." : placeholder}
+                    disabled={!isLoaded}
+                    className="w-full bg-transparent px-3 py-3 md:py-3.5 text-sm md:text-base outline-none font-medium placeholder:font-normal disabled:opacity-60"
                 />
                 
                 <div className="mr-3 flex-shrink-0 flex items-center justify-center w-5 h-5">
@@ -100,24 +128,23 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
 
             {/* Dropdown Results */}
             {isOpen && results.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden divide-y divide-gray-50 flex flex-col animate-in fade-in slide-in-from-top-2">
-                    {results.map((feature) => (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden divide-y divide-gray-50 flex flex-col z-[100] max-h-80 overflow-y-auto">
+                    {results.map((prediction) => (
                         <button
-                            key={feature.id}
+                            key={prediction.place_id}
                             type="button"
-                            onClick={() => handleSelect(feature)}
+                            onClick={() => handleSelect(prediction)}
                             className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-blue-50 transition-colors focus:bg-blue-50 focus:outline-none"
                         >
-                            <div className="bg-gray-100 p-1.5 rounded-lg mt-0.5 text-gray-500">
+                            <div className="bg-gray-100 p-1.5 rounded-lg mt-0.5 text-gray-500 flex-shrink-0">
                                 <MapPin className="w-4 h-4" />
                             </div>
                             <div>
-                                {/* Extract the main text and context for a cleaner look */}
                                 <p className="text-sm font-bold text-gray-900 leading-tight">
-                                    {feature.text}
+                                    {prediction.structured_formatting?.main_text || prediction.description}
                                 </p>
                                 <p className="text-[11px] text-gray-500 mt-1 line-clamp-1">
-                                    {feature.place_name.replace(`${feature.text}, `, '')}
+                                    {prediction.structured_formatting?.secondary_text || prediction.description}
                                 </p>
                             </div>
                         </button>
@@ -126,8 +153,8 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
             )}
             
             {isOpen && !isSearching && query.length > 2 && results.length === 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl p-4 text-center">
-                    <p className="text-sm text-gray-500">No places found in India matching "{query}".</p>
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl p-4 text-center z-[100]">
+                    <p className="text-sm text-gray-500">No places found matching "{query}".</p>
                 </div>
             )}
         </div>
