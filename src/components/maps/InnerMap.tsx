@@ -46,6 +46,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
     const markersRef = useRef<any[]>([])
     const nearbyMarkersRef = useRef<any[]>([])
     const directionsRendererRef = useRef<any>(null)
+    const userMarkerRef = useRef<any>(null)
 
     const [resolvedRooms, setResolvedRooms] = useState<any[]>([])
     const [mapCenter, setMapCenter] = useState<[number, number]>(center)
@@ -140,6 +141,10 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
 
         return () => {
             mapInstanceRef.current = null
+            if (userMarkerRef.current) {
+                userMarkerRef.current.setMap(null)
+                userMarkerRef.current = null
+            }
         }
     }, [isLoaded, resolving])
 
@@ -178,13 +183,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
             const priceText = price >= 1000 ? (price/1000).toFixed(1) + 'k' : price
 
             // Beautiful custom SVGPinpoint icon (Kanelijo brand red with white border & bottom pointer arrow)
-            const pinSvg = `
-            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="34" viewBox="0 0 60 34">
-                <rect x="1" y="1" width="58" height="24" rx="12" fill="#E83A30" stroke="#FFFFFF" stroke-width="2"/>
-                <polygon points="30,33 25,25 35,25" fill="#E83A30" stroke="#FFFFFF" stroke-width="2"/>
-                <polygon points="30,31 26,25 34,25" fill="#E83A30"/>
-            </svg>
-            `
+            const pinSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="34" viewBox="0 0 60 34"><rect x="1" y="1" width="58" height="24" rx="12" fill="#E83A30" stroke="#FFFFFF" stroke-width="2"/><polygon points="30,33 25,25 35,25" fill="#E83A30" stroke="#FFFFFF" stroke-width="2"/><polygon points="30,31 26,25 34,25" fill="#E83A30"/></svg>'
 
             const marker = new window.google.maps.Marker({
                 position: { lat: room._lat, lng: room._lng },
@@ -246,7 +245,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         })
     }, [resolvedRooms, interactive])
 
-    // --- Geolocation & Driving directions ---
+    // --- Geolocation & Directions (Walking travel mode to enable local shortcuts) ---
     const handleGetDirections = useCallback(async () => {
         if (!resolvedRooms[0] || !window.google) return
         const dest = resolvedRooms[0]
@@ -269,13 +268,31 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
             const userLat = position.coords.latitude
             const userLng = position.coords.longitude
 
+            // Render native user blue dot location marker
+            if (userMarkerRef.current) {
+                userMarkerRef.current.setMap(null)
+            }
+            userMarkerRef.current = new window.google.maps.Marker({
+                position: { lat: userLat, lng: userLng },
+                map: mapInstanceRef.current,
+                icon: {
+                    path: window.google.maps.SymbolPath.CIRCLE,
+                    scale: 8,
+                    fillColor: '#2563eb', // High visibility blue
+                    fillOpacity: 1.0,
+                    strokeColor: '#ffffff',
+                    strokeWeight: 3
+                },
+                title: 'Your Location'
+            })
+
             const directionsService = new window.google.maps.DirectionsService()
 
             directionsService.route(
                 {
                     origin: { lat: userLat, lng: userLng },
                     destination: { lat: dest._lat, lng: dest._lng },
-                    travelMode: window.google.maps.TravelMode.DRIVING
+                    travelMode: window.google.maps.TravelMode.WALKING // WALKING mode takes shortcuts and narrow pedestrian alleys!
                 },
                 (response: any, status: any) => {
                     setNavLoading(false)
@@ -290,7 +307,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                             duration: leg.duration.text
                         })
                     } else {
-                        setNavError('Could not calculate driving directions for this route.')
+                        setNavError('Could not calculate walking route shortcuts.')
                     }
                 }
             )
@@ -307,6 +324,10 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
     const handleClearRoute = useCallback(() => {
         if (directionsRendererRef.current) {
             directionsRendererRef.current.setDirections({ routes: [] })
+        }
+        if (userMarkerRef.current) {
+            userMarkerRef.current.setMap(null)
+            userMarkerRef.current = null
         }
         setIsNavigating(false)
         setRouteInfo(null)
