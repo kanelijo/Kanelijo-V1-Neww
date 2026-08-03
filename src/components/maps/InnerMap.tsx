@@ -173,60 +173,40 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         nearbyMarkersRef.current.forEach(m => m.setMap(null))
         nearbyMarkersRef.current = []
 
-        // Define dynamic HTML Overlay view class with absolute translate positioning for zero drift
-        const HTMLOverlay = class extends window.google.maps.OverlayView {
-            latlng: any
-            element: HTMLDivElement
-            constructor(latlng: any, element: HTMLDivElement, map: any) {
-                super()
-                this.latlng = latlng
-                this.element = element
-                this.setMap(map)
-            }
-            onAdd() {
-                const panes = this.getPanes()
-                if (panes && panes.overlayMouseTarget) {
-                    panes.overlayMouseTarget.appendChild(this.element)
-                }
-            }
-            draw() {
-                const projection = this.getProjection()
-                if (!projection) return
-                const point = projection.fromLatLngToDivPixel(this.latlng)
-                if (point) {
-                    this.element.style.left = point.x + 'px'
-                    this.element.style.top = (point.y - 12) + 'px'
-                    this.element.style.transform = 'translate(-50%, -100%)'
-                    this.element.style.position = 'absolute'
-                }
-            }
-            onRemove() {
-                if (this.element.parentNode) {
-                    this.element.parentNode.removeChild(this.element)
-                }
-            }
-        }
-
         resolvedRooms.forEach((room) => {
-            const isPremium = room.rent_monthly > 10000
             const price = room.rent_monthly || room.price || 0
             const priceText = price >= 1000 ? (price/1000).toFixed(1) + 'k' : price
 
-            // Create custom branding pinpoint element
-            const pinContainer = document.createElement('div')
-            pinContainer.className = 'relative cursor-pointer transition-all duration-350 hover:scale-115 active:scale-95 group'
-            pinContainer.style.zIndex = isPremium ? '10' : '1'
-
-            pinContainer.innerHTML = `
-                <div class="flex items-center justify-center bg-[#E83A30] text-white px-2.5 py-1.5 rounded-full border border-white shadow-[0_4px_12px_rgba(232,58,48,0.3)] relative z-10 font-black text-xs whitespace-nowrap hover:bg-[#ff4035] transition-colors">
-                    <span>₹${priceText}</span>
-                </div>
-                <div class="w-2.5 h-2.5 bg-[#E83A30] rotate-45 border-r border-b border-white absolute -bottom-1 left-1/2 -translate-x-1/2 z-0"></div>
+            // Beautiful custom SVGPinpoint icon (Kanelijo brand red with white border & bottom pointer arrow)
+            const pinSvg = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="34" viewBox="0 0 60 34">
+                <rect x="1" y="1" width="58" height="24" rx="12" fill="#E83A30" stroke="#FFFFFF" stroke-width="2"/>
+                <polygon points="30,33 25,25 35,25" fill="#E83A30" stroke="#FFFFFF" stroke-width="2"/>
+                <polygon points="30,31 26,25 34,25" fill="#E83A30"/>
+            </svg>
             `
 
+            const marker = new window.google.maps.Marker({
+                position: { lat: room._lat, lng: room._lng },
+                map: mapInstanceRef.current,
+                icon: {
+                    url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(pinSvg),
+                    size: new window.google.maps.Size(60, 34),
+                    scaledSize: new window.google.maps.Size(60, 34),
+                    anchor: new window.google.maps.Point(30, 33),
+                    labelOrigin: new window.google.maps.Point(30, 13)
+                },
+                label: {
+                    text: `₹${priceText}`,
+                    color: '#FFFFFF',
+                    fontWeight: '950',
+                    fontSize: '11px'
+                },
+                title: room.title
+            })
+
             // Add click handler to toggle popup details
-            pinContainer.addEventListener('click', (e) => {
-                e.stopPropagation()
+            marker.addListener('click', () => {
                 if (interactive) {
                     setActiveRoom(room)
                     setActiveNearby(null)
@@ -236,13 +216,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                 }
             })
 
-            const overlay = new HTMLOverlay(
-                new window.google.maps.LatLng(room._lat, room._lng),
-                pinContainer,
-                mapInstanceRef.current
-            )
-
-            markersRef.current.push(overlay)
+            markersRef.current.push(marker)
 
             // Render nearby places
             if (rooms.length === 1 && room.nearby_places && room.nearby_places.length > 0) {
@@ -344,6 +318,13 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         }
     }, [resolvedRooms])
 
+    // Automatically request location and show blue route directions on page load
+    useEffect(() => {
+        if (showNavigation && isLoaded && !resolving && resolvedRooms.length > 0) {
+            handleGetDirections()
+        }
+    }, [showNavigation, isLoaded, resolving, resolvedRooms, handleGetDirections])
+
     const toggleMapType = () => {
         setMapType(prev => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
     }
@@ -399,7 +380,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
 
             {/* Driving Directions Float Badge */}
             {showDirectionsButton && (
-                <div className="absolute bottom-3 left-3 z-10">
+                <div className="absolute top-14 left-3 z-10">
                     {isNavigating ? (
                         <div className="bg-white border border-gray-200 p-4 rounded-2xl shadow-xl flex flex-col gap-2 max-w-xs animate-in slide-in-from-bottom-3 duration-300">
                             <div>
