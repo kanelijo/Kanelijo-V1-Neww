@@ -100,7 +100,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         return () => { cancelled = true }
     }, [rooms])
 
-    // 2. Initialize Map Instance
+    // 2. Initialize Map Instance (Runs exactly once when google maps loads)
     useEffect(() => {
         if (!isLoaded || resolving || !mapDivRef.current || !window.google) return
 
@@ -110,7 +110,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
             mapTypeId: mapType,
             disableDefaultUI: !interactive,
             zoomControl: interactive,
-            mapTypeControl: false, // Custom control rendered in UI
+            mapTypeControl: false,
             streetViewControl: interactive,
             fullscreenControl: interactive,
             styles: mapType === 'roadmap' ? [
@@ -125,22 +125,14 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         const map = new window.google.maps.Map(mapDivRef.current, mapOptions)
         mapInstanceRef.current = map
 
-        // Bind update triggers to state if user pans/zooms manually
-        if (interactive) {
-            map.addListener('zoom_changed', () => {
-                const z = map.getZoom()
-                if (z !== undefined) setMapZoom(z)
-            })
-        }
-
         // Initialize Directions Renderer
         if (window.google.maps.DirectionsRenderer) {
             directionsRendererRef.current = new window.google.maps.DirectionsRenderer({
                 map,
-                suppressMarkers: true, // Let us render user and target markers
+                suppressMarkers: true,
                 polylineOptions: {
-                    strokeColor: '#3b82f6',
-                    strokeOpacity: 0.8,
+                    strokeColor: '#2563eb', // Rich bright blue
+                    strokeOpacity: 1.0,
                     strokeWeight: 6
                 }
             })
@@ -149,15 +141,27 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         return () => {
             mapInstanceRef.current = null
         }
-    }, [isLoaded, resolving, mapType])
+    }, [isLoaded, resolving])
 
-    // 3. Sync Map Center and Zoom
+    // Sync Map Type changes instantly without rebuilding the map instance
     useEffect(() => {
         if (mapInstanceRef.current) {
-            mapInstanceRef.current.panTo({ lat: mapCenter[0], lng: mapCenter[1] })
-            mapInstanceRef.current.setZoom(mapZoom)
+            mapInstanceRef.current.setMapTypeId(mapType)
         }
-    }, [mapCenter, mapZoom])
+    }, [mapType])
+
+    // Sync Map Center and Zoom only when resolvedRooms/results change (e.g. searching a new location or page load)
+    useEffect(() => {
+        if (mapInstanceRef.current && resolvedRooms.length > 0) {
+            if (resolvedRooms.length === 1) {
+                mapInstanceRef.current.panTo({ lat: resolvedRooms[0]._lat, lng: resolvedRooms[0]._lng })
+                mapInstanceRef.current.setZoom(16)
+            } else {
+                mapInstanceRef.current.panTo({ lat: 23.2032, lng: 77.0844 })
+                mapInstanceRef.current.setZoom(14)
+            }
+        }
+    }, [resolvedRooms])
 
     // 4. Render Markers and Custom Overlays
     useEffect(() => {
@@ -169,7 +173,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         nearbyMarkersRef.current.forEach(m => m.setMap(null))
         nearbyMarkersRef.current = []
 
-        // Define dynamic HTML Overlay view class to prevent SSR crash
+        // Define dynamic HTML Overlay view class with absolute translate positioning for zero drift
         const HTMLOverlay = class extends window.google.maps.OverlayView {
             latlng: any
             element: HTMLDivElement
@@ -190,8 +194,9 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                 if (!projection) return
                 const point = projection.fromLatLngToDivPixel(this.latlng)
                 if (point) {
-                    this.element.style.left = (point.x - this.element.offsetWidth / 2) + 'px'
-                    this.element.style.top = (point.y - this.element.offsetHeight - 12) + 'px'
+                    this.element.style.left = point.x + 'px'
+                    this.element.style.top = (point.y - 12) + 'px'
+                    this.element.style.transform = 'translate(-50%, -100%)'
                     this.element.style.position = 'absolute'
                 }
             }
