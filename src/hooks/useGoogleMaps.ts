@@ -2,40 +2,45 @@
 
 import { useEffect, useState } from 'react'
 
-let isScriptLoading = false
-let isScriptLoaded = false
-const callbacks: (() => void)[] = []
-
 export function useGoogleMaps() {
-    const [loaded, setLoaded] = useState(isScriptLoaded)
+    const [loaded, setLoaded] = useState(false)
 
     useEffect(() => {
-        if (isScriptLoaded) {
+        // 1. If google maps is already loaded globally, mark as loaded
+        if (typeof window !== 'undefined' && window.google && window.google.maps) {
             setLoaded(true)
             return
         }
 
         const handleLoad = () => {
-            isScriptLoaded = true
             setLoaded(true)
-            callbacks.forEach((cb) => cb())
         }
 
-        if (isScriptLoading) {
-            callbacks.push(handleLoad)
+        // 2. Check if the script has already been added to the DOM
+        const existingScript = document.querySelector('script[src*="maps.googleapis.com/maps/api/js"]')
+        if (existingScript) {
+            existingScript.addEventListener('load', handleLoad)
+            // Fallback: if script loaded before event listener was added
+            if (window.google && window.google.maps) {
+                setLoaded(true)
+            }
+            return () => {
+                existingScript.removeEventListener('load', handleLoad)
+            }
+        }
+
+        const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
+        if (!apiKey) {
+            console.warn("Google Maps API key is missing in environment variables (.env.local). Please restart your dev server after adding it.")
             return
         }
 
-        isScriptLoading = true
-        const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || ''
-        
-        // Create script tag
+        // 3. Append script tag
         const script = document.createElement('script')
         script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places`
         script.async = true
         script.defer = true
         script.addEventListener('load', handleLoad)
-        
         document.head.appendChild(script)
 
         return () => {
