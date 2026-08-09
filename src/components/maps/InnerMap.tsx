@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef, useCallback } from 'react'
 import Link from 'next/link'
-import { IndianRupee, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, MapPin, Navigation, Loader2, X, Globe, Layers } from 'lucide-react'
+import { IndianRupee, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, MapPin, Navigation, Loader2, X, Globe, Layers, Maximize2, Minimize2 } from 'lucide-react'
 import { useGoogleMaps } from '@/hooks/useGoogleMaps'
 
 const getCategoryIcon = (category: string) => {
@@ -30,6 +30,59 @@ async function geocodeAddress(address: string): Promise<[number, number] | null>
     return null
 }
 
+const MAP_STYLES_BRAND = [
+    {
+        featureType: "all",
+        elementType: "geometry",
+        stylers: [{ color: "#fafafa" }]
+    },
+    {
+        featureType: "water",
+        elementType: "geometry",
+        stylers: [{ color: "#e0f2fe" }]
+    },
+    {
+        featureType: "road",
+        elementType: "geometry",
+        stylers: [{ color: "#ffffff" }]
+    },
+    {
+        featureType: "road.highway",
+        elementType: "geometry",
+        stylers: [{ color: "#ffeaea" }]
+    },
+    {
+        featureType: "poi.school",
+        elementType: "geometry",
+        stylers: [{ color: "#ffe4e1" }]
+    },
+    {
+        featureType: "poi.school",
+        elementType: "labels.icon",
+        stylers: [{ color: "#E83A30" }, { visibility: "on" }]
+    },
+    {
+        featureType: "poi.park",
+        elementType: "geometry",
+        stylers: [{ color: "#e8f5e9" }]
+    },
+    {
+        featureType: "poi.business",
+        elementType: "all",
+        stylers: [{ visibility: "off" }]
+    },
+    {
+        featureType: "poi.medical",
+        elementType: "geometry",
+        stylers: [{ color: "#fef2f2" }]
+    },
+    {
+        featureType: "poi.medical",
+        elementType: "labels.icon",
+        stylers: [{ color: "#ef4444" }, { visibility: "on" }]
+    }
+]
+
 interface MapProps {
     rooms: any[]
     center?: [number, number] // [lat, lng]
@@ -54,6 +107,14 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
     const [resolving, setResolving] = useState(true)
     const [activeRoom, setActiveRoom] = useState<any | null>(null)
     const [activeNearby, setActiveNearby] = useState<any | null>(null)
+
+    // Layout and View states
+    const [isExpanded, setIsExpanded] = useState(false)
+    const [isStreetViewActive, setIsStreetViewActive] = useState(false)
+    const streetViewRef = useRef<HTMLDivElement>(null)
+    const panoramaInstanceRef = useRef<any>(null)
+    const [nearbyPlaces, setNearbyPlaces] = useState<any[]>([])
+    const [nearbyLoading, setNearbyLoading] = useState(false)
 
     // Navigation state
     const [isNavigating, setIsNavigating] = useState(false)
@@ -101,6 +162,79 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         return () => { cancelled = true }
     }, [rooms])
 
+    // Real-Time Google Places Nearby Search for Student Landmarks
+    useEffect(() => {
+        if (!isLoaded || !mapInstanceRef.current || resolvedRooms.length !== 1 || !window.google) return
+        const room = resolvedRooms[0]
+        
+        setNearbyLoading(true)
+        const service = new window.google.maps.places.PlacesService(mapInstanceRef.current)
+        const centerLatLng = new window.google.maps.LatLng(room._lat, room._lng)
+        
+        // We will perform a search for transit stations, schools/universities, libraries, hospitals, and restaurants/messes
+        const types = ['university', 'school', 'library', 'transit_station', 'hospital', 'restaurant']
+        let collectedPlaces: any[] = []
+        let completedQueries = 0
+        
+        const getGeodesicDistance = (lat1: number, lng1: number, lat2: number, lng2: number): number => {
+            const R = 6371000 // Earth radius in meters
+            const dLat = (lat2 - lat1) * Math.PI / 180
+            const dLng = (lng2 - lng1) * Math.PI / 180
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLng / 2) * Math.sin(dLng / 2)
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+            return R * c
+        }
+
+        types.forEach((type) => {
+            service.nearbySearch(
+                {
+                    location: centerLatLng,
+                    radius: 2000, // 2km radius
+                    type: type
+                },
+                (results: any, status: any) => {
+                    completedQueries++
+                    if (status === window.google.maps.places.PlacesServiceStatus.OK && results) {
+                        results.slice(0, 3).forEach((place: any) => {
+                            let category = 'other'
+                            if (type === 'university' || type === 'school') category = 'school'
+                            else if (type === 'library') category = 'library'
+                            else if (type === 'transit_station') category = 'transport'
+                            else if (type === 'hospital') category = 'hospital'
+                            else if (type === 'restaurant') category = 'shop'
+                            
+                            if (!collectedPlaces.some(p => p.id === place.place_id)) {
+                                const pLat = place.geometry.location.lat()
+                                const pLng = place.geometry.location.lng()
+                                const dist = getGeodesicDistance(room._lat, room._lng, pLat, pLng)
+                                
+                                collectedPlaces.push({
+                                    id: place.place_id,
+                                    name: place.name,
+                                    category: category,
+                                    lat: pLat,
+                                    lng: pLng,
+                                    vicinity: place.vicinity || '',
+                                    rating: place.rating || null,
+                                    distanceText: dist >= 1000 ? (dist / 1000).toFixed(1) + ' km' : Math.round(dist) + ' m',
+                                    distanceMeters: dist
+                                })
+                            }
+                        })
+                    }
+                    
+                    if (completedQueries === types.length) {
+                        collectedPlaces.sort((a, b) => a.distanceMeters - b.distanceMeters)
+                        setNearbyPlaces(collectedPlaces.slice(0, 12))
+                        setNearbyLoading(false)
+                    }
+                }
+            )
+        })
+    }, [isLoaded, resolvedRooms, mapCenter])
+
     // 2. Initialize Map Instance (Runs exactly once when google maps loads)
     useEffect(() => {
         if (!isLoaded || resolving || !mapDivRef.current || !window.google) return
@@ -114,13 +248,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
             mapTypeControl: false,
             streetViewControl: interactive,
             fullscreenControl: interactive,
-            styles: mapType === 'roadmap' ? [
-                {
-                    featureType: 'poi.business',
-                    elementType: 'labels',
-                    stylers: [{ visibility: 'off' }]
-                }
-            ] : []
+            styles: mapType === 'roadmap' ? MAP_STYLES_BRAND : []
         }
 
         const map = new window.google.maps.Map(mapDivRef.current, mapOptions)
@@ -217,21 +345,31 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
 
             markersRef.current.push(marker)
 
-            // Render nearby places
-            if (rooms.length === 1 && room.nearby_places && room.nearby_places.length > 0) {
-                room.nearby_places.forEach((place: any, index: number) => {
-                    const radius = 0.002
-                    const angle = (Math.PI * 2 * index) / room.nearby_places.length
-                    const fallbackLat = room._lat + radius * Math.cos(angle)
-                    const fallbackLng = room._lng + radius * Math.sin(angle)
-                    
-                    const pLat = place.lat && !isNaN(parseFloat(place.lat)) ? parseFloat(place.lat) : fallbackLat
-                    const pLng = place.lng && !isNaN(parseFloat(place.lng)) ? parseFloat(place.lng) : fallbackLng
+            // Render dynamic nearby student landmarks from Google Places API
+            if (rooms.length === 1 && nearbyPlaces.length > 0) {
+                nearbyPlaces.forEach((place: any) => {
+                    const pLat = place.lat
+                    const pLng = place.lng
+
+                    let markerColor = '#6b7280' // default gray
+                    if (place.category === 'school') markerColor = '#E83A30' // brand red
+                    else if (place.category === 'library') markerColor = '#10b981' // green
+                    else if (place.category === 'transport') markerColor = '#3b82f6' // blue
+                    else if (place.category === 'hospital') markerColor = '#ef4444' // red
+                    else if (place.category === 'shop') markerColor = '#f59e0b' // yellow/orange
 
                     const nearbyMarker = new window.google.maps.Marker({
                         position: { lat: pLat, lng: pLng },
                         map: mapInstanceRef.current,
-                        title: place.name
+                        title: place.name,
+                        icon: {
+                            path: window.google.maps.SymbolPath.BACKWARD_CLOSED_ARROW,
+                            scale: 5,
+                            fillColor: markerColor,
+                            fillOpacity: 0.9,
+                            strokeColor: '#ffffff',
+                            strokeWeight: 1.5
+                        }
                     })
 
                     nearbyMarker.addListener('click', () => {
@@ -243,7 +381,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                 })
             }
         })
-    }, [resolvedRooms, interactive])
+    }, [resolvedRooms, interactive, nearbyPlaces])
 
     // --- Geolocation & Directions (Walking travel mode to enable local shortcuts) ---
     const handleGetDirections = useCallback(async () => {
@@ -346,6 +484,40 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
         }
     }, [showNavigation, isLoaded, resolving, resolvedRooms, handleGetDirections])
 
+    const toggleStreetView = () => {
+        if (!mapInstanceRef.current || resolvedRooms.length !== 1 || !window.google) return
+        
+        if (isStreetViewActive) {
+            setIsStreetViewActive(false)
+            if (panoramaInstanceRef.current) {
+                panoramaInstanceRef.current.setVisible(false)
+            }
+        } else {
+            setIsStreetViewActive(true)
+            const room = resolvedRooms[0]
+            setTimeout(() => {
+                if (!streetViewRef.current) return
+                const panorama = new window.google.maps.StreetViewPanorama(streetViewRef.current, {
+                    position: { lat: room._lat, lng: room._lng },
+                    pov: { heading: 165, pitch: 0 },
+                    zoom: 1,
+                    visible: true
+                })
+                panoramaInstanceRef.current = panorama
+                mapInstanceRef.current.setStreetView(panorama)
+            }, 100)
+        }
+    }
+
+    const toggleExpand = () => {
+        setIsExpanded(prev => !prev)
+        setTimeout(() => {
+            if (mapInstanceRef.current && window.google) {
+                window.google.maps.event.trigger(mapInstanceRef.current, 'resize')
+            }
+        }, 150)
+    }
+
     const toggleMapType = () => {
         setMapType(prev => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
     }
@@ -383,9 +555,23 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
     const showDirectionsButton = isSingleRoom && showNavigation
 
     return (
-        <div className={`relative overflow-hidden rounded-xl z-0 ${className} min-h-[350px]`}>
+        <div className={`z-40 bg-white shadow-2xl transition-all duration-300 border border-gray-200/90 overflow-hidden ${isExpanded ? 'fixed top-24 left-6 right-6 bottom-6 rounded-[2rem]' : `relative rounded-xl ${className} min-h-[350px]`}`}>
             {/* Map Element Container */}
-            <div ref={mapDivRef} className="w-full h-full min-h-[350px]" />
+            <div ref={mapDivRef} className="w-full h-full min-h-[350px] relative" />
+
+            {/* Google Street View Container */}
+            {isStreetViewActive && (
+                <div className="absolute inset-0 z-30 w-full h-full bg-black">
+                    <div ref={streetViewRef} className="w-full h-full" />
+                    <button
+                        onClick={toggleStreetView}
+                        className="absolute top-3 right-16 z-50 flex items-center gap-2 bg-black/80 hover:bg-black text-white px-3 py-2 rounded-xl shadow-xl transition-all text-xs font-black"
+                    >
+                        <X className="w-4 h-4" />
+                        Close Street View
+                    </button>
+                </div>
+            )}
 
             {/* Custom Satellite View Toggle Control (Top-Left) */}
             {interactive && (
@@ -396,6 +582,29 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                 >
                     <Layers className="w-4 h-4 text-[#E83A30]" />
                     {mapType === 'hybrid' ? 'Default Map' : 'Satellite View'}
+                </button>
+            )}
+
+            {/* Street View Toggle Control (Top-Left Side-by-Side) */}
+            {interactive && isSingleRoom && (
+                <button
+                    type="button"
+                    onClick={toggleStreetView}
+                    className="absolute top-3 left-[135px] z-10 flex items-center gap-2 bg-white/95 hover:bg-white border border-gray-200 px-3 py-2 rounded-xl shadow-lg transition-all text-xs font-black text-gray-800"
+                >
+                    <Globe className="w-4 h-4 text-blue-600" />
+                    {isStreetViewActive ? 'Back to Map' : 'Street View'}
+                </button>
+            )}
+
+            {/* Custom Fullscreen / Expand Control (Top-Right) */}
+            {interactive && (
+                <button
+                    type="button"
+                    onClick={toggleExpand}
+                    className="absolute top-3 right-3 z-10 p-2.5 bg-white/95 hover:bg-white border border-gray-200 rounded-xl shadow-lg transition-all text-gray-800 hover:scale-105"
+                >
+                    {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                 </button>
             )}
 
@@ -434,6 +643,43 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                             )}
                         </button>
                     )}
+                </div>
+            )}
+
+            {/* Dynamic Nearby Places Sidebar (Only when expanded & in single room view) */}
+            {isExpanded && isSingleRoom && nearbyPlaces.length > 0 && (
+                <div className="absolute top-16 right-3 bottom-3 w-80 bg-white/95 backdrop-blur-md border border-gray-200/80 rounded-2xl shadow-2xl p-4 z-20 flex flex-col gap-3 overflow-y-auto animate-in slide-in-from-right-5 duration-300">
+                    <div>
+                        <h3 className="font-black text-gray-900 text-sm">Nearby Student Landmarks</h3>
+                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Real-Time Google Places Info</p>
+                    </div>
+                    <div className="flex flex-col gap-2.5">
+                        {nearbyPlaces.map((place) => (
+                            <div 
+                                key={place.id}
+                                onClick={() => {
+                                    setActiveNearby(place)
+                                    setActiveRoom(null)
+                                    if (mapInstanceRef.current) {
+                                        mapInstanceRef.current.panTo({ lat: place.lat, lng: place.lng })
+                                        mapInstanceRef.current.setZoom(16)
+                                    }
+                                }}
+                                className="flex items-start gap-2.5 p-2 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 cursor-pointer transition-all group"
+                            >
+                                <div className="bg-[#E83A30] p-1.5 rounded-lg group-hover:scale-105 transition-transform">
+                                    {getCategoryIcon(place.category)}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-bold text-gray-900 text-xs leading-tight line-clamp-1 group-hover:text-[#E83A30] transition-colors">{place.name}</p>
+                                    <p className="text-[10px] text-gray-400 truncate">{place.vicinity}</p>
+                                </div>
+                                <span className="text-[10px] bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-bold self-start mt-0.5">
+                                    {place.distanceText}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             )}
 
@@ -485,7 +731,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 14
                                 {getCategoryIcon(activeNearby.category)}
                             </div>
                             <span className="text-[11px] text-gray-500 font-bold capitalize">
-                                {activeNearby.category} · {activeNearby.distance} away
+                                {activeNearby.category} · {activeNearby.distanceText || activeNearby.distance} away
                             </span>
                         </div>
                     </div>

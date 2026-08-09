@@ -133,6 +133,15 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
         setMapType(prev => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
     }
 
+    const handleToggleFullscreen = () => {
+        setIsFullscreen(prev => !prev)
+        setTimeout(() => {
+            if (mapInstanceRef.current && window.google) {
+                window.google.maps.event.trigger(mapInstanceRef.current, 'resize')
+            }
+        }, 150)
+    }
+
     if (error) {
         return (
             <div className={`${className} bg-red-50 rounded-2xl flex flex-col items-center justify-center gap-2 border border-red-200 p-6 min-h-[300px]`}>
@@ -153,7 +162,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
     }
 
     return (
-        <div className={`relative overflow-hidden rounded-2xl border border-gray-200 ${className} min-h-[300px] ${isFullscreen ? 'fixed inset-0 z-[9999]' : ''}`}>
+        <div className={`z-40 bg-white shadow-2xl transition-all duration-300 border border-gray-200/90 overflow-hidden ${isFullscreen ? 'fixed top-24 left-6 right-6 bottom-6 rounded-[2rem]' : `relative rounded-2xl border border-gray-200 ${className} min-h-[300px]`}`}>
             {/* Map Element Container */}
             <div ref={mapDivRef} className="w-full h-full min-h-[300px]" />
 
@@ -161,7 +170,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
             <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
                 <button
                     type="button"
-                    onClick={() => setIsFullscreen(!isFullscreen)}
+                    onClick={handleToggleFullscreen}
                     className="bg-white/95 hover:bg-white border border-gray-200 p-2.5 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center"
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
                 >
@@ -204,7 +213,7 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
             {(locateError) && (
                 <div className="absolute bottom-4 left-4 right-4 z-10 bg-red-50 border border-red-200 rounded-xl px-4 py-3 shadow-lg flex items-center justify-between">
                     <p className="text-xs text-red-700 font-medium">{locateError}</p>
-                    <button onClick={() => setLocateError('')} className="text-gray-400 hover:text-gray-600 font-bold text-sm">✕</button>
+                    <button onClick={() => setLocateError('')} className="text-gray-400 hover:text-gray-600 font-bold text-sm font-bold">✕</button>
                 </div>
             )}
         </div>
