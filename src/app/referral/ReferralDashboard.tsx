@@ -218,7 +218,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                 </div>
 
                 {/* Grid Analytics */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-orange-50 flex items-center justify-center text-[#E83A30]">
                             <List className="w-6 h-6" />
@@ -252,6 +252,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                         </div>
                         <div>
                             <p className="text-gray-400 text-xs font-bold uppercase">Total Earned</p>
+                            <p className="text-2xl font-black text-gray-900 tracking-tight">₹{stats.totalEarned || 0}</p>
                         </div>
                     </div>
                     <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -278,7 +279,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                 <h2 className="text-lg font-black text-gray-900">Wallet & Withdrawal</h2>
                             </div>
 
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 mb-8 bg-gray-50 p-6 rounded-2xl border border-gray-100/50">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8 bg-gray-50 p-6 rounded-2xl border border-gray-100/50">
                                 <div>
                                     <p className="text-gray-400 text-xs font-bold uppercase mb-1">Withdrawable</p>
                                     <p className="text-3xl font-black text-green-600 tracking-tight">₹{stats.withdrawable}</p>
@@ -287,7 +288,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: { user:
                                     <p className="text-gray-400 text-xs font-bold uppercase mb-1">Pending Payouts</p>
                                     <p className="text-3xl font-black text-orange-500 tracking-tight">₹{stats.pendingPayouts}</p>
                                 </div>
-                                <div className="col-span-2 md:col-span-1">
+                                <div>
                                     <p className="text-gray-400 text-xs font-bold uppercase mb-1">Total Paid</p>
                                     <p className="text-3xl font-black text-gray-700 tracking-tight">₹{stats.totalWithdrawn}</p>
                                 </div>

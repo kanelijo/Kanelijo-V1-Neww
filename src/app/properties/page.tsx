@@ -90,7 +90,7 @@ export default async function PropertiesPage({
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {properties.map(property => (
-                            <Link key={property.id} href={`/properties/${property.id}`} className="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
+                            <Link key={property.id} href={`/properties/${property.id}`} className="group bg-white rounded-2xl overflow-hidden border border-gray-150/70 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col">
                                 <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
                                     <Image
                                         src={property.images?.[0] || '/images/default_room.png'}
@@ -98,11 +98,11 @@ export default async function PropertiesPage({
                                         fill
                                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                                     />
-                                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-full font-bold text-xs flex items-center gap-1.5 shadow-sm">
+                                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-sm">
                                         <PropertyIcon type={property.property_type} />
                                         <span className="capitalize text-gray-900">{property.property_type}</span>
                                     </div>
-                                    <div className="absolute top-3 right-3 bg-[#E83A30] text-white px-3 py-1.5 rounded-full font-bold text-xs shadow-sm uppercase tracking-wider">
+                                    <div className="absolute top-3 right-3 bg-[#E83A30] text-white px-3 py-1.5 rounded-xl font-bold text-xs shadow-sm uppercase tracking-wider">
                                         For {property.listing_type}
                                     </div>
                                 </div>

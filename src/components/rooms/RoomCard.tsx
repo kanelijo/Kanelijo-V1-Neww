@@ -45,13 +45,13 @@ export default function RoomCard({
 
     return (
         <Link href={`/rooms/${id}`} prefetch={true} className="group block">
-            <div className="bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-gray-300 hover:shadow-md transition-all duration-200">
+            <div className="bg-white rounded-2xl overflow-hidden border border-gray-150/70 hover:border-gray-200 hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-300">
 
                 {/* Image Gallery Section */}
                 <div className="relative">
                     <ImageGallery images={galleryImages} alt={title} />
 
-                    <div className="absolute top-3 left-3 bg-white px-2.5 py-1 rounded-md text-xs font-bold text-gray-700 border border-gray-200 shadow-sm z-10">
+                    <div className="absolute top-3 left-3 bg-white px-2.5 py-1 rounded-xl text-xs font-bold text-gray-700 border border-gray-100 shadow-sm z-10">
                         {type}
                     </div>
 
@@ -65,27 +65,27 @@ export default function RoomCard({
                         />
                     </div>
 
-                    <div className="absolute bottom-3 right-3 bg-white px-2 py-1 rounded-md text-xs font-bold text-gray-700 border border-gray-200 shadow-sm flex items-center gap-1 z-10">
+                    <div className="absolute bottom-3 right-3 bg-white px-2.5 py-1 rounded-xl text-xs font-bold text-gray-700 border border-gray-100 shadow-sm flex items-center gap-1 z-10">
                         <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
                         {rating.toFixed(1)}
                     </div>
                 </div>
 
                 {/* Content Section */}
-                <div className="p-4">
-                    <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#E83A30] transition-colors mb-1.5">
-                        {title}
+                <div className="p-5">
+                    <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#E83A30] transition-colors mb-1.5 flex items-center gap-2">
+                        <span className="text-[#E83A30]">▪</span> {title}
                     </h3>
 
                     <div className="flex items-center text-gray-500 text-sm mb-3">
-                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0 text-gray-400" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 
                     {/* Distance Badge — shown during geo search */}
                     {distance_km != null && (
                         <div className="flex items-center gap-1.5 mb-3 -mt-1">
-                            <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-lg border border-blue-100">
+                            <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-xl border border-blue-100/50">
                                 <MapPin className="w-3 h-3" />
                                 {distance_km < 1 ? `${Math.round(distance_km * 1000)}m away` : `${distance_km.toFixed(1)} km away`}
                             </span>
@@ -93,18 +93,18 @@ export default function RoomCard({
                     )}
 
                     {/* Amenities Tags */}
-                    <div className="flex flex-wrap gap-1.5 mb-3 pb-3 border-b border-gray-100">
+                    <div className="flex flex-wrap gap-1.5 mb-4 pb-4 border-b border-gray-100">
                         {displayAmenities.map((amenity) => {
                             const IconComp = AMENITY_ICONS[amenity]
                             return (
-                                <span key={amenity} className="inline-flex items-center gap-1 bg-gray-50 text-gray-600 text-xs font-medium px-2.5 py-1 rounded-lg">
-                                    {IconComp && <IconComp className="w-3 h-3" />}
+                                <span key={amenity} className="inline-flex items-center gap-1 bg-orange-50/40 text-gray-600 text-xs font-semibold px-2.5 py-1 rounded-xl border border-orange-100/20">
+                                    {IconComp && <IconComp className="w-3 h-3 text-[#E83A30]" />}
                                     {amenity}
                                 </span>
                             )
                         })}
                         {extraAmenityCount > 0 && (
-                            <span className="inline-flex items-center bg-gray-50 text-gray-400 text-xs font-medium px-2.5 py-1 rounded-lg">
+                            <span className="inline-flex items-center bg-gray-50 text-gray-400 text-xs font-semibold px-2.5 py-1 rounded-xl">
                                 +{extraAmenityCount} more
                             </span>
                         )}

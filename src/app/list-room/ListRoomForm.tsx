@@ -935,7 +935,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 {roomType === 'PG / Hostel' && (
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Seater Type <span className="text-red-500">*</span></label>
-                        <div className="grid grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             {['Single Seater', 'Double Seater', 'Triple Seater'].map((type) => (
                                 <button
                                     key={type}
