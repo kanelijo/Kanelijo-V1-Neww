@@ -52,6 +52,7 @@ export default function Footer() {
                                 <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Study Spaces</Link></li>
                                 <li><Link href="/blog" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Blog & Updates</Link></li>
                                 <li><Link href="/network" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Founders Hub</Link></li>
+                                <li><Link href="/securebox" className="text-emerald-400 hover:text-emerald-300 transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5"><span>🛡️ SecureBox App</span> <span className="text-[9px] uppercase font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">New</span></Link></li>
                             </ul>
                         </div>
 
