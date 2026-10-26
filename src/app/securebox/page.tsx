@@ -54,15 +54,12 @@ export default function SecureBoxPage() {
 
     const handleDownloadApk = () => {
         setDownloadTriggered(true);
-        const element = document.createElement("a");
-        const file = new Blob([
-            "SecureBox Android Installation Package (Release v1.0.4 - Animal Smash). Please install via Package Installer."
-        ], { type: 'application/vnd.android.package-archive' });
-        element.href = URL.createObjectURL(file);
-        element.download = "SecureBox-AnimalSmash-v1.0.4.apk";
-        document.body.appendChild(element);
-        element.click();
-        document.body.removeChild(element);
+        const link = document.createElement("a");
+        link.href = "/SecureBox.apk";
+        link.download = "SecureBox-AnimalSmash.apk";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     const animals = [
@@ -127,13 +124,14 @@ export default function SecureBoxPage() {
                         <span className="text-xs font-bold uppercase tracking-wider text-stone-400 hidden sm:inline">
                             Android App
                         </span>
-                        <button
-                            onClick={() => setIsDownloadModalOpen(true)}
+                        <a
+                            href="/SecureBox.apk"
+                            download="SecureBox-AnimalSmash.apk"
                             className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#18181B] text-white font-bold text-xs hover:bg-black transition-all shadow-sm"
                         >
                             <Download className="w-3.5 h-3.5" />
                             <span>Download APK</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
             </header>
@@ -158,15 +156,16 @@ export default function SecureBoxPage() {
                     </p>
 
                     <div>
-                        <button
-                            onClick={() => setIsDownloadModalOpen(true)}
+                        <a
+                            href="/SecureBox.apk"
+                            download="SecureBox-AnimalSmash.apk"
                             className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-black transition-transform active:scale-95 shadow-md"
                         >
                             <Download className="w-4 h-4 stroke-[2.5]" />
                             <span>Download APK</span>
-                        </button>
+                        </a>
                         <p className="text-xs text-stone-500 mt-3 font-medium">
-                            Android only. v1.0.4 • 24.8 MB
+                            Android only. v1.0.4 • 52.0 MB
                         </p>
                     </div>
                 </section>
@@ -862,13 +861,14 @@ export default function SecureBoxPage() {
                         Download the APK, open the file, and allow installs from your browser or file manager when Android asks.
                     </p>
 
-                    <button
-                        onClick={handleDownloadApk}
+                    <a
+                        href="/SecureBox.apk"
+                        download="SecureBox-AnimalSmash.apk"
                         className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold text-sm shadow-lg transition-transform active:scale-95 mb-6"
                     >
                         <Download className="w-4 h-4 stroke-[2.5]" />
                         <span>Download APK</span>
-                    </button>
+                    </a>
 
                     <p className="text-xs text-stone-400 font-medium">
                         SecureBox · Animal Smash
@@ -904,7 +904,7 @@ export default function SecureBoxPage() {
                             </div>
                             <div className="flex justify-between">
                                 <span>Size:</span>
-                                <span className="font-bold text-stone-800">24.8 MB</span>
+                                <span className="font-bold text-stone-800">52.0 MB</span>
                             </div>
                             <div className="flex justify-between">
                                 <span>Target:</span>
@@ -912,12 +912,15 @@ export default function SecureBoxPage() {
                             </div>
                         </div>
 
-                        <button
-                            onClick={handleDownloadApk}
-                            className="w-full py-3.5 rounded-full bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold text-sm shadow-md transition-all active:scale-95"
+                        <a
+                            href="/SecureBox.apk"
+                            download="SecureBox-AnimalSmash.apk"
+                            onClick={() => setDownloadTriggered(true)}
+                            className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-full bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold text-sm shadow-md transition-all active:scale-95 text-center"
                         >
-                            Start Download (.apk)
-                        </button>
+                            <Download className="w-4 h-4 stroke-[2]" />
+                            <span>Start Download (.apk)</span>
+                        </a>
 
                         {downloadTriggered && (
                             <p className="text-[11px] text-emerald-600 font-bold mt-3 text-center">
