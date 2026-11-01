@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next'
 import { createClient } from '@/utils/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-    const baseUrl = 'https://kanelijo.com'
+    const baseUrl = 'https://www.kanelijo.com'
     const supabase = createClient()
 
     // 1. Static Pages — high priority crawlable pages

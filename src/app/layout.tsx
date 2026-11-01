@@ -47,7 +47,7 @@ export const metadata: Metadata = {
         "best rooms", "cheap pg", "boys hostel", "girls hostel",
         "single room", "flat for rent", "1bhk",
     ],
-    metadataBase: new URL('https://kanelijo.com'),
+    metadataBase: new URL('https://www.kanelijo.com'),
     alternates: {
         canonical: '/',
     },
