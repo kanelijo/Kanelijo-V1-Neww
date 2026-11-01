@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth'
 
 export default function BottomNav() {
     const pathname = usePathname()
-    const { user, loading } = useAuth()
+    const { user } = useAuth()
 
     useEffect(() => {
         // Scroll slightly on load to auto-hide mobile browser address/navigation bar
@@ -20,8 +20,8 @@ export default function BottomNav() {
         return () => clearTimeout(timer)
     }, [pathname])
 
-    // Hide on auth/listing form pages for cleaner UX
-    const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp']
+    // Hide on auth/listing form pages and SecureBox for clean UX
+    const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp', '/securebox']
     if (hiddenPaths.includes(pathname)) return null
 
     // Resolve dynamic hrefs based on auth state
@@ -70,7 +70,7 @@ export default function BottomNav() {
     ]
 
     return (
-        <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-white border-t border-gray-200 safe-area-bottom">
+        <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#FAF9F6]/95 backdrop-blur-md border-t border-stone-200/80 safe-area-bottom">
             <div className="flex items-stretch h-[60px]">
                 {tabs.map(tab => {
                     const isActive = activeTab === tab.key
@@ -82,16 +82,16 @@ export default function BottomNav() {
                             key={tab.key}
                             href={tab.href}
                             className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors relative
-                                ${isAddButton ? '' : isActive ? 'text-[#E83A30]' : 'text-gray-400'}
+                                ${isAddButton ? '' : isActive ? 'text-[#D95338]' : 'text-stone-400 hover:text-stone-700'}
                             `}
                         >
                             {isAddButton ? (
                                 /* Floating-style center "List" button */
                                 <>
-                                    <div className="absolute -top-4 w-12 h-12 rounded-full bg-[#E83A30] flex items-center justify-center shadow-lg shadow-[#E83A30]/30 border-[3px] border-white">
-                                        <Plus className="w-6 h-6 text-white" strokeWidth={2.5} />
+                                    <div className="absolute -top-4 w-12 h-12 rounded-full bg-[#E05A38] hover:bg-[#d04a28] flex items-center justify-center shadow-lg shadow-[#E05A38]/30 border-[3px] border-[#FAF9F6] active:scale-95 transition-transform">
+                                        <Plus className="w-5 h-5 text-white stroke-[2.5]" />
                                     </div>
-                                    <span className="absolute bottom-1 text-[10px] font-semibold text-gray-400">
+                                    <span className="absolute bottom-1 text-[10px] font-bold text-stone-500">
                                         List
                                     </span>
                                 </>
@@ -99,10 +99,10 @@ export default function BottomNav() {
                                 <>
                                     {/* Active indicator dot */}
                                     {isActive && (
-                                        <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] bg-[#E83A30] rounded-b-full" />
+                                        <span className="w-1 h-1 rounded-full bg-[#D95338] absolute top-1.5" />
                                     )}
-                                    <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.5]' : ''}`} />
-                                    <span className={`text-[10px] font-semibold tracking-wide ${isActive ? 'text-[#E83A30]' : 'text-gray-400'}`}>
+                                    <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110 stroke-[2.2]' : 'stroke-[1.8]'}`} />
+                                    <span className={`text-[10px] ${isActive ? 'font-black text-[#D95338]' : 'font-medium text-stone-500'}`}>
                                         {tab.label}
                                     </span>
                                 </>

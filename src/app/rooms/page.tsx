@@ -1,5 +1,3 @@
-
-
 import { Suspense } from 'react'
 import { Metadata } from 'next'
 import { createClient } from '@/utils/supabase/server'
@@ -48,20 +46,20 @@ export default async function RoomsPage({
     const maxPrice = (priceStr && priceStr !== '15000') ? parseInt(priceStr, 10) : null
     let rooms: any[] | null = null
     let error: any = null
-        let query = supabase.from('rooms_with_ratings')
-            .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
-            .order('created_at', { ascending: false })
-        if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
-        if (type) query = query.eq('room_type', type)
-        if (tenant) {
-            query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
-        }
-        if (maxPrice) query = query.lte('rent_monthly', maxPrice)
-        if (area) query = query.eq('landmark', area)
-        if (city) query = query.ilike('address', `%${city}%`)
-        const result = await query
-        rooms = result.data
-        error = result.error
+    let query = supabase.from('rooms_with_ratings')
+        .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
+        .order('created_at', { ascending: false })
+    if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
+    if (type) query = query.eq('room_type', type)
+    if (tenant) {
+        query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
+    }
+    if (maxPrice) query = query.lte('rent_monthly', maxPrice)
+    if (area) query = query.eq('landmark', area)
+    if (city) query = query.ilike('address', `%${city}%`)
+    const result = await query
+    rooms = result.data
+    error = result.error
 
     if (error) {
         console.error("Error fetching rooms:", error)
@@ -121,7 +119,8 @@ export default async function RoomsPage({
         rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
     }))
 
-    const searchContext = null
+    const searchContext: { landmark: string } | null = null
+
     // Build ItemList JSON-LD for Google to index all room deep links
     const itemListJsonLd = {
         '@context': 'https://schema.org',
@@ -139,41 +138,35 @@ export default async function RoomsPage({
     };
 
     return (
-        <div className="min-h-screen bg-white pb-24">
+        <div className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A] pb-24 selection:bg-[#E86043] selection:text-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
-            {/* Hero Banner — instant CSS gradient */}
-            <div className="w-full border-b border-gray-200 mb-8">
-                <div className="relative w-full h-48 md:h-64 bg-gradient-to-br from-[#E83A30] via-[#d04535] to-[#F0994E] overflow-hidden">
-                    {/* Decorative shapes */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
-                    <div className="absolute bottom-0 left-1/3 w-40 h-40 bg-white/5 rounded-full translate-y-1/2" />
-                    <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-white/10 rounded-full" />
-                    {/* Bottom fade */}
-                    <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
-                    {/* Heading */}
-                    <div className="absolute inset-0 flex flex-col justify-end px-4 sm:px-6 lg:px-8 pb-8 max-w-7xl mx-auto">
-                        <h1 className="text-4xl md:text-5xl font-black text-white tracking-tight mb-2 drop-shadow-sm">
-                            Find Your Perfect Room
-                        </h1>
-                        <p className="text-white/90 text-lg max-w-xl font-medium drop-shadow-sm">
-                            Verified rooms, PGs, and flats tailored for students across India.
-                        </p>
-                    </div>
+            {/* Editorial Header matching SecureBox design */}
+            <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-10">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-3">
+                        VERIFIED STUDENT ACCOMMODATIONS
+                    </p>
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif tracking-tight text-[#111111] leading-tight font-normal mb-3">
+                        Find your perfect room.
+                    </h1>
+                    <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl font-normal">
+                        Verified student rooms, PGs, and shared flats directly from owners across India. Zero brokerage, 100% genuine.
+                    </p>
                 </div>
             </div>
 
             {/* Main Content */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10">
                 <div className="flex flex-col lg:flex-row gap-8 items-start">
 
-                    {/* Left Sidebar: Filters — wrapped in Suspense to prevent CLS from useSearchParams */}
+                    {/* Left Sidebar: Filters */}
                     <aside className="w-full lg:w-80 flex-shrink-0 z-10">
                         <Suspense fallback={
-                            <div className="bg-white border border-gray-200 rounded-xl w-full lg:w-80 h-96 animate-pulse p-6">
-                                <div className="h-5 w-24 bg-gray-100 rounded mb-6" />
+                            <div className="bg-white border border-stone-200/80 rounded-3xl w-full lg:w-80 h-96 animate-pulse p-6 shadow-xs">
+                                <div className="h-5 w-24 bg-stone-100 rounded mb-6" />
                                 <div className="space-y-3">
-                                    {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-gray-100 rounded-lg" />)}
+                                    {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-stone-100 rounded-2xl" />)}
                                 </div>
                             </div>
                         }>
@@ -182,27 +175,27 @@ export default async function RoomsPage({
                     </aside>
 
                     {/* Right Side: Results */}
-                    <main className="flex-1 w-full pt-8 lg:pt-0">
+                    <main className="flex-1 w-full pt-4 lg:pt-0">
                         {/* Smart Search Context Banner */}
                         {searchContext && (
-                            <div className="mb-4 flex items-center gap-2 bg-[#E83A30]/5 border border-[#E83A30]/20 rounded-xl px-4 py-3">
-                                <MapPin className="w-4 h-4 text-[#E83A30] flex-shrink-0" />
-                                <p className="text-sm font-bold text-gray-800">
-                                    Showing rooms near <span className="text-[#E83A30]">{searchContext.landmark}</span>
-                                    <span className="text-gray-400 font-medium ml-1">· sorted by distance</span>
+                            <div className="mb-6 flex items-center gap-2 bg-[#FDECE7] border border-[#E05A38]/30 rounded-2xl px-4 py-3">
+                                <MapPin className="w-4 h-4 text-[#D95338] flex-shrink-0" />
+                                <p className="text-xs sm:text-sm font-bold text-stone-800">
+                                    Showing rooms near <span className="text-[#D95338]">{searchContext.landmark}</span>
+                                    <span className="text-stone-500 font-medium ml-1">· sorted by distance</span>
                                 </p>
                             </div>
                         )}
 
                         {/* Kanelijo Picks — Admin-curated featured rooms */}
                         {featuredRooms.length > 0 && (
-                            <KanelijoPicksCarousel rooms={featuredRooms} />
+                            <div className="mb-8">
+                                <KanelijoPicksCarousel rooms={featuredRooms} />
+                            </div>
                         )}
 
-
                         {!formattedRooms || formattedRooms.length === 0 ? (
-                            <div className="bg-white rounded-xl overflow-hidden border border-gray-200">
-                                {/* Illustration — fully visible */}
+                            <div className="bg-white rounded-[32px] overflow-hidden border border-stone-200/80 shadow-xs">
                                 <div className="relative w-full h-52">
                                     <Image
                                         src="/dashboard-empty.webp"
@@ -212,11 +205,12 @@ export default async function RoomsPage({
                                         sizes="(max-width: 768px) 100vw, 800px"
                                     />
                                 </div>
-                                {/* Text below — fully visible on white */}
                                 <div className="p-8 text-center">
-                                    <h3 className="text-xl font-bold text-gray-900 mb-2">No matching rooms found</h3>
-                                    <p className="text-gray-500 max-w-md mx-auto">
-                                        We couldn&apos;t find any properties matching your filters. Try adjusting your budget, changing the room type, or clearing the search.
+                                    <h3 className="text-xl font-serif text-[#111111] mb-2 font-normal">
+                                        No matching rooms found
+                                    </h3>
+                                    <p className="text-stone-500 text-sm max-w-md mx-auto">
+                                        We couldn&apos;t find any properties matching your current filters. Try adjusting your budget, changing the room type, or resetting filters.
                                     </p>
                                 </div>
                             </div>

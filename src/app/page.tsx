@@ -12,8 +12,8 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
-    description: "Find the best verified rooms, PGs, hostels, libraries, coaching centres & shops across India. Zero brokerage, direct owner contact.",
+    title: "Kanelijo — Verified Student Rooms, PGs, Libraries & Living | Zero Brokerage",
+    description: "Discover verified student rooms, PGs, hostels, study libraries, and student amenities across India. Zero brokerage, direct owner contact.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 
@@ -68,33 +68,22 @@ export default async function Home() {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#FAFAFA] relative z-0">
+        <div className="flex flex-col min-h-screen bg-[#FAF9F6] text-[#1A1A1A] font-sans selection:bg-[#E86043] selection:text-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(referralProgramJsonLd) }} />
-            <div className="absolute top-0 inset-x-0 h-[800px] overflow-hidden -z-10 pointer-events-none">
-                <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-[100%] bg-gradient-to-br from-orange-200/40 to-[#E83A30]/10 blur-[120px] animate-pulse-slow will-change-transform"></div>
-                <div className="absolute top-[10%] -right-[10%] w-[60%] h-[80%] rounded-[100%] bg-gradient-to-bl from-orange-100/60 to-red-200/40 blur-[150px] will-change-transform"></div>
-                <div className="absolute top-[40%] left-[20%] w-[40%] h-[40%] rounded-[100%] bg-gradient-to-r from-white/80 to-transparent blur-[80px] will-change-transform"></div>
-            </div>
 
-            <HeroSection isLoggedIn={!!user} />
+            <main className="flex-1">
+                <HeroSection isLoggedIn={!!user} />
 
-            {/* Each section is wrapped in a padded container with 3D card elevation */}
-            <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-8 pb-16">
-                <div className="section-card overflow-hidden">
+                <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-16 pb-24">
                     <FeaturedSlideshow />
-                </div>
-                <ReferralPromo />
-                <div className="section-card overflow-hidden">
+                    <ReferralPromo />
                     <FeaturesHighlight />
-                </div>
-                <div className="section-card overflow-hidden">
                     <ExpansionPlan />
-                </div>
-                <div className="section-card overflow-hidden">
                     <SupportSection />
                 </div>
-            </div>
+            </main>
+
             <Footer />
             <FeedbackWidget />
         </div>

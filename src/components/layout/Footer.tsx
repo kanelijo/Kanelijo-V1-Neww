@@ -1,82 +1,127 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { Instagram, Youtube, MessageCircle, Hexagon } from "lucide-react";
+import { Instagram, Youtube, MessageCircle } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 export default function Footer() {
+    const pathname = usePathname();
+
+    // SecureBox has its own independent editorial footer
+    if (pathname === '/securebox') {
+        return null;
+    }
+
     return (
-        <footer className="bg-gray-900 text-white mt-auto pt-10 pb-6">
+        <footer className="bg-[#141518] text-white mt-auto pt-14 pb-10 border-t border-white/10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Top Section */}
-                <div className="mb-8">
+                <div className="mb-12">
 
                     {/* Brand Row */}
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-8 border-b border-gray-800">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 pb-10 border-b border-white/10">
                         {/* Logo + Tagline */}
                         <div className="flex-1 min-w-0">
-                            <Link href="/" className="flex items-center gap-2 mb-2 group">
-                                <Image src="/main-logo.jpeg" alt="Kanelijo Logo" width={32} height={32} className="group-hover:scale-110 transition-transform rounded-md" />
-                                <span className="text-xl font-black tracking-tight"><span className="text-white">Kane</span><span className="text-[#E83A30]">lijo</span></span>
+                            <Link href="/" className="flex items-center gap-2.5 mb-3 group">
+                                <Image
+                                    src="/main-logo.jpeg"
+                                    alt="Kanelijo Logo"
+                                    width={28}
+                                    height={28}
+                                    className="group-hover:scale-105 transition-transform rounded-md"
+                                />
+                                <span className="text-xs font-black tracking-widest uppercase text-white group-hover:text-stone-300">
+                                    KANELIJO
+                                </span>
                             </Link>
-                            <p className="text-gray-400 text-xs leading-relaxed max-w-xs">
-                                Your all-in-one platform to find the perfect room and discover nearby amenities.
+                            <p className="text-stone-400 text-xs sm:text-sm leading-relaxed max-w-sm">
+                                India’s premier student accommodation and lifestyle platform. Verified rooms, student libraries, and everyday student amenities with zero brokerage.
                             </p>
                         </div>
 
-                        {/* Social buttons — always in one row */}
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                            <a href="https://youtube.com/@kanelijo?si=7RLFus1GKYQcwMvY" target="_blank" rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gray-800 text-gray-400 hover:bg-red-600 hover:text-white transition-all text-xs font-bold border border-gray-700 hover:border-transparent whitespace-nowrap">
-                                <Youtube className="w-3.5 h-3.5" /> YouTube
+                        {/* Social buttons — pill shape */}
+                        <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">
+                            <a
+                                href="https://youtube.com/@kanelijo?si=7RLFus1GKYQcwMvY"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 text-stone-300 hover:text-white transition-all text-xs font-bold border border-white/10 whitespace-nowrap"
+                            >
+                                <Youtube className="w-3.5 h-3.5 text-red-400" />
+                                <span>YouTube</span>
                             </a>
-                            <a href="https://www.instagram.com/kanelijo?igsh=NGRiMGFhMjE4cDNy" target="_blank" rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gray-800 text-gray-400 hover:bg-gradient-to-tr hover:from-purple-500 hover:via-pink-500 hover:to-orange-500 hover:text-white transition-all text-xs font-bold border border-gray-700 hover:border-transparent whitespace-nowrap">
-                                <Instagram className="w-3.5 h-3.5" /> Instagram
+                            <a
+                                href="https://www.instagram.com/kanelijo?igsh=NGRiMGFhMjE4cDNy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 text-stone-300 hover:text-white transition-all text-xs font-bold border border-white/10 whitespace-nowrap"
+                            >
+                                <Instagram className="w-3.5 h-3.5 text-pink-400" />
+                                <span>Instagram</span>
                             </a>
-                            <a href="https://wa.me/919179960232" target="_blank" rel="noopener noreferrer"
-                                className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-gray-800 text-gray-400 hover:bg-green-500 hover:text-white transition-all text-xs font-bold border border-gray-700 hover:border-transparent whitespace-nowrap">
-                                <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                            <a
+                                href="https://wa.me/919179960232"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/15 text-stone-300 hover:text-white transition-all text-xs font-bold border border-white/10 whitespace-nowrap"
+                            >
+                                <MessageCircle className="w-3.5 h-3.5 text-green-400" />
+                                <span>WhatsApp</span>
                             </a>
                         </div>
                     </div>
 
-                    {/* 3 Link Columns — always side by side, even on mobile */}
-                    <div className="grid grid-cols-3 gap-4 sm:gap-8 pt-8">
+                    {/* 3 Link Columns */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8">
 
                         {/* Explore */}
                         <div>
-                            <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Explore</h3>
-                            <ul className="space-y-2.5">
-                                <li><Link href="/rooms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Find Room</Link></li>
-                                <li><Link href="/properties" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Properties</Link></li>
-                                <li><Link href="/coming-soon" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Study Spaces</Link></li>
-                                <li><Link href="/blog" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Blog & Updates</Link></li>
-                                <li><Link href="/network" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Founders Hub</Link></li>
-                                <li><Link href="/securebox" className="text-emerald-400 hover:text-emerald-300 transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5"><span>🛡️ SecureBox App</span> <span className="text-[9px] uppercase font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">New</span></Link></li>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
+                                Explore
+                            </h3>
+                            <ul className="space-y-3">
+                                <li><Link href="/rooms" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Find Rooms</Link></li>
+                                <li><Link href="/properties" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Properties & Plots</Link></li>
+                                <li><Link href="/education" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Coaching & Libraries</Link></li>
+                                <li><Link href="/blog" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Blog & Insights</Link></li>
+                                <li>
+                                    <Link href="/securebox" className="text-[#E86043] hover:text-[#f2745a] transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                                        <span>🛡️ SecureBox Android</span>
+                                        <span className="text-[9px] uppercase font-black px-2 py-0.5 rounded-full bg-[#E86043]/15 text-[#E86043] border border-[#E86043]/30">
+                                            New App
+                                        </span>
+                                    </Link>
+                                </li>
                             </ul>
                         </div>
 
                         {/* For Partners */}
                         <div>
-                            <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Partners</h3>
-                            <ul className="space-y-2.5">
-                                <li><Link href="/list-room" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">List Property</Link></li>
-                                <li><Link href="/referral" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Referral Program</Link></li>
-                                <li><Link href="/trust-and-safety" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Trust & Safety</Link></li>
-                                <li><Link href="/join" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm">Join the Team</Link></li>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
+                                Partners & Referrals
+                            </h3>
+                            <ul className="space-y-3">
+                                <li><Link href="/list-room" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">List a Room Free</Link></li>
+                                <li><Link href="/referral" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Referral Program (KRP)</Link></li>
+                                <li><Link href="/trust-and-safety" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Trust & Verification</Link></li>
+                                <li><Link href="/join" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Join the Team</Link></li>
                             </ul>
                         </div>
 
                         {/* Contact & Legal */}
                         <div>
-                            <h3 className="text-xs font-black uppercase tracking-widest text-gray-500 mb-3">Contact & Legal</h3>
-                            <ul className="space-y-2.5">
-                                <li><Link href="/contact" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Contact Us</Link></li>
-                                <li><Link href="/privacy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Privacy Policy</Link></li>
-                                <li><Link href="/zenza-privacy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap font-bold text-orange-400">Zenza Privacy & Safety</Link></li>
-                                <li><Link href="/terms" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Terms of Service</Link></li>
-                                <li><Link href="/refund-policy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Cancellation/Refunds</Link></li>
-                                <li><Link href="/shipping-policy" className="text-gray-400 hover:text-[#E83A30] transition-colors text-xs sm:text-sm whitespace-nowrap">Shipping/Delivery</Link></li>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
+                                Contact & Legal
+                            </h3>
+                            <ul className="space-y-3">
+                                <li><Link href="/contact" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Contact Support</Link></li>
+                                <li><Link href="/privacy" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Privacy Policy</Link></li>
+                                <li><Link href="/zenza-privacy" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Zenza Privacy & Safety</Link></li>
+                                <li><Link href="/terms" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Terms of Service</Link></li>
+                                <li><Link href="/refund-policy" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Refund Policy</Link></li>
+                                <li><Link href="/shipping-policy" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Shipping & Service Policy</Link></li>
                             </ul>
                         </div>
 
@@ -84,9 +129,9 @@ export default function Footer() {
                 </div>
 
                 {/* Bottom Bar */}
-                <div className="border-t border-gray-800 pt-4 flex flex-col sm:flex-row items-center justify-between gap-1 text-gray-600 text-xs">
-                    <p>Made with 💖 Team43 | © {new Date().getFullYear()} Kanelijo.</p>
-                    <p>Sehore, Madhya Pradesh, 466115</p>
+                <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-stone-500 text-xs">
+                    <p>© {new Date().getFullYear()} Kanelijo. Built with purpose by Team43.</p>
+                    <p className="font-mono text-stone-600">Sehore, Madhya Pradesh, 466115</p>
                 </div>
 
             </div>

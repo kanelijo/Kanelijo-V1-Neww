@@ -45,13 +45,13 @@ export default function RoomCard({
 
     return (
         <Link href={`/rooms/${id}`} prefetch={true} className="group block">
-            <div className="bg-white rounded-2xl overflow-hidden border border-gray-150/70 hover:border-gray-200 hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-300">
+            <div className="bg-white rounded-[32px] overflow-hidden border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md transition-all duration-300">
 
                 {/* Image Gallery Section */}
                 <div className="relative">
                     <ImageGallery images={galleryImages} alt={title} />
 
-                    <div className="absolute top-3 left-3 bg-white px-2.5 py-1 rounded-xl text-xs font-bold text-gray-700 border border-gray-100 shadow-sm z-10">
+                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-stone-800 border border-stone-200/60 shadow-2xs z-10">
                         {type}
                     </div>
 
@@ -65,46 +65,46 @@ export default function RoomCard({
                         />
                     </div>
 
-                    <div className="absolute bottom-3 right-3 bg-white px-2.5 py-1 rounded-xl text-xs font-bold text-gray-700 border border-gray-100 shadow-sm flex items-center gap-1 z-10">
+                    <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-bold text-stone-800 border border-stone-200/60 shadow-2xs flex items-center gap-1 z-10">
                         <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
-                        {rating.toFixed(1)}
+                        <span>{rating.toFixed(1)}</span>
                     </div>
                 </div>
 
                 {/* Content Section */}
-                <div className="p-5">
-                    <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#E83A30] transition-colors mb-1.5 flex items-center gap-2">
-                        <span className="text-[#E83A30]">▪</span> {title}
+                <div className="p-5 sm:p-6">
+                    <h3 className="font-bold text-base text-stone-900 line-clamp-1 group-hover:text-[#D95338] transition-colors mb-1.5 flex items-center gap-2">
+                        <span className="text-[#D95338]">▪</span> {title}
                     </h3>
 
-                    <div className="flex items-center text-gray-500 text-sm mb-3">
-                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0 text-gray-400" />
+                    <div className="flex items-center text-stone-500 text-xs sm:text-sm mb-3">
+                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0 text-stone-400" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 
-                    {/* Distance Badge — shown during geo search */}
+                    {/* Distance Badge */}
                     {distance_km != null && (
                         <div className="flex items-center gap-1.5 mb-3 -mt-1">
-                            <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-xl border border-blue-100/50">
+                            <span className="inline-flex items-center gap-1 bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-[#D95338]/20">
                                 <MapPin className="w-3 h-3" />
-                                {distance_km < 1 ? `${Math.round(distance_km * 1000)}m away` : `${distance_km.toFixed(1)} km away`}
+                                <span>{distance_km < 1 ? `${Math.round(distance_km * 1000)}m away` : `${distance_km.toFixed(1)} km away`}</span>
                             </span>
                         </div>
                     )}
 
                     {/* Amenities Tags */}
-                    <div className="flex flex-wrap gap-1.5 mb-4 pb-4 border-b border-gray-100">
+                    <div className="flex flex-wrap gap-1.5 mb-4 pb-4 border-b border-stone-100">
                         {displayAmenities.map((amenity) => {
                             const IconComp = AMENITY_ICONS[amenity]
                             return (
-                                <span key={amenity} className="inline-flex items-center gap-1 bg-orange-50/40 text-gray-600 text-xs font-semibold px-2.5 py-1 rounded-xl border border-orange-100/20">
-                                    {IconComp && <IconComp className="w-3 h-3 text-[#E83A30]" />}
-                                    {amenity}
+                                <span key={amenity} className="inline-flex items-center gap-1 bg-stone-50 text-stone-600 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-stone-200/60">
+                                    {IconComp && <IconComp className="w-3 h-3 text-[#D95338]" />}
+                                    <span>{amenity}</span>
                                 </span>
                             )
                         })}
                         {extraAmenityCount > 0 && (
-                            <span className="inline-flex items-center bg-gray-50 text-gray-400 text-xs font-semibold px-2.5 py-1 rounded-xl">
+                            <span className="inline-flex items-center bg-stone-50 text-stone-400 text-[11px] font-semibold px-2.5 py-1 rounded-full">
                                 +{extraAmenityCount} more
                             </span>
                         )}
@@ -112,11 +112,11 @@ export default function RoomCard({
 
                     {/* Price & View Details */}
                     <div className="flex items-center justify-between">
-                        <div className="flex items-baseline gap-0.5">
-                            <span className="text-lg font-black text-gray-900">₹{price.toLocaleString('en-IN')}</span>
-                            <span className="text-gray-400 text-sm">/month</span>
+                        <div className="flex items-baseline gap-1">
+                            <span className="text-xl font-serif text-[#111111] font-normal">₹{price.toLocaleString('en-IN')}</span>
+                            <span className="text-stone-400 text-xs font-medium">/month</span>
                         </div>
-                        <span className="text-[#E83A30] font-semibold text-sm group-hover:underline">
+                        <span className="rounded-full bg-[#111111] group-hover:bg-black text-white text-xs font-bold px-4 py-1.5 transition-all shadow-2xs">
                             View Details
                         </span>
                     </div>

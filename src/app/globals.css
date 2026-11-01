@@ -4,8 +4,8 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 45 29% 97%; /* #FAF9F6 */
+    --foreground: 0 0% 10%;   /* #1A1A1A */
 
     /* Custom spacing variables */
     --spacing-xs: 0.25rem;
@@ -38,20 +38,26 @@
   .m-2xl { margin: var(--spacing-2xl); }
 }
 
-/* ─── Pure White Background (pdfFiller style) ───────────────────────────── */
+/* ─── Warm Organic Canvas (SecureBox Style) ───────────────────────────── */
 body {
-  color: var(--foreground);
-  background-color: #FFFFFF;
+  color: #1A1A1A;
+  background-color: #FAF9F6;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Animated Gradient Background for the main body - Premium Brand Version */
+::selection {
+  background-color: #E86043;
+  color: #FFFFFF;
+}
+
+/* Animated Gradient Background for the main body - Refined Warm Version */
 .animated-gradient-bg {
   background: linear-gradient(
     -45deg,
-    #ffffff,
-    #fff5f5,
-    #fff9f5,
-    #ffffff
+    #FAF9F6,
+    #FFF6F0,
+    #FDF4EC,
+    #FAF9F6
   );
   background-size: 400% 400%;
   animation: gradientShift 15s ease infinite;
@@ -81,15 +87,12 @@ body {
   }
 }
 
-/* 3D card elevation for homepage sections */
+/* Clean rounded card elevation for homepage sections (SecureBox Style) */
 .section-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: #FFFFFF;
+  border: 1px solid rgba(231, 229, 228, 0.8);
   border-radius: 2rem;
-  box-shadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.05),
-    0 20px 40px -10px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
 }
 
 /* Blinking cursor for typewriter effect */
@@ -98,64 +101,42 @@ body {
   50% { opacity: 0; }
 }
 
-.animate-blink {
-  animation: blink 0.8s step-end infinite;
-}
-
-/* Premium Loading Bar Animation */
-@keyframes loading-bar {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(250%); }
-}
-
-.animate-loading-bar {
-  animation: loading-bar 1.5s infinite ease-in-out;
-}
-
-/* ─── Animated Loading Dots (e.g. "Saving...") ──────────────────────────── */
-.loading-dots::after {
-  content: '';
-  animation: dots 1.2s steps(4, end) infinite;
+.typewriter-cursor {
   display: inline-block;
-  width: 1.5em;
-  text-align: left;
+  width: 2px;
+  height: 1.1em;
+  background-color: #D95338;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 0.8s infinite;
 }
 
-@keyframes dots {
-  0%   { content: ''; }
-  25%  { content: '.'; }
-  50%  { content: '..'; }
-  75%  { content: '...'; }
-  100% { content: ''; }
+/* App Promo Banner spacing helper */
+html.app-banner-visible body {
+  padding-bottom: 70px;
 }
 
-/* ─── Global Button Press Feedback ──────────────────────────────────────── */
-button,
-a[href] {
-  -webkit-tap-highlight-color: transparent;
-}
-
-button:active:not(:disabled) {
-  transform: scale(0.97);
-  transition: transform 80ms ease;
-}
-
-/* ─── Safe Area for Bottom Nav (iOS Notch Devices) ─────────────────────── */
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-/* Push floating widgets up when App Install Banner is visible on mobile */
-@media (max-width: 767px) {
-  html.app-banner-visible .feedback-widget-container {
-    bottom: 144px !important;
-  }
-  html.app-banner-visible .whatsapp-btn-container {
-    bottom: 204px !important;
-  }
-  /* Force mobile browser to allow 1px scroll to auto-hide navigation bars */
-  html, body {
-    min-height: calc(100vh + 1px) !important;
+@media (min-width: 768px) {
+  html.app-banner-visible body {
+    padding-bottom: 60px;
   }
 }
 
+/* Custom scrollbar for subtle, elegant look */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF9F6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E5E5E0;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4D4CE;
+}

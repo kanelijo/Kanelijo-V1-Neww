@@ -2,69 +2,115 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { User, LayoutDashboard } from "lucide-react";
-import { useEffect } from "react";
+import { User, LayoutDashboard, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 
-const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false })
+const NotificationBell = dynamic(() => import('./NotificationBell'), { ssr: false });
 
 export default function Navbar() {
     const pathname = usePathname();
     const { user, loading } = useAuth();
 
-    if (pathname === '/login' || pathname === '/signup' || pathname === '/complete-profile') {
+    // Isolated pages: Login, Signup, Complete Profile, and SecureBox has its own independent nav
+    if (pathname === '/login' || pathname === '/signup' || pathname === '/complete-profile' || pathname === '/securebox') {
         return null;
     }
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200 w-full">
+        <nav className="fixed top-0 left-0 right-0 z-50 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80 w-full transition-colors">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-14">
+                <div className="flex items-center justify-between h-16">
 
-                    {/* Logo */}
-                    <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
-                        <Image src="/main-logo.jpeg" alt="Kanelijo Logo" width={32} height={32} className="group-hover:scale-110 transition-transform rounded-md" />
-                        <span className="text-xl font-black tracking-tight">
-                            <span className="text-gray-900 transition-colors group-hover:text-black">Kane</span><span className="text-[#E83A30]">lijo</span>
+                    {/* Logo & Brand matching SecureBox style */}
+                    <Link href="/" className="flex items-center gap-2.5 group flex-shrink-0">
+                        <Image
+                            src="/main-logo.jpeg"
+                            alt="Kanelijo Logo"
+                            width={28}
+                            height={28}
+                            className="group-hover:scale-105 transition-transform rounded-md shadow-2xs"
+                        />
+                        <span className="text-xs font-black tracking-widest uppercase text-stone-900 group-hover:text-black">
+                            KANELIJO
                         </span>
                     </Link>
 
-                    {/* Desktop Center Nav */}
-                    <div className="hidden md:flex items-center gap-1">
-                        <Link prefetch={true} href="/rooms" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/rooms' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                    {/* Desktop Center Nav — pill navigation */}
+                    <div className="hidden md:flex items-center gap-1.5">
+                        <Link
+                            prefetch={true}
+                            href="/rooms"
+                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                                pathname === '/rooms'
+                                    ? 'text-[#D95338] bg-[#FDECE7]'
+                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
+                            }`}
+                        >
                             Find Rooms
                         </Link>
 
-                        <Link prefetch={true} href="/properties" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/properties' || pathname.startsWith('/properties/') ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link
+                            prefetch={true}
+                            href="/properties"
+                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                                pathname === '/properties' || pathname.startsWith('/properties/')
+                                    ? 'text-[#D95338] bg-[#FDECE7]'
+                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
+                            }`}
+                        >
                             Properties
                         </Link>
 
-                        <Link prefetch={true} href="/education" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/education' || pathname.startsWith('/education/') ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link
+                            prefetch={true}
+                            href="/education"
+                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                                pathname === '/education' || pathname.startsWith('/education/')
+                                    ? 'text-[#D95338] bg-[#FDECE7]'
+                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
+                            }`}
+                        >
                             Education
                         </Link>
 
-                        <Link href="/contact" className={`whitespace-nowrap px-4 py-2 text-sm font-semibold transition-colors rounded-md ${pathname === '/contact' ? 'text-[#E83A30] bg-orange-50' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'}`}>
+                        <Link
+                            href="/contact"
+                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                                pathname === '/contact'
+                                    ? 'text-[#D95338] bg-[#FDECE7]'
+                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
+                            }`}
+                        >
                             Contact
+                        </Link>
+
+                        <Link
+                            href="/securebox"
+                            className="whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-black hover:bg-stone-200/60 rounded-full transition-all flex items-center gap-1.5 ml-1"
+                        >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38]" />
+                            <span>SecureBox</span>
+                            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338]">New</span>
                         </Link>
                     </div>
 
-                    {/* Desktop Right */}
+                    {/* Desktop Right Actions */}
                     <div className="hidden md:flex items-center gap-3">
                         {!loading && user ? (
                             <>
                                 <NotificationBell userId={user.id} />
                                 <Link
                                     href="/dashboard"
-                                    className="whitespace-nowrap flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                                    className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                                 >
-                                    <LayoutDashboard className="w-4 h-4" />
+                                    <LayoutDashboard className="w-3.5 h-3.5" />
                                     Dashboard
                                 </Link>
                                 <Link
                                     href="/referral"
-                                    className="whitespace-nowrap flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                                    className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                                 >
                                     🤝 Referral
                                 </Link>
@@ -72,29 +118,39 @@ export default function Navbar() {
                         ) : (
                             <Link
                                 href="/login"
-                                className="whitespace-nowrap flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-md transition-colors"
+                                className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                             >
-                                <User className="w-4 h-4" />
+                                <User className="w-3.5 h-3.5" />
                                 Log in
                             </Link>
                         )}
 
                         {!user && (
-                            <Link href="/quick-list" className="whitespace-nowrap px-5 py-2 text-sm font-bold text-black border border-gray-300 hover:bg-gray-50 rounded-lg transition-colors shadow-sm">
-                                Quick List (No Login)
+                            <Link
+                                href="/quick-list"
+                                className="whitespace-nowrap px-4 py-2 text-xs font-bold text-stone-800 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-all shadow-2xs"
+                            >
+                                Quick List
                             </Link>
                         )}
 
                         <Link
                             href={!user ? '/signup' : (user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'}
-                            className="whitespace-nowrap px-5 py-2 text-sm font-bold text-white bg-[#E83A30] hover:bg-[#d03326] rounded-lg transition-colors shadow-sm"
+                            className="whitespace-nowrap px-5 py-2 text-xs font-bold text-white bg-[#111111] hover:bg-black rounded-full transition-all shadow-sm active:scale-95"
                         >
                             {!user ? 'Sign up free' : 'List Room'}
                         </Link>
                     </div>
 
-                    {/* Mobile Right — Just notification bell, no hamburger (bottom nav handles navigation) */}
+                    {/* Mobile Right */}
                     <div className="flex items-center gap-2 md:hidden">
+                        <Link
+                            href="/securebox"
+                            className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider"
+                        >
+                            <Shield className="w-3 h-3" />
+                            <span>SecureBox</span>
+                        </Link>
                         {!loading && user && <NotificationBell userId={user.id} />}
                     </div>
                 </div>
@@ -102,4 +158,3 @@ export default function Navbar() {
         </nav>
     );
 }
-

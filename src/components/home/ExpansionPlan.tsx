@@ -3,45 +3,40 @@ import Image from "next/image";
 
 export default function ExpansionPlan() {
     return (
-        <section className="py-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Outer card — the map sits INSIDE as the background */}
-                <div className="relative bg-white border border-gray-200 rounded-xl overflow-hidden text-center">
+        <section className="relative rounded-[36px] bg-white border border-stone-200/80 shadow-xs overflow-hidden text-center p-8 sm:p-12 md:p-16">
+            {/* The map image in the background with subtle fade */}
+            <div className="absolute inset-0 pointer-events-none opacity-20">
+                <Image
+                    src="/expansion-map.webp"
+                    alt="Kanelijo expanding across India"
+                    fill
+                    className="object-cover object-center"
+                    sizes="(max-width: 768px) 100vw, 1200px"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-white/40" />
+            </div>
 
-                    {/* The map image fills the bottom half of the card, fading into the white top */}
-                    <div className="absolute bottom-0 left-0 right-0 h-[70%]">
-                        <Image
-                            src="/expansion-map.webp"
-                            alt="Kanelijo expanding to your city across India"
-                            fill
-                            className="object-cover object-top opacity-25"
-                            sizes="(max-width: 768px) 100vw, 1280px"
-                        />
-                        {/* Top fade — map dissolves into the card's white background */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-white via-white/60 to-transparent" />
-                        {/* Bottom fade — map dissolves cleanly into card bottom */}
-                        <div className="absolute bottom-0 left-0 right-0 h-1/3 bg-gradient-to-t from-white to-transparent" />
-                    </div>
+            {/* Content */}
+            <div className="relative z-10 flex flex-col items-center max-w-2xl mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mb-4">
+                    <MapPin className="w-6 h-6 stroke-[2.2]" />
+                </div>
 
-                    {/* Content sits above the map image via z-10 */}
-                    <div className="relative z-10 flex flex-col items-center px-8 md:px-12 pt-10 pb-12">
-                        <div className="w-14 h-14 bg-[#E83A30] rounded-xl flex items-center justify-center mb-6">
-                            <MapPin className="w-10 h-10 text-white" />
-                        </div>
+                <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-2">
+                    NATIONWIDE NETWORK
+                </p>
 
-                        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mb-6 tracking-tight">
-                            Active Across India
-                        </h2>
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#111111] font-normal mb-4 tracking-tight">
+                    Active across India
+                </h2>
 
-                        <p className="text-lg md:text-xl text-gray-600 font-medium max-w-2xl leading-relaxed">
-                            Kanelijo is open to everyone — list your room or find your next place from any city, town, or village in India. Wherever students need a home, we're there.
-                        </p>
+                <p className="text-base sm:text-lg text-stone-600 font-normal leading-relaxed mb-6">
+                    Kanelijo is open to everyone &mdash; list your room or find your next home from any university town, city, or district in India.
+                </p>
 
-                        <div className="mt-8 bg-white/80 backdrop-blur-sm border border-gray-200 px-6 py-3 rounded-full text-gray-500 font-bold text-sm tracking-widest uppercase shadow-sm">
-                            Growing Nationwide 🇮🇳
-                        </div>
-                    </div>
-
+                <div className="inline-flex items-center gap-2 bg-[#FAF9F6] border border-stone-200 px-5 py-2 rounded-full text-stone-700 font-bold text-xs tracking-wider uppercase shadow-2xs">
+                    <span>Growing Nationwide</span>
+                    <span>🇮🇳</span>
                 </div>
             </div>
         </section>
