@@ -109,6 +109,7 @@ export default function Team43Page() {
             status: 'Updated Today 09:59 AM',
             statusColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
             appIcon: '/securebox-icon.png',
+            iconScale: 'scale-[1.48]',
             icon: Shield,
             description:
                 'An ultra-private communication app hidden inside a genuine 200-level brick-breaker arcade game. Hold your animal companion for 3 seconds to unlock encrypted messaging, peer-to-peer audio/video calls, and an instant panic wipe.',
@@ -321,17 +322,17 @@ export default function Team43Page() {
                                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
                                         <div className="flex items-center gap-4">
                                             {build.appIcon ? (
-                                                <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] sm:rounded-[22px] bg-white border border-stone-200/90 shadow-md flex items-center justify-center p-1.5 overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                                                <div className="relative w-16 h-16 sm:w-18 sm:h-18 rounded-[20px] sm:rounded-[24px] bg-[#111111] border border-stone-200/90 shadow-md flex items-center justify-center overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
                                                     <Image
                                                         src={build.appIcon}
                                                         alt={`${build.name} App Icon`}
                                                         width={64}
                                                         height={64}
-                                                        className="object-contain w-full h-full rounded-[14px]"
+                                                        className={`w-full h-full object-cover rounded-[18px] sm:rounded-[22px] ${build.iconScale || ''}`}
                                                     />
                                                 </div>
                                             ) : (
-                                                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] sm:rounded-[22px] bg-[#FDECE7] text-[#D95338] flex items-center justify-center flex-shrink-0 shadow-xs border border-stone-200/60">
+                                                <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-[20px] sm:rounded-[24px] bg-[#FDECE7] text-[#D95338] flex items-center justify-center flex-shrink-0 shadow-xs border border-stone-200/60">
                                                     <IconComponent className="w-7 h-7 stroke-[2.2]" />
                                                 </div>
                                             )}
