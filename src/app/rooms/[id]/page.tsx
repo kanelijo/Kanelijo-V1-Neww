@@ -378,7 +378,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     className="mt-4 w-full flex items-center justify-center gap-3 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all"
                                 >
                                     <Navigation className="w-5 h-5" />
-                                    Navigate in Google Maps
+                                    Get Directions
                                 </a>
                             )}
                         </div>
