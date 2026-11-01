@@ -28,6 +28,7 @@ export default function Team43Page() {
             category: 'Web Platform • Live Nationwide',
             status: 'Flagship Platform',
             statusColor: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
+            appIcon: '/main-logo.jpeg',
             icon: Globe,
             description:
                 'India’s student-first accommodation platform connecting students directly with verified property owners. Browse PGs, private rooms, hostels, and discover local study libraries with 0% brokerage fees.',
@@ -51,6 +52,7 @@ export default function Team43Page() {
             category: 'Android Mobile App • APK v1.0.4',
             status: 'Latest Release',
             statusColor: 'bg-[#FDECE7] text-[#D95338] border-[#E05A38]/30',
+            appIcon: '/securebox-icon.png',
             icon: Shield,
             description:
                 'An ultra-private communication app hidden inside a genuine 200-level brick-breaker arcade game. Hold your animal companion for 3 seconds to unlock encrypted messaging, peer-to-peer audio/video calls, and an instant panic wipe.',
@@ -75,6 +77,7 @@ export default function Team43Page() {
             category: 'Exam Tech • Web & Practice Suite',
             status: 'Active Build',
             statusColor: 'bg-indigo-500/10 text-indigo-600 border-indigo-500/20',
+            appIcon: null,
             icon: Laptop,
             description:
                 'A distraction-free, lightning-fast testing environment tailored for collegiate and competitive examinations. Practice with timed mock papers, analyze weaknesses, and track performance scores without clutter or ads.',
@@ -254,13 +257,25 @@ export default function Team43Page() {
                                     key={build.id}
                                     className="p-7 sm:p-9 rounded-[36px] bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md transition-all duration-300"
                                 >
-                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-                                        <div className="flex items-center gap-3.5">
-                                            <div className="w-12 h-12 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                                                <IconComponent className="w-6 h-6 stroke-[2.2]" />
-                                            </div>
+                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
+                                        <div className="flex items-center gap-4">
+                                            {build.appIcon ? (
+                                                <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] sm:rounded-[22px] bg-white border border-stone-200/90 shadow-md flex items-center justify-center p-1.5 overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform duration-300">
+                                                    <Image
+                                                        src={build.appIcon}
+                                                        alt={`${build.name} App Icon`}
+                                                        width={64}
+                                                        height={64}
+                                                        className="object-contain w-full h-full rounded-[14px]"
+                                                    />
+                                                </div>
+                                            ) : (
+                                                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[18px] sm:rounded-[22px] bg-[#FDECE7] text-[#D95338] flex items-center justify-center flex-shrink-0 shadow-xs border border-stone-200/60">
+                                                    <IconComponent className="w-7 h-7 stroke-[2.2]" />
+                                                </div>
+                                            )}
                                             <div>
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2 flex-wrap">
                                                     <h3 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">
                                                         {build.name}
                                                     </h3>
