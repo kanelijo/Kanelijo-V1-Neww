@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
     Download, Shield, ChevronRight, Menu, Volume2,
     Heart, Trophy, MessageSquare, Phone, Clock,
-    Trash2, User, ArrowRight, X, Zap
+    Trash2, User, ArrowRight, X, Zap, Copy, Check, Share2, Sparkles, ExternalLink
 } from 'lucide-react';
 
 export default function SecureBoxPage() {
@@ -18,11 +18,33 @@ export default function SecureBoxPage() {
     const [unreadCount, setUnreadCount] = useState(1);
     const [soundOn, setSoundOn] = useState(true);
 
-    // Download APK Modal
+    // Download APK Modal & Invite Links
     const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
     const [downloadTriggered, setDownloadTriggered] = useState(false);
+    const [invitedBy, setInvitedBy] = useState<string | null>(null);
+    const [copiedHandle, setCopiedHandle] = useState(false);
+    const [isInviteShareModalOpen, setIsInviteShareModalOpen] = useState(false);
+    const [copiedInviteLink, setCopiedInviteLink] = useState(false);
+    const [customInviteHandle, setCustomInviteHandle] = useState('alex_secret');
 
     const holdIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+    // Detect Invite / Deep Link query parameters (?connect=@username or ?download=auto)
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        const connectParam = params.get('connect') || params.get('invite') || params.get('id') || params.get('ref');
+        const autoDownload = params.get('download') === 'auto' || params.get('auto') === '1' || params.get('auto') === 'true';
+
+        if (connectParam) {
+            const formatted = connectParam.startsWith('@') ? connectParam : `@${connectParam}`;
+            setInvitedBy(formatted);
+        }
+
+        if (autoDownload) {
+            handleDownloadApk();
+        }
+    }, []);
 
     // Start holding 3 seconds
     const startHold = () => {
@@ -60,6 +82,16 @@ export default function SecureBoxPage() {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+    };
+
+    const copyInviteLink = (handleToUse?: string) => {
+        const handle = (handleToUse || customInviteHandle).replace(/^@/, '');
+        const url = `https://kanelijo.com/securebox?connect=@${handle}&download=auto`;
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+            navigator.clipboard.writeText(url);
+            setCopiedInviteLink(true);
+            setTimeout(() => setCopiedInviteLink(false), 2500);
+        }
     };
 
     const animals = [
@@ -135,6 +167,51 @@ export default function SecureBoxPage() {
                     </div>
                 </div>
             </header>
+
+            {/* DYNAMIC INVITE / CONNECTION BANNER (Triggers if visited via ?connect=@username) */}
+            {invitedBy && (
+                <div className="bg-gradient-to-r from-[#D95338] via-[#E86043] to-[#EE7252] text-white py-3.5 px-4 shadow-md sticky top-16 z-30 animate-fade-in border-b border-white/20">
+                    <div className="max-w-xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+                        <div className="flex items-center gap-2.5">
+                            <span className="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-lg flex-shrink-0 shadow-xs">
+                                💌
+                            </span>
+                            <div>
+                                <p className="text-xs sm:text-sm font-black tracking-tight">
+                                    {invitedBy} invited you to connect privately!
+                                </p>
+                                <p className="text-[11px] text-white/90">
+                                    Install SecureBox to chat, call, and share secrets end-to-end.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                            {/* App Intent link to open app directly if installed */}
+                            <a
+                                href={`intent://kanelijo.com/securebox?connect=${encodeURIComponent(invitedBy)}#Intent;scheme=https;package=com.kanelijo.securebox;end`}
+                                className="px-4 py-1.5 rounded-full bg-white text-stone-900 font-bold text-xs hover:bg-stone-100 transition-all shadow-sm whitespace-nowrap"
+                            >
+                                Open in App
+                            </a>
+
+                            <button
+                                onClick={() => {
+                                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                        navigator.clipboard.writeText(invitedBy);
+                                        setCopiedHandle(true);
+                                        setTimeout(() => setCopiedHandle(false), 3000);
+                                    }
+                                    handleDownloadApk();
+                                }}
+                                className="px-4 py-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold text-xs border border-white/30 transition-all shadow-sm whitespace-nowrap"
+                            >
+                                {copiedHandle ? 'Copied & Downloading!' : 'Download APK (52 MB)'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             {/* Main Content Container */}
             <main className="max-w-xl mx-auto px-4 sm:px-6 pt-12 pb-24">
@@ -430,7 +507,7 @@ export default function SecureBoxPage() {
 
                             {/* VIEW 3: CHATS (MESSAGES) */}
                             {unlockedView === 'chats' && (
-                                <div className="flex-1 flex flex-col bg-white p-3 select-none">
+                                <div className="flex-1 flex flex-col bg-white p-3 select-none relative">
                                     {/* Chats Header */}
                                     <div className="flex items-center justify-between pb-3 border-b border-stone-100">
                                         <h3 className="font-bold text-base text-stone-900">Messages</h3>
@@ -442,9 +519,11 @@ export default function SecureBoxPage() {
                                                 <span>🎮 Game</span>
                                             </button>
                                             <button
-                                                className="px-2.5 py-1 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-[10px]"
+                                                onClick={() => setIsInviteShareModalOpen(true)}
+                                                className="px-2.5 py-1 rounded-full bg-[#E86043] text-white font-bold text-[10px] flex items-center gap-1 shadow-xs hover:brightness-105"
                                             >
-                                                Invite
+                                                <Share2 className="w-3 h-3" />
+                                                <span>Invite</span>
                                             </button>
                                         </div>
                                     </div>
@@ -465,10 +544,59 @@ export default function SecureBoxPage() {
                                             💌
                                         </div>
                                         <p className="font-bold text-xs text-stone-800 mb-1">No conversations yet</p>
-                                        <p className="text-[10px] text-stone-400 max-w-[200px] leading-relaxed">
+                                        <p className="text-[10px] text-stone-400 max-w-[200px] leading-relaxed mb-4">
                                             Type your contact&apos;s unique ID in the search bar above to start private chatting.
                                         </p>
+                                        <button
+                                            onClick={() => setIsInviteShareModalOpen(true)}
+                                            className="px-3.5 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-[11px] flex items-center gap-1.5"
+                                        >
+                                            <Share2 className="w-3.5 h-3.5 text-[#E86043]" />
+                                            <span>Generate Private Invite Link</span>
+                                        </button>
                                     </div>
+
+                                    {/* In-Simulator Invite Share Sheet */}
+                                    {isInviteShareModalOpen && (
+                                        <div className="absolute inset-0 bg-stone-900/60 backdrop-blur-2xs z-30 flex flex-col justify-end p-2 animate-fade-in">
+                                            <div className="bg-white rounded-3xl p-4 shadow-xl border border-stone-200 text-left">
+                                                <div className="flex items-center justify-between pb-2 border-b border-stone-100 mb-2">
+                                                    <span className="font-black text-xs text-stone-900 flex items-center gap-1.5">
+                                                        <Sparkles className="w-3.5 h-3.5 text-[#E86043]" />
+                                                        <span>Invite a Friend / Partner</span>
+                                                    </span>
+                                                    <button
+                                                        onClick={() => setIsInviteShareModalOpen(false)}
+                                                        className="text-stone-400 hover:text-stone-700"
+                                                    >
+                                                        <X className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+
+                                                <p className="text-[10px] text-stone-500 mb-2">
+                                                    Your unique invite link directly connects to your handle:
+                                                </p>
+
+                                                <div className="p-2 rounded-xl bg-stone-50 border border-stone-200 text-[10px] font-mono text-stone-700 break-all mb-2 flex items-center justify-between gap-1">
+                                                    <span>kanelijo.com/securebox?connect=@alex_secret</span>
+                                                    <button
+                                                        onClick={() => copyInviteLink('alex_secret')}
+                                                        className="p-1 rounded bg-white border border-stone-200 text-stone-600 hover:text-black flex-shrink-0"
+                                                    >
+                                                        {copiedInviteLink ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                                    </button>
+                                                </div>
+
+                                                <button
+                                                    onClick={() => copyInviteLink('alex_secret')}
+                                                    className="w-full py-2 rounded-xl bg-[#E86043] text-white font-bold text-[11px] flex items-center justify-center gap-1.5 shadow-sm"
+                                                >
+                                                    {copiedInviteLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                                                    <span>{copiedInviteLink ? 'Link Copied to Clipboard!' : 'Copy Invite Link'}</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
 
                                     {/* Bottom Navigation */}
                                     <div className="pt-2 border-t border-stone-100 flex items-center justify-around text-stone-400">
@@ -800,8 +928,14 @@ export default function SecureBoxPage() {
                     </div>
                 </section>
 
-                {/* CONNECT FIRST, THEN CHAT */}
+                {/* CONNECT FIRST, THEN CHAT & SMART INVITE LINKS */}
                 <section className="mb-20">
+                    <div className="flex items-center gap-2 mb-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase tracking-wider">
+                            IN-APP INVITE SYSTEM
+                        </span>
+                    </div>
+
                     <h2 className="text-3xl sm:text-4xl font-serif text-[#111111] mb-4 font-normal">
                         Connect first, then chat
                     </h2>
@@ -809,6 +943,72 @@ export default function SecureBoxPage() {
                     <p className="text-sm sm:text-base text-stone-600 leading-relaxed mb-6">
                         Nothing opens until the other person says yes. Search an @handle, send a request, and they accept or decline. Once connected, your chats live under Messages, with Calls, Requests and Profile one tap away. The Game button takes you straight back to the bricks, and Invite brings a friend in.
                     </p>
+
+                    {/* INTERACTIVE INVITE LINK GENERATOR & EXPLAINER CARD */}
+                    <div className="p-6 rounded-3xl bg-white border border-stone-200/90 shadow-sm">
+                        <div className="flex items-center gap-2 mb-2 text-stone-900 font-bold text-base">
+                            <Share2 className="w-5 h-5 text-[#E86043]" />
+                            <span>How Inbuilt App Invite Links Work</span>
+                        </div>
+
+                        <p className="text-xs text-stone-500 leading-relaxed mb-5">
+                            SecureBox generates a personal web link for your handle. When anyone clicks your invite:
+                        </p>
+
+                        <div className="space-y-3 mb-6">
+                            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-100">
+                                <span className="w-6 h-6 rounded-full bg-[#E86043] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    1
+                                </span>
+                                <div>
+                                    <p className="text-xs font-bold text-stone-800">Automatic APK Download</p>
+                                    <p className="text-[11px] text-stone-500 leading-relaxed">
+                                        If they don&apos;t have the app installed, the page opens and automatically triggers the 52 MB APK download while storing your connection ID.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="flex items-start gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-100">
+                                <span className="w-6 h-6 rounded-full bg-[#E86043] text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    2
+                                </span>
+                                <div>
+                                    <p className="text-xs font-bold text-stone-800">One-Tap Direct App Opening</p>
+                                    <p className="text-[11px] text-stone-500 leading-relaxed">
+                                        Once installed, tapping the invite link takes them directly inside SecureBox and auto-fills your handle to send an instant connection request!
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Interactive Generator Box */}
+                        <div className="p-4 rounded-2xl bg-stone-100/70 border border-stone-200">
+                            <label className="block text-[11px] font-bold text-stone-700 uppercase tracking-wider mb-2">
+                                Test Your Own Invite Link:
+                            </label>
+                            
+                            <div className="flex flex-col sm:flex-row gap-2">
+                                <div className="flex-1 flex items-center bg-white border border-stone-200 rounded-xl px-3 py-2 text-xs font-mono text-stone-800">
+                                    <span className="text-stone-400 select-none mr-0.5">kanelijo.com/securebox?connect=@</span>
+                                    <input
+                                        type="text"
+                                        value={customInviteHandle.replace(/^@/, '')}
+                                        onChange={(e) => setCustomInviteHandle(e.target.value)}
+                                        placeholder="your_handle"
+                                        className="bg-transparent focus:outline-none flex-1 font-mono text-xs font-bold text-[#E86043]"
+                                    />
+                                </div>
+
+                                <button
+                                    onClick={() => copyInviteLink(customInviteHandle)}
+                                    className="px-4 py-2 rounded-xl bg-[#18181B] text-white font-bold text-xs hover:bg-black transition-all flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap"
+                                >
+                                    {copiedInviteLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                                    <span>{copiedInviteLink ? 'Copied Link!' : 'Copy Link'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
                 {/* THE DOOR IS IN THE MENU */}
