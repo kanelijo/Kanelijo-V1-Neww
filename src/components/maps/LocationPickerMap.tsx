@@ -1,8 +1,14 @@
 'use client'
 
 import React, { useRef, useState, useEffect, useCallback } from 'react'
-import { MapPin, Maximize2, Minimize2, LocateFixed, X, Layers } from 'lucide-react'
-import { useGoogleMaps } from '@/hooks/useGoogleMaps'
+import { createPortal } from 'react-dom'
+import Map, { NavigationControl, GeolocateControl, Marker } from 'react-map-gl/mapbox'
+import type { MapRef } from 'react-map-gl/mapbox'
+import { MapPin, Maximize2, Minimize2, LocateFixed, X } from 'lucide-react'
+import 'mapbox-gl/dist/mapbox-gl.css'
+import { createClient } from '@/utils/supabase/client'
+
+const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
 interface LocationPickerProps {
     latitude: string
@@ -11,211 +17,275 @@ interface LocationPickerProps {
     className?: string
 }
 
-export default function LocationPickerMap({ latitude, longitude, onLocationSelect, className = "" }: LocationPickerProps) {
-    const { isLoaded, error } = useGoogleMaps()
-    const mapDivRef = useRef<HTMLDivElement>(null)
-    const mapInstanceRef = useRef<any>(null)
-    const markerRef = useRef<any>(null)
+// Renders the map. Used both inline and inside a portal for fullscreen.
+function MapCore({
+    viewState,
+    setViewState,
+    mapRef,
+    geoControlRef,
+    onMapLoad,
+    handleMoveEnd,
+    handleGeolocate,
+    existingLocations,
+    hasLocationSet,
+    isLocating,
+    locateError,
+    setLocateError,
+    handleManualLocate,
+    isFullscreen,
+    setIsFullscreen,
+}: any) {
+    return (
+        <div className={isFullscreen ? 'fixed inset-0 z-[9999] bg-black' : 'relative w-full h-full'}>
+            {/* Top-LEFT: Fullscreen + Locate buttons */}
+            <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
+                <button
+                    type="button"
+                    onClick={() => {
+                        setIsFullscreen(!isFullscreen)
+                        setTimeout(() => mapRef.current?.getMap()?.resize(), 150)
+                    }}
+                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center"
+                    title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
+                >
+                    {isFullscreen
+                        ? <Minimize2 className="w-5 h-5 text-gray-700" />
+                        : <Maximize2 className="w-5 h-5 text-gray-700" />
+                    }
+                </button>
 
+                <button
+                    type="button"
+                    onClick={handleManualLocate}
+                    disabled={isLocating}
+                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60"
+                    title="Use My Current Location"
+                >
+                    {isLocating
+                        ? <div className="w-5 h-5 border-2 border-[#E83A30] border-t-transparent rounded-full animate-spin" />
+                        : <LocateFixed className="w-5 h-5 text-[#E83A30]" />
+                    }
+                </button>
+            </div>
+
+            {/* X close button only visible in fullscreen (top-right) */}
+            {isFullscreen && (
+                <button
+                    type="button"
+                    onClick={() => { setIsFullscreen(false); setTimeout(() => mapRef.current?.getMap()?.resize(), 150) }}
+                    className="absolute top-3 right-16 z-20 bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg"
+                    title="Exit Fullscreen"
+                >
+                    <X className="w-5 h-5 text-gray-700" />
+                </button>
+            )}
+
+            <Map
+                ref={mapRef}
+                mapboxAccessToken={MAPBOX_TOKEN}
+                {...viewState}
+                onMove={evt => setViewState(evt.viewState)}
+                onMoveEnd={handleMoveEnd}
+                mapStyle="mapbox://styles/mapbox/satellite-streets-v12"
+                onLoad={onMapLoad}
+                style={{ width: '100%', height: '100%' }}
+            >
+                <GeolocateControl
+                    ref={geoControlRef}
+                    position="top-right"
+                    trackUserLocation={false}
+                    showAccuracyCircle={false}
+                    onGeolocate={handleGeolocate}
+                    positionOptions={{ enableHighAccuracy: true }}
+                />
+                <NavigationControl position="bottom-right" />
+
+                {existingLocations.map((loc: any) => (
+                    <Marker key={`${loc.type}-${loc.id}`} longitude={loc.lng} latitude={loc.lat}>
+                        <div
+                            className={`w-3.5 h-3.5 rounded-full border-2 border-white shadow-md cursor-help opacity-80 hover:opacity-100 hover:scale-125 transition-all ${loc.type === 'room' ? 'bg-blue-500' : 'bg-orange-500'}`}
+                            title={`${loc.title} (${loc.type})`}
+                        />
+                    </Marker>
+                ))}
+            </Map>
+
+            {/* Fixed Center Pin */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-10 pointer-events-none">
+                <div className="relative">
+                    <div className="w-10 h-10 text-[#E83A30] drop-shadow-lg" style={{ animation: hasLocationSet ? 'none' : 'bounce 2s infinite' }}>
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                        </svg>
+                    </div>
+                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/30 rounded-full blur-[2px]" />
+                </div>
+            </div>
+
+            {/* Location error */}
+            {locateError && (
+                <div className="absolute inset-x-4 top-16 z-20 bg-red-50 border border-red-200 rounded-xl px-4 py-3 shadow-lg">
+                    <p className="text-sm text-red-600 font-medium">{locateError}</p>
+                    <button type="button" onClick={() => setLocateError('')} className="text-xs text-red-500 font-bold mt-1 underline">Dismiss</button>
+                </div>
+            )}
+
+            {/* Instruction overlays */}
+            {!hasLocationSet && !locateError && (
+                <div className="absolute inset-x-0 top-4 mx-auto w-11/12 max-w-sm bg-black/80 backdrop-blur-md border border-white/20 text-white text-[13px] leading-snug font-medium rounded-xl p-3 shadow-2xl flex items-start gap-3 z-10">
+                    <div className="bg-[#E83A30] p-1.5 rounded-full mt-0.5">
+                        <MapPin className="w-4 h-4" />
+                    </div>
+                    <div>
+                        <p className="font-bold mb-0.5">Tap 📍 to use your location</p>
+                        <p className="text-gray-300 text-xs">Or drag the map to place the pin on your building.</p>
+                    </div>
+                </div>
+            )}
+
+            {hasLocationSet && (
+                <div className="absolute bottom-3 inset-x-0 mx-auto w-max z-10 pointer-events-none">
+                    <div className="bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
+                        Move the map to position the pin precisely
+                    </div>
+                </div>
+            )}
+        </div>
+    )
+}
+
+export default function LocationPickerMap({ latitude, longitude, onLocationSelect, className = "w-full h-[400px]" }: LocationPickerProps) {
+    const mapRef = useRef<MapRef>(null)
+    const geoControlRef = useRef<any>(null)
+
+    const defaultCenter = { lat: 23.2599, lng: 77.4126 }
+    const lat = latitude ? parseFloat(latitude) : defaultCenter.lat
+    const lng = longitude ? parseFloat(longitude) : defaultCenter.lng
+
+    const [viewState, setViewState] = useState({ latitude: lat, longitude: lng, zoom: latitude ? 15 : 4 })
+    const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
+    const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
     const [isFullscreen, setIsFullscreen] = useState(false)
+    const [existingLocations, setExistingLocations] = useState<any[]>([])
     const [isLocating, setIsLocating] = useState(false)
     const [locateError, setLocateError] = useState('')
-    const [mapType, setMapType] = useState<'roadmap' | 'hybrid'>('hybrid') // Set hybrid by default for high-resolution satellite detail
+    const [mounted, setMounted] = useState(false)
 
-    // Parse coordinates, default to Sehore city center
-    const initialLat = latitude && !isNaN(parseFloat(latitude)) ? parseFloat(latitude) : 23.2032
-    const initialLng = longitude && !isNaN(parseFloat(longitude)) ? parseFloat(longitude) : 77.0844
-    const hasLocationSet = !!latitude && !!longitude
+    useEffect(() => { setMounted(true) }, [])
 
-    // 1. Initialize Map once loaded
+    // Fetch existing locations for context markers
     useEffect(() => {
-        if (!isLoaded || !mapDivRef.current || !window.google) return
-
-        const mapOptions = {
-            center: { lat: initialLat, lng: initialLng },
-            zoom: hasLocationSet ? 18 : 14,
-            mapTypeId: mapType,
-            disableDefaultUI: false,
-            zoomControl: true,
-            mapTypeControl: false, // Customized in UI
-            streetViewControl: true,
-            fullscreenControl: false // Configured with our portal wrapper
+        const fetchLocations = async () => {
+            const supabase = createClient()
+            const { data: rooms } = await supabase.from('rooms').select('id, title, latitude, longitude').eq('status', 'active')
+            const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
+            const locs: any[] = []
+            if (rooms) rooms.forEach(r => {
+                const rlat = parseFloat(r.latitude), rlng = parseFloat(r.longitude)
+                if (!isNaN(rlat) && !isNaN(rlng)) locs.push({ ...r, type: 'room', lat: rlat, lng: rlng })
+            })
+            if (libraries) libraries.forEach(l => {
+                const llat = parseFloat(l.latitude), llng = parseFloat(l.longitude)
+                if (!isNaN(llat) && !isNaN(llng)) locs.push({ ...l, type: 'library', lat: llat, lng: llng })
+            })
+            setExistingLocations(locs)
         }
+        fetchLocations()
+    }, [])
 
-        const map = new window.google.maps.Map(mapDivRef.current, mapOptions)
-        mapInstanceRef.current = map
-
-        // Render draggable marker
-        const marker = new window.google.maps.Marker({
-            position: { lat: initialLat, lng: initialLng },
-            map: map,
-            draggable: true,
-            title: 'Drag to adjust room location'
-        })
-        markerRef.current = marker
-
-        // Handle marker dragend
-        marker.addListener('dragend', () => {
-            const pos = marker.getPosition()
-            if (pos) {
-                const latStr = pos.lat().toFixed(6)
-                const lngStr = pos.lng().toFixed(6)
-                onLocationSelect(latStr, lngStr)
-            }
-        })
-
-        // Handle map click to place marker
-        map.addListener('click', (e: any) => {
-            if (e.latLng) {
-                const lat = e.latLng.lat()
-                const lng = e.latLng.lng()
-                marker.setPosition({ lat, lng })
-                onLocationSelect(lat.toFixed(6), lng.toFixed(6))
-            }
-        })
-
-        return () => {
-            mapInstanceRef.current = null
-            markerRef.current = null
-        }
-    }, [isLoaded, mapType])
-
-    // Sync marker position if coords change externally
+    // Sync if props change
     useEffect(() => {
-        if (markerRef.current && latitude && longitude) {
-            const lat = parseFloat(latitude)
-            const lng = parseFloat(longitude)
-            if (!isNaN(lat) && !isNaN(lng)) {
-                markerRef.current.setPosition({ lat, lng })
+        if (latitude && longitude) {
+            const parsedLat = parseFloat(latitude), parsedLng = parseFloat(longitude)
+            if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
+                setViewState(prev => ({ ...prev, latitude: parsedLat, longitude: parsedLng, zoom: prev.zoom < 10 ? 15 : prev.zoom }))
+                setHasLocationSet(true)
             }
         }
     }, [latitude, longitude])
 
-    // Handle locating user
-    const handleGeolocate = () => {
-        if (!('geolocation' in navigator)) {
-            setLocateError('Geolocation not supported by browser')
-            return
+    const onMapLoad = useCallback(() => {
+        // Auto-geolocate if no coords set yet
+        if (!latitude && !hasAttemptedGeolocate) {
+            setHasAttemptedGeolocate(true)
+            setTimeout(() => { try { geoControlRef.current?.trigger() } catch {} }, 600)
         }
+    }, [latitude, hasAttemptedGeolocate])
 
+    const handleManualLocate = useCallback(() => {
+        if (!navigator.geolocation) { setLocateError('Geolocation not supported by your browser.'); return }
         setIsLocating(true)
         setLocateError('')
-
         navigator.geolocation.getCurrentPosition(
-            (position) => {
+            (pos) => {
+                const newLat = pos.coords.latitude, newLng = pos.coords.longitude
+                onLocationSelect(newLat.toString(), newLng.toString())
+                setViewState({ latitude: newLat, longitude: newLng, zoom: 17 })
+                setHasLocationSet(true)
                 setIsLocating(false)
-                const lat = position.coords.latitude
-                const lng = position.coords.longitude
-                
-                onLocationSelect(lat.toFixed(6), lng.toFixed(6))
-                
-                if (mapInstanceRef.current) {
-                    mapInstanceRef.current.setCenter({ lat, lng })
-                    mapInstanceRef.current.setZoom(18)
-                }
-                if (markerRef.current) {
-                    markerRef.current.setPosition({ lat, lng })
-                }
+                mapRef.current?.flyTo({ center: [newLng, newLat], zoom: 17, duration: 1200 })
             },
-            (error) => {
+            (err) => {
                 setIsLocating(false)
-                if (error.code === 1) {
-                    setLocateError('GPS permission denied. Enable location in settings.')
-                } else {
-                    setLocateError('Could not retrieve your location details.')
-                }
+                if (err.code === 1) setLocateError('Location access denied. Please allow location in browser settings.')
+                else setLocateError('Could not get your location. Try again.')
             },
-            { enableHighAccuracy: true, timeout: 8000 }
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
         )
+    }, [onLocationSelect])
+
+    const handleGeolocate = (e: any) => {
+        if (e && e.coords) {
+            const newLat = e.coords.latitude, newLng = e.coords.longitude
+            onLocationSelect(newLat.toString(), newLng.toString())
+            setViewState({ latitude: newLat, longitude: newLng, zoom: 17 })
+            setHasLocationSet(true)
+        }
     }
 
-    const toggleMapType = () => {
-        setMapType(prev => (prev === 'roadmap' ? 'hybrid' : 'roadmap'))
-    }
+    const handleMoveEnd = useCallback(() => {
+        const map = mapRef.current?.getMap()
+        if (map) {
+            const center = map.getCenter()
+            onLocationSelect(center.lat.toString(), center.lng.toString())
+            setHasLocationSet(true)
+        }
+    }, [onLocationSelect])
 
-    const handleToggleFullscreen = () => {
-        setIsFullscreen(prev => !prev)
-        setTimeout(() => {
-            if (mapInstanceRef.current && window.google) {
-                window.google.maps.event.trigger(mapInstanceRef.current, 'resize')
-            }
-        }, 150)
-    }
-
-    if (error) {
+    if (!MAPBOX_TOKEN) {
         return (
-            <div className={`${className} bg-red-50 rounded-2xl flex flex-col items-center justify-center gap-2 border border-red-200 p-6 min-h-[300px]`}>
-                <MapPin className="w-8 h-8 text-red-500" />
-                <p className="text-sm text-red-700 font-bold text-center">Google Maps failed to load</p>
-                <p className="text-xs text-red-500 text-center max-w-md">{error}</p>
+            <div className={`rounded-2xl border border-red-200 bg-red-50 flex flex-col items-center justify-center p-6 text-center ${className}`}>
+                <MapPin className="w-10 h-10 text-red-500 mb-2" />
+                <h3 className="font-bold text-red-700">Mapbox Setup Required</h3>
+                <p className="text-sm text-red-600 mt-1">Add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file.</p>
             </div>
         )
     }
 
-    if (!isLoaded) {
-        return (
-            <div className={`${className} bg-gray-50 rounded-2xl flex flex-col items-center justify-center gap-2 border border-gray-100 min-h-[300px]`}>
-                <div className="w-8 h-8 border-4 border-[#E83A30] border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs text-gray-500 font-bold">Loading Google Maps...</p>
-            </div>
-        )
+    const sharedProps = {
+        viewState, setViewState, mapRef, geoControlRef, onMapLoad,
+        handleMoveEnd, handleGeolocate, existingLocations, hasLocationSet,
+        isLocating, locateError, setLocateError, handleManualLocate,
+        isFullscreen, setIsFullscreen,
     }
 
     return (
-        <div className={`z-40 bg-white shadow-2xl transition-all duration-300 border border-gray-200/90 overflow-hidden ${isFullscreen ? 'fixed top-24 left-6 right-6 bottom-6 rounded-[2rem]' : `relative rounded-2xl border border-gray-200 ${className} min-h-[300px]`}`}>
-            {/* Map Element Container */}
-            <div ref={mapDivRef} className="w-full h-full min-h-[300px]" />
-
-            {/* Custom Control Buttons Overlay (Top-Left) */}
-            <div className="absolute top-3 left-3 z-10 flex flex-col gap-2">
-                <button
-                    type="button"
-                    onClick={handleToggleFullscreen}
-                    className="bg-white/95 hover:bg-white border border-gray-200 p-2.5 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center"
-                    title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
-                >
-                    {isFullscreen ? <Minimize2 className="w-5 h-5 text-gray-700" /> : <Maximize2 className="w-5 h-5 text-gray-700" />}
-                </button>
-
-                <button
-                    type="button"
-                    onClick={handleGeolocate}
-                    disabled={isLocating}
-                    className="bg-white/95 hover:bg-white border border-gray-200 p-2.5 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60"
-                    title="Use My Current Location"
-                >
-                    {isLocating ? (
-                        <div className="w-5 h-5 border-2 border-[#E83A30] border-t-transparent rounded-full animate-spin" />
-                    ) : (
-                        <LocateFixed className="w-5 h-5 text-[#E83A30]" />
-                    )}
-                </button>
+        <>
+            {/* Inline map (always rendered so mapRef stays valid) */}
+            <div className={`relative rounded-2xl overflow-hidden border border-gray-200 shadow-inner z-0 ${className} ${isFullscreen ? 'invisible' : ''}`}>
+                <MapCore {...sharedProps} isFullscreen={false} />
             </div>
 
-            {/* Custom Satellite Toggle Overlay (Top-Right) */}
-            <button
-                type="button"
-                onClick={toggleMapType}
-                className="absolute top-3 right-3 z-10 flex items-center gap-2 bg-white/95 hover:bg-white border border-gray-200 px-3 py-2.5 rounded-xl shadow-lg transition-all text-xs font-black text-gray-800"
-            >
-                <Layers className="w-4 h-4 text-[#E83A30]" />
-                {mapType === 'hybrid' ? 'Default Map' : 'Satellite View'}
-            </button>
-
-            {/* Centered instruction tooltip */}
-            {!hasLocationSet && !isFullscreen && (
-                <div className="absolute top-16 left-1/2 transform -translate-x-1/2 z-10 bg-gray-900/90 backdrop-blur-sm text-white px-4 py-2 rounded-xl text-xs font-medium text-center shadow-lg pointer-events-none">
-                    🎯 Tap on the map or drag the pin to mark your room
-                </div>
+            {/* Fullscreen Portal — rendered at document.body to escape parent overflow/z-index */}
+            {isFullscreen && mounted && createPortal(
+                <div
+                    className="fixed inset-0 z-[9999] overflow-hidden"
+                    style={{ contain: 'strict' }}
+                >
+                    <MapCore {...sharedProps} />
+                </div>,
+                document.body
             )}
-
-            {/* Error notifications */}
-            {(locateError) && (
-                <div className="absolute bottom-4 left-4 right-4 z-10 bg-red-50 border border-red-200 rounded-xl px-4 py-3 shadow-lg flex items-center justify-between">
-                    <p className="text-xs text-red-700 font-medium">{locateError}</p>
-                    <button onClick={() => setLocateError('')} className="text-gray-400 hover:text-gray-600 font-bold text-sm font-bold">✕</button>
-                </div>
-            )}
-        </div>
+        </>
     )
 }
