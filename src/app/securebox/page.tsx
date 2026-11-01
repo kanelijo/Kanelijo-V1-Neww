@@ -242,7 +242,7 @@ export default function SecureBoxPage() {
                             <span>Download APK</span>
                         </a>
                         <p className="text-xs text-stone-500 mt-3 font-medium">
-                            Android only. v1.0.4 • 53.4 MB • Updated: 01 Nov 2026, 03:55 PM
+                            Android only. v1.0.4 • 53.4 MB • Updated: 01 Nov 2026, 04:29 PM
                         </p>
                     </div>
                 </section>
@@ -1094,7 +1094,7 @@ export default function SecureBoxPage() {
 
                         <h3 className="text-xl font-bold text-stone-900 mb-1">Get SecureBox APK</h3>
                         <p className="text-stone-500 text-xs mb-4">
-                            Official package • Version 1.0.4 • Updated 01 Nov 2026, 03:55 PM
+                            Official package • Version 1.0.4 • Updated 01 Nov 2026, 04:29 PM
                         </p>
 
                         <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 mb-5 space-y-1 font-mono">

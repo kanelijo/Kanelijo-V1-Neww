@@ -4,8 +4,8 @@ export const SECUREBOX_BUILD = {
     fileSize: '53.4 MB',
     downloadUrl: '/SecureBox.apk',
     filename: 'SecureBox-AnimalSmash.apk',
-    lastUpdated: '01 Nov 2026, 03:55 PM',
+    lastUpdated: '01 Nov 2026, 04:29 PM',
     lastUpdatedDate: '01 Nov 2026',
-    lastUpdatedTime: '03:55 PM',
-    statusBadge: 'Updated Today 03:55 PM',
+    lastUpdatedTime: '04:29 PM',
+    statusBadge: 'Updated Today 04:29 PM',
 };
