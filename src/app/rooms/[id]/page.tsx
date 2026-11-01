@@ -97,8 +97,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
         supabase
             .from('room_views')
             .insert({ room_id: room.id, viewer_id: user?.id || null })
-            .then(() => {})
-            .catch(() => {})
+            .then(() => {}, () => {})
     }
 
     // 3. Fetch Room Ratings

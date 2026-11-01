@@ -42,7 +42,7 @@ export default function Navbar() {
                         <Link
                             prefetch={true}
                             href="/rooms"
-                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
                                 pathname === '/rooms'
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -54,7 +54,7 @@ export default function Navbar() {
                         <Link
                             prefetch={true}
                             href="/properties"
-                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
                                 pathname === '/properties' || pathname.startsWith('/properties/')
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -66,7 +66,7 @@ export default function Navbar() {
                         <Link
                             prefetch={true}
                             href="/education"
-                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
                                 pathname === '/education' || pathname.startsWith('/education/')
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -76,8 +76,19 @@ export default function Navbar() {
                         </Link>
 
                         <Link
+                            href="/team43"
+                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                                pathname === '/team43'
+                                    ? 'text-[#D95338] bg-[#FDECE7]'
+                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
+                            }`}
+                        >
+                            Team43
+                        </Link>
+
+                        <Link
                             href="/contact"
-                            className={`whitespace-nowrap px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
                                 pathname === '/contact'
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -88,7 +99,7 @@ export default function Navbar() {
 
                         <Link
                             href="/securebox"
-                            className="whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-black hover:bg-stone-200/60 rounded-full transition-all flex items-center gap-1.5 ml-1"
+                            className="whitespace-nowrap px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-black hover:bg-stone-200/60 rounded-full transition-all flex items-center gap-1.5 ml-1"
                         >
                             <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38]" />
                             <span>SecureBox</span>
@@ -145,8 +156,14 @@ export default function Navbar() {
                     {/* Mobile Right */}
                     <div className="flex items-center gap-2 md:hidden">
                         <Link
+                            href="/team43"
+                            className="px-2.5 py-1 rounded-full bg-stone-100 text-stone-800 text-[10px] font-black uppercase tracking-wider"
+                        >
+                            Team43
+                        </Link>
+                        <Link
                             href="/securebox"
-                            className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider"
+                            className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase tracking-wider"
                         >
                             <Shield className="w-3 h-3" />
                             <span>SecureBox</span>

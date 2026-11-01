@@ -119,7 +119,7 @@ export default async function RoomsPage({
         rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
     }))
 
-    const searchContext: { landmark: string } | null = null
+    const searchContext: any = null
 
     // Build ItemList JSON-LD for Google to index all room deep links
     const itemListJsonLd = {

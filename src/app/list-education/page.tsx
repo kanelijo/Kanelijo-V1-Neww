@@ -34,7 +34,7 @@ export default async function ListEducationPage() {
 
     return (
         <div className="min-h-screen bg-gray-50 pt-14 md:pt-24 pb-12 relative">
-            <BackButton label="Back to Education Hub" url="/education" />
+            <BackButton label="Back to Education Hub" />
             
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="mb-4 text-center">

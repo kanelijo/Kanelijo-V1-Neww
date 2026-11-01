@@ -76,16 +76,15 @@ export default function Footer() {
                     {/* 3 Link Columns */}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8">
 
-                        {/* Explore */}
+                        {/* Explore & Builds */}
                         <div>
                             <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
-                                Explore
+                                Explore & Builds
                             </h3>
                             <ul className="space-y-3">
                                 <li><Link href="/rooms" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Find Rooms</Link></li>
                                 <li><Link href="/properties" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Properties & Plots</Link></li>
                                 <li><Link href="/education" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Coaching & Libraries</Link></li>
-                                <li><Link href="/blog" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Blog & Insights</Link></li>
                                 <li>
                                     <Link href="/securebox" className="text-[#E86043] hover:text-[#f2745a] transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5">
                                         <span>🛡️ SecureBox Android</span>
@@ -94,6 +93,13 @@ export default function Footer() {
                                         </span>
                                     </Link>
                                 </li>
+                                <li>
+                                    <Link href="/team43" className="text-white hover:text-stone-200 transition-colors text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38]" />
+                                        <span>Team43 (Builds & Ecosystem)</span>
+                                    </Link>
+                                </li>
+                                <li><Link href="/blog" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Blog & Insights</Link></li>
                             </ul>
                         </div>
 
@@ -106,7 +112,7 @@ export default function Footer() {
                                 <li><Link href="/list-room" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">List a Room Free</Link></li>
                                 <li><Link href="/referral" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Referral Program (KRP)</Link></li>
                                 <li><Link href="/trust-and-safety" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Trust & Verification</Link></li>
-                                <li><Link href="/join" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Join the Team</Link></li>
+                                <li><Link href="/join" className="text-stone-400 hover:text-white transition-colors text-xs sm:text-sm">Join Team43</Link></li>
                             </ul>
                         </div>
 
@@ -130,7 +136,7 @@ export default function Footer() {
 
                 {/* Bottom Bar */}
                 <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-stone-500 text-xs">
-                    <p>© {new Date().getFullYear()} Kanelijo. Built with purpose by Team43.</p>
+                    <p>© {new Date().getFullYear()} Kanelijo. Built with purpose by <Link href="/team43" className="text-stone-300 hover:text-white underline underline-offset-2">Team43</Link> (Cataverse).</p>
                     <p className="font-mono text-stone-600">Sehore, Madhya Pradesh, 466115</p>
                 </div>
 
