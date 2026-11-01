@@ -20,8 +20,8 @@ export default function BottomNav() {
         return () => clearTimeout(timer)
     }, [pathname])
 
-    // Hide on auth/listing form pages and SecureBox for clean UX
-    const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp', '/securebox']
+    // Hide on auth/listing form pages, SecureBox, and Team43 for clean standalone UX
+    const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp', '/securebox', '/team43']
     if (hiddenPaths.includes(pathname)) return null
 
     // Resolve dynamic hrefs based on auth state

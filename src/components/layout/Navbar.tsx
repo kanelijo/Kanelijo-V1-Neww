@@ -13,8 +13,8 @@ export default function Navbar() {
     const pathname = usePathname();
     const { user, loading } = useAuth();
 
-    // Isolated pages: Login, Signup, Complete Profile, and SecureBox has its own independent nav
-    if (pathname === '/login' || pathname === '/signup' || pathname === '/complete-profile' || pathname === '/securebox') {
+    // Isolated pages: Login, Signup, Complete Profile, and standalone apps/Team43 have their own dedicated header
+    if (pathname === '/login' || pathname === '/signup' || pathname === '/complete-profile' || pathname === '/securebox' || pathname === '/team43') {
         return null;
     }
 

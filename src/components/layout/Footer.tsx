@@ -8,8 +8,8 @@ import { usePathname } from "next/navigation";
 export default function Footer() {
     const pathname = usePathname();
 
-    // SecureBox has its own independent editorial footer
-    if (pathname === '/securebox') {
+    // Standalone apps and Team43 have their own independent editorial footers
+    if (pathname === '/securebox' || pathname === '/team43') {
         return null;
     }
 

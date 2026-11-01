@@ -3,9 +3,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Metadata } from 'next';
 import {
-    Download, ExternalLink, Shield, Smartphone, Globe,
+    Download, ExternalLink, Shield, Globe,
     ArrowRight, Terminal, Layers, Sparkles, Users, User,
-    CheckCircle2, Flame, Heart, Laptop
+    CheckCircle2, Flame, Laptop, Heart, Mail
 } from 'lucide-react';
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export default function Team43Page() {
         {
             id: 'kanelijo',
             name: 'Kanelijo',
-            tagline: 'Student Living & Zero Brokerage Network',
+            tagline: 'Student Living & Zero Brokerage Accommodation',
             category: 'Web Platform • Live Nationwide',
             status: 'Flagship Platform',
             statusColor: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
@@ -94,10 +94,74 @@ export default function Team43Page() {
     ];
 
     return (
-        <div className="bg-[#FAF9F6] text-[#1A1A1A] font-sans min-h-screen selection:bg-[#E86043] selection:text-white pb-24">
+        <div className="bg-[#FAF9F6] text-[#1A1A1A] font-sans min-h-screen selection:bg-[#E86043] selection:text-white">
             
-            {/* Top Eyebrow & Brand Banner */}
-            <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-10">
+            {/* DEDICATED TEAM43 HEADER — NO HOUSING / ROOM NAVIGATION */}
+            <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+                    
+                    {/* Left: Brand + Org Tag */}
+                    <div className="flex items-center gap-2.5">
+                        <Link href="/" className="flex items-center gap-2 group">
+                            <Image
+                                src="/main-logo.jpeg"
+                                alt="Kanelijo Logo"
+                                width={26}
+                                height={26}
+                                className="rounded-md group-hover:scale-105 transition-transform shadow-2xs"
+                            />
+                            <span className="text-xs font-black tracking-widest uppercase text-stone-500 group-hover:text-black">
+                                KANELIJO
+                            </span>
+                        </Link>
+                        <span className="text-stone-300 text-xs">/</span>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#141518] text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
+                            <span>TEAM43</span>
+                        </span>
+                    </div>
+
+                    {/* Center/Right: Team43 Actions & Builds */}
+                    <div className="flex items-center gap-2 sm:gap-4">
+                        <a
+                            href="#builds"
+                            className="text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black transition-colors hidden sm:inline"
+                        >
+                            Builds
+                        </a>
+                        <a
+                            href="#philosophy"
+                            className="text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black transition-colors hidden sm:inline"
+                        >
+                            Philosophy
+                        </a>
+                        <a
+                            href="#team"
+                            className="text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black transition-colors hidden sm:inline"
+                        >
+                            Team
+                        </a>
+
+                        <Link
+                            href="/securebox"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider hover:brightness-95 transition-all shadow-2xs"
+                        >
+                            <Shield className="w-3 h-3" />
+                            <span>SecureBox</span>
+                        </Link>
+
+                        <Link
+                            href="/join"
+                            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#18181B] text-white font-bold text-xs hover:bg-black transition-all shadow-sm active:scale-95"
+                        >
+                            <span>Join Team</span>
+                        </Link>
+                    </div>
+
+                </div>
+            </header>
+
+            {/* HERO SECTION */}
+            <section className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-12 sm:pt-16 sm:pb-16">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6">
                     
                     {/* Eyebrow Pill */}
@@ -119,12 +183,12 @@ export default function Team43Page() {
                         We build things that matter.
                     </h1>
 
-                    <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl font-normal">
+                    <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl font-normal mb-8">
                         Team43 is the core software and product engineering team operating under our parent umbrella, <strong className="text-stone-900 font-semibold">Cata</strong> (the <strong className="text-stone-900 font-semibold">Cataverse</strong>). We design and ship high-utility tools, privacy apps, and student platforms from the ground up.
                     </p>
 
                     {/* Quick Meta Pills */}
-                    <div className="flex flex-wrap items-center gap-2 mt-8 pt-6 border-t border-stone-200/60 text-xs font-medium text-stone-600">
+                    <div className="flex flex-wrap items-center gap-2 pt-6 border-t border-stone-200/60 text-xs font-medium text-stone-600">
                         <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
                             <User className="w-3.5 h-3.5 text-[#D95338]" />
                             <span>Founded by <strong className="text-stone-900">Nilesh Kuntal</strong></span>
@@ -140,10 +204,10 @@ export default function Team43Page() {
                     </div>
 
                 </div>
-            </div>
+            </section>
 
             {/* Main Content Container */}
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 space-y-16">
+            <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-16">
 
                 {/* 4 STAT PILLARS */}
                 <section className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
@@ -169,7 +233,7 @@ export default function Team43Page() {
                 </section>
 
                 {/* PRODUCT BUILDS SHOWCASE */}
-                <section>
+                <section id="builds">
                     <div className="flex items-center justify-between mb-8">
                         <div>
                             <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-1">
@@ -269,7 +333,7 @@ export default function Team43Page() {
                 </section>
 
                 {/* THE PHILOSOPHY (DARK CARD - SECUREBOX STYLE) */}
-                <section className="rounded-[40px] bg-[#141518] text-white p-8 sm:p-12 border border-white/10 relative overflow-hidden shadow-xl">
+                <section id="philosophy" className="rounded-[40px] bg-[#141518] text-white p-8 sm:p-12 border border-white/10 relative overflow-hidden shadow-xl">
                     <div className="max-w-2xl">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E05A38]/15 border border-[#E05A38]/30 text-[#E86043] text-xs font-black uppercase tracking-wider mb-4">
                             <Flame className="w-3.5 h-3.5" />
@@ -295,7 +359,7 @@ export default function Team43Page() {
                 </section>
 
                 {/* THE BUILDERS SECTION */}
-                <section className="p-8 sm:p-10 rounded-[36px] bg-white border border-stone-200/80 shadow-xs">
+                <section id="team" className="p-8 sm:p-10 rounded-[36px] bg-white border border-stone-200/80 shadow-xs">
                     <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-2">
                         PEOPLE & COLLABORATORS
                     </p>
@@ -385,6 +449,25 @@ export default function Team43Page() {
                 </section>
 
             </main>
+
+            {/* DEDICATED TEAM43 FOOTER */}
+            <footer className="border-t border-stone-200/80 bg-[#FAF9F6] py-10 text-center text-xs text-stone-500">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-2">
+                        <span className="font-serif font-normal text-stone-900 text-sm">Team43</span>
+                        <span>•</span>
+                        <span>A Cataverse Collective</span>
+                    </div>
+                    <div className="flex items-center gap-4 font-medium text-stone-600">
+                        <Link href="/securebox" className="hover:text-black transition-colors">SecureBox APK</Link>
+                        <Link href="/rooms" className="hover:text-black transition-colors">Kanelijo</Link>
+                        <Link href="/join" className="hover:text-black transition-colors">Join Us</Link>
+                        <Link href="/contact" className="hover:text-black transition-colors">Contact</Link>
+                    </div>
+                    <p className="text-stone-400">© {new Date().getFullYear()} Team43. Built by Nilesh Kuntal.</p>
+                </div>
+            </footer>
+
         </div>
     );
 }
