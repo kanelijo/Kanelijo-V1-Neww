@@ -153,20 +153,13 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    {/* Mobile Right */}
+                    {/* Mobile Right — Keep only Team43 on mobile */}
                     <div className="flex items-center gap-2 md:hidden">
                         <Link
                             href="/team43"
-                            className="px-2.5 py-1 rounded-full bg-stone-100 text-stone-800 text-[10px] font-black uppercase tracking-wider"
+                            className="px-3 py-1.5 rounded-full bg-[#141518] text-white text-[10px] font-black uppercase tracking-wider shadow-2xs"
                         >
                             Team43
-                        </Link>
-                        <Link
-                            href="/securebox"
-                            className="flex items-center gap-1 px-3 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase tracking-wider"
-                        >
-                            <Shield className="w-3 h-3" />
-                            <span>SecureBox</span>
                         </Link>
                         {!loading && user && <NotificationBell userId={user.id} />}
                     </div>

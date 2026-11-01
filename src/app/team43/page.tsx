@@ -141,9 +141,10 @@ export default function Team43Page() {
                             Team
                         </a>
 
+                        {/* Hidden on mobile, shown on desktop */}
                         <Link
                             href="/securebox"
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider hover:brightness-95 transition-all shadow-2xs"
+                            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider hover:brightness-95 transition-all shadow-2xs"
                         >
                             <Shield className="w-3 h-3" />
                             <span>SecureBox</span>
@@ -151,7 +152,7 @@ export default function Team43Page() {
 
                         <Link
                             href="/join"
-                            className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#18181B] text-white font-bold text-xs hover:bg-black transition-all shadow-sm active:scale-95"
+                            className="flex items-center gap-1.5 px-4 py-1.5 sm:py-2 rounded-full bg-[#18181B] text-white font-bold text-xs hover:bg-black transition-all shadow-sm active:scale-95"
                         >
                             <span>Join Team</span>
                         </Link>
@@ -160,12 +161,12 @@ export default function Team43Page() {
                 </div>
             </header>
 
-            {/* HERO SECTION */}
-            <section className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-12 sm:pt-16 sm:pb-16">
+            {/* HERO SECTION — Tight top padding on mobile to avoid empty gaps */}
+            <section className="border-b border-stone-200/80 bg-[#FAF9F6] pt-4 pb-8 sm:pt-14 sm:pb-14">
                 <div className="max-w-4xl mx-auto px-4 sm:px-6">
                     
                     {/* Eyebrow Pill */}
-                    <div className="flex items-center gap-2 mb-4 flex-wrap">
+                    <div className="flex items-center gap-2 mb-2 sm:mb-4 flex-wrap">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#141518] text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
                             <Layers className="w-3 h-3 text-[#E05A38]" />
                             <span>Cataverse Labs</span>
@@ -175,31 +176,31 @@ export default function Team43Page() {
                         </span>
                     </div>
 
-                    <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-3">
+                    <p className="text-[11px] sm:text-xs font-black tracking-widest uppercase text-stone-500 mb-2">
                         THE BUILDER COLLECTIVE
                     </p>
 
-                    <h1 className="text-4xl sm:text-6xl font-serif tracking-tight text-[#111111] leading-[1.12] mb-6 font-normal">
+                    <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif tracking-tight text-[#111111] leading-[1.14] mb-4 sm:mb-6 font-normal">
                         We build things that matter.
                     </h1>
 
-                    <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl font-normal mb-8">
+                    <p className="text-sm sm:text-lg text-stone-600 leading-relaxed max-w-2xl font-normal mb-5 sm:mb-8">
                         Team43 is the core software and product engineering team operating under our parent umbrella, <strong className="text-stone-900 font-semibold">Cata</strong> (the <strong className="text-stone-900 font-semibold">Cataverse</strong>). We design and ship high-utility tools, privacy apps, and student platforms from the ground up.
                     </p>
 
                     {/* Quick Meta Pills */}
-                    <div className="flex flex-wrap items-center gap-2 pt-6 border-t border-stone-200/60 text-xs font-medium text-stone-600">
-                        <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
+                    <div className="flex flex-wrap items-center gap-2 pt-4 sm:pt-6 border-t border-stone-200/60 text-xs font-medium text-stone-600">
+                        <div className="flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
                             <User className="w-3.5 h-3.5 text-[#D95338]" />
                             <span>Founded by <strong className="text-stone-900">Nilesh Kuntal</strong></span>
                         </div>
-                        <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
+                        <div className="flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
                             <Terminal className="w-3.5 h-3.5 text-stone-600" />
                             <span>Parent: <strong className="text-stone-900">Cata / Cataverse</strong></span>
                         </div>
-                        <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
+                        <div className="flex items-center gap-1.5 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white border border-stone-200 shadow-2xs">
                             <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                            <span>Multiple Apps Hosted Under One Roof</span>
+                            <span>Multiple Apps Under One Roof</span>
                         </div>
                     </div>
 
@@ -207,7 +208,7 @@ export default function Team43Page() {
             </section>
 
             {/* Main Content Container */}
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-20 space-y-16">
+            <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-20 space-y-12 sm:space-y-16">
 
                 {/* 4 STAT PILLARS */}
                 <section className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
