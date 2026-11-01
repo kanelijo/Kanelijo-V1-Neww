@@ -19,6 +19,62 @@ export const metadata: Metadata = {
     }
 };
 
+
+    const team43Schema = {
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'Organization',
+                '@id': 'https://kanelijo.com/team43#organization',
+                name: 'Team43',
+                alternateName: ['Team 43', 'Team43 Collective', 'Team43 Builds'],
+                url: 'https://kanelijo.com/team43',
+                logo: 'https://kanelijo.com/main-logo.jpeg',
+                description: 'Team43 is the product, software, and engineering collective under Cataverse founded by Nilesh Kuntal, building Kanelijo, SecureBox, and Mocks.',
+                founder: {
+                    '@type': 'Person',
+                    name: 'Nilesh Kuntal',
+                    jobTitle: 'Founder & Lead Architect',
+                    url: 'https://kanelijo.com/team43',
+                },
+                parentOrganization: {
+                    '@type': 'Organization',
+                    name: 'Cataverse',
+                },
+                subOrganization: [
+                    {
+                        '@type': 'SoftwareApplication',
+                        name: 'SecureBox',
+                        url: 'https://kanelijo.com/securebox',
+                        downloadUrl: 'https://kanelijo.com/SecureBox.apk',
+                    },
+                    {
+                        '@type': 'WebApplication',
+                        name: 'Kanelijo',
+                        url: 'https://kanelijo.com',
+                    },
+                ],
+            },
+            {
+                '@type': 'BreadcrumbList',
+                itemListElement: [
+                    {
+                        '@type': 'ListItem',
+                        position: 1,
+                        name: 'Kanelijo',
+                        item: 'https://kanelijo.com',
+                    },
+                    {
+                        '@type': 'ListItem',
+                        position: 2,
+                        name: 'Team43',
+                        item: 'https://kanelijo.com/team43',
+                    },
+                ],
+            },
+        ],
+    };
+
 export default function Team43Page() {
     const builds = [
         {
@@ -98,6 +154,10 @@ export default function Team43Page() {
 
     return (
         <div className="bg-[#FAF9F6] text-[#1A1A1A] font-sans min-h-screen selection:bg-[#E86043] selection:text-white">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(team43Schema) }}
+            />
             
             {/* DEDICATED TEAM43 HEADER — NO HOUSING / ROOM NAVIGATION */}
             <header className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80">

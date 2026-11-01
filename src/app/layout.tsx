@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     },
     description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops. Zero brokerage, direct owner contact.",
     keywords: [
-        "kanelijo", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
+        "kanelijo", "Team43", "team 43", "SecureBox", "securebox app", "securebox apk", "Cataverse", "Nilesh Kuntal", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
         "student rooms india", "pg accommodation", "verified rooms",
         "library near me", "study library", "reading room near me",
         "coaching near me", "coaching classes", "JEE coaching", "NEET coaching",
@@ -110,10 +110,27 @@ export default function RootLayout({
                                     '@type': 'Organization',
                                     '@id': 'https://kanelijo.com/#organization',
                                     name: 'Kanelijo',
+                                    alternateName: ['Team43', 'SecureBox', 'Kanelijo Student Platform'],
                                     url: 'https://kanelijo.com',
                                     logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact.',
+                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built by Team43 under Cataverse.',
                                     foundingDate: '2024',
+                                    founder: {
+                                        '@type': 'Person',
+                                        name: 'Nilesh Kuntal',
+                                        jobTitle: 'Founder & Lead Architect',
+                                        url: 'https://kanelijo.com/team43',
+                                    },
+                                    department: {
+                                        '@type': 'Organization',
+                                        name: 'Team43',
+                                        url: 'https://kanelijo.com/team43',
+                                        description: 'Product engineering collective crafting Kanelijo, SecureBox, and Mocks under Cataverse.'
+                                    },
+                                    parentOrganization: {
+                                        '@type': 'Organization',
+                                        name: 'Cataverse'
+                                    },
                                     areaServed: [
                                         { '@type': 'Country', name: 'India' },
                                     ],
@@ -126,6 +143,7 @@ export default function RootLayout({
                                     '@id': 'https://kanelijo.com/#website',
                                     url: 'https://kanelijo.com',
                                     name: 'Kanelijo',
+                                    alternateName: ['Team43', 'SecureBox', 'Kanelijo Student Platform'],
                                     publisher: { '@id': 'https://kanelijo.com/#organization' },
                                     potentialAction: {
                                         '@type': 'SearchAction',
@@ -136,6 +154,49 @@ export default function RootLayout({
                                         'query-input': 'required name=search_term_string',
                                     },
                                 },
+                                {
+                                    '@type': 'SiteNavigationElement',
+                                    '@id': 'https://kanelijo.com/#navigation',
+                                    name: 'Primary Sitelinks Navigation',
+                                    hasPart: [
+                                        {
+                                            '@type': 'WebPage',
+                                            name: 'Team43 Collective & Builds',
+                                            url: 'https://kanelijo.com/team43',
+                                            description: 'Software and product engineering collective behind Kanelijo, SecureBox, and Mocks.'
+                                        },
+                                        {
+                                            '@type': 'WebPage',
+                                            name: 'SecureBox Android App',
+                                            url: 'https://kanelijo.com/securebox',
+                                            description: 'Stealth private vault & encrypted peer chat disguised as an arcade game.'
+                                        },
+                                        {
+                                            '@type': 'WebPage',
+                                            name: 'Find Student Rooms & PGs',
+                                            url: 'https://kanelijo.com/rooms',
+                                            description: 'Verified rooms, hostels, and PGs with zero brokerage across India.'
+                                        },
+                                        {
+                                            '@type': 'WebPage',
+                                            name: 'Libraries & Study Spaces',
+                                            url: 'https://kanelijo.com/libraries',
+                                            description: 'Quiet, air-conditioned study libraries for exam preparation.'
+                                        },
+                                        {
+                                            '@type': 'WebPage',
+                                            name: 'Coaching & Education Hub',
+                                            url: 'https://kanelijo.com/education',
+                                            description: 'Top coaching institutes and classes for competitive exams.'
+                                        },
+                                        {
+                                            '@type': 'WebPage',
+                                            name: 'Join Team43',
+                                            url: 'https://kanelijo.com/join',
+                                            description: 'Join the product collective crafting next-gen apps and tools.'
+                                        }
+                                    ]
+                                }
                             ]
                         }) }}
                     />
