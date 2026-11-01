@@ -206,7 +206,7 @@ export default function SecureBoxPage() {
                                 }}
                                 className="px-4 py-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold text-xs border border-white/30 transition-all shadow-sm whitespace-nowrap"
                             >
-                                {copiedHandle ? 'Copied & Downloading!' : 'Download APK (52 MB)'}
+                                {copiedHandle ? 'Copied & Downloading!' : 'Download APK (53 MB)'}
                             </button>
                         </div>
                     </div>
@@ -242,7 +242,7 @@ export default function SecureBoxPage() {
                             <span>Download APK</span>
                         </a>
                         <p className="text-xs text-stone-500 mt-3 font-medium">
-                            Android only. v1.0.4 • 52.0 MB
+                            Android only. v1.0.4 • 53.3 MB • Updated: 01 Nov 2026, 09:59 AM
                         </p>
                     </div>
                 </section>
@@ -1094,7 +1094,7 @@ export default function SecureBoxPage() {
 
                         <h3 className="text-xl font-bold text-stone-900 mb-1">Get SecureBox APK</h3>
                         <p className="text-stone-500 text-xs mb-4">
-                            Official package • Version 1.0.4 • Android 8.0+
+                            Official package • Version 1.0.4 • Updated 01 Nov 2026, 09:59 AM
                         </p>
 
                         <div className="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 mb-5 space-y-1 font-mono">
@@ -1104,7 +1104,7 @@ export default function SecureBoxPage() {
                             </div>
                             <div className="flex justify-between">
                                 <span>Size:</span>
-                                <span className="font-bold text-stone-800">52.0 MB</span>
+                                <span className="font-bold text-stone-800">53.3 MB</span>
                             </div>
                             <div className="flex justify-between">
                                 <span>Target:</span>

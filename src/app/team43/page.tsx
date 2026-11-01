@@ -105,16 +105,17 @@ export default function Team43Page() {
             id: 'securebox',
             name: 'SecureBox (Animal Smash)',
             tagline: 'Stealth Privacy Vault Disguised as an Arcade Game',
-            category: 'Android Mobile App • APK v1.0.4',
-            status: 'Latest Release',
-            statusColor: 'bg-[#FDECE7] text-[#D95338] border-[#E05A38]/30',
+            category: 'Android Mobile App • APK v1.0.4 • 53.3 MB',
+            status: 'Updated Today 09:59 AM',
+            statusColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
             appIcon: '/securebox-icon.png',
             icon: Shield,
             description:
                 'An ultra-private communication app hidden inside a genuine 200-level brick-breaker arcade game. Hold your animal companion for 3 seconds to unlock encrypted messaging, peer-to-peer audio/video calls, and an instant panic wipe.',
             highlights: ['Hold-to-Unlock Gate', 'P2P Audio & Video Calls', 'Silent Message Counter', 'Instant Panic Wipe'],
+            updatedAt: '01 Nov 2026, 09:59 AM',
             primaryAction: {
-                label: 'Download APK (52 MB)',
+                label: 'Download APK (53 MB)',
                 href: '/SecureBox.apk',
                 isDownload: true,
                 filename: 'SecureBox-AnimalSmash.apk'
@@ -400,6 +401,12 @@ export default function Team43Page() {
                                                 <span>{build.secondaryAction.label}</span>
                                                 <ExternalLink className="w-3 h-3 text-stone-400" />
                                             </Link>
+                                        )}
+
+                                        {build.updatedAt && (
+                                            <span className="text-[11px] font-medium text-stone-500 sm:ml-auto">
+                                                Updated: {build.updatedAt}
+                                            </span>
                                         )}
                                     </div>
                                 </div>
