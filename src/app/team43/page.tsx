@@ -105,8 +105,8 @@ export default function Team43Page() {
             id: 'securebox',
             name: 'SecureBox (Animal Smash)',
             tagline: 'Stealth Privacy Vault Disguised as an Arcade Game',
-            category: 'Android Mobile App • APK v1.0.4 • 53.3 MB',
-            status: 'Updated Today 09:59 AM',
+            category: 'Android Mobile App • APK v1.0.4 • 53.4 MB',
+            status: 'Updated Today 03:55 PM',
             statusColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
             appIcon: '/securebox-icon.png',
             iconScale: 'scale-[1.48]',
@@ -114,9 +114,9 @@ export default function Team43Page() {
             description:
                 'An ultra-private communication app hidden inside a genuine 200-level brick-breaker arcade game. Hold your animal companion for 3 seconds to unlock encrypted messaging, peer-to-peer audio/video calls, and an instant panic wipe.',
             highlights: ['Hold-to-Unlock Gate', 'P2P Audio & Video Calls', 'Silent Message Counter', 'Instant Panic Wipe'],
-            updatedAt: '01 Nov 2026, 09:59 AM',
+            updatedAt: '01 Nov 2026, 03:55 PM',
             primaryAction: {
-                label: 'Download APK (53 MB)',
+                label: 'Download APK (53.4 MB)',
                 href: '/SecureBox.apk',
                 isDownload: true,
                 filename: 'SecureBox-AnimalSmash.apk'

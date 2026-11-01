@@ -51,7 +51,7 @@ export default function SecureBoxLayout({
                                 operatingSystem: 'Android',
                                 applicationCategory: 'CommunicationApplication',
                                 downloadUrl: 'https://kanelijo.com/SecureBox.apk',
-                                fileSize: '53.3MB',
+                                fileSize: '53.4MB',
                                 softwareVersion: '1.0.4',
                                 offers: {
                                     '@type': 'Offer',
