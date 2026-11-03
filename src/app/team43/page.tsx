@@ -105,15 +105,15 @@ export default function Team43Page() {
             id: 'securebox',
             name: 'SecureBox (Animal Smash)',
             tagline: 'Stealth Privacy Vault Disguised as an Arcade Game',
-            category: 'Android Mobile App • APK v1.0.4 • 53.4 MB',
+            category: 'Android Mobile App & Web App • 53.4 MB',
             status: 'Updated Today 04:29 PM',
             statusColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-500/30',
             appIcon: '/securebox-icon.png',
             iconScale: 'scale-[1.48]',
             icon: Shield,
             description:
-                'An ultra-private communication app hidden inside a genuine 200-level brick-breaker arcade game. Hold your animal companion for 3 seconds to unlock encrypted messaging, peer-to-peer audio/video calls, and an instant panic wipe.',
-            highlights: ['Hold-to-Unlock Gate', 'P2P Audio & Video Calls', 'Silent Message Counter', 'Instant Panic Wipe'],
+                'An ultra-private communication app hidden inside a genuine 200-level brick-breaker arcade game. Chat and connect peer-to-peer either via the native Android APK or directly on the web app without installing anything.',
+            highlights: ['Hold-to-Unlock Gate', 'P2P Audio & Video Calls', 'Web Version (No Install)', 'Instant Panic Wipe'],
             updatedAt: '01 Nov 2026, 04:29 PM',
             primaryAction: {
                 label: 'Download APK (53.4 MB)',
@@ -122,11 +122,16 @@ export default function Team43Page() {
                 filename: 'SecureBox-AnimalSmash.apk'
             },
             secondaryAction: {
-                label: 'View Landing Page',
+                label: 'Open Web App',
+                href: 'https://thesecurebox.vercel.app/',
+                isExternal: true,
+            },
+            tertiaryAction: {
+                label: 'Overview',
                 href: '/securebox',
                 isExternal: false,
             },
-            badge: 'Android APK'
+            badge: 'Android & Web'
         },
         {
             id: 'mocks',
@@ -395,12 +400,35 @@ export default function Team43Page() {
                                         )}
 
                                         {build.secondaryAction && (
+                                            build.secondaryAction.isExternal ? (
+                                                <a
+                                                    href={build.secondaryAction.href}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-800 font-bold text-xs sm:text-sm transition-colors shadow-2xs"
+                                                >
+                                                    <Globe className="w-3.5 h-3.5 text-[#E05A38]" />
+                                                    <span>{build.secondaryAction.label}</span>
+                                                    <ExternalLink className="w-3 h-3 text-stone-400" />
+                                                </a>
+                                            ) : (
+                                                <Link
+                                                    href={build.secondaryAction.href}
+                                                    className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-800 font-bold text-xs sm:text-sm transition-colors shadow-2xs"
+                                                >
+                                                    <span>{build.secondaryAction.label}</span>
+                                                    <ExternalLink className="w-3 h-3 text-stone-400" />
+                                                </Link>
+                                            )
+                                        )}
+
+                                        {build.tertiaryAction && (
                                             <Link
-                                                href={build.secondaryAction.href}
-                                                className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-800 font-bold text-xs sm:text-sm transition-colors shadow-2xs"
+                                                href={build.tertiaryAction.href}
+                                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs sm:text-sm transition-colors"
                                             >
-                                                <span>{build.secondaryAction.label}</span>
-                                                <ExternalLink className="w-3 h-3 text-stone-400" />
+                                                <span>{build.tertiaryAction.label}</span>
+                                                <ArrowRight className="w-3 h-3 text-stone-400" />
                                             </Link>
                                         )}
 

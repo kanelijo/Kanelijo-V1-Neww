@@ -6,7 +6,7 @@ import Image from 'next/image';
 import {
     Download, Shield, ChevronRight, Menu, Volume2,
     Heart, Trophy, MessageSquare, Phone, Clock,
-    Trash2, User, ArrowRight, X, Zap, Copy, Check, Share2, Sparkles, ExternalLink
+    Trash2, User, ArrowRight, X, Zap, Copy, Check, Share2, Sparkles, ExternalLink, Globe
 } from 'lucide-react';
 
 export default function SecureBoxPage() {
@@ -153,9 +153,16 @@ export default function SecureBoxPage() {
                     </Link>
 
                     <div className="flex items-center gap-3">
-                        <span className="text-xs font-bold uppercase tracking-wider text-stone-400 hidden sm:inline">
-                            Android App
-                        </span>
+                        <a
+                            href="https://thesecurebox.vercel.app/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-stone-100 text-stone-800 border border-stone-200 text-xs font-bold transition-all shadow-2xs"
+                        >
+                            <Globe className="w-3.5 h-3.5 text-[#E05A38]" />
+                            <span>Try Web App</span>
+                            <ExternalLink className="w-3 h-3 text-stone-400" />
+                        </a>
                         <a
                             href="/SecureBox.apk"
                             download="SecureBox-AnimalSmash.apk"
@@ -186,13 +193,15 @@ export default function SecureBoxPage() {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2 flex-shrink-0">
-                            {/* App Intent link to open app directly if installed */}
+                        <div className="flex items-center gap-2 flex-shrink-0 flex-wrap justify-center sm:justify-end">
                             <a
-                                href={`intent://kanelijo.com/securebox?connect=${encodeURIComponent(invitedBy)}#Intent;scheme=https;package=com.kanelijo.securebox;end`}
-                                className="px-4 py-1.5 rounded-full bg-white text-stone-900 font-bold text-xs hover:bg-stone-100 transition-all shadow-sm whitespace-nowrap"
+                                href={`https://thesecurebox.vercel.app/${invitedBy ? `?connect=${encodeURIComponent(invitedBy)}` : ''}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3.5 py-1.5 rounded-full bg-white text-stone-900 font-bold text-xs hover:bg-stone-100 transition-all shadow-sm whitespace-nowrap flex items-center gap-1"
                             >
-                                Open in App
+                                <Globe className="w-3 h-3 text-[#D95338]" />
+                                <span>Try on Web</span>
                             </a>
 
                             <button
@@ -204,7 +213,7 @@ export default function SecureBoxPage() {
                                     }
                                     handleDownloadApk();
                                 }}
-                                className="px-4 py-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold text-xs border border-white/30 transition-all shadow-sm whitespace-nowrap"
+                                className="px-3.5 py-1.5 rounded-full bg-black/40 hover:bg-black/60 text-white font-bold text-xs border border-white/30 transition-all shadow-sm whitespace-nowrap"
                             >
                                 {copiedHandle ? 'Copied & Downloading!' : 'Download APK (53.4 MB)'}
                             </button>
@@ -233,16 +242,29 @@ export default function SecureBoxPage() {
                     </p>
 
                     <div>
-                        <a
-                            href="/SecureBox.apk"
-                            download="SecureBox-AnimalSmash.apk"
-                            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-black transition-transform active:scale-95 shadow-md"
-                        >
-                            <Download className="w-4 h-4 stroke-[2.5]" />
-                            <span>Download APK</span>
-                        </a>
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <a
+                                href="/SecureBox.apk"
+                                download="SecureBox-AnimalSmash.apk"
+                                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-black transition-transform active:scale-95 shadow-md"
+                            >
+                                <Download className="w-4 h-4 stroke-[2.5]" />
+                                <span>Download APK</span>
+                            </a>
+
+                            <a
+                                href="https://thesecurebox.vercel.app/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-stone-100 text-stone-900 border border-stone-300 font-bold text-sm transition-all shadow-xs"
+                            >
+                                <Globe className="w-4 h-4 text-[#E05A38]" />
+                                <span>Play & Chat on Web</span>
+                                <ExternalLink className="w-3.5 h-3.5 text-stone-400" />
+                            </a>
+                        </div>
                         <p className="text-xs text-stone-500 mt-3 font-medium">
-                            Android only. v1.0.4 • 53.4 MB • Updated: 01 Nov 2026, 04:29 PM
+                            Android APK (53.4 MB) • Or play & chat in browser without installing
                         </p>
                     </div>
                 </section>
@@ -1061,14 +1083,27 @@ export default function SecureBoxPage() {
                         Download the APK, open the file, and allow installs from your browser or file manager when Android asks.
                     </p>
 
-                    <a
-                        href="/SecureBox.apk"
-                        download="SecureBox-AnimalSmash.apk"
-                        className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold text-sm shadow-lg transition-transform active:scale-95 mb-6"
-                    >
-                        <Download className="w-4 h-4 stroke-[2.5]" />
-                        <span>Download APK</span>
-                    </a>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-6">
+                        <a
+                            href="/SecureBox.apk"
+                            download="SecureBox-AnimalSmash.apk"
+                            className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold text-sm shadow-lg transition-transform active:scale-95"
+                        >
+                            <Download className="w-4 h-4 stroke-[2.5]" />
+                            <span>Download APK</span>
+                        </a>
+
+                        <a
+                            href="https://thesecurebox.vercel.app/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm backdrop-blur-sm transition-all"
+                        >
+                            <Globe className="w-4 h-4 text-[#E05A38]" />
+                            <span>Open Web Version</span>
+                            <ExternalLink className="w-3.5 h-3.5 text-stone-300" />
+                        </a>
+                    </div>
 
                     <p className="text-xs text-stone-400 font-medium">
                         SecureBox · Animal Smash
@@ -1127,6 +1162,20 @@ export default function SecureBoxPage() {
                                 ✓ Download started! Check your phone&apos;s Downloads.
                             </p>
                         )}
+
+                        <div className="mt-4 pt-4 border-t border-stone-100 text-center">
+                            <p className="text-xs text-stone-500 mb-1.5">Prefer to chat without installing an APK?</p>
+                            <a
+                                href="https://thesecurebox.vercel.app/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#D95338] hover:underline"
+                            >
+                                <Globe className="w-3.5 h-3.5" />
+                                <span>Open Web App in Browser</span>
+                                <ExternalLink className="w-3 h-3" />
+                            </a>
+                        </div>
                     </div>
                 </div>
             )}
