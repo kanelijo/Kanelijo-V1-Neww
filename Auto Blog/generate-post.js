@@ -75,15 +75,23 @@ function slugify(text) {
         .replace(/-+$/, '');
 }
 
-// Generate unique, custom AI cover image URL via FLUX model
-function generateAiImageUrl(imagePrompt, fallbackKeywords) {
-    const basePrompt = imagePrompt || `${fallbackKeywords.join(' ')} student room living sehore india photorealistic`;
-    const cleanPrompt = basePrompt
+// Generate unique, custom AI cover image URL strictly matched to the article content
+function generateAiImageUrl(imagePrompt, fallbackKeywords, topicTitle) {
+    let promptText = imagePrompt;
+    if (!promptText || promptText.trim().length < 10) {
+        const kw = fallbackKeywords ? fallbackKeywords.join(' ') : 'student room rental';
+        promptText = `${topicTitle || ''} ${kw} Indian student living warm natural sunlight 35mm photorealistic photography`;
+    }
+
+    const cleanPrompt = promptText
+        .replace(/["'\n\r]/g, ' ')
         .replace(/[^\w\s,.-]/gi, '')
+        .replace(/\s+/g, ' ')
         .trim()
-        .slice(0, 160);
+        .slice(0, 260);
+
     const seed = Math.floor(Math.random() * 1000000);
-    return `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=1200&height=630&model=flux&nologo=true&seed=${seed}`;
+    return `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=1200&height=675&model=flux&nologo=true&seed=${seed}`;
 }
 
 // Call Google Gemini API
@@ -113,7 +121,11 @@ STRICT SEO & FORMATTING RULES:
    - Strictly NO HTML tags, NO frontmatter, NO wrapping markdown code fences.
    - Length: Strictly ~350 to 450 words (2-minute read).
    - In-content CTA: Naturally mention Kanelijo (e.g., finding zero-brokerage verified rooms, AC study libraries in Sehore, or earning pocket money via Kanelijo Referral Program).
-5. AI IMAGE PROMPT: A descriptive 15-25 word prompt for generating a photorealistic cover image representing the topic in an Indian student/rental setting (e.g. "modern cozy student hostel room with warm study desk, books and laptop, sunny window, Indian college, photorealistic 8k").
+5. ACCURATE AI IMAGE PROMPT (MANDATORY):
+   - You MUST generate an "imagePrompt" field describing a single, realistic photographic scene that depicts the EXACT subject of this specific article.
+   - Style: Photorealistic 35mm photography, warm natural sunlight, clean editorial magazine aesthetic, peaceful atmosphere.
+   - Indian Context: Grounded in real Indian student or rental settings (e.g. rental agreement on wooden desk with keys, neat study table with laptop and chai, tiffin meal, modern hostel room).
+   - STRICT NEGATIVE RULES: Strictly NO text, NO letters, NO words, NO logos, NO watermark on the image. Strictly NO cartoons or 3D animations.
 
 Output strictly a JSON object with keys:
 {
@@ -246,10 +258,10 @@ async function run() {
         newPost = generateTemplatePost(pillar, selectedTopic, existingSlugs);
     }
 
-    // Generate unique AI cover image via FLUX model
-    const coverImage = generateAiImageUrl(newPost.imagePrompt, selectedTopic.keywords);
+    // Generate unique AI cover image via FLUX model strictly matched to the article
+    const coverImage = generateAiImageUrl(newPost.imagePrompt, selectedTopic.keywords, selectedTopic.title);
     console.log(`🎨 Generated Unique AI Cover Image (FLUX model):`);
-    console.log(`   Prompt: "${newPost.imagePrompt || selectedTopic.keywords.join(', ')}"`);
+    console.log(`   Prompt: "${newPost.imagePrompt || selectedTopic.title}"`);
     console.log(`   URL:    ${coverImage}`);
 
     const todayDate = getTodayIST();
