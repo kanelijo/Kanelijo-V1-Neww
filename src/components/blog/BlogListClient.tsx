@@ -1,272 +1,187 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { Search, Home, Building2, Clock, Calendar, ArrowRight, Sparkles } from 'lucide-react'
+import { Search, ArrowRight, Clock } from 'lucide-react'
 import { BlogPost } from '@/lib/blogs'
 
 interface Props {
-    initialPosts: BlogPost[]
+    posts?: BlogPost[]
+    initialPosts?: BlogPost[]
 }
 
-export default function BlogListClient({ initialPosts }: Props) {
+const CATEGORIES = [
+    'All',
+    'Guides',
+    'Legal & Rights',
+    'Student Life',
+    'Budget & Finance',
+    'Landlord Guides'
+]
+
+export default function BlogListClient({ posts, initialPosts }: Props) {
+    const rawPosts = posts || initialPosts || []
     const [searchQuery, setSearchQuery] = useState('')
-    const [selectedCategory, setSelectedCategory] = useState<string>('All')
+    const [selectedCategory, setSelectedCategory] = useState('All')
 
-    // Extract all unique categories
-    const categories = useMemo(() => {
-        const set = new Set<string>()
-        initialPosts.forEach(p => {
-            if (p.category) set.add(p.category)
-        })
-        return ['All', ...Array.from(set)]
-    }, [initialPosts])
-
-    // Filter posts based on category and search query
+    // Filter posts by search query and category
     const filteredPosts = useMemo(() => {
-        return initialPosts.filter(post => {
-            const matchesCat = selectedCategory === 'All' || post.category.toLowerCase() === selectedCategory.toLowerCase()
-            const q = searchQuery.toLowerCase().trim()
-            if (!q) return matchesCat
+        return rawPosts.filter(post => {
+            const matchesCategory = selectedCategory === 'All' || 
+                post.category?.toLowerCase() === selectedCategory.toLowerCase()
 
-            const matchesText = 
-                post.title.toLowerCase().includes(q) ||
-                post.excerpt.toLowerCase().includes(q) ||
-                post.category.toLowerCase().includes(q) ||
-                (post.tags && post.tags.some(t => t.toLowerCase().includes(q)))
+            const query = searchQuery.trim().toLowerCase()
+            const matchesSearch = !query || 
+                post.title.toLowerCase().includes(query) ||
+                post.excerpt.toLowerCase().includes(query) ||
+                (post.tags && post.tags.some(tag => tag.toLowerCase().includes(query)))
 
-            return matchesCat && matchesText
+            return matchesCategory && matchesSearch
         })
-    }, [initialPosts, selectedCategory, searchQuery])
-
-    // Find lead post
-    const leadPost = useMemo(() => {
-        return filteredPosts.find(p => p.isFeatured) || filteredPosts[0]
-    }, [filteredPosts])
-
-    // Secondary stories (excluding lead post)
-    const secondaryPosts = useMemo(() => {
-        if (!leadPost) return []
-        return filteredPosts.filter(p => p.slug !== leadPost.slug)
-    }, [filteredPosts, leadPost])
+    }, [posts, searchQuery, selectedCategory])
 
     return (
         <div className="space-y-6 sm:space-y-8">
             
-            {/* Category Navigation Bar & Search in Homepage Style */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pb-1">
-                
-                {/* Horizontal Category Pills */}
-                <nav className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-                    {categories.map(cat => {
-                        const isActive = selectedCategory === cat
+            {/* Filter and Search Bar */}
+            <div className="space-y-3.5">
+                {/* Category Pill Filters with Reduced Curveness */}
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                    {CATEGORIES.map(cat => {
+                        const isSelected = selectedCategory === cat
                         return (
                             <button
                                 key={cat}
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider shrink-0 transition-all cursor-pointer ${
-                                    isActive
-                                        ? 'bg-[#111111] text-white shadow-xs'
-                                        : 'bg-white text-stone-600 border border-stone-200/80 hover:bg-stone-50 hover:text-stone-900 shadow-2xs'
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all uppercase tracking-wider ${
+                                    isSelected
+                                        ? 'bg-[#E05A38] text-white shadow-2xs'
+                                        : 'bg-white text-stone-600 hover:text-stone-900 border border-stone-200/80 hover:border-stone-300'
                                 }`}
                             >
                                 {cat}
                             </button>
                         )
                     })}
-                </nav>
+                </div>
 
-                {/* Clean Search Input */}
-                <div className="relative w-full sm:w-64">
-                    <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                {/* Minimal Search Input */}
+                <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
                     <input
                         type="text"
-                        placeholder="Search stories & guides..."
+                        placeholder="Search stories, rental guides, checklists..."
                         value={searchQuery}
-                        onChange={e => setSearchQuery(e.target.value)}
-                        className="w-full pl-9 pr-8 py-2 bg-white border border-stone-200/80 rounded-full text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-stone-900 focus:ring-1 focus:ring-stone-900 transition-all shadow-2xs"
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2.5 bg-white border border-stone-200/80 rounded-xl text-xs sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E05A38]/20 focus:border-[#E05A38] transition-all shadow-2xs"
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-800"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 hover:text-stone-700"
                         >
-                            ✕
+                            Clear
                         </button>
                     )}
                 </div>
 
-            </div>
-
-            {/* Section Rule Header */}
-            <div className="relative my-4 text-center">
-                <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-stone-200" />
-                </div>
-                <div className="relative inline-block bg-[#FAF9F6] px-4">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] sm:text-[11px] font-black uppercase tracking-wider shadow-2xs">
-                        <Sparkles className="w-3 h-3 text-[#E05A38]" />
-                        {selectedCategory === 'All' ? 'Real Estate & Student Living' : selectedCategory}
+                {/* Results count indicator */}
+                <div className="flex items-center justify-between text-xs text-stone-500 font-medium px-1">
+                    <span>
+                        Showing {filteredPosts.length} {filteredPosts.length === 1 ? 'article' : 'articles'}
+                        {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
+                    </span>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-stone-400">
+                        {selectedCategory === 'All' ? 'Latest Publications' : selectedCategory}
                     </span>
                 </div>
             </div>
 
             {/* Articles Feed */}
             {filteredPosts.length > 0 ? (
-                <div className="space-y-6 sm:space-y-8">
-
-                    {/* LEAD STORY (Headline First -> Image -> Excerpt) */}
-                    {leadPost && (
-                        <article className="bg-white rounded-2xl p-5 sm:p-7 border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all duration-300 group">
-                            
-                            {/* 1. Category Eyebrow & Headline on Top */}
-                            <div className="space-y-1.5 mb-3">
-                                <p className="text-[10px] font-black tracking-widest uppercase text-stone-500">
-                                    {leadPost.category || 'GUIDES'}
-                                </p>
-                                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#111111] font-normal leading-[1.2] group-hover:text-[#E05A38] transition-colors">
-                                    <Link href={`/blog/${leadPost.slug}`} className="block">
-                                        {leadPost.title}
-                                    </Link>
-                                </h2>
-                            </div>
-
-                            {/* 2. Cover Image with Reduced Curveness */}
-                            <Link href={`/blog/${leadPost.slug}`} className="block relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-stone-100 rounded-xl mb-4 shadow-2xs">
-                                <img
-                                    src={leadPost.coverImage}
-                                    alt={leadPost.title}
-                                    className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-500 ease-out"
-                                />
-                                {leadPost.isFeatured && (
-                                    <div className="absolute top-3 left-3 bg-[#111111] text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full shadow-sm">
-                                        Top Story
-                                    </div>
-                                )}
-                            </Link>
-
-                            {/* 3. Excerpt Text Below Image */}
-                            <p className="text-[14px] sm:text-base text-stone-600 leading-relaxed mb-4 line-clamp-3 sm:line-clamp-none">
-                                {leadPost.excerpt}
-                            </p>
-
-                            {/* 4. Byline & Action Bar */}
-                            <div className="pt-3.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-7 h-7 rounded-full bg-[#FDECE7] text-[#D95338] flex items-center justify-center font-bold text-xs shadow-2xs">
-                                        {(leadPost.authorName || 'K')[0].toUpperCase()}
-                                    </div>
-                                    <div>
-                                        <p className="text-stone-900 font-bold text-xs">{leadPost.authorName || 'Kanelijo Editorial'}</p>
-                                        <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium">
-                                            <span>{leadPost.readTime || '2 min read'}</span>
-                                            {leadPost.publishedAt && (
-                                                <>
-                                                    <span>•</span>
-                                                    <span>{new Date(leadPost.publishedAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                                                </>
-                                            )}
-                                        </div>
+                <div className="space-y-4">
+                    
+                    {/* Mobile View: High-Density Card Row Feed (The Hindu Mobile Layout) */}
+                    <div className="block sm:hidden space-y-3">
+                        {filteredPosts.map(post => (
+                            <article
+                                key={post.slug}
+                                className="bg-white rounded-xl p-3 border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-3 group"
+                            >
+                                <div className="flex-1 space-y-1 min-w-0">
+                                    <span className="text-[9px] font-black tracking-wider uppercase text-stone-400">
+                                        {post.category || 'Guides'}
+                                    </span>
+                                    <h3 className="font-serif text-[15px] text-[#111111] font-normal leading-snug line-clamp-2 group-hover:text-[#E05A38] transition-colors">
+                                        <Link href={`/blog/${post.slug}`}>
+                                            {post.title}
+                                        </Link>
+                                    </h3>
+                                    <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium pt-0.5">
+                                        <span className="font-semibold text-stone-700">{post.authorName || 'Editorial'}</span>
+                                        <span>•</span>
+                                        <span>{post.readTime || '2 min read'}</span>
                                     </div>
                                 </div>
 
-                                <Link
-                                    href={`/blog/${leadPost.slug}`}
-                                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#111111] hover:bg-[#E05A38] text-white text-xs font-bold transition-all shadow-xs"
-                                >
-                                    <span>Read Story</span>
-                                    <ArrowRight className="w-3.5 h-3.5" />
+                                <Link href={`/blog/${post.slug}`} className="shrink-0 w-24 h-20 bg-stone-100 rounded-lg overflow-hidden relative shadow-2xs">
+                                    <img
+                                        src={post.coverImage}
+                                        alt={post.title}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                    />
                                 </Link>
-                            </div>
+                            </article>
+                        ))}
+                    </div>
 
-                        </article>
-                    )}
+                    {/* Desktop View: Clean 3-Column Broadsheet Grid */}
+                    <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredPosts.map(post => (
+                            <article
+                                key={post.slug}
+                                className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
+                            >
+                                <div>
+                                    {/* 1. Category & Headline on Top */}
+                                    <div className="mb-1.5">
+                                        <span className="text-[10px] font-black tracking-widest uppercase text-stone-400">
+                                            {post.category || 'Guides'}
+                                        </span>
+                                    </div>
 
-                    {/* SECONDARY STORIES (Mobile News Rows | Desktop 3-Col Grid) */}
-                    {secondaryPosts.length > 0 && (
-                        <div className="space-y-4">
-                            
-                            {/* Mobile View: High-Density Card Row Feed */}
-                            <div className="block sm:hidden space-y-3">
-                                {secondaryPosts.map(post => (
-                                    <article
-                                        key={post.slug}
-                                        className="bg-white rounded-xl p-3 border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-3 group"
-                                    >
-                                        <div className="flex-1 space-y-1 min-w-0">
-                                            <span className="text-[9px] font-black tracking-wider uppercase text-stone-400">
-                                                {post.category}
-                                            </span>
-                                            <h3 className="font-serif text-[15px] text-[#111111] font-normal leading-snug line-clamp-2 group-hover:text-[#E05A38] transition-colors">
-                                                <Link href={`/blog/${post.slug}`}>
-                                                    {post.title}
-                                                </Link>
-                                            </h3>
-                                            <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium pt-0.5">
-                                                <span className="font-semibold text-stone-700">{post.authorName || 'Editorial'}</span>
-                                                <span>•</span>
-                                                <span>{post.readTime}</span>
-                                            </div>
-                                        </div>
-
-                                        <Link href={`/blog/${post.slug}`} className="shrink-0 w-24 h-20 bg-stone-100 rounded-lg overflow-hidden relative shadow-2xs">
-                                            <img
-                                                src={post.coverImage}
-                                                alt={post.title}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                            />
+                                    <h3 className="text-lg font-serif text-[#111111] font-normal leading-[1.3] group-hover:text-[#E05A38] transition-colors mb-3 line-clamp-2">
+                                        <Link href={`/blog/${post.slug}`}>
+                                            {post.title}
                                         </Link>
-                                    </article>
-                                ))}
-                            </div>
+                                    </h3>
 
-                            {/* Desktop View: 3-Column Grid */}
-                            <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {secondaryPosts.map(post => (
-                                    <article
-                                        key={post.slug}
-                                        className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group"
-                                    >
-                                        <div>
-                                            {/* Category & Headline First */}
-                                            <div className="mb-1.5">
-                                                <span className="text-[10px] font-black tracking-widest uppercase text-stone-400">
-                                                    {post.category}
-                                                </span>
-                                            </div>
+                                    {/* 2. Image Below Headline */}
+                                    <Link href={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-stone-100 rounded-xl mb-3 shadow-2xs">
+                                        <img
+                                            src={post.coverImage}
+                                            alt={post.title}
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                                        />
+                                    </Link>
 
-                                            <h3 className="text-lg font-serif text-[#111111] font-normal leading-[1.3] group-hover:text-[#E05A38] transition-colors mb-3">
-                                                <Link href={`/blog/${post.slug}`}>
-                                                    {post.title}
-                                                </Link>
-                                            </h3>
+                                    {/* 3. Excerpt Below Image */}
+                                    <p className="text-stone-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4">
+                                        {post.excerpt}
+                                    </p>
+                                </div>
 
-                                            {/* Image Below Headline with Reduced Curveness */}
-                                            <Link href={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-stone-100 rounded-xl mb-3 shadow-2xs">
-                                                <img
-                                                    src={post.coverImage}
-                                                    alt={post.title}
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
-                                                />
-                                            </Link>
-
-                                            {/* Excerpt Below Image */}
-                                            <p className="text-stone-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4">
-                                                {post.excerpt}
-                                            </p>
-                                        </div>
-
-                                        {/* Byline at Bottom */}
-                                        <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500 font-medium">
-                                            <span className="truncate max-w-[130px] text-stone-700">By {post.authorName}</span>
-                                            <span className="text-stone-400">{post.readTime}</span>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-
-                        </div>
-                    )}
+                                {/* 4. Byline at Bottom */}
+                                <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500 font-medium">
+                                    <span className="truncate max-w-[130px] text-stone-700">By {post.authorName || 'Kanelijo'}</span>
+                                    <span className="flex items-center gap-1 text-stone-400">
+                                        <Clock className="w-3 h-3" />
+                                        {post.readTime || '2 min read'}
+                                    </span>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
 
                 </div>
             ) : (
@@ -288,32 +203,19 @@ export default function BlogListClient({ initialPosts }: Props) {
             <div className="rounded-2xl bg-white border border-stone-200/80 p-6 sm:p-8 shadow-xs text-stone-900 space-y-3">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="space-y-1 text-center sm:text-left">
-                        <p className="text-xs font-black tracking-widest uppercase text-stone-500">
-                            ZERO BROKERAGE PROMISE
-                        </p>
-                        <h3 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal leading-tight">
-                            Looking for a verified student room or PG in Sehore?
-                        </h3>
-                        <p className="text-stone-500 text-xs sm:text-sm max-w-xl">
-                            Skip high broker commissions, hidden maintenance fees, and fake photos. Explore verified rooms with direct owner contact numbers.
+                        <span className="text-[10px] font-black uppercase tracking-wider text-[#D95338]">Direct Owner Contacts</span>
+                        <h3 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">Looking for verified student rooms in Sehore?</h3>
+                        <p className="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
+                            Zero brokerage, 100% physically inspected rooms, hostels, and quiet AC reading libraries across Sehore.
                         </p>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                        <Link
-                            href="/rooms"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-bold transition-all shadow-sm"
-                        >
-                            <Home className="w-3.5 h-3.5" />
-                            <span>Explore Rooms</span>
-                        </Link>
-                        <Link
-                            href="/list-room"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-stone-50 text-stone-900 border border-stone-200 text-xs font-bold transition-all shadow-2xs"
-                        >
-                            <Building2 className="w-3.5 h-3.5" />
-                            <span>List Your Room</span>
-                        </Link>
-                    </div>
+                    <Link
+                        href="/rooms"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] hover:bg-[#E05A38] text-white text-xs font-bold transition-all shadow-sm whitespace-nowrap"
+                    >
+                        <span>Explore Rooms</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                 </div>
             </div>
 

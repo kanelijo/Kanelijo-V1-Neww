@@ -63,7 +63,7 @@ export default async function BlogIndexPage() {
 
             {/* Header with Home-Page Typography & Decreased Curveness */}
             <header className="pt-6 sm:pt-10">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
                     
                     {/* Top Meta Bar */}
                     <div className="flex items-center justify-between text-xs text-stone-500 font-medium px-1">
@@ -102,8 +102,8 @@ export default async function BlogIndexPage() {
             </header>
 
             {/* Main Editorial Feed */}
-            <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-                <BlogListClient initialPosts={posts} />
+            <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+                <BlogListClient posts={posts} />
             </main>
 
             <Footer />
