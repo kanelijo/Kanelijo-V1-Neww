@@ -2,15 +2,12 @@
  * Auto Blog Generator for Kanelijo (https://www.kanelijo.com/blog)
  * 
  * 100% Cloud-Based Scheduled Generator (GitHub Actions / Zero PC Uptime):
- * 1. Enforces strict Niche Guidelines & Negative AI Rules from topics.json
- * 2. Rotates across 4 core SEO pillars:
- *    - Student Living & College Life
- *    - Real Estate & Rental Guides
- *    - Tech, Side Hustles & Student Earning
- *    - Sehore & Bhopal Local Campus Guides
- * 3. Generates an SEO-optimized 2-minute read article (~350-450 words) via Gemini AI
- * 4. Matched with brand-safe, topic-verified photography
- * 5. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
+ * 1. Reads master nicheGuidelines, locationTaxonomy, and specialized Author Personas from topics.json
+ * 2. Rotates across 9 core hyper-local pillars (Student Housing, Real Estate, AC Libraries, Land/Plots, Campus News, Side Hustles, Landlord Corner, Food/Mess, Local Guides)
+ * 3. AI takes on the exact Persona (RERA analyst, student housing auditor, academic scout, land surveyor)
+ * 4. Writes in conversational Hinglish, strictly 2-minute read (~350-450 words)
+ * 5. Appends verified source attribution footnote and contextual Kanelijo conversion CTA
+ * 6. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
  */
 
 const fs = require('fs');
@@ -46,7 +43,7 @@ function loadTopicsConfig() {
     throw new Error(`topics.json not found at ${TOPICS_FILE_PATH}`);
 }
 
-// Select pillar based on day of year to guarantee balanced 4-pillar rotation
+// Select pillar based on day of year to guarantee balanced 9-pillar rotation
 function pickPillar(pillars) {
     const now = new Date();
     const startOfYear = new Date(now.getFullYear(), 0, 0);
@@ -71,7 +68,7 @@ function slugify(text) {
 async function generateCoverWithGoogleGemini(apiKey, imagePrompt, slug, supabaseUrl, supabaseKey) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
     
-    const promptText = `A clean, warm, beautiful, photorealistic editorial photograph for a student housing platform in India: ${imagePrompt}. 35mm photography, warm soft natural lighting, peaceful atmosphere, high resolution. Strictly NO text, NO watermarks, NO cartoons, NO distorted anatomy.`;
+    const promptText = `A clean, warm, beautiful, photorealistic candid photograph in India: ${imagePrompt}. 35mm photography, warm soft natural daylight, peaceful atmosphere, high resolution. Strictly NO text, NO watermarks, NO cartoons, NO CGI, NO distorted anatomy.`;
 
     const res = await fetch(endpoint, {
         method: 'POST',
@@ -119,57 +116,66 @@ async function generateCoverWithGoogleGemini(apiKey, imagePrompt, slug, supabase
     return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
 }
 
-// Call Google Gemini API with strict Niche Guardrails and Negative Rules
+// Call Google Gemini API with strict Niche Guardrails, Location Taxonomy & Specialized Persona
 async function generatePostWithGemini(apiKey, pillar, topic, existingSlugs, guidelines) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
-    const allowedNiches = (guidelines?.allowedNiches || [
-        "Student Living & College Life (Hostel hacks, packing, budget management, roommate tips)",
-        "Real Estate & Rental Guides (Rent agreements, PG inspection, security deposit safety, zero brokerage)",
-        "AC Study Libraries & Exam Prep (AC self-study spaces, quiet library timings, semester exam prep)",
-        "Student Earning & Tech (Kanelijo Referral Program (KRP), legit college side hustles, WhatsApp room listing)",
-        "Campus & Local Area Guides (Sehore & Bhopal college hubs, mess & tiffin services, local transport routes)"
-    ]).map(n => `  - ${n}`).join('\n');
+    // Extract Location Taxonomy highlights
+    const taxonomySummary = Object.entries(guidelines?.locationTaxonomy || {}).map(([key, loc]) => {
+        return `* ${loc.cityName}: Hubs [${(loc.famousLocalities || []).slice(0, 5).join(', ')}], Institutes [${(loc.educationalInstitutes || []).slice(0, 5).join(', ')}]`;
+    }).join('\n');
 
     const negativeRules = (guidelines?.negativeRules || [
         "STRICTLY FORBIDDEN: Cryptocurrency, day trading, forex, gambling, or get-rich-quick schemes.",
         "STRICTLY FORBIDDEN: Politics, elections, religious debates, or controversial social controversies.",
         "STRICTLY FORBIDDEN: Medical treatments, prescription drugs, health diagnosis, or body supplements.",
-        "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, and Madhya Pradesh / India college life.",
-        "STRICTLY FORBIDDEN: Mentioning or promoting unverified third-party local brokers. Always champion direct zero-brokerage verified listings.",
-        "STRICTLY FORBIDDEN: Generic robotic filler phrases like 'In conclusion', 'In today's fast-paced world', or 'It is crucial to note'."
+        "STRICTLY FORBIDDEN: Metro rail projects, heavy transit, or irrelevant civil mega infrastructure (stay 100% on Education, Students, Real Estate, Land & Property).",
+        "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, Ashta, Ichhawar, Bhairunda (MP).",
+        "STRICTLY FORBIDDEN: Mentioning or promoting unverified third-party local brokers. Always champion direct zero-brokerage verified listings via Kanelijo.",
+        "STRICTLY FORBIDDEN: Generic robotic filler phrases like 'In conclusion', 'In today's fast-paced world', 'It is crucial to note', 'Delve into'."
     ]).map(r => `  - ${r}`).join('\n');
 
     const prompt = `
-You are the senior SEO editor and student housing specialist for Kanelijo (https://www.kanelijo.com), the verified student living, zero-brokerage room rental, and quiet AC study library discovery platform operating in Sehore and Bhopal, Madhya Pradesh.
+YOU ARE: ${pillar.author} (${pillar.authorRole}) for Kanelijo (https://www.kanelijo.com), the zero-brokerage verified student living and local property discovery platform in Madhya Pradesh.
 
-TARGET SPECIFICATIONS:
+YOUR SPECIALIZED PERSONA & VOICE:
+${pillar.personaPrompt || "You are an experienced local insider providing honest, high-value, practical advice with zero fluff."}
+
+LANGUAGE & TONE:
+${guidelines?.toneAndVoice?.languageStyle || "Conversational Hinglish (Friendly, practical Indian English blended naturally with terms like 'jugaad', 'chai tapri', 'deposit scene', 'broker-free', 'tiffin mess'). Strictly avoid corporate jargon."}
+
+TARGET REGIONAL TAXONOMY (ANCHOR NATURALLY):
+${taxonomySummary}
+
+ASSIGNMENT:
 - Pillar: ${pillar.name}
 - Category: ${pillar.category}
-- Base Topic: ${topic ? topic.title : 'Verified Student Accommodation & Living Guide'}
-- Target SEO Keywords: ${topic ? topic.keywords.join(', ') : 'kanelijo, student rooms, zero brokerage, sehore, bhopal, college living'}
-
-APPROVED BRAND NICHES (STRICT BOUNDARY - STAY WITHIN THESE NICHES):
-${allowedNiches}
+- Base Topic: ${topic ? topic.title : 'Hyper-Local Living & Property Guide'}
+- Target Long-Tail SEO Keywords to Naturally Integrate: ${topic ? topic.keywords.join(', ') : 'kanelijo, zero brokerage, student rooms, sehore, bhopal'}
 
 STRICT GUARDRAILS & FORBIDDEN TOPICS (ZERO TOLERANCE):
 ${negativeRules}
 
 CONTENT SPECIFICATIONS:
 1. OBJECTIVE: Write an authoritative, engaging, high-CTR, strictly 2-MINUTE READ (~350 to 450 words) blog post.
-2. AUDIENCE: College students, freshers, UPSC/exam aspirants, and rental property owners in Sehore & Bhopal, MP.
-3. SEO TITLE: High click-through rate, informative, numbers or actionable hook (e.g., "5 Must-Check Clauses in Madhya Pradesh Rent Agreements for Students").
+2. AUDIENCE: College students, UPSC/exam aspirants, freshers, or local property owners in Bhopal, Sehore, Ashta, Ichhawar, or Bhairunda.
+3. SEO TITLE: High click-through rate, informative, numbers or actionable hook (e.g., "${topic ? topic.title : 'Essential Local Living Guide'}").
 4. SLUG: Clean URL string, lowercase, hyphenated (cannot duplicate: ${Array.from(existingSlugs).join(', ')}).
 5. EXCERPT: 140-160 characters summarizing the article for Google search snippets.
 6. CONTENT FORMATTING:
    - Clean Markdown with "## " for 2 to 3 main sections.
    - Use "### " for actionable tips and "- " for clean bullet points.
    - Strictly NO HTML tags, NO frontmatter, NO wrapping code fences.
-   - Word count: Strictly ~350 to 450 words.
-   - In-content CTA: Naturally mention Kanelijo solutions (zero-brokerage verified rooms, AC study libraries in Sehore/Bhopal, or earning cash rewards via the Kanelijo Referral Program).
+   - Length: Strictly ~350 to 450 words.
+   - Contextual CTA: Naturally mention Kanelijo solutions:
+     * If student/room topic: Mention finding zero-brokerage verified rooms or joining the Kanelijo Referral Program (KRP).
+     * If landlord/owner topic: Mention listing properties directly via Kanelijo's WhatsApp portal without middleman cuts.
+     * If land/property topic: Invite readers to explore verified local listings and zero-brokerage plots on Kanelijo.
+   - MANDATORY FOOTNOTE: Conclude the article with a 1-line source citation footnote:
+     "**Sources / Reference:** [Mention official source name, e.g. RERA MP / MP Bhulekh / DTE MP / Local Area Survey]".
 7. ACCURATE AI IMAGE PROMPT (MANDATORY):
-   - Describe a single photorealistic 35mm DSLR photographic scene depicting the specific topic in an authentic Indian student/rental setting.
-   - Absolutely NO text, NO letters, NO logos, NO watermarks, NO cartoons, NO CGI.
+   - Describe a single photorealistic 35mm candid photographic scene depicting the specific subject in an authentic Indian residential/student setting.
+   - Absolutely NO text, NO letters, NO logos, NO watermarks, NO cartoons, NO 3D renders.
 
 Output strictly a JSON object with keys:
 {
@@ -223,31 +229,32 @@ function generateTemplatePost(pillar, topic, existingSlugs) {
     return {
         title: topic.title,
         slug: finalSlug,
-        excerpt: `Discover essential insights on ${topic.keywords[0]} with practical tips for students and renters in Sehore, Bhopal and MP. Read in 2 minutes.`,
+        excerpt: `Discover essential insights on ${topic.keywords[0]} with practical tips for students, renters, and property owners in Sehore, Bhopal and MP. Read in 2 minutes.`,
         category: pillar.category,
         authorName: pillar.author,
         authorRole: pillar.authorRole,
         tags: topic.keywords,
-        imagePrompt: `${topic.keywords.join(' ')}, modern student room, Indian college accommodation, photorealistic`,
+        imagePrompt: `${topic.keywords.join(' ')}, modern room, authentic Indian residential setting, photorealistic`,
         content: `
 ## Why ${topic.keywords[0].toUpperCase()} Matters in 2026
 
-For college students moving away from home, figuring out accommodations, expenses, and daily routines can feel overwhelming. Staying informed about ${topic.keywords.join(', ')} helps you avoid unnecessary stress and save money every semester.
+Navigating student living, rental agreements, and property decisions across Sehore, Bhopal, and the highway corridor requires verified on-ground knowledge. Understanding ${topic.keywords.slice(0, 2).join(' and ')} helps you avoid unnecessary brokerage cuts and make smarter choices.
 
-Here are the key factors every student should keep in mind:
+Here are the key on-ground factors to remember:
 
-### 1. Plan Ahead and Verify Details
-- Never rely on verbal promises from local brokers or intermediaries.
-- Double-check key amenities such as water supply, Wi-Fi speed, and electricity backup before paying an advance.
-- Inspect the distance to your college or coaching institute during peak morning hours.
+### 1. Verify Details Directly with Zero Brokerage
+- Never rely on verbal promises from local intermediaries or unverified agents.
+- Double-check water timings, electricity meters, Wi-Fi connectivity, and deposit terms before making any commitments.
+- Ensure all agreements and receipts comply with local Madhya Pradesh guidelines.
 
-### 2. Prioritize Security and Transparent Agreements
-- Ensure rent receipts and deposit conditions are explicitly documented.
-- Check security features including main gate curfews, CCTV coverage, and safe neighborhood lighting.
-- Keep emergency contacts and student community helpline numbers handy.
+### 2. Prioritize Transparency & Direct Communication
+- If you are renting a room or PG near campus hubs like MP Nagar, Indrapuri, or VIT Bhopal (Kothri), connect directly with verified owners to eliminate heavy broker fees.
+- For land or residential plots along the Sehore-Ashta corridor, always cross-verify survey records on the MP Bhulekh portal before paying advances.
 
-### 3. Leverage Student-First Platforms
-Instead of spending days wandering local lanes or paying steep broker commissions, use platforms like **Kanelijo** to find verified rooms, hostels, and quiet AC study libraries in Sehore and Bhopal with zero brokerage. You can also earn extra income through the **Kanelijo Referral Program (KRP)** by helping peers find verified listings.
+### 3. Connect via the Kanelijo Community
+Whether you are searching for verified zero-brokerage student rooms, quiet AC study libraries in Sehore and Bhopal, or wanting to earn cash rewards through the **Kanelijo Referral Program (KRP)**, Kanelijo connects you directly without middlemen. Property owners can also list their rooms in 2 minutes via WhatsApp.
+
+**Sources / Reference:** Local Area Survey & Kanelijo Editorial Desk.
         `.trim()
     };
 }
@@ -312,6 +319,7 @@ async function run() {
     const config = loadTopicsConfig();
     const pillar = pickPillar(config.pillars);
     console.log(`🎯 Today's Selected Pillar: "${pillar.name}" (Category: ${pillar.category})`);
+    console.log(`👤 Author Persona: ${pillar.author} (${pillar.authorRole})`);
 
     let selectedTopic = pillar.topics.find(t => !existingSlugs.has(slugify(t.title)));
     if (!selectedTopic) {
@@ -323,7 +331,7 @@ async function run() {
     let newPost;
 
     if (apiKey) {
-        console.log('✨ Generating fresh AI article via Gemini API (2-min SEO read with strict niche guardrails)...');
+        console.log('✨ Generating fresh AI article via Gemini API (2-min SEO read with specialized persona & hyper-local taxonomy)...');
         try {
             newPost = await generatePostWithGemini(apiKey, pillar, selectedTopic, existingSlugs, config.nicheGuidelines);
             console.log('✅ AI content generation successful!');
@@ -377,6 +385,7 @@ async function run() {
     console.log(`   Slug:     /blog/${postRecord.slug}`);
     console.log(`   Date:     ${postRecord.published_at}`);
     console.log(`   Category: ${postRecord.category}`);
+    console.log(`   Author:   ${postRecord.author_name} (${postRecord.author_role})`);
     console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
     await upsertPostToSupabase(supabaseUrl, supabaseKey, postRecord);

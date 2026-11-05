@@ -1,158 +1,554 @@
 {
   "nicheGuidelines": {
     "brandName": "Kanelijo",
-    "website": "https://www.kanelijo.com",
+    "brandTagline": "Modern Living & Zero Brokerage",
+    "corePillars": [
+      "Education & College Life",
+      "Student Living & Accommodations",
+      "Residential Real Estate & Rentals",
+      "Land, Plots & Property Investments"
+    ],
+    "toneAndVoice": {
+      "languageStyle": "Conversational Hinglish (Friendly, practical, relatable Indian English naturally blended with terms like 'jugaad', 'chai tapri', 'deposit scene', 'broker-free', 'tiffin mess')",
+      "readingTimeMinutes": 2,
+      "wordCountRange": "350-450 words",
+      "avoidCorporateJargon": true
+    },
+    "imageGenerationStyle": {
+      "promptStyle": "Realistic, high-quality candid Indian photography. Natural daylight, modern Indian residential apartments, clean student PG rooms, organized study desks with books and laptops, or demarcated plotting land with green surroundings. Strictly NO 3D renders, CGI, illustrations, text overlays, or watermarks."
+    },
     "primaryLocations": [
+      "Bhopal, Madhya Pradesh",
       "Sehore, Madhya Pradesh",
-      "Bhopal, Madhya Pradesh"
+      "Ashta, Madhya Pradesh",
+      "Ichhawar, Madhya Pradesh",
+      "Bhairunda (Nasrullaganj), Madhya Pradesh"
+    ],
+    "locationTaxonomy": {
+      "bhopal": {
+        "cityName": "Bhopal",
+        "famousLocalities": [
+          "MP Nagar Zone 1",
+          "MP Nagar Zone 2",
+          "Indrapuri (Sectors A, B, C)",
+          "Piplani & Sonagiri",
+          "Kolar Road & Chunabhatti",
+          "Ayodhya Bypass & Anand Nagar",
+          "Hoshangabad Road & Misrod",
+          "Gandhi Nagar & Airport Road",
+          "Bhauri, Neelbad & Ratibad",
+          "Shahpura, Trilanga & Gulmohar",
+          "Old Bhopal (Station Area, Hamidia Road, Nadra Bus Stand)"
+        ],
+        "educationalInstitutes": [
+          "MANIT Bhopal (NIT)",
+          "AIIMS Bhopal (Saket Nagar)",
+          "IISER Bhopal (Bhauri)",
+          "NLIU Bhopal (Kerwa Dam Road)",
+          "RGPV Campus (Gandhi Nagar)",
+          "Barkatullah University (BU Bhopal)",
+          "SPA Bhopal (School of Planning and Architecture)",
+          "LNCT Group of Colleges (Raisen Road)",
+          "Oriental Group of Institutes",
+          "Sagar Group of Institutions (SIRT, SISTec)",
+          "Technocrats Group (TIT Bhopal)",
+          "Bansal Institute of Science & Technology (BIST)",
+          "Jagran Lakecity University (JLU)",
+          "People's University & Medical College",
+          "RKDF University & SRK University",
+          "Career College (BHEL)"
+        ],
+        "seoKeywords": [
+          "rooms near lnct bhopal",
+          "pg in mp nagar zone 2 bhopal",
+          "ac study library mp nagar",
+          "flats on rent kolar road bhopal",
+          "plots in ayodhya bypass bhopal",
+          "student mess indrapuri bhopal",
+          "hostels near manit bhopal",
+          "girls pg saket nagar aiims bhopal",
+          "rent agreement format bhopal mp",
+          "zero brokerage flats bhopal"
+        ]
+      },
+      "sehore": {
+        "cityName": "Sehore",
+        "famousLocalities": [
+          "Englishpura",
+          "Station Road & Mandi Area",
+          "Bhopal-Indore Highway Corridor (Sehore Bypass)",
+          "Crescent Resort Belt",
+          "Ganga Ashram & Chanakyapuri",
+          "Awadhpuri & Housing Board Colony",
+          "Murli Fatak & Luniachoura",
+          "Chintaman Ganesh Mandir Belt",
+          "Kothri Highway Belt"
+        ],
+        "educationalInstitutes": [
+          "VIT Bhopal University (Kothri / Sehore-Ashta Highway)",
+          "Sri Satya Sai University of Technology & Medical Sciences (SSSUTMS)",
+          "Chandra Shekhar Azad Government PG College Sehore",
+          "Government Girls PG College Sehore",
+          "Government Polytechnic College Sehore",
+          "Government ITI Sehore",
+          "Rukmani Devi Nursing College Sehore"
+        ],
+        "seoKeywords": [
+          "rooms near vit bhopal kothri",
+          "pg in englishpura sehore",
+          "student rooms near sssutms sehore",
+          "plots near crescent resort sehore bypass",
+          "flats for rent in sehore mp",
+          "zero brokerage rooms sehore",
+          "ac library in englishpura sehore",
+          "land for sale sehore indore highway",
+          "tiffin service in sehore for students",
+          "vit bhopal off campus accommodation"
+        ]
+      },
+      "ashta": {
+        "cityName": "Ashta",
+        "famousLocalities": [
+          "Indore-Bhopal Highway (Ashta Bypass)",
+          "Alipur Belt",
+          "Kannod Road Crossing",
+          "Old Bus Stand & New Bus Stand",
+          "Bada Bazaar",
+          "Shujalpur Road"
+        ],
+        "educationalInstitutes": [
+          "Government College Ashta",
+          "Government Girls College Ashta",
+          "Government ITI Ashta",
+          "VIT Bhopal Commuter Belt (Kothri Junction)"
+        ],
+        "seoKeywords": [
+          "plots in ashta sehore highway",
+          "rooms for rent in ashta mp",
+          "student accommodation near ashta vit bhopal",
+          "commercial plots ashta bypass",
+          "rental house in alipur ashta"
+        ]
+      },
+      "ichhawar": {
+        "cityName": "Ichhawar",
+        "famousLocalities": [
+          "Sehore-Ichhawar Road Corridor",
+          "Main Market & Bus Stand",
+          "Amlaaha Link Road",
+          "Arya Colony & Court Area"
+        ],
+        "educationalInstitutes": [
+          "Government Degree College Ichhawar",
+          "Government Excellence Higher Secondary School Ichhawar",
+          "Government ITI Ichhawar"
+        ],
+        "seoKeywords": [
+          "rooms for rent in ichhawar",
+          "land for sale ichhawar sehore",
+          "student accommodation ichhawar mp",
+          "house on rent near bus stand ichhawar"
+        ]
+      },
+      "bhairunda": {
+        "cityName": "Bhairunda (Nasrullaganj)",
+        "famousLocalities": [
+          "Main Market & Bus Stand Road",
+          "Hoshangabad-Budhni-Bhairunda Corridor",
+          "Rehti Road & Salkanpur Temple Belt",
+          "New Bypass Residential Belts"
+        ],
+        "educationalInstitutes": [
+          "Government College Bhairunda (Nasrullaganj)",
+          "Government Girls College Bhairunda",
+          "Government Polytechnic & ITI Bhairunda"
+        ],
+        "seoKeywords": [
+          "plots in bhairunda nasrullaganj",
+          "rooms on rent bhairunda mp",
+          "property for sale in nasrullaganj bhairunda",
+          "student rooms near govt college bhairunda"
+        ]
+      }
+    },
+    "liveDataAndCitationRules": [
+      "MANDATORY: For Real Estate, Land/Plot, and College Exam/Admission posts, the AI must fetch real, up-to-date data (authentic dates, official notices, circle rate trends, TNCP rules).",
+      "MANDATORY: The AI must end the blog post with a clean 1-line source attribution footnote: '**Sources / Reference:** [Mention official source name, e.g. MP Bhulekh / DTE MP / RERA MP / Dainik Bhaskar]'.",
+      "STRICTLY FORBIDDEN: Fake facts, invented dates, imaginary registry fees, or hallucinated college notices."
+    ],
+    "contextualCtaRules": {
+      "studentNiches": "Promote Kanelijo zero-brokerage verified rooms, student community, or the Kanelijo Referral Program (KRP).",
+      "landlordNiches": "Promote direct room/flat listing via Kanelijo's verified WhatsApp portal without middlemen cuts.",
+      "realEstateAndLandNiches": "Invite readers to browse verified local properties, plots, and zero-brokerage deals on Kanelijo."
+    },
+    "rotationSchedule": [
+      "student_housing_pg",
+      "real_estate_residential_market",
+      "libraries_study_spots",
+      "land_and_plot_investments",
+      "college_news_campus_updates",
+      "student_earning_career",
+      "property_owners_landlords",
+      "food_mess_tiffin_lifestyle",
+      "local_area_neighborhood_guides"
     ],
     "allowedNiches": [
-      "Student Living & College Life (Hostel hacks, packing, budget management, roommate tips)",
-      "Real Estate & Rental Guides (Rent agreements, PG inspection, security deposit safety, zero brokerage)",
-      "AC Study Libraries & Exam Prep (AC self-study spaces, quiet library timings, semester exam prep)",
-      "Student Earning & Tech (Kanelijo Referral Program (KRP), legit college side hustles, WhatsApp room listing)",
-      "Campus & Local Area Guides (Sehore & Bhopal college hubs, mess & tiffin services, local transport routes)"
+      {
+        "nicheId": "student_housing_pg",
+        "title": "Student Housing, PGs & Zero-Broker Rooms",
+        "targetAudience": "College students, freshers, outstation scholars",
+        "seoTags": ["student pg bhopal", "rooms in englishpura sehore", "vit bhopal hostel", "zero brokerage pg", "student rent agreement mp"],
+        "subtopics": [
+          "Zero-brokerage room search & inspections without broker traps",
+          "Rent agreement essentials & tenant rights in MP",
+          "Security deposit safety & how to get full refunds",
+          "Hostel vs PG vs Shared Flat comparison for college freshers",
+          "Roommate budget splitting and flat-hunting hacks"
+        ]
+      },
+      {
+        "nicheId": "real_estate_residential_market",
+        "title": "Residential Real Estate, Flats & Rental Trends",
+        "targetAudience": "Home buyers, tenants, young professionals, property investors",
+        "seoTags": ["bhopal real estate trends", "flats on kolar road", "sehore bypass property", "rera mp approved flats", "rental yields in bhopal"],
+        "subtopics": [
+          "Rental yield and price trends in Bhopal (Kolar, Ayodhya Bypass, Hoshangabad Rd)",
+          "Sehore residential property demand along the Bhopal-Indore growth corridor",
+          "RERA MP guidelines, builder compliance, and buyer safety checklists",
+          "Affordable 1BHK/2BHK rental hotspots near educational & coaching clusters"
+        ]
+      },
+      {
+        "nicheId": "libraries_study_spots",
+        "title": "AC Self-Study Libraries & Quiet Zones",
+        "targetAudience": "UPSC, MPPSC, GATE, CA, and semester exam aspirants",
+        "seoTags": ["ac library mp nagar", "study library sehore", "quiet study zones bhopal", "24 hour library indrapuri", "mppsc study space"],
+        "subtopics": [
+          "Top AC self-study libraries in MP Nagar, Indrapuri & Sehore",
+          "Desk fees, WiFi speeds, locker amenities & 24x7 timings",
+          "Quiet study spots for late-night competitive exam preparation"
+        ]
+      },
+      {
+        "nicheId": "land_and_plot_investments",
+        "title": "Land, Plots & Colony Investments",
+        "targetAudience": "Plot buyers, long-term investors, local families",
+        "seoTags": ["plots in sehore", "land for sale bhopal", "ashta highway plots", "mp bhulekh registry check", "tncp approved colonies sehore"],
+        "subtopics": [
+          "Emerging plotting colonies along Sehore-Ashta-Kothri Highway",
+          "Agricultural to TNCP / diversion plot verification checklist in Madhya Pradesh",
+          "Collector guideline rates (Circle Rates) vs market rates in Sehore & Bhopal suburbs",
+          "How to check land ownership and avoid registry frauds using MP Bhulekh portal"
+        ]
+      },
+      {
+        "nicheId": "college_news_campus_updates",
+        "title": "College Updates, Admissions & Exam Alerts",
+        "targetAudience": "Students at RGPV, BU Bhopal, VIT Bhopal & local colleges",
+        "seoTags": ["rgpv exam news", "bu bhopal time table", "dte mp admission cutoff", "vit bhopal placement updates", "college admission sehore"],
+        "subtopics": [
+          "RGPV, Barkatullah University (BU), and VIT Bhopal semester schedules & exam alerts",
+          "DTE MP college counseling schedules, cutoff insights & CLC rounds",
+          "College tech fests, placement drives, and campus survival handbooks"
+        ]
+      },
+      {
+        "nicheId": "student_earning_career",
+        "title": "Student Earning, Side Hustles & Kanelijo Referral Program",
+        "targetAudience": "College students wanting pocket money & career skills",
+        "seoTags": ["kanelijo referral program", "krp student income", "college side hustles bhopal", "student part time work sehore", "freelance gigs for students"],
+        "subtopics": [
+          "Kanelijo Referral Program (KRP): How students earn cash listing rooms",
+          "Genuine work-from-home & campus freelancing gigs for college students",
+          "Internships, resume building, and tech career prep in Bhopal & Sehore"
+        ]
+      },
+      {
+        "nicheId": "property_owners_landlords",
+        "title": "Property Owners & Landlord Corner",
+        "targetAudience": "House owners, PG operators, flat owners",
+        "seoTags": ["list room whatsapp bhopal", "mp police tenant verification", "zero brokerage landlord portal", "pg business in sehore", "rent agreement landlord safety"],
+        "subtopics": [
+          "How landlords list rooms on Kanelijo directly via WhatsApp without broker cuts",
+          "MP Police tenant verification process online & safety rules",
+          "Managing occupancy during college admission rush (July–September)",
+          "Sub-metering, fair electricity bills, and maintenance management"
+        ]
+      },
+      {
+        "nicheId": "food_mess_tiffin_lifestyle",
+        "title": "Student Mess, Tiffin Services & Budget Living",
+        "targetAudience": "Hostelers, PG residents, budget-conscious students",
+        "seoTags": ["tiffin service mp nagar", "mess in indrapuri bhopal", "student food sehore", "cheap food near vit bhopal", "student monthly budget mp"],
+        "subtopics": [
+          "Monthly mess & tiffin services comparison in student hubs",
+          "Managing food & lifestyle within a Rs 3,000–5,000 monthly student budget",
+          "Popular chai tapris, street food lanes, and weekend student hangouts"
+        ]
+      },
+      {
+        "nicheId": "local_area_neighborhood_guides",
+        "title": "Local Area & Neighborhood Guides",
+        "targetAudience": "Newcomers, daily commuters, local residents",
+        "seoTags": ["mp nagar guide", "englishpura sehore living", "ashta town overview", "bhopal to sehore bus timing", "ichhawar student guide"],
+        "subtopics": [
+          "Living in MP Nagar vs Indrapuri vs Kolar: Area pros and cons",
+          "Sehore town guide: Englishpura, Station Road, and student zones",
+          "Daily commute routes, city buses, and shared autos between Sehore and Bhopal",
+          "Tehsil guides for Ashta, Ichhawar, and Bhairunda"
+        ]
+      }
     ],
     "negativeRules": [
-      "STRICTLY FORBIDDEN: Cryptocurrency, day trading, forex, gambling, or get-rich-quick schemes.",
-      "STRICTLY FORBIDDEN: Politics, elections, religious debates, or controversial social controversies.",
-      "STRICTLY FORBIDDEN: Medical treatments, prescription drugs, health diagnosis, or body supplements.",
-      "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, and Madhya Pradesh / India college life.",
-      "STRICTLY FORBIDDEN: Mentioning or promoting unverified third-party local brokers. Always champion direct zero-brokerage verified listings.",
-      "STRICTLY FORBIDDEN: Generic robotic filler phrases like 'In conclusion', 'In today's fast-paced world', or 'It is crucial to note'.",
-      "STRICTLY FORBIDDEN: Text, logos, brand watermarks, cartoons, or 3D graphics in the AI image prompt."
+      "STRICTLY FORBIDDEN: Cryptocurrency, forex, MLM, betting, gambling, or get-rich-quick schemes.",
+      "STRICTLY FORBIDDEN: Political party propaganda, local election fights, communal/religious debates.",
+      "STRICTLY FORBIDDEN: Medical advice, health cures, or unverified supplements.",
+      "STRICTLY FORBIDDEN: Metro rail projects, heavy public transit, or irrelevant civil mega infrastructure (stay 100% on Education, Students, Real Estate, Land & Property).",
+      "STRICTLY FORBIDDEN: Any cities or areas outside Madhya Pradesh (keep content 100% focused on Bhopal, Sehore, Ashta, Ichhawar, Bhairunda).",
+      "STRICTLY FORBIDDEN: Recommending or endorsing offline middlemen or commission brokers. Always emphasize direct, zero-brokerage listings via Kanelijo.",
+      "STRICTLY FORBIDDEN: AI cliché filler phrases like 'In conclusion', 'In today's fast-paced world', 'It is crucial to note', 'A testament to', 'Delve into'.",
+      "STRICTLY FORBIDDEN: Fake facts, invented dates, or unverified property claims. Always cite real sources or official releases.",
+      "STRICTLY FORBIDDEN: Text, logos, brand watermarks, cartoons, or 3D art styles in image prompts."
     ]
   },
   "pillars": [
     {
-      "name": "Student Living & College Life",
-      "category": "Guides",
+      "nicheId": "student_housing_pg",
+      "name": "Student Housing, PGs & Zero-Broker Rooms",
+      "category": "Student Living",
       "author": "Kanelijo Student Living",
-      "authorRole": "Student Life Advisor",
+      "authorRole": "Student Life Advisor & Housing Auditor",
+      "personaPrompt": "You are a seasoned student housing auditor who has inspected hundreds of student rooms, PGs, and hostels across MP Nagar, Indrapuri, and Sehore. You know every broker trick, hidden electricity surcharge, water timing issue, and deposit deduction excuse. You speak directly to college students with empathy, practical clarity, and zero corporate jargon.",
       "topics": [
         {
-          "title": "How to Manage a Monthly Student Budget in College: Practical Tips",
-          "keywords": ["student budget", "college expenses", "money saving tips for students", "hostel budget"],
-          "imageKeywords": ["student room", "study desk", "budgeting notebook"]
+          "title": "How to Find Broker-Free Rooms & PGs Near VIT Bhopal (Kothri Campus)",
+          "keywords": ["rooms near vit bhopal", "pg near vit bhopal kothri", "hostels near vit bhopal", "vit bhopal off campus accommodation", "zero brokerage rooms sehore ashta"],
+          "imageKeywords": ["student room desk sunlight", "modern hostel interior india"]
         },
         {
-          "title": "Roommate Agreement 101: How to Live in Peace and Avoid Conflicts",
-          "keywords": ["roommate rules", "sharing room tips", "college hostel life", "roommate conflicts"],
-          "imageKeywords": ["roommates talking", "cozy shared room"]
+          "title": "MP Nagar vs Indrapuri: Where Should LNCT and Coaching Students Rent in Bhopal?",
+          "keywords": ["pg in indrapuri bhopal", "rooms near lnct bhopal", "student pg in mp nagar zone 2", "hostels near chetak bridge bhopal", "flats for rent in indrapuri bhopal"],
+          "imageKeywords": ["shared student room", "college campus street daytime"]
         },
         {
-          "title": "Healthy & Fast Meal Hacks for Hostel Students Without a Kitchen",
-          "keywords": ["hostel food hacks", "no cooking student meals", "healthy college food", "budget eating"],
-          "imageKeywords": ["healthy snacks", "meal prep bowl"]
+          "title": "Student Rent Agreement in MP: 6 Clauses You Must Check to Save Your Deposit",
+          "keywords": ["rent agreement format mp", "pg security deposit refund rules", "tenant rights madhya pradesh", "student rental agreement sehore bhopal"],
+          "imageKeywords": ["signing rent agreement document", "house keys on wooden desk"]
         },
         {
-          "title": "5 Habits for Acing Semester Exams While Balancing Social Life",
-          "keywords": ["study habits for college", "semester exam tips", "time management students", "productivity"],
-          "imageKeywords": ["student studying library", "books and laptop"]
-        },
-        {
-          "title": "How to Pack Light & Smart When Moving to a New College City",
-          "keywords": ["hostel packing checklist", "moving to college checklist", "student essentials list"],
-          "imageKeywords": ["packing suitcase", "student packing boxes"]
+          "title": "Single Room vs 2BHK Flat Share Near RGPV (Gandhi Nagar): Cost & Comfort Breakdown",
+          "keywords": ["flats near rgpv bhopal", "rooms near gandhi nagar bhopal", "student pg airport road bhopal", "rgpv student accommodation"],
+          "imageKeywords": ["modern 2bhk living room india", "student apartment balcony"]
         }
       ]
     },
     {
-      "name": "Real Estate & Rental Guides",
-      "category": "Guides",
-      "author": "Kanelijo Legal & Housing",
-      "authorRole": "Tenant Rights Specialist",
+      "nicheId": "real_estate_residential_market",
+      "name": "Residential Real Estate, Flats & Rental Trends",
+      "category": "Real Estate",
+      "author": "Kanelijo Property & RERA Desk",
+      "authorRole": "Certified Real Estate Analyst",
+      "personaPrompt": "You are a professional Madhya Pradesh real estate consultant and housing analyst. You analyze RERA MP compliance, circle rates, rental yields, construction quality, and neighborhood appreciation with hard data and investment clarity.",
       "topics": [
         {
-          "title": "How to Get Your Full PG Security Deposit Back Without Deductions",
-          "keywords": ["security deposit refund", "pg deposit rules in India", "landlord deposit issues", "rental deposit"],
-          "imageKeywords": ["keys in hand", "modern apartment interior"]
+          "title": "Kolar Road vs Hoshangabad Road: Where Should You Rent a 2BHK Flat or Buy in Bhopal?",
+          "keywords": ["flats for rent in kolar road bhopal", "2bhk flat in hoshangabad road", "residential property in bhopal", "rental yield kolar road chunabhatti"],
+          "imageKeywords": ["modern apartment building exterior", "sunny balcony high rise"]
         },
         {
-          "title": "Standard Rent Agreement Format in MP: What Every Student Must Check",
-          "keywords": ["rent agreement for students", "rent agreement clauses", "tenant rights India", "stamp paper rent"],
-          "imageKeywords": ["signing agreement document", "contract review"]
+          "title": "Sehore Residential Property Boom: Why Families Are Moving to the Bypass Corridor",
+          "keywords": ["property in sehore", "houses for sale in sehore", "sehore bypass residential colonies", "ganga ashram chanakyapuri sehore property"],
+          "imageKeywords": ["independent house exterior india", "quiet residential colony street"]
         },
         {
-          "title": "How to Spot Fake Rental Listings and Brokerage Scams Online",
-          "keywords": ["rental scams India", "fake room listings", "zero brokerage verification", "safe room renting"],
-          "imageKeywords": ["modern clean room", "smartphone search"]
+          "title": "Buying a Flat in Bhopal? 7 RERA MP Checklist Points Before Paying Any Advance",
+          "keywords": ["rera mp approved projects bhopal", "how to check rera mp registration", "flat buying checklist bhopal", "builder compliance madhya pradesh"],
+          "imageKeywords": ["architectural blueprints and keys", "modern residential complex"]
         },
         {
-          "title": "The Ultimate 10-Point Checklist Before Signing a PG or Room Lease",
-          "keywords": ["pg inspection checklist", "room renting tips", "verifying amenities water wifi", "rental checklist"],
-          "imageKeywords": ["checklist clipboard", "tidy bedroom"]
-        },
-        {
-          "title": "Single Room vs Shared PG in Sehore & Bhopal: Which Saves More Money?",
-          "keywords": ["single room vs sharing pg", "student accommodation comparison", "pg cost breakdown", "bhopal sehore pg"],
-          "imageKeywords": ["interior bedroom daylight", "bright student room"]
+          "title": "Affordable 1BHK and 2BHK Rental Hotspots Near Ayodhya Bypass & Anand Nagar",
+          "keywords": ["flats near ayodhya bypass bhopal", "anand nagar bhopal rentals", "affordable housing bhopal", "sirt tit college residential area"],
+          "imageKeywords": ["clean bright apartment interior", "sunlight living room"]
         }
       ]
     },
     {
-      "name": "Tech, Side Hustles & Student Earning",
-      "category": "Technology",
-      "author": "Kanelijo Tech & Growth",
-      "authorRole": "Growth Lead",
-      "topics": [
-        {
-          "title": "Top Legit Online Side Hustles for College Students in India (2026)",
-          "keywords": ["student side hustles", "earn pocket money college", "freelancing for students", "online income"],
-          "imageKeywords": ["student working on laptop", "freelance coffee shop"]
-        },
-        {
-          "title": "How to Earn Cash Daily by Finding & Listing Rooms with Kanelijo Referral",
-          "keywords": ["kanelijo referral program", "earn money listing rooms", "student referral rewards", "passive income"],
-          "imageKeywords": ["earning rewards phone", "digital wallet money"]
-        },
-        {
-          "title": "Best Free AI Tools Every College Student Should Use for Assignments & Research",
-          "keywords": ["free AI tools students", "AI for studying", "research tools college", "student tech stack"],
-          "imageKeywords": ["modern laptop workspace", "coding tech aesthetic"]
-        },
-        {
-          "title": "How WhatsApp is Changing Rental Searches: Instant Property Listings",
-          "keywords": ["whatsapp property bot", "list room on whatsapp", "ai chatbot real estate", "smart rentals"],
-          "imageKeywords": ["smartphone chat app", "typing message screen"]
-        },
-        {
-          "title": "Resume Building for Freshers: High-Value Skills You Can Master Online",
-          "keywords": ["fresher resume skills", "weekend courses students", "boost resume fast", "campus placement prep"],
-          "imageKeywords": ["resume review table", "clean office desk"]
-        }
-      ]
-    },
-    {
-      "name": "Sehore & Bhopal Local Campus Guides",
-      "category": "Campus",
+      "nicheId": "libraries_study_spots",
+      "name": "AC Self-Study Libraries & Quiet Zones",
+      "category": "Academics",
       "author": "Kanelijo Campus Scout",
-      "authorRole": "Local Area Specialist",
+      "authorRole": "Academic Space & Study Scout",
+      "personaPrompt": "You are an insider to competitive exam prep in MP Nagar and Sehore. You understand desk ergonomics, uninterrupted power backup, noise-free atmosphere, and high-speed Wi-Fi essential for UPSC, MPPSC, GATE, and semester exams.",
       "topics": [
         {
-          "title": "Best AC Self-Study Libraries in Sehore: Fees, Timings & Amenities",
-          "keywords": ["libraries in sehore", "ac study library sehore", "quiet study zones sehore", "student library mp"],
-          "imageKeywords": ["quiet modern library", "library bookshelf study desk"]
+          "title": "Top AC Self-Study Libraries in MP Nagar (Zone-I & II): Fees, Wi-Fi & 24x7 Timings",
+          "keywords": ["ac library in mp nagar bhopal", "best study library in bhopal", "24 hours library in mp nagar", "drishti ias library zone 2", "self study library fees bhopal"],
+          "imageKeywords": ["modern quiet study library", "study desk with books and lamp"]
         },
         {
-          "title": "Top Student Coaching Hubs & Room Locations in Bhopal & Sehore",
-          "keywords": ["student areas in bhopal", "best pg near sehore college", "mp nagar coaching bhopal", "sehore pg hostels"],
-          "imageKeywords": ["college campus walkway", "student town street"]
+          "title": "Best AC Study Libraries in Englishpura & Station Road (Sehore) for MPPSC Aspirants",
+          "keywords": ["libraries in sehore", "ac library in englishpura sehore", "quiet study room sehore", "mppsc coaching library sehore"],
+          "imageKeywords": ["quiet library bookshelves", "student studying with laptop and notes"]
         },
         {
-          "title": "Affordable Tiffin Services & Student Mess Guide in Sehore and Bhopal",
-          "keywords": ["tiffin service in sehore", "student mess bhopal", "monthly food cost students", "healthy tiffin"],
-          "imageKeywords": ["indian meal thali", "fresh home cooked food"]
+          "title": "Indrapuri & Chetak Bridge Library Guide: Quiet Workspaces for Engineering & GATE Prep",
+          "keywords": ["library in indrapuri bhopal", "study spaces near lnct", "ac study zones bhel bhopal", "gate study library bhopal"],
+          "imageKeywords": ["spacious study hall desks", "warm natural library lighting"]
+        }
+      ]
+    },
+    {
+      "nicheId": "land_and_plot_investments",
+      "name": "Land, Plots & Colony Investments",
+      "category": "Investments",
+      "author": "Kanelijo Land & Investment Desk",
+      "authorRole": "Senior Land Surveyor & Legal Property Advisor",
+      "personaPrompt": "You are a veteran property legal advisor and land surveyor in Madhya Pradesh. You specialize in MP Bhulekh verification, TNCP diversion status, Khasra/Khatauni ownership records, and highway corridor growth between Bhopal, Sehore, and Ashta.",
+      "topics": [
+        {
+          "title": "How to Verify Land & Plots on MP Bhulekh (Khasra & Khatauni) Before Buying in Sehore",
+          "keywords": ["mp bhulekh land record search", "how to check khasra online mp", "plot registry verification sehore", "land fraud prevention mp"],
+          "imageKeywords": ["surveyor inspecting plotting land", "demarcated residential plots open field"]
         },
         {
-          "title": "Commuting in Sehore & Bhopal: Local Buses, Auto Fares & Campus Proximity",
-          "keywords": ["sehore bhopal commute", "student travel mp", "bus stand to college", "cycling college campus"],
-          "imageKeywords": ["city street daytime", "bicycle on campus"]
+          "title": "Emerging Plotting Colonies Along Sehore-Ashta-Kothri Highway: 2026 Growth Forecast",
+          "keywords": ["plots in sehore ashta highway", "land near vit bhopal kothri", "residential plots in ashta", "bhopal indore corridor land investment"],
+          "imageKeywords": ["open development land green trees", "highway connecting town india"]
         },
         {
-          "title": "Top Quiet AC Study Zones in Bhopal for Serious Exam Preparation",
-          "keywords": ["libraries in bhopal", "study rooms mp nagar", "quiet library bhopal", "upsc study library"],
-          "imageKeywords": ["modern quiet library study", "desk with lamp and books"]
+          "title": "Agricultural to TNCP Diverted Land: Complete Legal Step-by-Step Guide in MP",
+          "keywords": ["tncp approval process mp", "agricultural land diversion rules mp", "colony demarcation sehore bhopal", "collector guideline rates sehore"],
+          "imageKeywords": ["official land documents and stamp paper", "demarcated plot boundary stones"]
+        },
+        {
+          "title": "Plotting Opportunities in Bhauri, Neelbad & Ratibad: Is Outer Bhopal the Next Big Hub?",
+          "keywords": ["plots in bhauri bhopal", "land in neelbad ratibad bhopal", "iiser spa campus property bhopal", "residential plots outer bhopal"],
+          "imageKeywords": ["suburban plotting colony road", "peaceful countryside development"]
+        }
+      ]
+    },
+    {
+      "nicheId": "college_news_campus_updates",
+      "name": "College Updates, Admissions & Exam Alerts",
+      "category": "Education",
+      "author": "Kanelijo Education Desk",
+      "authorRole": "Higher Education & Admission Analyst",
+      "personaPrompt": "You are a university and higher education correspondent tracking DTE MP admission counseling, RGPV/BU examination portals, cutoff ranks, and college tech survival for MP students.",
+      "topics": [
+        {
+          "title": "DTE MP Engineering & MBA Counseling 2026: Merit Cutoffs, Choice Filling & CLC Rounds",
+          "keywords": ["dte mp counseling dates 2026", "lnct bhopal cutoff rank", "rgpv admission process", "clc round admission mp colleges"],
+          "imageKeywords": ["college campus building entrance", "students walking between classes"]
+        },
+        {
+          "title": "RGPV & Barkatullah University Semester Exams: Timetable, Grading & Revaluation Rules",
+          "keywords": ["rgpv exam timetable 2026", "bu bhopal semester results", "rgpv grading system cgpa", "barkatullah university exam updates"],
+          "imageKeywords": ["students holding notebook campus", "college exam hall corridor"]
+        },
+        {
+          "title": "VIT Bhopal University Campus Life: Freshers Guide to Kothri Town & Weekend Travel",
+          "keywords": ["vit bhopal freshers guide", "vit bhopal campus facilities", "kothri sehore vit bhopal", "vit bhopal hostel vs outside rooms"],
+          "imageKeywords": ["modern university campus lawn", "college students sitting outdoors"]
+        }
+      ]
+    },
+    {
+      "nicheId": "student_earning_career",
+      "name": "Student Earning, Side Hustles & Referral Program",
+      "category": "Career",
+      "author": "Kanelijo Growth Team",
+      "authorRole": "Student Community & Career Lead",
+      "personaPrompt": "You are an energetic career mentor and youth community lead. You believe in zero-fluff, actionable side hustles that help college students in Bhopal and Sehore earn real pocket money without disrupting their studies.",
+      "topics": [
+        {
+          "title": "How College Students in Bhopal & Sehore Earn Up to ₹10,000/Month with Kanelijo Referral",
+          "keywords": ["kanelijo referral program", "earn money as college student mp", "student referral rewards bhopal", "room listing cash reward"],
+          "imageKeywords": ["student smiling looking at smartphone", "casual coffee shop study table"]
+        },
+        {
+          "title": "Top 5 Legit Online Freelancing & Content Side Hustles for Freshers in India",
+          "keywords": ["freelance jobs for students bhopal", "online part time work college students", "work from home college gigs mp", "student pocket money tips"],
+          "imageKeywords": ["laptop workspace notebook tea cup", "clean desk freelancing"]
+        },
+        {
+          "title": "Resume Building That Gets Campus Placement Calls: High-Demand Skills for Tech Freshers",
+          "keywords": ["fresher resume tips tech", "campus placement preparation bhopal", "lnct rgpv placements 2026", "internships in bhopal for students"],
+          "imageKeywords": ["resume on desk with pen and laptop", "modern clean tech office background"]
+        }
+      ]
+    },
+    {
+      "nicheId": "property_owners_landlords",
+      "name": "Property Owners & Landlord Corner",
+      "category": "Owners",
+      "author": "Kanelijo Owner Relations",
+      "authorRole": "Host Community & Asset Manager",
+      "personaPrompt": "You are a rental property asset manager who works closely with local homeowners, PG operators, and building owners in Bhopal and Sehore. You give practical advice on 100% occupancy, safe tenant screening, online police verification, and zero-broker listings.",
+      "topics": [
+        {
+          "title": "How Property Owners in Bhopal & Sehore Can List Rooms for Free via WhatsApp",
+          "keywords": ["list room for rent bhopal free", "list property on whatsapp", "zero brokerage property owner sehore", "how to find student tenants bhopal"],
+          "imageKeywords": ["homeowner standing in tidy rental apartment", "clean furnished rental room"]
+        },
+        {
+          "title": "Online MP Police Tenant Verification: Step-by-Step Guide for Sehore & Bhopal Landlords",
+          "keywords": ["mp police tenant verification online", "citizen portal mp police rent verification", "landlord safety rules madhya pradesh"],
+          "imageKeywords": ["filling digital verification form laptop", "house keys on desk"]
+        },
+        {
+          "title": "Sub-Metering & Fair Electricity Billing for PGs: Preventing Disputes with Students",
+          "keywords": ["sub meter installation rules mp", "electricity bill calculation pg rooms", "pg owner management tips sehore"],
+          "imageKeywords": ["electric meter residential wall", "clean apartment hallway"]
+        }
+      ]
+    },
+    {
+      "nicheId": "food_mess_tiffin_lifestyle",
+      "name": "Student Mess, Tiffin Services & Budget Living",
+      "category": "Lifestyle",
+      "author": "Kanelijo Student Living",
+      "authorRole": "Campus Food & Lifestyle Scout",
+      "personaPrompt": "You are a local foodie and budget living scout who knows every student mess, tiffin dabba, and late-night chai tapri across MP Nagar, Indrapuri, MANIT, and Sehore. You rate food on hygiene, taste, and value for money.",
+      "topics": [
+        {
+          "title": "Best Student Tiffin Services in Indrapuri & MP Nagar: Menus, Pricing & Hygiene",
+          "keywords": ["tiffin service in mp nagar bhopal", "student mess indrapuri bhopal", "monthly food cost for students bhopal", "best pure veg tiffin bhopal"],
+          "imageKeywords": ["indian home cooked thali meal", "fresh roti dal vegetable bowl"]
+        },
+        {
+          "title": "Managing College Life Within a ₹4,000 Monthly Budget in Sehore: Rent, Mess & Travel",
+          "keywords": ["monthly budget for student in sehore", "cheap food mess in sehore", "student living costs sehore mp", "affordable student living"],
+          "imageKeywords": ["notebook with monthly expense budget", "calculator and coins on desk"]
+        },
+        {
+          "title": "Iconic Student Chai Tapris & Street Food Addas Near MANIT, 10 Number & Englishpura",
+          "keywords": ["student food addas bhopal", "chai tapri near manit", "10 number market food bhopal", "street food in sehore"],
+          "imageKeywords": ["steaming cutting chai glasses", "casual outdoor tea stall evening"]
+        }
+      ]
+    },
+    {
+      "nicheId": "local_area_neighborhood_guides",
+      "name": "Local Area & Neighborhood Guides",
+      "category": "Local Guides",
+      "author": "Kanelijo Local Desk",
+      "authorRole": "Regional Transit & Area Specialist",
+      "personaPrompt": "You are a lifelong resident and transit guide for the Bhopal-Sehore highway corridor. You know every auto route, shared cab stand, bus timing, and neighborhood personality across Sehore, Bhopal, Ashta, Ichhawar, and Bhairunda.",
+      "topics": [
+        {
+          "title": "Living in Englishpura vs Station Road vs Mandi: Which Sehore Area Suits You Best?",
+          "keywords": ["best area to live in sehore", "englishpura sehore student area", "station road sehore rooms", "mandi area sehore"],
+          "imageKeywords": ["town street morning sunlight", "bustling peaceful indian town market"]
+        },
+        {
+          "title": "Daily Commute Between Sehore and Bhopal: Local Trains, Buses & Shared Auto Times",
+          "keywords": ["sehore to bhopal train timings", "sehore bhopal bus fare", "daily commute sehore to mp nagar", "crescent resort sehore highway route"],
+          "imageKeywords": ["passenger train station platform morning", "highway road stretch daylight"]
+        },
+        {
+          "title": "Ashta, Ichhawar & Bhairunda (Nasrullaganj) Town Guide: Facilities & Student Commute",
+          "keywords": ["ashta tehsil sehore", "ichhawar government college", "bhairunda nasrullaganj bus stand", "commuter students sehore district"],
+          "imageKeywords": ["regional town square bus stand", "green rural road connectivity"]
         }
       ]
     }
