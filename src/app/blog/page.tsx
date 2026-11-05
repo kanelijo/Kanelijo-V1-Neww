@@ -4,17 +4,16 @@ import { Metadata } from 'next'
 import { getBlogPosts } from '@/lib/blogs'
 import BlogListClient from '@/components/blog/BlogListClient'
 import Footer from '@/components/layout/Footer'
-import { BookOpen } from 'lucide-react'
 
 // Revalidate every 60s for fresh content & view updates
 export const revalidate = 60
 
 export const metadata: Metadata = {
-    title: 'The Kanelijo Hub — Student Living, Verified Rooms & Platform Guides',
+    title: 'The Kanelijo Gazette — Student Living, Verified Rooms & Real Estate Guides',
     description: 'Read the latest guides on zero-brokerage housing in Sehore, student tips, earning through the Kanelijo Referral Program, and technology updates.',
     alternates: { canonical: 'https://kanelijo.com/blog' },
     openGraph: {
-        title: 'The Kanelijo Hub — Student Living & Zero Brokerage',
+        title: 'The Kanelijo Gazette — Student Living & Zero Brokerage',
         description: 'Guides, tips, and updates for students and property owners across India.',
         url: 'https://kanelijo.com/blog',
         siteName: 'Kanelijo',
@@ -29,7 +28,7 @@ export default async function BlogIndexPage() {
         '@context': 'https://schema.org',
         '@type': 'Blog',
         '@id': 'https://kanelijo.com/blog#blog',
-        name: 'The Kanelijo Hub',
+        name: 'The Kanelijo Gazette',
         description: 'Guides on zero-brokerage student housing, PG selection tips, and community platform updates.',
         url: 'https://kanelijo.com/blog',
         publisher: {
@@ -55,36 +54,51 @@ export default async function BlogIndexPage() {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E86043] selection:text-white">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#B91C1C] selection:text-white">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionJsonLd) }}
             />
 
-            {/* Editorial Hero Header */}
-            <div className="pt-10 pb-12 sm:pt-16 sm:pb-16 border-b border-stone-200/60 bg-gradient-to-b from-[#FFFDF9] to-[#FAF9F6]">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-                    
-                    <div className="flex items-center justify-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider shadow-2xs">
-                            <BookOpen className="w-3.5 h-3.5" /> Kanelijo Editorial
-                        </span>
+            {/* The Hindu-Inspired Newspaper Masthead */}
+            <header className="border-b border-stone-300 bg-white">
+                
+                {/* Top Weather & Date Meta Bar */}
+                <div className="border-b border-stone-200 py-1.5 px-4 sm:px-6 lg:px-8 text-[11px] text-stone-500 font-sans">
+                    <div className="max-w-5xl mx-auto flex items-center justify-between">
+                        <div className="flex items-center gap-2 sm:gap-3">
+                            <span className="font-semibold text-stone-800">Sehore, MP • 24°C</span>
+                            <span className="hidden sm:inline text-stone-300">|</span>
+                            <span className="hidden sm:inline text-stone-600">India&apos;s Student Living Journal</span>
+                        </div>
+                        <div className="flex items-center gap-2 sm:gap-3">
+                            <span className="text-stone-700 font-medium">Updated Daily</span>
+                            <span className="text-stone-300">|</span>
+                            <Link href="/rooms" className="text-[#B91C1C] font-bold hover:underline">
+                                Browse Rooms
+                            </Link>
+                        </div>
                     </div>
-
-                    <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif tracking-tight text-[#111111] leading-[1.12] font-normal">
-                        The Kanelijo Hub
-                    </h1>
-
-                    <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl mx-auto font-normal">
-                        Insights on zero-brokerage housing, finding safe student rooms in Sehore, and building India&apos;s most trusted student living network.
-                    </p>
                 </div>
-            </div>
 
-            {/* Main Content Area */}
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                {/* Stately Newspaper Masthead */}
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 text-center">
+                    <div className="border-y-2 border-stone-900 py-2.5 sm:py-3.5">
+                        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-black tracking-tight text-[#111111] uppercase leading-none">
+                            The Kanelijo Gazette
+                        </h1>
+                        <p className="mt-1 text-[9px] sm:text-[11px] font-sans tracking-[0.2em] text-stone-600 uppercase font-semibold">
+                            Student Housing • Zero Brokerage • Real Estate &amp; Campus Guides
+                        </p>
+                    </div>
+                </div>
+
+            </header>
+
+            {/* Main Editorial Content Area */}
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
                 <BlogListClient initialPosts={posts} />
-            </div>
+            </main>
 
             <Footer />
         </div>

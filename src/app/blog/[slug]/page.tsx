@@ -2,7 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getBlogPostBySlug, getBlogPosts } from '@/lib/blogs'
-import { ArrowLeft, Calendar, Clock, ChevronRight, Eye, Sparkles } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Eye, Home } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
 import BlogViewTracker from '@/components/blog/BlogViewTracker'
 import BlogShareActions from '@/components/blog/BlogShareActions'
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const post = await getBlogPostBySlug(params?.slug)
         if (!post) {
             return {
-                title: 'Article Not Found | Kanelijo Blog',
+                title: 'Article Not Found | Kanelijo Gazette',
                 description: 'The requested student housing guide or article could not be found.',
             }
         }
@@ -33,11 +33,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         const cover = post.coverImage || 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'
 
         return {
-            title: `${post.title} — Kanelijo`,
+            title: `${post.title} — The Kanelijo Gazette`,
             description: post.excerpt,
             alternates: { canonical: `https://kanelijo.com/blog/${post.slug}` },
             openGraph: {
-                title: `${post.title} | Kanelijo`,
+                title: `${post.title} | The Kanelijo Gazette`,
                 description: post.excerpt,
                 url: `https://kanelijo.com/blog/${post.slug}`,
                 siteName: 'Kanelijo',
@@ -55,21 +55,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         }
     } catch {
         return {
-            title: 'Kanelijo Blog — Student Living Guides',
+            title: 'The Kanelijo Gazette — Student Living Guides',
         }
     }
 }
 
-// Markdown parser helper with editorial styling
+// Newspaper Markdown parser with editorial serif typography
 function renderMarkdown(content: string) {
     if (!content) return null
     return content.split('\n').map((line, idx) => {
         const trimmed = line.trim()
-        if (!trimmed) return <div key={idx} className="h-4" />
+        if (!trimmed) return <div key={idx} className="h-3" />
 
         if (trimmed.startsWith('## ')) {
             return (
-                <h2 key={idx} className="text-2xl sm:text-3xl font-serif text-[#111111] font-normal mt-10 mb-4 tracking-tight leading-snug">
+                <h2 key={idx} className="text-xl sm:text-2xl font-serif font-bold text-[#111111] mt-8 mb-3 tracking-tight leading-snug">
                     {trimmed.replace('## ', '')}
                 </h2>
             )
@@ -77,7 +77,7 @@ function renderMarkdown(content: string) {
 
         if (trimmed.startsWith('### ')) {
             return (
-                <h3 key={idx} className="text-xl sm:text-2xl font-serif text-[#111111] font-normal mt-8 mb-3 tracking-tight">
+                <h3 key={idx} className="text-lg sm:text-xl font-serif font-bold text-stone-900 mt-6 mb-2 tracking-tight">
                     {trimmed.replace('### ', '')}
                 </h3>
             )
@@ -85,8 +85,8 @@ function renderMarkdown(content: string) {
 
         if (trimmed.startsWith('- ')) {
             return (
-                <ul key={idx} className="list-disc pl-6 mb-3 space-y-1">
-                    <li className="text-stone-700 leading-relaxed text-base font-normal">
+                <ul key={idx} className="list-disc pl-5 mb-3 space-y-1">
+                    <li className="text-stone-800 leading-relaxed text-[16px] sm:text-[18px] font-serif">
                         {trimmed.replace('- ', '')}
                     </li>
                 </ul>
@@ -97,8 +97,8 @@ function renderMarkdown(content: string) {
             const cleanText = trimmed.replace(/^\d+\.\s/, '')
             const num = trimmed.match(/^\d+/)?.[0]
             return (
-                <ol key={idx} className="list-decimal pl-6 mb-3 space-y-1">
-                    <li className="text-stone-700 leading-relaxed text-base font-normal">
+                <ol key={idx} className="list-decimal pl-5 mb-3 space-y-1">
+                    <li className="text-stone-800 leading-relaxed text-[16px] sm:text-[18px] font-serif">
                         <strong className="text-stone-900 font-bold">{num}.</strong> {cleanText}
                     </li>
                 </ol>
@@ -106,7 +106,7 @@ function renderMarkdown(content: string) {
         }
 
         return (
-            <p key={idx} className="text-stone-700 leading-relaxed text-base sm:text-lg mb-5 font-normal">
+            <p key={idx} className="text-stone-900 leading-[1.85] text-[17px] sm:text-[19px] mb-4 font-serif font-normal">
                 {trimmed}
             </p>
         )
@@ -120,17 +120,16 @@ export default async function BlogDetailPage({ params }: Props) {
     const post = await getBlogPostBySlug(slug)
     if (!post) notFound()
 
-    // Fetch related articles safely
+    // Fetch related articles
     let relatedPosts: any[] = []
     try {
         const allPosts = await getBlogPosts()
-        relatedPosts = allPosts.filter(p => p.slug !== post.slug).slice(0, 2)
+        relatedPosts = allPosts.filter(p => p.slug !== post.slug).slice(0, 3)
     } catch {
         // non-blocking
     }
 
     const coverUrl = post.coverImage || 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'
-    const authorInitials = (post.authorName && post.authorName.trim().length > 0) ? post.authorName.trim()[0].toUpperCase() : 'K'
     
     let formattedDate = 'Recent'
     try {
@@ -170,83 +169,66 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E86043] selection:text-white pb-16">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#8B0000] selection:text-white pb-16 font-sans">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
             
-            {/* Real-time reading progress bar & view telemetry */}
+            {/* Reading progress bar */}
             <BlogViewTracker slug={post.slug} />
 
-            {/* Breadcrumb Navigation */}
-            <div className="pt-6 sm:pt-8 pb-4 border-b border-stone-200/50">
-                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <nav className="flex items-center gap-2 text-xs font-bold text-stone-400">
-                        <Link href="/" className="hover:text-stone-700 transition-colors">Home</Link>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                        <Link href="/blog" className="hover:text-stone-700 transition-colors">Blog</Link>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                        <span className="text-stone-700 truncate max-w-[200px] sm:max-w-md">{post.title}</span>
+            {/* Breadcrumb Path (The Hindu Style) */}
+            <div className="border-b border-stone-200 bg-white">
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 py-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                    <nav className="flex items-center gap-1.5 flex-wrap">
+                        <Link href="/" className="hover:text-stone-900 transition-colors">HOME</Link>
+                        <span>/</span>
+                        <Link href="/blog" className="hover:text-stone-900 transition-colors">THE GAZETTE</Link>
+                        <span>/</span>
+                        <span className="text-[#8B0000] font-bold">{post.category || 'GUIDES'}</span>
                     </nav>
                 </div>
             </div>
 
-            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
+            {/* Main Article Container */}
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
                 
-                {/* Article Header */}
-                <header className="space-y-6">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider">
-                            {post.category || 'Guides'}
+                {/* 1. Article Headline (H1 on top) */}
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#111111] leading-[1.2] tracking-tight mb-3">
+                    {post.title}
+                </h1>
+
+                {/* 2. Standfirst / Subtitle / Excerpt (Directly under Headline) */}
+                {post.excerpt && (
+                    <p className="text-[16px] sm:text-xl text-stone-700 leading-relaxed font-serif sm:font-sans mb-4 font-normal">
+                        {post.excerpt}
+                    </p>
+                )}
+
+                {/* 3. Metadata Bar (The Hindu Style) */}
+                <div className="py-2.5 border-y border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-600 mb-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[#8B0000] font-bold uppercase tracking-wider">
+                            Updated –
                         </span>
-                        {post.isFeatured && (
-                            <span className="px-3 py-1 rounded-full bg-[#E83A30] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
-                                <Sparkles className="w-3 h-3" /> Featured Article
-                            </span>
+                        <span className="text-stone-700">{formattedDate} IST</span>
+                        <span>•</span>
+                        <span className="font-bold uppercase tracking-wider text-stone-900">
+                            By {post.authorName || 'Kanelijo Editorial'}
+                        </span>
+                        {post.viewsCount > 0 && (
+                            <>
+                                <span>•</span>
+                                <span className="flex items-center gap-1 text-stone-500">
+                                    <Eye className="w-3.5 h-3.5 text-[#8B0000]" />
+                                    {post.viewsCount.toLocaleString()} reads
+                                </span>
+                            </>
                         )}
                     </div>
+                    <BlogShareActions title={post.title} slug={post.slug} />
+                </div>
 
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif text-[#111111] font-normal tracking-tight leading-[1.14]">
-                        {post.title}
-                    </h1>
-
-                    {post.excerpt && (
-                        <p className="text-stone-600 text-lg sm:text-xl leading-relaxed font-normal">
-                            {post.excerpt}
-                        </p>
-                    )}
-
-                    {/* Metadata Bar & Author */}
-                    <div className="pt-6 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-11 h-11 rounded-full bg-[#FDECE7] text-[#D95338] flex items-center justify-center font-black text-base shadow-2xs">
-                                {authorInitials}
-                            </div>
-                            <div>
-                                <p className="text-stone-900 font-bold text-sm leading-tight">{post.authorName || 'Kanelijo Editorial'}</p>
-                                <p className="text-stone-400 text-xs mt-0.5">{post.authorRole || 'Student Welfare'}</p>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-500">
-                            <span className="flex items-center gap-1.5">
-                                <Calendar className="w-4 h-4 text-stone-400" />
-                                {formattedDate}
-                            </span>
-                            <span>•</span>
-                            <span className="flex items-center gap-1.5">
-                                <Clock className="w-4 h-4 text-stone-400" />
-                                {post.readTime || '2 min read'}
-                            </span>
-                            <span>•</span>
-                            <span className="flex items-center gap-1.5 text-stone-700 bg-stone-100 px-2.5 py-1 rounded-full">
-                                <Eye className="w-3.5 h-3.5 text-[#E83A30]" />
-                                {(post.viewsCount || 1).toLocaleString()} reads
-                            </span>
-                        </div>
-                    </div>
-                </header>
-
-                {/* Cover Image */}
-                <div className="relative aspect-[16/9] rounded-[32px] overflow-hidden border border-stone-200/80 bg-stone-100 shadow-xs">
+                {/* 4. Full-Width Edge-to-Edge Hero Image on Mobile */}
+                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-stone-100 mb-6 -mx-4 sm:mx-0 border-y sm:border border-stone-200">
                     <img
                         src={coverUrl}
                         alt={post.title}
@@ -254,75 +236,77 @@ export default async function BlogDetailPage({ params }: Props) {
                     />
                 </div>
 
-                {/* Social Share & Action Bar */}
-                <BlogShareActions title={post.title} slug={post.slug} />
+                {/* 5. Article Body Text (Traditional Newspaper Reading Experience) */}
+                <article className="border-b border-stone-300 pb-10">
+                    {renderMarkdown(post.content)}
+                </article>
 
-                {/* Article Content */}
-                <div className="bg-white rounded-[36px] p-6 sm:p-12 border border-stone-200/80 shadow-xs">
-                    <div className="max-w-2xl mx-auto">
-                        {renderMarkdown(post.content)}
-                    </div>
-
-                    {/* Inline Platform Recommendation Box */}
-                    <div className="mt-12 p-6 sm:p-8 rounded-[28px] bg-[#FAF9F6] border border-stone-200 text-center space-y-3">
-                        <span className="text-[11px] font-black uppercase tracking-wider text-[#D95338]">
-                            Direct Owner Contact • 0% Commission
-                        </span>
-                        <h4 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">
-                            Need a verified room or PG near your college?
-                        </h4>
-                        <p className="text-stone-600 text-xs sm:text-sm max-w-md mx-auto">
-                            Kanelijo lists student-ready rooms in Sehore with real photos, GPS locations, and direct landlord phone numbers.
-                        </p>
-                        <div className="pt-2">
-                            <Link
-                                href="/rooms"
-                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#E83A30] hover:bg-[#d03326] text-white text-xs font-bold transition-all shadow-sm"
-                            >
-                                <span>Find Rooms in Sehore</span>
-                                <ChevronRight className="w-4 h-4" />
-                            </Link>
-                        </div>
+                {/* 6. Inline Kanelijo Recommendation Box */}
+                <div className="my-8 p-5 sm:p-6 border-2 border-stone-900 bg-white text-stone-900 space-y-2">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B0000]">
+                        Direct Owner Contact • 0% Brokerage
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-serif font-bold text-[#111111]">
+                        Need a verified student room or PG in Sehore?
+                    </h3>
+                    <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
+                        Kanelijo lists student-ready rooms with verified photos, exact locations, and direct landlord phone numbers.
+                    </p>
+                    <div className="pt-2">
+                        <Link
+                            href="/rooms"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#8B0000] hover:bg-[#6e0000] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                        >
+                            <Home className="w-3.5 h-3.5" />
+                            <span>Browse Verified Rooms</span>
+                        </Link>
                     </div>
                 </div>
 
-                {/* Bottom Back Button & Related Articles */}
-                <div className="pt-8 space-y-8">
-                    <div className="flex items-center justify-between">
+                {/* 7. Bottom Navigation & Related Stories */}
+                <div className="pt-4 space-y-8">
+                    <div className="flex items-center justify-between border-b border-stone-200 pb-4">
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-stone-700 hover:text-[#E83A30] transition-colors"
+                            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-[#8B0000] transition-colors"
                         >
-                            <ArrowLeft className="w-4 h-4" /> Back to All Articles
+                            <ArrowLeft className="w-3.5 h-3.5" /> Back to Gazette
                         </Link>
+                        <span className="text-xs text-stone-400">Share this story</span>
                     </div>
 
-                    {/* Related Articles */}
+                    {/* Related Stories Feed */}
                     {relatedPosts.length > 0 && (
-                        <div className="space-y-4 pt-6 border-t border-stone-200">
-                            <h3 className="text-xl font-serif text-[#111111] font-normal">Related Reads</h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                            <h3 className="text-lg font-serif font-bold text-[#8B0000] uppercase tracking-wide">
+                                More from The Gazette
+                            </h3>
+                            <div className="divide-y divide-stone-200">
                                 {relatedPosts.map(rp => (
-                                    <Link
-                                        key={rp.slug}
-                                        href={`/blog/${rp.slug}`}
-                                        className="p-5 rounded-[28px] bg-white border border-stone-200/80 hover:border-stone-300 hover:shadow-xs transition-all flex flex-col justify-between group"
-                                    >
-                                        <div className="space-y-2">
-                                            <span className="text-[10px] font-black uppercase tracking-wider text-[#D95338]">
+                                    <article key={rp.slug} className="py-3.5 flex items-start justify-between gap-3 group">
+                                        <div className="flex-1 space-y-1">
+                                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B0000]">
                                                 {rp.category || 'Guides'}
                                             </span>
-                                            <h4 className="font-serif text-lg text-stone-900 group-hover:text-[#E83A30] transition-colors line-clamp-2">
-                                                {rp.title}
+                                            <h4 className="font-serif font-bold text-[15px] sm:text-base text-[#111111] leading-snug line-clamp-2 group-hover:text-[#8B0000] transition-colors">
+                                                <Link href={`/blog/${rp.slug}`}>
+                                                    {rp.title}
+                                                </Link>
                                             </h4>
-                                            <p className="text-stone-500 text-xs line-clamp-2">
-                                                {rp.excerpt}
-                                            </p>
+                                            <div className="flex items-center gap-2 text-[10px] text-stone-400 uppercase tracking-wider">
+                                                <span>{rp.authorName || 'Editorial'}</span>
+                                                <span>•</span>
+                                                <span>{rp.readTime}</span>
+                                            </div>
                                         </div>
-                                        <span className="pt-4 text-xs font-bold text-[#E83A30] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                                            Read More ➜
-                                        </span>
-                                    </Link>
+                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-18 bg-stone-100 overflow-hidden relative">
+                                            <img
+                                                src={rp.coverImage}
+                                                alt={rp.title}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            />
+                                        </Link>
+                                    </article>
                                 ))}
                             </div>
                         </div>
