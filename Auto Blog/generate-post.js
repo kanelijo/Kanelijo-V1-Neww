@@ -1,16 +1,15 @@
 /**
  * Auto Blog Generator for Kanelijo (https://www.kanelijo.com/blog)
  * 
- * 100% Cloud-Based & Database-Driven (Zero Source Code Pollution):
+ * 100% Cloud-Based Scheduled Generator (GitHub Actions / Zero PC Uptime):
  * 1. Rotates across 4 core SEO pillars:
  *    - Student Living & College Life
  *    - Real Estate & Rental Guides
  *    - Tech, Side Hustles & Student Earning
  *    - Sehore & Local MP College Guides
- * 2. Generates an SEO-optimized 2-minute read article (~350-450 words)
- * 3. Pairs with a high-resolution, topic-matched cover image
- * 4. Publishes directly to Supabase (`public.blogs` table)
- * 5. Instantly goes live on kanelijo.com/blog without needing Git commits or redeployments!
+ * 2. Generates an SEO-optimized 2-minute read article (~350-450 words) via Gemini AI
+ * 3. Generates a UNIQUE, 100% AI-generated cover image via FLUX model
+ * 4. Publishes directly into Supabase (public.blogs table) with zero code touches
  */
 
 const fs = require('fs');
@@ -76,9 +75,20 @@ function slugify(text) {
         .replace(/-+$/, '');
 }
 
-// Call Google Gemini API (Free tier)
+// Generate unique, custom AI cover image URL via FLUX model
+function generateAiImageUrl(imagePrompt, fallbackKeywords) {
+    const basePrompt = imagePrompt || `${fallbackKeywords.join(' ')} student room living sehore india photorealistic`;
+    const cleanPrompt = basePrompt
+        .replace(/[^\w\s,.-]/gi, '')
+        .trim()
+        .slice(0, 160);
+    const seed = Math.floor(Math.random() * 1000000);
+    return `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=1200&height=630&model=flux&nologo=true&seed=${seed}`;
+}
+
+// Call Google Gemini API
 async function generatePostWithGemini(apiKey, pillar, topic, existingSlugs) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
     const prompt = `
 You are the senior SEO editor and student living specialist for Kanelijo (https://www.kanelijo.com), India's leading student housing, verified PG, library, and room-finding platform founded in Sehore, Madhya Pradesh.
@@ -103,6 +113,7 @@ STRICT SEO & FORMATTING RULES:
    - Strictly NO HTML tags, NO frontmatter, NO wrapping markdown code fences.
    - Length: Strictly ~350 to 450 words (2-minute read).
    - In-content CTA: Naturally mention Kanelijo (e.g., finding zero-brokerage verified rooms, AC study libraries in Sehore, or earning pocket money via Kanelijo Referral Program).
+5. AI IMAGE PROMPT: A descriptive 15-25 word prompt for generating a photorealistic cover image representing the topic in an Indian student/rental setting (e.g. "modern cozy student hostel room with warm study desk, books and laptop, sunny window, Indian college, photorealistic 8k").
 
 Output strictly a JSON object with keys:
 {
@@ -113,6 +124,7 @@ Output strictly a JSON object with keys:
   "authorName": "${pillar.author}",
   "authorRole": "${pillar.authorRole}",
   "tags": ["..."],
+  "imagePrompt": "...",
   "content": "..."
 }
 `;
@@ -160,6 +172,7 @@ function generateTemplatePost(pillar, topic, existingSlugs) {
         authorName: pillar.author,
         authorRole: pillar.authorRole,
         tags: topic.keywords,
+        imagePrompt: `${topic.keywords.join(' ')}, modern student room, Indian college accommodation, photorealistic`,
         content: `
 ## Why ${topic.keywords[0].toUpperCase()} Matters in 2026
 
@@ -186,6 +199,7 @@ Instead of spending days wandering local lanes or paying steep broker commission
 async function run() {
     console.log('🚀 Starting Kanelijo Daily Auto Blog Generator...');
 
+    // Supabase Credentials
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -215,10 +229,6 @@ async function run() {
     }
     console.log(`💡 Target Topic: "${selectedTopic.title}"`);
 
-    // Pick topic-matched cover image
-    const imageIndex = existingSlugs.size % config.curatedImages.length;
-    const coverImage = config.curatedImages[imageIndex];
-
     const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
     let newPost;
 
@@ -235,6 +245,12 @@ async function run() {
         console.log('ℹ️ No GEMINI_API_KEY set. Generating using structured SEO template.');
         newPost = generateTemplatePost(pillar, selectedTopic, existingSlugs);
     }
+
+    // Generate unique AI cover image via FLUX model
+    const coverImage = generateAiImageUrl(newPost.imagePrompt, selectedTopic.keywords);
+    console.log(`🎨 Generated Unique AI Cover Image (FLUX model):`);
+    console.log(`   Prompt: "${newPost.imagePrompt || selectedTopic.keywords.join(', ')}"`);
+    console.log(`   URL:    ${coverImage}`);
 
     const todayDate = getTodayIST();
     const finalSlug = newPost.slug || slugify(newPost.title);
@@ -262,17 +278,16 @@ async function run() {
     console.log(`   Category: ${postRecord.category}`);
     console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
-    // 3. Upsert into Supabase database (Zero code writes!)
     const { error: insertError } = await supabase.from('blogs').upsert(postRecord, { onConflict: 'slug' });
     if (insertError) {
-        throw new Error(`Supabase insert failed: ${insertError.message}`);
+        throw new Error(`Failed to insert article into Supabase: ${insertError.message}`);
     }
 
-    console.log(`\n🎉 Successfully published new article to Supabase! (Zero Git code touched)`);
+    console.log(`\n🎉 Successfully published new article to Supabase with AI-generated FLUX image!`);
     console.log(`🌐 Live URL (revalidates within 60s): https://www.kanelijo.com/blog/${postRecord.slug}`);
 }
 
 run().catch(err => {
-    console.error('❌ Error during auto blog generation:', err.message || err);
+    console.error('❌ Error during auto blog generation:', err);
     process.exit(1);
 });
