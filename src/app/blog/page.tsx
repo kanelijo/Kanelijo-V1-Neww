@@ -4,6 +4,7 @@ import { Metadata } from 'next'
 import { getBlogPosts } from '@/lib/blogs'
 import BlogListClient from '@/components/blog/BlogListClient'
 import Footer from '@/components/layout/Footer'
+import { Newspaper } from 'lucide-react'
 
 // Revalidate every 60s for fresh content & view updates
 export const revalidate = 60
@@ -54,49 +55,53 @@ export default async function BlogIndexPage() {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#B91C1C] selection:text-white">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionJsonLd) }}
             />
 
-            {/* The Hindu-Inspired Newspaper Masthead */}
-            <header className="border-b border-stone-300 bg-white">
-                
-                {/* Top Weather & Date Meta Bar */}
-                <div className="border-b border-stone-200 py-1.5 px-4 sm:px-6 lg:px-8 text-[11px] text-stone-500 font-sans">
-                    <div className="max-w-5xl mx-auto flex items-center justify-between">
-                        <div className="flex items-center gap-2 sm:gap-3">
-                            <span className="font-semibold text-stone-800">Sehore, MP • 24°C</span>
-                            <span className="hidden sm:inline text-stone-300">|</span>
-                            <span className="hidden sm:inline text-stone-600">India&apos;s Student Living Journal</span>
+            {/* Masthead Header in Kanelijo Curve & Block Style */}
+            <header className="pt-4 sm:pt-6">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+                    
+                    {/* Top Meta Bar */}
+                    <div className="flex items-center justify-between text-[11px] text-stone-500 font-medium px-1">
+                        <div className="flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="font-bold text-stone-800">Sehore, MP • 24°C</span>
+                            <span className="hidden sm:inline text-stone-300">•</span>
+                            <span className="hidden sm:inline">India&apos;s Student Living Gazette</span>
                         </div>
-                        <div className="flex items-center gap-2 sm:gap-3">
-                            <span className="text-stone-700 font-medium">Updated Daily</span>
-                            <span className="text-stone-300">|</span>
-                            <Link href="/rooms" className="text-[#B91C1C] font-bold hover:underline">
-                                Browse Rooms
+                        <div className="flex items-center gap-2">
+                            <span className="text-stone-500">Updated Daily</span>
+                            <span className="text-stone-300">•</span>
+                            <Link href="/rooms" className="text-[#E83A30] font-bold hover:underline">
+                                Browse Verified Rooms
                             </Link>
                         </div>
                     </div>
-                </div>
 
-                {/* Stately Newspaper Masthead */}
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 text-center">
-                    <div className="border-y-2 border-stone-900 py-2.5 sm:py-3.5">
-                        <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-black tracking-tight text-[#111111] uppercase leading-none">
+                    {/* Masthead Card Block with Kanelijo Curves */}
+                    <div className="bg-white rounded-3xl p-6 sm:p-8 border border-stone-200/80 shadow-2xs text-center space-y-3">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] sm:text-[11px] font-black uppercase tracking-wider">
+                            <Newspaper className="w-3.5 h-3.5" /> The Official Newsroom
+                        </div>
+
+                        <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#111111] leading-none uppercase">
                             The Kanelijo Gazette
                         </h1>
-                        <p className="mt-1 text-[9px] sm:text-[11px] font-sans tracking-[0.2em] text-stone-600 uppercase font-semibold">
-                            Student Housing • Zero Brokerage • Real Estate &amp; Campus Guides
+
+                        <p className="text-xs sm:text-sm text-stone-500 max-w-lg mx-auto leading-relaxed">
+                            Zero-brokerage student housing guides, PG advice, rental laws in MP, and college life insights.
                         </p>
                     </div>
-                </div>
 
+                </div>
             </header>
 
-            {/* Main Editorial Content Area */}
-            <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
+            {/* Main Editorial Feed */}
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
                 <BlogListClient initialPosts={posts} />
             </main>
 

@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-// Newspaper Markdown parser with editorial serif typography
+// Markdown parser helper with Kanelijo editorial styling
 function renderMarkdown(content: string) {
     if (!content) return null
     return content.split('\n').map((line, idx) => {
@@ -69,7 +69,7 @@ function renderMarkdown(content: string) {
 
         if (trimmed.startsWith('## ')) {
             return (
-                <h2 key={idx} className="text-xl sm:text-2xl font-serif font-bold text-[#111111] mt-8 mb-3 tracking-tight leading-snug">
+                <h2 key={idx} className="text-xl sm:text-2xl font-black text-[#111111] mt-8 mb-3 tracking-tight leading-snug">
                     {trimmed.replace('## ', '')}
                 </h2>
             )
@@ -77,7 +77,7 @@ function renderMarkdown(content: string) {
 
         if (trimmed.startsWith('### ')) {
             return (
-                <h3 key={idx} className="text-lg sm:text-xl font-serif font-bold text-stone-900 mt-6 mb-2 tracking-tight">
+                <h3 key={idx} className="text-lg sm:text-xl font-bold text-stone-900 mt-6 mb-2 tracking-tight">
                     {trimmed.replace('### ', '')}
                 </h3>
             )
@@ -86,7 +86,7 @@ function renderMarkdown(content: string) {
         if (trimmed.startsWith('- ')) {
             return (
                 <ul key={idx} className="list-disc pl-5 mb-3 space-y-1">
-                    <li className="text-stone-800 leading-relaxed text-[16px] sm:text-[18px] font-serif">
+                    <li className="text-stone-800 leading-relaxed text-[15px] sm:text-[17px]">
                         {trimmed.replace('- ', '')}
                     </li>
                 </ul>
@@ -98,7 +98,7 @@ function renderMarkdown(content: string) {
             const num = trimmed.match(/^\d+/)?.[0]
             return (
                 <ol key={idx} className="list-decimal pl-5 mb-3 space-y-1">
-                    <li className="text-stone-800 leading-relaxed text-[16px] sm:text-[18px] font-serif">
+                    <li className="text-stone-800 leading-relaxed text-[15px] sm:text-[17px]">
                         <strong className="text-stone-900 font-bold">{num}.</strong> {cleanText}
                     </li>
                 </ol>
@@ -106,7 +106,7 @@ function renderMarkdown(content: string) {
         }
 
         return (
-            <p key={idx} className="text-stone-900 leading-[1.85] text-[17px] sm:text-[19px] mb-4 font-serif font-normal">
+            <p key={idx} className="text-stone-800 leading-[1.8] text-[16px] sm:text-[18px] mb-4 font-normal">
                 {trimmed}
             </p>
         )
@@ -169,66 +169,69 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#8B0000] selection:text-white pb-16 font-sans">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-16">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
             
             {/* Reading progress bar */}
             <BlogViewTracker slug={post.slug} />
 
-            {/* Breadcrumb Path (The Hindu Style) */}
-            <div className="border-b border-stone-200 bg-white">
-                <div className="max-w-3xl mx-auto px-4 sm:px-6 py-2 text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                    <nav className="flex items-center gap-1.5 flex-wrap">
-                        <Link href="/" className="hover:text-stone-900 transition-colors">HOME</Link>
-                        <span>/</span>
-                        <Link href="/blog" className="hover:text-stone-900 transition-colors">THE GAZETTE</Link>
-                        <span>/</span>
-                        <span className="text-[#8B0000] font-bold">{post.category || 'GUIDES'}</span>
+            {/* Breadcrumb Pill Navigation */}
+            <div className="pt-4 sm:pt-6">
+                <div className="max-w-3xl mx-auto px-4 sm:px-6">
+                    <nav className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-stone-200/80 shadow-2xs text-[11px] font-bold uppercase tracking-wider text-stone-500">
+                        <Link href="/" className="hover:text-stone-900 transition-colors">Home</Link>
+                        <ChevronRight className="w-3 h-3 text-stone-400" />
+                        <Link href="/blog" className="hover:text-stone-900 transition-colors">The Gazette</Link>
+                        <ChevronRight className="w-3 h-3 text-stone-400" />
+                        <span className="text-[#E83A30] font-black">{post.category || 'Guides'}</span>
                     </nav>
                 </div>
             </div>
 
             {/* Main Article Container */}
-            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8">
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-4 sm:pt-6">
                 
                 {/* 1. Article Headline (H1 on top) */}
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#111111] leading-[1.2] tracking-tight mb-3">
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black text-[#111111] leading-[1.2] tracking-tight mb-3">
                     {post.title}
                 </h1>
 
-                {/* 2. Standfirst / Subtitle / Excerpt (Directly under Headline) */}
+                {/* 2. Standfirst / Subtitle / Excerpt */}
                 {post.excerpt && (
-                    <p className="text-[16px] sm:text-xl text-stone-700 leading-relaxed font-serif sm:font-sans mb-4 font-normal">
+                    <p className="text-[15px] sm:text-lg text-stone-600 leading-relaxed font-normal mb-4">
                         {post.excerpt}
                     </p>
                 )}
 
-                {/* 3. Metadata Bar (The Hindu Style) */}
-                <div className="py-2.5 border-y border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-600 mb-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[#8B0000] font-bold uppercase tracking-wider">
-                            Updated –
-                        </span>
-                        <span className="text-stone-700">{formattedDate} IST</span>
-                        <span>•</span>
-                        <span className="font-bold uppercase tracking-wider text-stone-900">
-                            By {post.authorName || 'Kanelijo Editorial'}
-                        </span>
-                        {post.viewsCount > 0 && (
-                            <>
+                {/* 3. Metadata Bar (Kanelijo Block Style) */}
+                <div className="bg-white rounded-2xl p-3 sm:p-4 border border-stone-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-xs text-stone-600 mb-5">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-full bg-[#FDECE7] text-[#D95338] flex items-center justify-center font-black text-xs shadow-2xs">
+                            {(post.authorName || 'K')[0].toUpperCase()}
+                        </div>
+                        <div>
+                            <p className="text-stone-900 font-bold text-xs leading-none">{post.authorName || 'Kanelijo Editorial'}</p>
+                            <div className="flex items-center gap-2 text-[10px] text-stone-400 mt-1">
+                                <span className="text-[#E83A30] font-bold">Updated {formattedDate}</span>
                                 <span>•</span>
-                                <span className="flex items-center gap-1 text-stone-500">
-                                    <Eye className="w-3.5 h-3.5 text-[#8B0000]" />
-                                    {post.viewsCount.toLocaleString()} reads
-                                </span>
-                            </>
-                        )}
+                                <span>{post.readTime || '2 min read'}</span>
+                            </div>
+                        </div>
                     </div>
-                    <BlogShareActions title={post.title} slug={post.slug} />
+
+                    <div className="flex items-center gap-2.5">
+                        {post.viewsCount > 0 && (
+                            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-stone-600 bg-stone-100 px-2.5 py-1 rounded-full">
+                                <Eye className="w-3.5 h-3.5 text-[#E83A30]" />
+                                {post.viewsCount.toLocaleString()} reads
+                            </span>
+                        )}
+                        <BlogShareActions title={post.title} slug={post.slug} />
+                    </div>
                 </div>
 
-                {/* 4. Full-Width Edge-to-Edge Hero Image on Mobile */}
-                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-stone-100 mb-6 -mx-4 sm:mx-0 border-y sm:border border-stone-200">
+                {/* 4. Hero Image with Kanelijo Curves */}
+                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-stone-100 rounded-2xl sm:rounded-3xl mb-6 shadow-xs border border-stone-200/60">
                     <img
                         src={coverUrl}
                         alt={post.title}
@@ -236,26 +239,28 @@ export default async function BlogDetailPage({ params }: Props) {
                     />
                 </div>
 
-                {/* 5. Article Body Text (Traditional Newspaper Reading Experience) */}
-                <article className="border-b border-stone-300 pb-10">
-                    {renderMarkdown(post.content)}
-                </article>
+                {/* 5. Article Content Block */}
+                <div className="bg-white rounded-3xl p-6 sm:p-10 border border-stone-200/80 shadow-2xs mb-8">
+                    <div className="max-w-2xl mx-auto space-y-4">
+                        {renderMarkdown(post.content)}
+                    </div>
+                </div>
 
-                {/* 6. Inline Kanelijo Recommendation Box */}
-                <div className="my-8 p-5 sm:p-6 border-2 border-stone-900 bg-white text-stone-900 space-y-2">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B0000]">
+                {/* 6. Inline Kanelijo Recommendation Card */}
+                <div className="rounded-3xl p-6 sm:p-8 bg-white border border-stone-200/80 shadow-2xs text-stone-900 space-y-3">
+                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase tracking-wider">
                         Direct Owner Contact • 0% Brokerage
                     </span>
-                    <h3 className="text-lg sm:text-xl font-serif font-bold text-[#111111]">
+                    <h3 className="text-xl sm:text-2xl font-bold text-[#111111]">
                         Need a verified student room or PG in Sehore?
                     </h3>
-                    <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
+                    <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-xl">
                         Kanelijo lists student-ready rooms with verified photos, exact locations, and direct landlord phone numbers.
                     </p>
-                    <div className="pt-2">
+                    <div className="pt-1">
                         <Link
                             href="/rooms"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#8B0000] hover:bg-[#6e0000] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#E83A30] hover:bg-[#d03326] text-white text-xs font-bold transition-all shadow-sm"
                         >
                             <Home className="w-3.5 h-3.5" />
                             <span>Browse Verified Rooms</span>
@@ -264,42 +269,46 @@ export default async function BlogDetailPage({ params }: Props) {
                 </div>
 
                 {/* 7. Bottom Navigation & Related Stories */}
-                <div className="pt-4 space-y-8">
-                    <div className="flex items-center justify-between border-b border-stone-200 pb-4">
+                <div className="pt-6 space-y-6">
+                    <div className="flex items-center justify-between">
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-[#8B0000] transition-colors"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200/80 text-xs font-bold text-stone-700 hover:text-[#E83A30] hover:border-[#E83A30] transition-colors shadow-2xs"
                         >
                             <ArrowLeft className="w-3.5 h-3.5" /> Back to Gazette
                         </Link>
-                        <span className="text-xs text-stone-400">Share this story</span>
                     </div>
 
                     {/* Related Stories Feed */}
                     {relatedPosts.length > 0 && (
-                        <div className="space-y-4">
-                            <h3 className="text-lg font-serif font-bold text-[#8B0000] uppercase tracking-wide">
+                        <div className="space-y-4 pt-4 border-t border-stone-200/80">
+                            <h3 className="text-lg font-bold text-[#111111] flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-[#E83A30]" />
                                 More from The Gazette
                             </h3>
-                            <div className="divide-y divide-stone-200">
+                            <div className="space-y-3">
                                 {relatedPosts.map(rp => (
-                                    <article key={rp.slug} className="py-3.5 flex items-start justify-between gap-3 group">
-                                        <div className="flex-1 space-y-1">
-                                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8B0000]">
+                                    <article
+                                        key={rp.slug}
+                                        className="bg-white rounded-2xl p-3.5 border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-3 group"
+                                    >
+                                        <div className="flex-1 space-y-1 min-w-0">
+                                            <span className="inline-block px-2 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[9px] font-black uppercase tracking-wider">
                                                 {rp.category || 'Guides'}
                                             </span>
-                                            <h4 className="font-serif font-bold text-[15px] sm:text-base text-[#111111] leading-snug line-clamp-2 group-hover:text-[#8B0000] transition-colors">
+                                            <h4 className="font-bold text-[14px] text-stone-900 leading-snug line-clamp-2 group-hover:text-[#E83A30] transition-colors">
                                                 <Link href={`/blog/${rp.slug}`}>
                                                     {rp.title}
                                                 </Link>
                                             </h4>
-                                            <div className="flex items-center gap-2 text-[10px] text-stone-400 uppercase tracking-wider">
+                                            <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium">
                                                 <span>{rp.authorName || 'Editorial'}</span>
                                                 <span>•</span>
                                                 <span>{rp.readTime}</span>
                                             </div>
                                         </div>
-                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-18 bg-stone-100 overflow-hidden relative">
+
+                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-20 bg-stone-100 rounded-xl overflow-hidden relative shadow-2xs">
                                             <img
                                                 src={rp.coverImage}
                                                 alt={rp.title}
