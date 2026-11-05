@@ -1,7 +1,7 @@
 /**
  * Auto Blog Generator for Kanelijo (https://www.kanelijo.com/blog)
  * 
- * 100% Cloud-Based Scheduled Generator (GitHub Actions / Zero PC Uptime):
+ * 100% Cloud-Based & Database-Driven (Zero Source Code Pollution):
  * 1. Rotates across 4 core SEO pillars:
  *    - Student Living & College Life
  *    - Real Estate & Rental Guides
@@ -9,17 +9,36 @@
  *    - Sehore & Local MP College Guides
  * 2. Generates an SEO-optimized 2-minute read article (~350-450 words)
  * 3. Pairs with a high-resolution, topic-matched cover image
- * 4. Updates src/lib/blogs.ts (and Supabase if configured)
- * 5. Next.js statically builds and publishes the post live to kanelijo.com/blog
+ * 4. Publishes directly to Supabase (`public.blogs` table)
+ * 5. Instantly goes live on kanelijo.com/blog without needing Git commits or redeployments!
  */
 
 const fs = require('fs');
 const path = require('path');
+const { createClient } = require('@supabase/supabase-js');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
-const LIB_BLOGS_PATH = path.join(PROJECT_ROOT, 'src', 'lib', 'blogs.ts');
-const APP_POSTS_PATH = path.join(PROJECT_ROOT, 'src', 'app', 'blog', 'posts.ts');
 const TOPICS_FILE_PATH = path.join(__dirname, 'topics.json');
+
+// Helper to load .env.local when running locally
+function loadLocalEnv() {
+    const envPath = path.join(PROJECT_ROOT, '.env.local');
+    if (fs.existsSync(envPath)) {
+        const lines = fs.readFileSync(envPath, 'utf8').split('\n');
+        lines.forEach(line => {
+            const trimmed = line.trim();
+            if (trimmed && !trimmed.startsWith('#') && trimmed.includes('=')) {
+                const [k, ...v] = trimmed.split('=');
+                const key = k.trim();
+                const val = v.join('=').trim().replace(/^["']|["']$/g, '');
+                if (!process.env[key]) {
+                    process.env[key] = val;
+                }
+            }
+        });
+    }
+}
+loadLocalEnv();
 
 // Get today's date formatted as YYYY-MM-DD in IST (UTC+5:30)
 function getTodayIST() {
@@ -34,16 +53,6 @@ function loadTopicsConfig() {
         return JSON.parse(fs.readFileSync(TOPICS_FILE_PATH, 'utf-8'));
     }
     throw new Error(`topics.json not found at ${TOPICS_FILE_PATH}`);
-}
-
-function extractExistingSlugs(content) {
-    const slugRegex = /slug:\s*['"`]([^'"`]+)['"`]/g;
-    const slugs = new Set();
-    let match;
-    while ((match = slugRegex.exec(content)) !== null) {
-        slugs.add(match[1]);
-    }
-    return slugs;
 }
 
 // Select pillar based on day of year to guarantee balanced 4-pillar rotation
@@ -174,68 +183,39 @@ Instead of spending days wandering local lanes or paying steep broker commission
     };
 }
 
-// Optional: Insert into Supabase if credentials exist
-async function tryInsertIntoSupabase(post) {
+async function run() {
+    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator...');
+
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
-        return;
+        throw new Error('Supabase configuration missing! Please ensure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.');
     }
 
-    try {
-        const { createClient } = require('@supabase/supabase-js');
-        const supabase = createClient(supabaseUrl, supabaseKey);
-        const { error } = await supabase.from('blogs').upsert({
-            slug: post.slug,
-            title: post.title,
-            excerpt: post.excerpt,
-            content: post.content,
-            cover_image: post.coverImage,
-            category: post.category,
-            author_name: post.authorName,
-            author_role: post.authorRole,
-            read_time: post.readTime,
-            published_at: post.publishedAt,
-            tags: post.tags,
-            views_count: 0,
-            is_featured: false
-        }, { onConflict: 'slug' });
+    const supabase = createClient(supabaseUrl, supabaseKey);
 
-        if (error) {
-            console.warn(`ℹ️ Note: Supabase insert skipped (${error.message}). Static fallback file active.`);
-        } else {
-            console.log('⚡ Successfully synced new blog post to Supabase database!');
-        }
-    } catch {
-        // Non-blocking
-    }
-}
-
-async function run() {
-    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator...');
-    
-    const targetFile = fs.existsSync(LIB_BLOGS_PATH) ? LIB_BLOGS_PATH : APP_POSTS_PATH;
-    if (!fs.existsSync(targetFile)) {
-        throw new Error(`Target file not found at ${targetFile}`);
+    // 1. Fetch all existing slugs directly from Supabase database
+    const { data: dbPosts, error: dbError } = await supabase.from('blogs').select('slug');
+    if (dbError) {
+        throw new Error(`Failed to query blogs table: ${dbError.message}`);
     }
 
-    const fileContent = fs.readFileSync(targetFile, 'utf-8');
-    const existingSlugs = extractExistingSlugs(fileContent);
-    console.log(`📚 Found ${existingSlugs.size} existing blog posts in ${path.basename(targetFile)}.`);
+    const existingSlugs = new Set((dbPosts || []).map(p => p.slug));
+    console.log(`📚 Found ${existingSlugs.size} existing blog posts in Supabase.`);
 
+    // 2. Select pillar and topic
     const config = loadTopicsConfig();
     const pillar = pickPillar(config.pillars);
     console.log(`🎯 Today's Selected Pillar: "${pillar.name}" (Category: ${pillar.category})`);
 
-    // Pick an unwritten topic in this pillar
     let selectedTopic = pillar.topics.find(t => !existingSlugs.has(slugify(t.title)));
     if (!selectedTopic) {
         selectedTopic = pillar.topics[existingSlugs.size % pillar.topics.length];
     }
     console.log(`💡 Target Topic: "${selectedTopic.title}"`);
 
-    // High-resolution cover image
+    // Pick topic-matched cover image
     const imageIndex = existingSlugs.size % config.curatedImages.length;
     const coverImage = config.curatedImages[imageIndex];
 
@@ -259,75 +239,40 @@ async function run() {
     const todayDate = getTodayIST();
     const finalSlug = newPost.slug || slugify(newPost.title);
 
-    const postObject = {
-        id: String(Date.now()),
+    const postRecord = {
         slug: finalSlug,
         title: newPost.title,
         excerpt: newPost.excerpt,
-        coverImage: coverImage,
+        content: newPost.content.trim(),
+        cover_image: coverImage,
         category: newPost.category || pillar.category,
-        authorName: newPost.authorName || pillar.author,
-        authorRole: newPost.authorRole || pillar.authorRole,
-        publishedAt: todayDate,
-        readTime: '2 min read',
-        viewsCount: 0,
-        isFeatured: false,
+        author_name: newPost.authorName || pillar.author,
+        author_role: newPost.authorRole || pillar.authorRole,
+        read_time: '2 min read',
+        published_at: todayDate,
         tags: newPost.tags || selectedTopic.keywords,
-        content: newPost.content.trim()
+        views_count: 0,
+        is_featured: false
     };
 
-    console.log(`\n📝 Generated Article:`);
-    console.log(`   Title:    ${postObject.title}`);
-    console.log(`   Slug:     /blog/${postObject.slug}`);
-    console.log(`   Date:     ${postObject.publishedAt}`);
-    console.log(`   Category: ${postObject.category}`);
-    console.log(`   Tags:     ${postObject.tags.join(', ')}`);
+    console.log(`\n📝 Publishing Article Directly to Supabase:`);
+    console.log(`   Title:    ${postRecord.title}`);
+    console.log(`   Slug:     /blog/${postRecord.slug}`);
+    console.log(`   Date:     ${postRecord.published_at}`);
+    console.log(`   Category: ${postRecord.category}`);
+    console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
-    // Find array in target file
-    const isLibBlogs = targetFile === LIB_BLOGS_PATH;
-    const arrayRegex = isLibBlogs
-        ? /export\s+const\s+FALLBACK_BLOG_POSTS:\s*BlogPost\[\]\s*=\s*\[/
-        : /export\s+const\s+BLOG_POSTS:\s*BlogPost\[\]\s*=\s*\[/;
-
-    const match = fileContent.match(arrayRegex);
-    if (!match) {
-        throw new Error(`Could not locate blog posts array in ${targetFile}`);
+    // 3. Upsert into Supabase database (Zero code writes!)
+    const { error: insertError } = await supabase.from('blogs').upsert(postRecord, { onConflict: 'slug' });
+    if (insertError) {
+        throw new Error(`Supabase insert failed: ${insertError.message}`);
     }
 
-    const insertionIndex = match.index + match[0].length;
-    
-    const postString = `\n    {\n` +
-        `        id: ${JSON.stringify(postObject.id)},\n` +
-        `        slug: ${JSON.stringify(postObject.slug)},\n` +
-        `        title: ${JSON.stringify(postObject.title)},\n` +
-        `        excerpt: ${JSON.stringify(postObject.excerpt)},\n` +
-        `        coverImage: ${JSON.stringify(postObject.coverImage)},\n` +
-        `        category: ${JSON.stringify(postObject.category)},\n` +
-        `        authorName: ${JSON.stringify(postObject.authorName)},\n` +
-        `        authorRole: ${JSON.stringify(postObject.authorRole)},\n` +
-        `        publishedAt: ${JSON.stringify(postObject.publishedAt)},\n` +
-        `        readTime: ${JSON.stringify(postObject.readTime)},\n` +
-        `        viewsCount: 0,\n` +
-        `        isFeatured: false,\n` +
-        `        tags: ${JSON.stringify(postObject.tags)},\n` +
-        `        content: \`\n${postObject.content.replace(/`/g, '\\`').replace(/\${/g, '\\${')}\n        \`\n` +
-        `    },`;
-
-    const updatedContent = 
-        fileContent.slice(0, insertionIndex) +
-        postString +
-        fileContent.slice(insertionIndex);
-
-    fs.writeFileSync(targetFile, updatedContent, 'utf-8');
-    console.log(`\n🎉 Successfully saved new post to ${targetFile}!`);
-
-    // Also sync to Supabase if available
-    await tryInsertIntoSupabase(postObject);
-
-    console.log(`🌐 Live URL once deployed: https://www.kanelijo.com/blog/${postObject.slug}`);
+    console.log(`\n🎉 Successfully published new article to Supabase! (Zero Git code touched)`);
+    console.log(`🌐 Live URL (revalidates within 60s): https://www.kanelijo.com/blog/${postRecord.slug}`);
 }
 
 run().catch(err => {
-    console.error('❌ Error during auto blog generation:', err);
+    console.error('❌ Error during auto blog generation:', err.message || err);
     process.exit(1);
 });
