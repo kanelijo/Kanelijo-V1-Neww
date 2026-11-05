@@ -51,9 +51,17 @@ export const metadata: Metadata = {
         canonical: '/',
     },
     icons: {
-        icon: '/favicon-round.png',
-        shortcut: '/favicon-round.png',
-        apple: '/favicon-round.png',
+        icon: [
+            { url: '/favicon.ico', sizes: '48x48' },
+            { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+            { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+            { url: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
+            { url: '/favicon-round.png', sizes: '512x512', type: 'image/png' },
+        ],
+        shortcut: '/favicon.ico',
+        apple: [
+            { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+        ],
     },
     openGraph: {
         title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India",
@@ -102,7 +110,14 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en">
-                <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
+            <head>
+                <link rel="icon" href="/favicon.ico" sizes="48x48" />
+                <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48" />
+                <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+                <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+            </head>
+            <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
                     {/* Global SEO: Organization + WebSite structured data */}
                     <script
                         type="application/ld+json"
