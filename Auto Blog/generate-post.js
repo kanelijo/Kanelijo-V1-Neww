@@ -15,12 +15,17 @@
 const fs = require('fs');
 const path = require('path');
 
-// Ensure WebSocket compatibility across all Node.js runtimes (< v22 and v22+)
-if (typeof globalThis.WebSocket === 'undefined') {
-    try {
-        globalThis.WebSocket = require('ws');
-    } catch {
-        globalThis.WebSocket = class DummyWebSocket {};
+// Universal WebSocket compatibility across all Node.js runtimes (< v22 and v22+)
+let wsPackage = null;
+try {
+    wsPackage = require('ws');
+    globalThis.WebSocket = wsPackage;
+    if (typeof global !== 'undefined') global.WebSocket = wsPackage;
+} catch {
+    if (typeof globalThis.WebSocket === 'undefined') {
+        class DummyWebSocket {}
+        globalThis.WebSocket = DummyWebSocket;
+        if (typeof global !== 'undefined') global.WebSocket = DummyWebSocket;
     }
 }
 
@@ -256,12 +261,17 @@ async function run() {
         throw new Error('Supabase configuration missing! Please ensure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.');
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey, {
+    const clientOptions = {
         auth: {
             persistSession: false,
             autoRefreshToken: false,
         }
-    });
+    };
+    if (wsPackage || globalThis.WebSocket) {
+        clientOptions.realtime = { transport: wsPackage || globalThis.WebSocket };
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey, clientOptions);
 
     // 1. Fetch all existing slugs directly from Supabase database
     const { data: dbPosts, error: dbError } = await supabase.from('blogs').select('slug');
