@@ -115,30 +115,36 @@ export async function getAllBlogSlugs(): Promise<string[]> {
     return []
 }
 
-// Human-readable relative timestamp helper (e.g. "Just now", "15m ago", "2h ago", "Yesterday")
+// Human-readable relative timestamp helper ("Just now", "1 minute ago", "X minutes ago", "1 hour ago", "X hours ago", "Yesterday", "2 days ago", "X days ago")
 export function formatTimeAgo(dateString?: string): string {
-    if (!dateString) return 'Recent'
+    if (!dateString) return 'Just now'
     try {
         const date = new Date(dateString)
         const now = new Date()
         const diffMs = now.getTime() - date.getTime()
         
-        if (diffMs < 0) return 'Just now'
+        // Treat slight clock skew or under 45 seconds as Just now
+        if (diffMs < 45000) return 'Just now'
         
         const diffSeconds = Math.floor(diffMs / 1000)
         const diffMinutes = Math.floor(diffSeconds / 60)
         const diffHours = Math.floor(diffMinutes / 60)
         const diffDays = Math.floor(diffHours / 24)
+        const diffMonths = Math.floor(diffDays / 30)
+        const diffYears = Math.floor(diffDays / 365)
 
-        if (diffSeconds < 60) return 'Just now'
-        if (diffMinutes < 60) return `${diffMinutes}m ago`
-        if (diffHours < 24) return `${diffHours}h ago`
+        if (diffMinutes <= 1) return '1 minute ago'
+        if (diffMinutes < 60) return `${diffMinutes} minutes ago`
+        if (diffHours === 1) return '1 hour ago'
+        if (diffHours < 24) return `${diffHours} hours ago`
         if (diffDays === 1) return 'Yesterday'
-        if (diffDays < 7) return `${diffDays}d ago`
-        
-        return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
+        if (diffDays < 30) return `${diffDays} days ago`
+        if (diffMonths === 1) return '1 month ago'
+        if (diffMonths < 12) return `${diffMonths} months ago`
+        if (diffYears === 1) return '1 year ago'
+        return `${diffYears} years ago`
     } catch {
-        return 'Recent'
+        return 'Recently'
     }
 }
 

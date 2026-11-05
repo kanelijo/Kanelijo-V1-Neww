@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Search, Clock, Sparkles } from 'lucide-react'
 import { BlogPost, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
+import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 
 interface Props {
     posts?: BlogPost[]
@@ -132,12 +133,10 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                                         <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium pt-0.5">
                                             <span className="font-semibold text-stone-700">{post.authorName || 'Editorial'}</span>
                                             <span>•</span>
-                                            <span 
+                                            <BlogTimeAgo 
+                                                dateString={post.publishedAt}
                                                 className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-500"}
-                                                title={`Published on ${formatFullDateTime(post.publishedAt)}`}
-                                            >
-                                                {formatTimeAgo(post.publishedAt)}
-                                            </span>
+                                            />
                                         </div>
                                     </div>
 
@@ -171,10 +170,9 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                                             {isLatest && (
                                                 <span 
                                                     className="inline-flex items-center gap-1 text-[9px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-2 py-0.5 rounded-full"
-                                                    title={`Published on ${formatFullDateTime(post.publishedAt)}`}
                                                 >
                                                     <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-ping" />
-                                                    Latest • {formatTimeAgo(post.publishedAt)}
+                                                    <BlogTimeAgo dateString={post.publishedAt} prefix="Latest • " />
                                                 </span>
                                             )}
                                         </div>
@@ -204,12 +202,10 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                                     <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500 font-medium">
                                         <span className="truncate max-w-[120px] text-stone-700">By {post.authorName || 'Kanelijo'}</span>
                                         <div className="flex items-center gap-2">
-                                            <span 
+                                            <BlogTimeAgo 
+                                                dateString={post.publishedAt}
                                                 className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-400"}
-                                                title={`Published: ${formatFullDateTime(post.publishedAt)}`}
-                                            >
-                                                {formatTimeAgo(post.publishedAt)}
-                                            </span>
+                                            />
                                             <span>•</span>
                                             <span className="flex items-center gap-1 text-stone-400">
                                                 <Clock className="w-3 h-3" />

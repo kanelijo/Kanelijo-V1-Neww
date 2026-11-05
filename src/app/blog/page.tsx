@@ -4,6 +4,8 @@ import { Metadata } from 'next'
 import { getBlogPosts, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import BlogListClient from '@/components/blog/BlogListClient'
 import BlogSlideshow from '@/components/blog/BlogSlideshow'
+import BlogWeatherBar from '@/components/blog/BlogWeatherBar'
+import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 import Footer from '@/components/layout/Footer'
 import { ArrowRight, Sparkles } from 'lucide-react'
 
@@ -67,24 +69,10 @@ export default async function BlogIndexPage() {
             <header className="pt-6 sm:pt-10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
                     
-                    {/* Top Meta Bar */}
-                    <div className="flex items-center justify-between text-xs text-stone-500 font-medium px-1">
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                            <span className="font-bold text-stone-800">Sehore, MP • 24°C</span>
-                            <span className="hidden sm:inline text-stone-300">•</span>
-                            <span className="hidden sm:inline text-stone-500">Student Living &amp; Zero Brokerage</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-stone-400">Updated Daily</span>
-                            <span className="text-stone-300">•</span>
-                            <Link href="/rooms" className="text-[#E05A38] font-bold hover:underline">
-                                Browse Rooms
-                            </Link>
-                        </div>
-                    </div>
+                    {/* Live Weather & Location Bar for Sehore & Bhopal */}
+                    <BlogWeatherBar />
 
-                    {/* Latest Story Notification Bar with Timestamp */}
+                    {/* Latest Story Notification Bar with Live Accurate Timestamp */}
                     {latestPost && (
                         <aside 
                             aria-label="Latest Article Notification"
@@ -95,12 +83,10 @@ export default async function BlogIndexPage() {
                                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                                     Latest Post
                                 </span>
-                                <span 
-                                    className="text-[11px] font-bold text-stone-600 shrink-0" 
-                                    title={`Published on ${formatFullDateTime(latestPost.publishedAt)}`}
-                                >
-                                    {formatTimeAgo(latestPost.publishedAt)}
-                                </span>
+                                <BlogTimeAgo 
+                                    dateString={latestPost.publishedAt}
+                                    className="text-[11px] font-bold text-stone-600 shrink-0"
+                                />
                                 <span className="hidden sm:inline text-stone-300">•</span>
                                 <Link
                                     href={`/blog/${latestPost.slug}`}

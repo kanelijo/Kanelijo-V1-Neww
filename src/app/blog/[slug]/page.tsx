@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronRight, Eye, Home } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
 import BlogViewTracker from '@/components/blog/BlogViewTracker'
 import BlogShareActions from '@/components/blog/BlogShareActions'
+import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 import { Metadata } from 'next'
 
 interface Props {
@@ -212,12 +213,20 @@ export default async function BlogDetailPage({ params }: Props) {
                         <div>
                             <p className="text-stone-900 font-bold text-xs leading-none">{post.authorName || 'Kanelijo Editorial'}</p>
                             <div className="flex items-center gap-1.5 text-[10px] text-stone-400 mt-0.5">
-                                <span 
-                                    className="text-[#E05A38] font-bold"
-                                    title={`Published on ${formatFullDateTime(post.publishedAt)}`}
-                                >
-                                    {isRecentPost(post.publishedAt, 48) ? `Latest • ${formatTimeAgo(post.publishedAt)}` : `Updated ${formattedDate}`}
-                                </span>
+                                {isRecentPost(post.publishedAt, 48) ? (
+                                    <BlogTimeAgo 
+                                        dateString={post.publishedAt}
+                                        prefix="Latest • "
+                                        className="text-[#E05A38] font-bold"
+                                    />
+                                ) : (
+                                    <span 
+                                        className="text-stone-500"
+                                        title={`Published on ${formatFullDateTime(post.publishedAt)}`}
+                                    >
+                                        Updated {formattedDate}
+                                    </span>
+                                )}
                                 <span>•</span>
                                 <span>{post.readTime || '2 min read'}</span>
                             </div>

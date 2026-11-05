@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Eye, Clock, Flame } from 'lucide-react'
 import { BlogPost, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
+import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 
 interface Props {
     posts: BlogPost[]
@@ -113,11 +114,10 @@ export default function BlogSlideshow({ posts }: Props) {
                         </span>
                         {isLatest && (
                             <span 
-                                className="inline-flex items-center gap-1 text-[9px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-2 py-0.2 rounded-full"
-                                title={`Published on ${formatFullDateTime(currentPost.publishedAt)}`}
+                                className="inline-flex items-center gap-1 text-[9px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-2 py-0.5 rounded-full"
                             >
                                 <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-ping" />
-                                Latest
+                                <BlogTimeAgo dateString={currentPost.publishedAt} prefix="Latest • " />
                             </span>
                         )}
                     </div>
@@ -154,12 +154,10 @@ export default function BlogSlideshow({ posts }: Props) {
                     <div className="flex items-center gap-2 text-stone-500 text-[11px]">
                         <span className="font-bold text-stone-800">By {currentPost.authorName || 'Kanelijo Editorial'}</span>
                         <span>•</span>
-                        <span 
+                        <BlogTimeAgo 
+                            dateString={currentPost.publishedAt}
                             className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-500"}
-                            title={`Published: ${formatFullDateTime(currentPost.publishedAt)}`}
-                        >
-                            {formatTimeAgo(currentPost.publishedAt)}
-                        </span>
+                        />
                         <span>•</span>
                         <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3 text-stone-400" />
