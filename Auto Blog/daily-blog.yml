@@ -19,11 +19,11 @@ jobs:
       - name: Setup Node.js Environment
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Install Supabase Client
+      - name: Install Supabase Client & WebSocket Shim
         run: |
-          npm install @supabase/supabase-js
+          npm install @supabase/supabase-js ws
 
       - name: Generate and Publish Post to Supabase
         env:

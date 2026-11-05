@@ -14,6 +14,16 @@
 
 const fs = require('fs');
 const path = require('path');
+
+// Ensure WebSocket compatibility across all Node.js runtimes (< v22 and v22+)
+if (typeof globalThis.WebSocket === 'undefined') {
+    try {
+        globalThis.WebSocket = require('ws');
+    } catch {
+        globalThis.WebSocket = class DummyWebSocket {};
+    }
+}
+
 const { createClient } = require('@supabase/supabase-js');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -246,7 +256,12 @@ async function run() {
         throw new Error('Supabase configuration missing! Please ensure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.');
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+        }
+    });
 
     // 1. Fetch all existing slugs directly from Supabase database
     const { data: dbPosts, error: dbError } = await supabase.from('blogs').select('slug');
