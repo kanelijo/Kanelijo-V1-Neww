@@ -87,6 +87,19 @@ export default function Navbar() {
                         </Link>
 
                         <Link
+                            prefetch={true}
+                            href="/blog"
+                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full flex items-center gap-1.5 ${
+                                pathname === '/blog' || pathname.startsWith('/blog/')
+                                    ? 'text-[#D95338] bg-[#FDECE7]'
+                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
+                            }`}
+                        >
+                            <span>Gazette</span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-pulse" title="Latest Stories" />
+                        </Link>
+
+                        <Link
                             href="/contact"
                             className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
                                 pathname === '/contact'

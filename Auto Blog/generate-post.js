@@ -331,7 +331,7 @@ async function run() {
         author_name: newPost.authorName || pillar.author,
         author_role: newPost.authorRole || pillar.authorRole,
         read_time: '2 min read',
-        published_at: todayDate,
+        published_at: new Date().toISOString(),
         tags: newPost.tags || selectedTopic.keywords,
         views_count: 0,
         is_featured: false

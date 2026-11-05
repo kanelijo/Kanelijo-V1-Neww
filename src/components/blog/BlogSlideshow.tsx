@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Eye, Clock, Flame } from 'lucide-react'
-import { BlogPost } from '@/lib/blogs'
+import { BlogPost, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
 
 interface Props {
     posts: BlogPost[]
@@ -33,6 +33,7 @@ export default function BlogSlideshow({ posts }: Props) {
     if (trendingPosts.length === 0) return null
 
     const currentPost = trendingPosts[currentIndex]
+    const isLatest = isRecentPost(currentPost.publishedAt, 24)
 
     const handlePrev = () => {
         setCurrentIndex(prev => (prev === 0 ? trendingPosts.length - 1 : prev - 1))
@@ -106,9 +107,21 @@ export default function BlogSlideshow({ posts }: Props) {
                 
                 {/* 1. Headline on Top (Home page font-serif font-normal style) */}
                 <div className="mb-3 space-y-1">
-                    <span className="text-[10px] font-black tracking-widest uppercase text-stone-500">
-                        {currentPost.category || 'GUIDES'}
-                    </span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-black tracking-widest uppercase text-stone-500">
+                            {currentPost.category || 'GUIDES'}
+                        </span>
+                        {isLatest && (
+                            <span 
+                                className="inline-flex items-center gap-1 text-[9px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-2 py-0.2 rounded-full"
+                                title={`Published on ${formatFullDateTime(currentPost.publishedAt)}`}
+                            >
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-ping" />
+                                Latest
+                            </span>
+                        )}
+                    </div>
+
                     <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif text-[#111111] font-normal leading-snug hover:text-[#E05A38] transition-colors">
                         <Link href={`/blog/${currentPost.slug}`}>
                             {currentPost.title}
@@ -136,10 +149,17 @@ export default function BlogSlideshow({ posts }: Props) {
                     {currentPost.excerpt}
                 </p>
 
-                {/* 4. Byline & Slide Dots Indicator */}
+                {/* 4. Byline & Slide Dots Indicator with Timestamp */}
                 <div className="pt-2.5 border-t border-stone-100 flex items-center justify-between">
                     <div className="flex items-center gap-2 text-stone-500 text-[11px]">
                         <span className="font-bold text-stone-800">By {currentPost.authorName || 'Kanelijo Editorial'}</span>
+                        <span>•</span>
+                        <span 
+                            className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-500"}
+                            title={`Published: ${formatFullDateTime(currentPost.publishedAt)}`}
+                        >
+                            {formatTimeAgo(currentPost.publishedAt)}
+                        </span>
                         <span>•</span>
                         <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3 text-stone-400" />

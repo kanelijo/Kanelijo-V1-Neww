@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getBlogPostBySlug, getBlogPosts } from '@/lib/blogs'
+import { getBlogPostBySlug, getBlogPosts, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import { ArrowLeft, ChevronRight, Eye, Home } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
 import BlogViewTracker from '@/components/blog/BlogViewTracker'
@@ -212,7 +212,12 @@ export default async function BlogDetailPage({ params }: Props) {
                         <div>
                             <p className="text-stone-900 font-bold text-xs leading-none">{post.authorName || 'Kanelijo Editorial'}</p>
                             <div className="flex items-center gap-1.5 text-[10px] text-stone-400 mt-0.5">
-                                <span className="text-[#E05A38] font-semibold">Updated {formattedDate}</span>
+                                <span 
+                                    className="text-[#E05A38] font-bold"
+                                    title={`Published on ${formatFullDateTime(post.publishedAt)}`}
+                                >
+                                    {isRecentPost(post.publishedAt, 48) ? `Latest • ${formatTimeAgo(post.publishedAt)}` : `Updated ${formattedDate}`}
+                                </span>
                                 <span>•</span>
                                 <span>{post.readTime || '2 min read'}</span>
                             </div>

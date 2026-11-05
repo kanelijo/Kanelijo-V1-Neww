@@ -1,10 +1,11 @@
 import React from 'react'
 import Link from 'next/link'
 import { Metadata } from 'next'
-import { getBlogPosts } from '@/lib/blogs'
+import { getBlogPosts, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import BlogListClient from '@/components/blog/BlogListClient'
 import BlogSlideshow from '@/components/blog/BlogSlideshow'
 import Footer from '@/components/layout/Footer'
+import { ArrowRight, Sparkles } from 'lucide-react'
 
 // Revalidate every 60s for fresh content & view updates
 export const revalidate = 60
@@ -24,6 +25,7 @@ export const metadata: Metadata = {
 
 export default async function BlogIndexPage() {
     const posts = await getBlogPosts()
+    const latestPost = posts.length > 0 ? posts[0] : null
 
     const blogCollectionJsonLd = {
         '@context': 'https://schema.org',
@@ -81,6 +83,43 @@ export default async function BlogIndexPage() {
                             </Link>
                         </div>
                     </div>
+
+                    {/* Latest Story Notification Bar with Timestamp */}
+                    {latestPost && (
+                        <aside 
+                            aria-label="Latest Article Notification"
+                            className="bg-white rounded-xl p-2.5 sm:px-4 sm:py-2.5 border border-stone-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-2.5 group hover:border-[#E05A38]/40 transition-colors"
+                        >
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E05A38] text-white text-[10px] font-black uppercase tracking-wider shrink-0 shadow-2xs">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+                                    Latest Post
+                                </span>
+                                <span 
+                                    className="text-[11px] font-bold text-stone-600 shrink-0" 
+                                    title={`Published on ${formatFullDateTime(latestPost.publishedAt)}`}
+                                >
+                                    {formatTimeAgo(latestPost.publishedAt)}
+                                </span>
+                                <span className="hidden sm:inline text-stone-300">•</span>
+                                <Link
+                                    href={`/blog/${latestPost.slug}`}
+                                    className="font-serif text-xs sm:text-sm text-[#111111] hover:text-[#E05A38] transition-colors truncate font-normal group-hover:underline"
+                                    title={latestPost.title}
+                                >
+                                    &ldquo;{latestPost.title}&rdquo;
+                                </Link>
+                            </div>
+
+                            <Link
+                                href={`/blog/${latestPost.slug}`}
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#E05A38] hover:text-black transition-colors shrink-0"
+                            >
+                                <span>Read Story</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                        </aside>
+                    )}
 
                     {/* Page Heading matching Homepage typography */}
                     <div className="space-y-1">

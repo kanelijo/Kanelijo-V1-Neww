@@ -48,7 +48,7 @@ function mapDbRowToBlogPost(row: any): BlogPost {
         authorRole: row.author_role || 'Student Welfare',
         readTime: row.read_time || '2 min read',
         viewsCount: Number(row.views_count) || 0,
-        publishedAt: row.published_at || new Date().toISOString(),
+        publishedAt: row.published_at || row.created_at || new Date().toISOString(),
         isFeatured: Boolean(row.is_featured),
         tags: Array.isArray(row.tags) ? row.tags : []
     }
@@ -113,4 +113,64 @@ export async function getAllBlogSlugs(): Promise<string[]> {
         // ignore
     }
     return []
+}
+
+// Human-readable relative timestamp helper (e.g. "Just now", "15m ago", "2h ago", "Yesterday")
+export function formatTimeAgo(dateString?: string): string {
+    if (!dateString) return 'Recent'
+    try {
+        const date = new Date(dateString)
+        const now = new Date()
+        const diffMs = now.getTime() - date.getTime()
+        
+        if (diffMs < 0) return 'Just now'
+        
+        const diffSeconds = Math.floor(diffMs / 1000)
+        const diffMinutes = Math.floor(diffSeconds / 60)
+        const diffHours = Math.floor(diffMinutes / 60)
+        const diffDays = Math.floor(diffHours / 24)
+
+        if (diffSeconds < 60) return 'Just now'
+        if (diffMinutes < 60) return `${diffMinutes}m ago`
+        if (diffHours < 24) return `${diffHours}h ago`
+        if (diffDays === 1) return 'Yesterday'
+        if (diffDays < 7) return `${diffDays}d ago`
+        
+        return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })
+    } catch {
+        return 'Recent'
+    }
+}
+
+// Formatted full timestamp in Indian Standard Time (IST)
+export function formatFullDateTime(dateString?: string): string {
+    if (!dateString) return 'Recently published'
+    try {
+        const date = new Date(dateString)
+        return date.toLocaleDateString('en-IN', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'Asia/Kolkata'
+        })
+    } catch {
+        return 'Recently published'
+    }
+}
+
+// Check if a post was published within the last 48 hours
+export function isRecentPost(dateString?: string, hoursThreshold: number = 48): boolean {
+    if (!dateString) return false
+    try {
+        const date = new Date(dateString)
+        const now = new Date()
+        const diffMs = now.getTime() - date.getTime()
+        const diffHours = diffMs / (1000 * 60 * 60)
+        return diffHours >= 0 && diffHours <= hoursThreshold
+    } catch {
+        return false
+    }
 }
