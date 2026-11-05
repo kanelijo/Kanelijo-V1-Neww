@@ -82,82 +82,73 @@ function getExistingArticles() {
     return articles;
 }
 
-// Smart Multi-Niche Pillar & Topic Selector
-// Guarantees balanced coverage across all 9 niches with ZERO duplicate topics
+// Strict 9-Niche Sequential Round-Robin Selector:
+// Day 1 -> Niche 1, Day 2 -> Niche 2 ... Day 9 -> Niche 9, then repeats the 9-niche cycle indefinitely!
 function pickNextPillarAndTopic(pillars, existingArticles) {
     const existingTitlesLower = new Set(existingArticles.map(a => a.title.toLowerCase().trim()));
     const existingSlugs = new Set(existingArticles.map(a => a.slug));
 
-    // Helper to test if a topic has already been written
-    function isTopicAlreadyWritten(topic) {
+    // Helper to check if a specific topic was already written
+    function isTopicWritten(topic) {
         const slug = slugify(topic.title);
         if (existingSlugs.has(slug)) return true;
 
         const topicLower = topic.title.toLowerCase().trim();
         for (const existingTitle of existingTitlesLower) {
             if (existingTitle === topicLower) return true;
-            // Detect near-identical titles
             if (existingTitle.includes(topicLower) || topicLower.includes(existingTitle)) return true;
-        }
-
-        // Match first 2 core keywords
-        if (topic.keywords && topic.keywords.length >= 2) {
-            const k1 = topic.keywords[0].toLowerCase();
-            const k2 = topic.keywords[1].toLowerCase();
-            for (const article of existingArticles) {
-                const articleTags = (article.tags || []).map(t => String(t).toLowerCase());
-                if (articleTags.includes(k1) && articleTags.includes(k2)) {
-                    return true;
-                }
-            }
         }
 
         return false;
     }
 
-    // Rank each pillar by how many articles are currently published in it
-    const pillarStats = pillars.map(pillar => {
-        const publishedCount = existingArticles.filter(a => {
-            const cat = (a.category || '').toLowerCase();
-            const pillarCat = (pillar.category || '').toLowerCase();
-            return cat === pillarCat;
-        }).length;
-
-        const unwrittenTopics = pillar.topics.filter(t => !isTopicAlreadyWritten(t));
-
-        return {
-            pillar,
-            publishedCount,
-            unwrittenTopics
-        };
+    // 1. Sort all existing articles from newest to oldest
+    const sorted = [...existingArticles].sort((a, b) => {
+        return new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime();
     });
 
-    // Sort pillars: First by fewest published articles, then by most unwritten topics available
-    pillarStats.sort((a, b) => {
-        if (a.publishedCount !== b.publishedCount) {
-            return a.publishedCount - b.publishedCount;
-        }
-        return b.unwrittenTopics.length - a.unwrittenTopics.length;
-    });
-
-    // Find the first pillar with available unwritten topics
-    for (const stat of pillarStats) {
-        if (stat.unwrittenTopics.length > 0) {
-            return {
-                pillar: stat.pillar,
-                topic: stat.unwrittenTopics[0],
-                pillarStats
-            };
-        }
+    // 2. Identify the pillar index of the latest published article
+    let lastPillarIndex = -1;
+    if (sorted.length > 0) {
+        const latestArticle = sorted[0];
+        lastPillarIndex = pillars.findIndex(p => {
+            const catMatches = (p.category || '').toLowerCase() === (latestArticle.category || '').toLowerCase();
+            const authorMatches = (p.author || '').toLowerCase() === (latestArticle.authorName || '').toLowerCase();
+            return catMatches || authorMatches;
+        });
     }
 
-    // Fallback if all topics in all pillars have been written: cycle through
-    const chosenPillar = pillars[existingArticles.length % pillars.length];
-    const chosenTopic = chosenPillar.topics[existingArticles.length % chosenPillar.topics.length];
+    // 3. Strictly advance to the NEXT niche in the 9-niche sequence (0 -> 1 -> ... -> 8 -> 0)
+    const nextPillarIndex = (lastPillarIndex + 1) % pillars.length;
+    const pillar = pillars[nextPillarIndex];
+
+    // 4. Find the first unwritten topic in this niche
+    let chosenTopic = pillar.topics.find(t => !isTopicWritten(t));
+
+    // If all predefined topics in this niche have already been written once, rotate to the oldest topic
+    if (!chosenTopic) {
+        const publishedInThisPillar = existingArticles.filter(a => {
+            return (a.category || '').toLowerCase() === (pillar.category || '').toLowerCase();
+        });
+        const topicUsage = {};
+        pillar.topics.forEach(t => { topicUsage[t.title] = 0; });
+        publishedInThisPillar.forEach(a => {
+            pillar.topics.forEach(t => {
+                if (a.title.toLowerCase().includes(t.title.toLowerCase()) || t.title.toLowerCase().includes(a.title.toLowerCase())) {
+                    topicUsage[t.title] = (topicUsage[t.title] || 0) + 1;
+                }
+            });
+        });
+        const sortedTopics = [...pillar.topics].sort((a, b) => (topicUsage[a.title] || 0) - (topicUsage[b.title] || 0));
+        chosenTopic = sortedTopics[0];
+    }
+
     return {
-        pillar: chosenPillar,
+        pillar,
         topic: chosenTopic,
-        pillarStats
+        currentPillarIndex: nextPillarIndex,
+        totalPillars: pillars.length,
+        cycleDay: nextPillarIndex + 1
     };
 }
 
@@ -332,20 +323,17 @@ async function run() {
     const existingArticles = getExistingArticles();
     console.log(`📚 Found ${existingArticles.length} existing blog posts in GitHub repository.`);
 
-    // 2. Load topics and select the least-represented pillar and an unwritten topic
+    // 2. Select next niche strictly following the 9-niche cycle (Day 1 -> 9, then repeats)
     const config = loadTopicsConfig();
     const selection = pickNextPillarAndTopic(config.pillars, existingArticles);
     const pillar = selection.pillar;
     const selectedTopic = selection.topic;
 
-    console.log('\n📊 Niche Representation Status:');
-    selection.pillarStats.forEach(s => {
-        console.log(`   - ${s.pillar.category.padEnd(15)} : ${s.publishedCount} published | ${s.unwrittenTopics.length} unwritten topics left`);
-    });
-
-    console.log(`\n🎯 Selected Target Pillar: "${pillar.name}" (Category: ${pillar.category})`);
-    console.log(`👤 Author Persona:         ${pillar.author} (${pillar.authorRole})`);
-    console.log(`💡 Target Topic:            "${selectedTopic.title}"`);
+    console.log(`\n🔄 9-Niche Sequential Round-Robin Cycle:`);
+    console.log(`   - Current Step:         Niche ${selection.cycleDay} of ${selection.totalPillars}`);
+    console.log(`   - Selected Pillar:      "${pillar.name}" (Category: ${pillar.category})`);
+    console.log(`   - Author Persona:       ${pillar.author} (${pillar.authorRole})`);
+    console.log(`   - Target Topic:         "${selectedTopic.title}"`);
 
     const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
     if (!apiKey) {
