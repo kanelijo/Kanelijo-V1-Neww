@@ -1,0 +1,34 @@
+name: Kanelijo Daily Auto Blog (SEO)
+
+on:
+  schedule:
+    # 03:30 UTC = 9:00 AM IST (Indian Standard Time) daily
+    - cron: '30 3 * * *'
+  workflow_dispatch: # Allows manual 1-click execution anytime
+
+jobs:
+  auto-publish-blog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Supabase Client
+        run: |
+          npm install @supabase/supabase-js
+
+      - name: Generate and Publish Post to Supabase
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          node "Auto Blog/generate-post.js"
