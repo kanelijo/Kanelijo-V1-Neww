@@ -2,14 +2,15 @@
  * Auto Blog Generator for Kanelijo (https://www.kanelijo.com/blog)
  * 
  * 100% Cloud-Based Scheduled Generator (GitHub Actions / Zero PC Uptime):
- * 1. Rotates across 4 core SEO pillars:
+ * 1. Enforces strict Niche Guidelines & Negative AI Rules from topics.json
+ * 2. Rotates across 4 core SEO pillars:
  *    - Student Living & College Life
  *    - Real Estate & Rental Guides
  *    - Tech, Side Hustles & Student Earning
- *    - Sehore & Local MP College Guides
- * 2. Generates an SEO-optimized 2-minute read article (~350-450 words) via Gemini AI
- * 3. Matched with brand-safe, topic-verified photography
- * 4. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
+ *    - Sehore & Bhopal Local Campus Guides
+ * 3. Generates an SEO-optimized 2-minute read article (~350-450 words) via Gemini AI
+ * 4. Matched with brand-safe, topic-verified photography
+ * 5. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
  */
 
 const fs = require('fs');
@@ -118,38 +119,57 @@ async function generateCoverWithGoogleGemini(apiKey, imagePrompt, slug, supabase
     return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
 }
 
-// Call Google Gemini API
-async function generatePostWithGemini(apiKey, pillar, topic, existingSlugs) {
+// Call Google Gemini API with strict Niche Guardrails and Negative Rules
+async function generatePostWithGemini(apiKey, pillar, topic, existingSlugs, guidelines) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
 
+    const allowedNiches = (guidelines?.allowedNiches || [
+        "Student Living & College Life (Hostel hacks, packing, budget management, roommate tips)",
+        "Real Estate & Rental Guides (Rent agreements, PG inspection, security deposit safety, zero brokerage)",
+        "AC Study Libraries & Exam Prep (AC self-study spaces, quiet library timings, semester exam prep)",
+        "Student Earning & Tech (Kanelijo Referral Program (KRP), legit college side hustles, WhatsApp room listing)",
+        "Campus & Local Area Guides (Sehore & Bhopal college hubs, mess & tiffin services, local transport routes)"
+    ]).map(n => `  - ${n}`).join('\n');
+
+    const negativeRules = (guidelines?.negativeRules || [
+        "STRICTLY FORBIDDEN: Cryptocurrency, day trading, forex, gambling, or get-rich-quick schemes.",
+        "STRICTLY FORBIDDEN: Politics, elections, religious debates, or controversial social controversies.",
+        "STRICTLY FORBIDDEN: Medical treatments, prescription drugs, health diagnosis, or body supplements.",
+        "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, and Madhya Pradesh / India college life.",
+        "STRICTLY FORBIDDEN: Mentioning or promoting unverified third-party local brokers. Always champion direct zero-brokerage verified listings.",
+        "STRICTLY FORBIDDEN: Generic robotic filler phrases like 'In conclusion', 'In today's fast-paced world', or 'It is crucial to note'."
+    ]).map(r => `  - ${r}`).join('\n');
+
     const prompt = `
-You are the senior SEO editor and student living specialist for Kanelijo (https://www.kanelijo.com), India's leading student housing, verified PG, library, and room-finding platform founded in Sehore, Madhya Pradesh.
+You are the senior SEO editor and student housing specialist for Kanelijo (https://www.kanelijo.com), the verified student living, zero-brokerage room rental, and quiet AC study library discovery platform operating in Sehore and Bhopal, Madhya Pradesh.
 
-Pillar: ${pillar.name}
-Category: ${pillar.category}
-Base Topic: ${topic ? topic.title : 'Trending Student/Rental Advice in 2026'}
-Target Keywords to naturally integrate: ${topic ? topic.keywords.join(', ') : 'kanelijo, student rooms, zero brokerage, sehore, college living'}
+TARGET SPECIFICATIONS:
+- Pillar: ${pillar.name}
+- Category: ${pillar.category}
+- Base Topic: ${topic ? topic.title : 'Verified Student Accommodation & Living Guide'}
+- Target SEO Keywords: ${topic ? topic.keywords.join(', ') : 'kanelijo, student rooms, zero brokerage, sehore, bhopal, college living'}
 
-OBJECTIVE:
-Write an authoritative, engaging, high-CTR, strictly 2-MINUTE READ (~350 to 450 words) blog article.
+APPROVED BRAND NICHES (STRICT BOUNDARY - STAY WITHIN THESE NICHES):
+${allowedNiches}
 
-STRICT SEO & FORMATTING RULES:
-1. SEO TITLE: Catchy, click-worthy, includes numbers or strong action words (e.g. "5 Hidden Costs to Watch When Renting a PG in Sehore (2026 Guide)").
-2. SLUG: Clean URL string, lowercase, hyphenated (cannot duplicate: ${Array.from(existingSlugs).join(', ')}).
-3. EXCERPT: 140-160 characters summarizing the article for Google search snippets.
-4. CONTENT FORMATTING:
-   - Use clean Markdown format.
-   - Use "## " for 2 to 3 main heading sections.
-   - Use "### " for key tips or sub-points.
-   - Use "- " for bullet points and "1. " for numbered lists.
-   - Strictly NO HTML tags, NO frontmatter, NO wrapping markdown code fences.
-   - Length: Strictly ~350 to 450 words (2-minute read).
-   - In-content CTA: Naturally mention Kanelijo (e.g., finding zero-brokerage verified rooms, AC study libraries in Sehore, or earning pocket money via Kanelijo Referral Program).
-5. ACCURATE AI IMAGE PROMPT (MANDATORY):
-   - You MUST generate an "imagePrompt" field describing a single, realistic photographic scene that depicts the EXACT subject of this specific article.
-   - Style: Photorealistic 35mm photography, warm natural sunlight, clean editorial magazine aesthetic, peaceful atmosphere.
-   - Indian Context: Grounded in real Indian student or rental settings (e.g. rental agreement on wooden desk with keys, neat study table with laptop and chai, tiffin meal, modern hostel room).
-   - STRICT NEGATIVE RULES: Strictly NO text, NO letters, NO words, NO logos, NO watermark on the image. Strictly NO cartoons or 3D animations.
+STRICT GUARDRAILS & FORBIDDEN TOPICS (ZERO TOLERANCE):
+${negativeRules}
+
+CONTENT SPECIFICATIONS:
+1. OBJECTIVE: Write an authoritative, engaging, high-CTR, strictly 2-MINUTE READ (~350 to 450 words) blog post.
+2. AUDIENCE: College students, freshers, UPSC/exam aspirants, and rental property owners in Sehore & Bhopal, MP.
+3. SEO TITLE: High click-through rate, informative, numbers or actionable hook (e.g., "5 Must-Check Clauses in Madhya Pradesh Rent Agreements for Students").
+4. SLUG: Clean URL string, lowercase, hyphenated (cannot duplicate: ${Array.from(existingSlugs).join(', ')}).
+5. EXCERPT: 140-160 characters summarizing the article for Google search snippets.
+6. CONTENT FORMATTING:
+   - Clean Markdown with "## " for 2 to 3 main sections.
+   - Use "### " for actionable tips and "- " for clean bullet points.
+   - Strictly NO HTML tags, NO frontmatter, NO wrapping code fences.
+   - Word count: Strictly ~350 to 450 words.
+   - In-content CTA: Naturally mention Kanelijo solutions (zero-brokerage verified rooms, AC study libraries in Sehore/Bhopal, or earning cash rewards via the Kanelijo Referral Program).
+7. ACCURATE AI IMAGE PROMPT (MANDATORY):
+   - Describe a single photorealistic 35mm DSLR photographic scene depicting the specific topic in an authentic Indian student/rental setting.
+   - Absolutely NO text, NO letters, NO logos, NO watermarks, NO cartoons, NO CGI.
 
 Output strictly a JSON object with keys:
 {
@@ -203,7 +223,7 @@ function generateTemplatePost(pillar, topic, existingSlugs) {
     return {
         title: topic.title,
         slug: finalSlug,
-        excerpt: `Discover essential insights on ${topic.keywords[0]} with practical tips for students and renters in Sehore and MP. Read in 2 minutes.`,
+        excerpt: `Discover essential insights on ${topic.keywords[0]} with practical tips for students and renters in Sehore, Bhopal and MP. Read in 2 minutes.`,
         category: pillar.category,
         authorName: pillar.author,
         authorRole: pillar.authorRole,
@@ -227,7 +247,7 @@ Here are the key factors every student should keep in mind:
 - Keep emergency contacts and student community helpline numbers handy.
 
 ### 3. Leverage Student-First Platforms
-Instead of spending days wandering local lanes or paying steep broker commissions, use platforms like **Kanelijo** to find verified rooms, hostels, and quiet AC study libraries in Sehore with zero brokerage. You can also earn extra income through the **Kanelijo Referral Program (KRP)** by helping peers find verified listings.
+Instead of spending days wandering local lanes or paying steep broker commissions, use platforms like **Kanelijo** to find verified rooms, hostels, and quiet AC study libraries in Sehore and Bhopal with zero brokerage. You can also earn extra income through the **Kanelijo Referral Program (KRP)** by helping peers find verified listings.
         `.trim()
     };
 }
@@ -303,9 +323,9 @@ async function run() {
     let newPost;
 
     if (apiKey) {
-        console.log('✨ Generating fresh AI article via Gemini API (2-min SEO read)...');
+        console.log('✨ Generating fresh AI article via Gemini API (2-min SEO read with strict niche guardrails)...');
         try {
-            newPost = await generatePostWithGemini(apiKey, pillar, selectedTopic, existingSlugs);
+            newPost = await generatePostWithGemini(apiKey, pillar, selectedTopic, existingSlugs, config.nicheGuidelines);
             console.log('✅ AI content generation successful!');
         } catch (err) {
             console.warn(`⚠️ Gemini API error (${err.message}). Using structured SEO template.`);

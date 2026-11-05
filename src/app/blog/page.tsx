@@ -4,7 +4,6 @@ import { Metadata } from 'next'
 import { getBlogPosts, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import BlogListClient from '@/components/blog/BlogListClient'
 import BlogSlideshow from '@/components/blog/BlogSlideshow'
-import BlogWeatherBar from '@/components/blog/BlogWeatherBar'
 import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 import Footer from '@/components/layout/Footer'
 import { ArrowRight, Sparkles } from 'lucide-react'
@@ -69,8 +68,21 @@ export default async function BlogIndexPage() {
             <header className="pt-6 sm:pt-10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
                     
-                    {/* Live Weather & Location Bar for Sehore & Bhopal */}
-                    <BlogWeatherBar />
+                    {/* Newspaper Sub-Header Meta (Location & Tagline, Zero Weather) */}
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-stone-500 font-medium px-1 pb-1 border-b border-stone-200/70">
+                        <div className="flex items-center gap-2">
+                            <span className="font-bold text-stone-800">📍 Sehore &amp; Bhopal, MP</span>
+                            <span className="text-stone-300">•</span>
+                            <span className="hidden sm:inline">Modern Living &amp; Zero Brokerage</span>
+                        </div>
+                        <div className="flex items-center gap-2 ml-auto">
+                            <span className="hidden sm:inline text-stone-400">Daily Updates</span>
+                            <span className="hidden sm:inline text-stone-300">•</span>
+                            <Link href="/rooms" className="text-[#E05A38] hover:text-black font-bold text-xs transition-colors hover:underline">
+                                Browse Rooms →
+                            </Link>
+                        </div>
+                    </div>
 
                     {/* Latest Story Notification Bar with Live Accurate Timestamp */}
                     {latestPost && (

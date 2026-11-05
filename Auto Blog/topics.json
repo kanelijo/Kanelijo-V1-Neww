@@ -1,9 +1,33 @@
 {
+  "nicheGuidelines": {
+    "brandName": "Kanelijo",
+    "website": "https://www.kanelijo.com",
+    "primaryLocations": [
+      "Sehore, Madhya Pradesh",
+      "Bhopal, Madhya Pradesh"
+    ],
+    "allowedNiches": [
+      "Student Living & College Life (Hostel hacks, packing, budget management, roommate tips)",
+      "Real Estate & Rental Guides (Rent agreements, PG inspection, security deposit safety, zero brokerage)",
+      "AC Study Libraries & Exam Prep (AC self-study spaces, quiet library timings, semester exam prep)",
+      "Student Earning & Tech (Kanelijo Referral Program (KRP), legit college side hustles, WhatsApp room listing)",
+      "Campus & Local Area Guides (Sehore & Bhopal college hubs, mess & tiffin services, local transport routes)"
+    ],
+    "negativeRules": [
+      "STRICTLY FORBIDDEN: Cryptocurrency, day trading, forex, gambling, or get-rich-quick schemes.",
+      "STRICTLY FORBIDDEN: Politics, elections, religious debates, or controversial social controversies.",
+      "STRICTLY FORBIDDEN: Medical treatments, prescription drugs, health diagnosis, or body supplements.",
+      "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, and Madhya Pradesh / India college life.",
+      "STRICTLY FORBIDDEN: Mentioning or promoting unverified third-party local brokers. Always champion direct zero-brokerage verified listings.",
+      "STRICTLY FORBIDDEN: Generic robotic filler phrases like 'In conclusion', 'In today's fast-paced world', or 'It is crucial to note'.",
+      "STRICTLY FORBIDDEN: Text, logos, brand watermarks, cartoons, or 3D graphics in the AI image prompt."
+    ]
+  },
   "pillars": [
     {
       "name": "Student Living & College Life",
       "category": "Guides",
-      "author": "Student Living Team",
+      "author": "Kanelijo Student Living",
       "authorRole": "Student Life Advisor",
       "topics": [
         {
@@ -37,7 +61,7 @@
       "name": "Real Estate & Rental Guides",
       "category": "Guides",
       "author": "Kanelijo Legal & Housing",
-      "authorRole": "Tenant Advocate",
+      "authorRole": "Tenant Rights Specialist",
       "topics": [
         {
           "title": "How to Get Your Full PG Security Deposit Back Without Deductions",
@@ -60,8 +84,8 @@
           "imageKeywords": ["checklist clipboard", "tidy bedroom"]
         },
         {
-          "title": "Single Room vs Shared PG: Which Saves More Money and Sanity?",
-          "keywords": ["single room vs sharing pg", "student accommodation comparison", "pg cost breakdown"],
+          "title": "Single Room vs Shared PG in Sehore & Bhopal: Which Saves More Money?",
+          "keywords": ["single room vs sharing pg", "student accommodation comparison", "pg cost breakdown", "bhopal sehore pg"],
           "imageKeywords": ["interior bedroom daylight", "bright student room"]
         }
       ]
@@ -93,42 +117,42 @@
           "imageKeywords": ["smartphone chat app", "typing message screen"]
         },
         {
-          "title": "Resume Building for Freshers: Skills You Can Learn in One Weekend",
+          "title": "Resume Building for Freshers: High-Value Skills You Can Master Online",
           "keywords": ["fresher resume skills", "weekend courses students", "boost resume fast", "campus placement prep"],
           "imageKeywords": ["resume review table", "clean office desk"]
         }
       ]
     },
     {
-      "name": "Sehore & Local MP College Guides",
+      "name": "Sehore & Bhopal Local Campus Guides",
       "category": "Campus",
-      "author": "Kanelijo Local Desk",
-      "authorRole": "Sehore Campus Scout",
+      "author": "Kanelijo Campus Scout",
+      "authorRole": "Local Area Specialist",
       "topics": [
         {
-          "title": "Best AC Self-Study Libraries in Sehore: Fees, Timing & Facilities",
+          "title": "Best AC Self-Study Libraries in Sehore: Fees, Timings & Amenities",
           "keywords": ["libraries in sehore", "ac study library sehore", "quiet study zones sehore", "student library mp"],
           "imageKeywords": ["quiet modern library", "library bookshelf study desk"]
         },
         {
-          "title": "Top Coaching Institutes & College Areas in Sehore: Where Students Live",
-          "keywords": ["student areas in sehore", "best pg near sehore college", "sehore coaching hubs", "hostel sehore"],
+          "title": "Top Student Coaching Hubs & Room Locations in Bhopal & Sehore",
+          "keywords": ["student areas in bhopal", "best pg near sehore college", "mp nagar coaching bhopal", "sehore pg hostels"],
           "imageKeywords": ["college campus walkway", "student town street"]
         },
         {
-          "title": "Affordable Tiffin Services & Student Mess Guide in Sehore",
-          "keywords": ["tiffin service in sehore", "student mess sehore", "monthly food cost students sehore", "healthy tiffin"],
+          "title": "Affordable Tiffin Services & Student Mess Guide in Sehore and Bhopal",
+          "keywords": ["tiffin service in sehore", "student mess bhopal", "monthly food cost students", "healthy tiffin"],
           "imageKeywords": ["indian meal thali", "fresh home cooked food"]
         },
         {
-          "title": "Commuting in Sehore: Auto Fares, Bus Routes & Campus Proximity Guide",
-          "keywords": ["sehore local transport", "student travel sehore", "bus stand to college sehore", "cycling college campus"],
+          "title": "Commuting in Sehore & Bhopal: Local Buses, Auto Fares & Campus Proximity",
+          "keywords": ["sehore bhopal commute", "student travel mp", "bus stand to college", "cycling college campus"],
           "imageKeywords": ["city street daytime", "bicycle on campus"]
         },
         {
-          "title": "Weekend Getaways & Chill Spots Near Sehore for College Students",
-          "keywords": ["places to visit near sehore", "weekend trip from sehore", "student hangout sehore bhopal", "picnic spots mp"],
-          "imageKeywords": ["scenic nature hills", "green lake landscape"]
+          "title": "Top Quiet AC Study Zones in Bhopal for Serious Exam Preparation",
+          "keywords": ["libraries in bhopal", "study rooms mp nagar", "quiet library bhopal", "upsc study library"],
+          "imageKeywords": ["modern quiet library study", "desk with lamp and books"]
         }
       ]
     }
