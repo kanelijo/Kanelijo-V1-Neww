@@ -181,7 +181,7 @@ Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block)
                 temperature: 0.7,
                 topK: 40,
                 topP: 0.95,
-                maxOutputTokens: 2048,
+                maxOutputTokens: 4096,
                 responseMimeType: "application/json"
             }
         })
@@ -196,8 +196,18 @@ Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block)
     const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) throw new Error('Empty response from Gemini API');
 
-    const cleanJson = rawText.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
-    return JSON.parse(cleanJson);
+    const cleanJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    try {
+        return JSON.parse(cleanJson);
+    } catch {
+        const sanitized = cleanJson.replace(/[\u0000-\u001F]+/g, (match) => {
+            if (match === '\n') return '\\n';
+            if (match === '\r') return '\\r';
+            if (match === '\t') return '\\t';
+            return '';
+        });
+        return JSON.parse(sanitized);
+    }
 }
 
 // Fallback Structured SEO Content Generator (If Gemini API quota / key unavailable)
@@ -317,19 +327,26 @@ async function run() {
 
     // 4. If running inside GitHub Actions, automatically commit & push the newly generated file(s) to the repository
     if (process.env.GITHUB_ACTIONS === 'true') {
+        const { execSync } = require('child_process');
+        execSync('git config user.name "github-actions[bot]"', { stdio: 'inherit' });
+        execSync('git config user.email "github-actions[bot]@users.noreply.github.com"', { stdio: 'inherit' });
+        execSync(`git add "content/blogs/${finalSlug}.json"`, { stdio: 'inherit' });
+        if (coverImage && coverImage.startsWith('/blog-covers/')) {
+            execSync(`git add "public${coverImage}"`, { stdio: 'inherit' });
+        }
+        execSync(`git commit -m "content(blog): auto-publish ${finalSlug} [skip ci]"`, { stdio: 'inherit' });
+
         try {
-            const { execSync } = require('child_process');
-            execSync('git config user.name "github-actions[bot]"', { stdio: 'inherit' });
-            execSync('git config user.email "github-actions[bot]@users.noreply.github.com"', { stdio: 'inherit' });
-            execSync(`git add "content/blogs/${finalSlug}.json"`, { stdio: 'inherit' });
-            if (coverImage && coverImage.startsWith('/blog-covers/')) {
-                execSync(`git add "public${coverImage}"`, { stdio: 'inherit' });
-            }
-            execSync(`git commit -m "content(blog): auto-publish ${finalSlug} [skip ci]"`, { stdio: 'inherit' });
             execSync('git push origin main', { stdio: 'inherit' });
             console.log(`🚀 Successfully committed and pushed new article to GitHub repository!`);
         } catch (gitErr) {
-            console.warn(`⚠️ Git auto-commit notice in GitHub Actions: ${gitErr.message}`);
+            console.error(`\n❌ Failed to push commit to GitHub repository (${gitErr.message}).`);
+            console.error(`👉 REQUIRED ONE-TIME GITHUB SETUP:`);
+            console.error(`   1. Go to https://github.com/kanelijo/Kanelijo-V1-Neww/settings/actions`);
+            console.error(`   2. Under 'Workflow permissions', select 'Read and write permissions'`);
+            console.error(`   3. Check 'Allow GitHub Actions to create and approve pull requests'`);
+            console.error(`   4. Click 'Save'`);
+            throw gitErr;
         }
     }
 
