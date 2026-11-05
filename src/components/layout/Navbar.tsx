@@ -231,6 +231,15 @@ export default function Navbar() {
                         </div>
                     )}
 
+                    <Link
+                        href="/blog"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 hover:border-stone-400 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                    >
+                        <span>Blog</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-pulse" />
+                    </Link>
+
                     <div className="pt-1 text-center">
                         <Link
                             href="/team43"
