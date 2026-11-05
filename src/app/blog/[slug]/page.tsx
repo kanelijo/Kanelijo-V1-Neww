@@ -315,7 +315,7 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-20">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-20 -mt-14">
             {/* View Count Incrementer (Real, Unique Session Tracking) */}
             <BlogViewTracker slug={post.slug} />
 
