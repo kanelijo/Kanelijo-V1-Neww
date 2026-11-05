@@ -81,6 +81,9 @@ export const metadata: Metadata = {
         statusBarStyle: "default",
     },
     manifest: "/manifest.json",
+    verification: {
+        google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    },
     other: {
         'geo.region': 'IN',
         'geo.placename': 'India',
@@ -91,6 +94,7 @@ import NextTopLoader from 'nextjs-toploader';
 import Script from 'next/script';
 import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import BottomNav from '@/components/layout/BottomNav';
+import PostHogProvider from '@/components/providers/PostHogProvider';
 
 export default function RootLayout({
     children,
@@ -201,12 +205,14 @@ export default function RootLayout({
                         }) }}
                     />
                     <NextTopLoader color="#E83A30" showSpinner={false} />
-                    <ProfileCompletionGate>
+                    <PostHogProvider>
+                        <ProfileCompletionGate>
                         <Navbar />
                         <main className="flex-grow pt-14 pb-20 md:pb-0">
                             {children}
                         </main>
                     </ProfileCompletionGate>
+                    </PostHogProvider>
                     <BottomNav />
                     <WhatsAppButton />
                     <AppPromoBanner />

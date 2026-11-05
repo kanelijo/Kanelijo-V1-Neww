@@ -1,0 +1,45 @@
+name: Kanelijo Daily Auto Blog (SEO)
+
+on:
+  schedule:
+    # 03:30 UTC = 9:00 AM IST (Indian Standard Time) every single day
+    - cron: '30 3 * * *'
+  workflow_dispatch: # Allows manual 1-click execution anytime from GitHub Actions UI
+
+permissions:
+  contents: write
+
+jobs:
+  auto-publish-blog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 1
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Generate Daily SEO 2-Minute Read Post
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node "Auto Blog/generate-post.js"
+
+      - name: Commit and Push to Main
+        run: |
+          git config --local user.email "bot@kanelijo.com"
+          git config --local user.name "Kanelijo SEO Bot"
+          git add src/app/blog/posts.ts
+          if git diff --staged --quiet; then
+            echo "ℹ️ No changes detected. Skipping commit."
+          else
+            git commit -m "🤖 [Auto Blog] Published Daily 2-Min SEO Article [skip ci]"
+            git push origin main
+            echo "🎉 Successfully published and pushed new blog post to main!"
+          fi

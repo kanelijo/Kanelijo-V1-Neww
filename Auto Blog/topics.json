@@ -1,0 +1,150 @@
+{
+  "pillars": [
+    {
+      "name": "Student Living & College Life",
+      "category": "Guides",
+      "author": "Student Living Team",
+      "authorRole": "Student Life Advisor",
+      "topics": [
+        {
+          "title": "How to Manage a Monthly Student Budget in College: Practical Tips",
+          "keywords": ["student budget", "college expenses", "money saving tips for students", "hostel budget"],
+          "imageKeywords": ["student room", "study desk", "budgeting notebook"]
+        },
+        {
+          "title": "Roommate Agreement 101: How to Live in Peace and Avoid Conflicts",
+          "keywords": ["roommate rules", "sharing room tips", "college hostel life", "roommate conflicts"],
+          "imageKeywords": ["roommates talking", "cozy shared room"]
+        },
+        {
+          "title": "Healthy & Fast Meal Hacks for Hostel Students Without a Kitchen",
+          "keywords": ["hostel food hacks", "no cooking student meals", "healthy college food", "budget eating"],
+          "imageKeywords": ["healthy snacks", "meal prep bowl"]
+        },
+        {
+          "title": "5 Habits for Acing Semester Exams While Balancing Social Life",
+          "keywords": ["study habits for college", "semester exam tips", "time management students", "productivity"],
+          "imageKeywords": ["student studying library", "books and laptop"]
+        },
+        {
+          "title": "How to Pack Light & Smart When Moving to a New College City",
+          "keywords": ["hostel packing checklist", "moving to college checklist", "student essentials list"],
+          "imageKeywords": ["packing suitcase", "student packing boxes"]
+        }
+      ]
+    },
+    {
+      "name": "Real Estate & Rental Guides",
+      "category": "Guides",
+      "author": "Kanelijo Legal & Housing",
+      "authorRole": "Tenant Advocate",
+      "topics": [
+        {
+          "title": "How to Get Your Full PG Security Deposit Back Without Deductions",
+          "keywords": ["security deposit refund", "pg deposit rules in India", "landlord deposit issues", "rental deposit"],
+          "imageKeywords": ["keys in hand", "modern apartment interior"]
+        },
+        {
+          "title": "Standard Rent Agreement Format in MP: What Every Student Must Check",
+          "keywords": ["rent agreement for students", "rent agreement clauses", "tenant rights India", "stamp paper rent"],
+          "imageKeywords": ["signing agreement document", "contract review"]
+        },
+        {
+          "title": "How to Spot Fake Rental Listings and Brokerage Scams Online",
+          "keywords": ["rental scams India", "fake room listings", "zero brokerage verification", "safe room renting"],
+          "imageKeywords": ["modern clean room", "smartphone search"]
+        },
+        {
+          "title": "The Ultimate 10-Point Checklist Before Signing a PG or Room Lease",
+          "keywords": ["pg inspection checklist", "room renting tips", "verifying amenities water wifi", "rental checklist"],
+          "imageKeywords": ["checklist clipboard", "tidy bedroom"]
+        },
+        {
+          "title": "Single Room vs Shared PG: Which Saves More Money and Sanity?",
+          "keywords": ["single room vs sharing pg", "student accommodation comparison", "pg cost breakdown"],
+          "imageKeywords": ["interior bedroom daylight", "bright student room"]
+        }
+      ]
+    },
+    {
+      "name": "Tech, Side Hustles & Student Earning",
+      "category": "Technology",
+      "author": "Kanelijo Tech & Growth",
+      "authorRole": "Growth Lead",
+      "topics": [
+        {
+          "title": "Top Legit Online Side Hustles for College Students in India (2026)",
+          "keywords": ["student side hustles", "earn pocket money college", "freelancing for students", "online income"],
+          "imageKeywords": ["student working on laptop", "freelance coffee shop"]
+        },
+        {
+          "title": "How to Earn Cash Daily by Finding & Listing Rooms with Kanelijo Referral",
+          "keywords": ["kanelijo referral program", "earn money listing rooms", "student referral rewards", "passive income"],
+          "imageKeywords": ["earning rewards phone", "digital wallet money"]
+        },
+        {
+          "title": "Best Free AI Tools Every College Student Should Use for Assignments & Research",
+          "keywords": ["free AI tools students", "AI for studying", "research tools college", "student tech stack"],
+          "imageKeywords": ["modern laptop workspace", "coding tech aesthetic"]
+        },
+        {
+          "title": "How WhatsApp is Changing Rental Searches: Instant Property Listings",
+          "keywords": ["whatsapp property bot", "list room on whatsapp", "ai chatbot real estate", "smart rentals"],
+          "imageKeywords": ["smartphone chat app", "typing message screen"]
+        },
+        {
+          "title": "Resume Building for Freshers: Skills You Can Learn in One Weekend",
+          "keywords": ["fresher resume skills", "weekend courses students", "boost resume fast", "campus placement prep"],
+          "imageKeywords": ["resume review table", "clean office desk"]
+        }
+      ]
+    },
+    {
+      "name": "Sehore & Local MP College Guides",
+      "category": "Campus",
+      "author": "Kanelijo Local Desk",
+      "authorRole": "Sehore Campus Scout",
+      "topics": [
+        {
+          "title": "Best AC Self-Study Libraries in Sehore: Fees, Timing & Facilities",
+          "keywords": ["libraries in sehore", "ac study library sehore", "quiet study zones sehore", "student library mp"],
+          "imageKeywords": ["quiet modern library", "library bookshelf study desk"]
+        },
+        {
+          "title": "Top Coaching Institutes & College Areas in Sehore: Where Students Live",
+          "keywords": ["student areas in sehore", "best pg near sehore college", "sehore coaching hubs", "hostel sehore"],
+          "imageKeywords": ["college campus walkway", "student town street"]
+        },
+        {
+          "title": "Affordable Tiffin Services & Student Mess Guide in Sehore",
+          "keywords": ["tiffin service in sehore", "student mess sehore", "monthly food cost students sehore", "healthy tiffin"],
+          "imageKeywords": ["indian meal thali", "fresh home cooked food"]
+        },
+        {
+          "title": "Commuting in Sehore: Auto Fares, Bus Routes & Campus Proximity Guide",
+          "keywords": ["sehore local transport", "student travel sehore", "bus stand to college sehore", "cycling college campus"],
+          "imageKeywords": ["city street daytime", "bicycle on campus"]
+        },
+        {
+          "title": "Weekend Getaways & Chill Spots Near Sehore for College Students",
+          "keywords": ["places to visit near sehore", "weekend trip from sehore", "student hangout sehore bhopal", "picnic spots mp"],
+          "imageKeywords": ["scenic nature hills", "green lake landscape"]
+        }
+      ]
+    }
+  ],
+  "curatedImages": [
+    "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&q=80&w=1200",
+    "https://images.unsplash.com/photo-1507842229451-7f01be8610ce?auto=format&fit=crop&q=80&w=1200"
+  ]
+}

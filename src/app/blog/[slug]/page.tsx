@@ -1,10 +1,11 @@
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { BLOG_POSTS } from '../posts'
-import { ArrowLeft, Calendar, User, Clock, ChevronRight } from 'lucide-react'
+import { getBlogPostBySlug, getAllBlogSlugs, getBlogPosts } from '@/lib/blogs'
+import { ArrowLeft, Calendar, Clock, ChevronRight, Eye, Share2, Sparkles, MessageCircle, Copy, Check } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
-import Navbar from '@/components/layout/Navbar'
+import BlogViewTracker from '@/components/blog/BlogViewTracker'
+import BlogShareActions from '@/components/blog/BlogShareActions'
 import { Metadata } from 'next'
 
 interface Props {
@@ -13,24 +14,44 @@ interface Props {
     }
 }
 
-// Generate static metadata for SEO optimization dynamically
+// Revalidate every 60s
+export const revalidate = 60
+
+// Dynamic SEO metadata
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const post = BLOG_POSTS.find(p => p.slug === params.slug)
+    const post = await getBlogPostBySlug(params.slug)
     if (!post) return {}
 
     return {
-        title: `${post.title} | Kanelijo Blog`,
+        title: `${post.title} — Kanelijo`,
         description: post.excerpt,
         alternates: { canonical: `https://kanelijo.com/blog/${post.slug}` },
+        openGraph: {
+            title: `${post.title} | Kanelijo`,
+            description: post.excerpt,
+            url: `https://kanelijo.com/blog/${post.slug}`,
+            siteName: 'Kanelijo',
+            images: [post.coverImage],
+            type: 'article',
+            publishedTime: post.publishedAt,
+            authors: [post.authorName],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: post.title,
+            description: post.excerpt,
+            images: [post.coverImage],
+        }
     }
 }
 
-// Generate static paths for rendering
+// Static params for ultra-fast SSG
 export async function generateStaticParams() {
-    return BLOG_POSTS.map(p => ({ slug: p.slug }))
+    const slugs = await getAllBlogSlugs()
+    return slugs.map(slug => ({ slug }))
 }
 
-// Markdown parser helper for rendering blog post content cleanly
+// Markdown parser helper with editorial styling
 function renderMarkdown(content: string) {
     return content.split('\n').map((line, idx) => {
         const trimmed = line.trim()
@@ -38,7 +59,7 @@ function renderMarkdown(content: string) {
 
         if (trimmed.startsWith('## ')) {
             return (
-                <h2 key={idx} className="text-2xl font-black text-gray-900 mt-8 mb-4 tracking-tight">
+                <h2 key={idx} className="text-2xl sm:text-3xl font-serif text-[#111111] font-normal mt-10 mb-4 tracking-tight leading-snug">
                     {trimmed.replace('## ', '')}
                 </h2>
             )
@@ -46,7 +67,7 @@ function renderMarkdown(content: string) {
 
         if (trimmed.startsWith('### ')) {
             return (
-                <h3 key={idx} className="text-xl font-bold text-gray-900 mt-6 mb-3 tracking-tight">
+                <h3 key={idx} className="text-xl sm:text-2xl font-serif text-[#111111] font-normal mt-8 mb-3 tracking-tight">
                     {trimmed.replace('### ', '')}
                 </h3>
             )
@@ -55,7 +76,7 @@ function renderMarkdown(content: string) {
         if (trimmed.startsWith('- ')) {
             return (
                 <ul key={idx} className="list-disc pl-6 mb-3 space-y-1">
-                    <li className="text-gray-600 leading-relaxed text-base font-normal">
+                    <li className="text-stone-700 leading-relaxed text-base font-normal">
                         {trimmed.replace('- ', '')}
                     </li>
                 </ul>
@@ -67,24 +88,28 @@ function renderMarkdown(content: string) {
             const num = trimmed.match(/^\d+/)?.[0]
             return (
                 <ol key={idx} className="list-decimal pl-6 mb-3 space-y-1">
-                    <li className="text-gray-600 leading-relaxed text-base font-normal">
-                        <strong>{num}.</strong> {cleanText}
+                    <li className="text-stone-700 leading-relaxed text-base font-normal">
+                        <strong className="text-stone-900 font-bold">{num}.</strong> {cleanText}
                     </li>
                 </ol>
             )
         }
 
         return (
-            <p key={idx} className="text-gray-600 leading-relaxed text-base mb-4 font-normal">
+            <p key={idx} className="text-stone-700 leading-relaxed text-base sm:text-lg mb-5 font-normal">
                 {trimmed}
             </p>
         )
     })
 }
 
-export default function BlogDetailPage({ params }: Props) {
-    const post = BLOG_POSTS.find(p => p.slug === params.slug)
+export default async function BlogDetailPage({ params }: Props) {
+    const post = await getBlogPostBySlug(params.slug)
     if (!post) notFound()
+
+    // Fetch related articles
+    const allPosts = await getBlogPosts()
+    const relatedPosts = allPosts.filter(p => p.slug !== post.slug).slice(0, 2)
 
     const articleJsonLd = {
         '@context': 'https://schema.org',
@@ -93,104 +118,190 @@ export default function BlogDetailPage({ params }: Props) {
         headline: post.title,
         description: post.excerpt,
         image: post.coverImage,
-        datePublished: post.publishDate,
+        datePublished: post.publishedAt,
         author: {
             '@type': 'Person',
-            name: post.author,
+            name: post.authorName,
+            jobTitle: post.authorRole,
         },
         publisher: {
             '@type': 'Organization',
             name: 'Kanelijo',
+            url: 'https://kanelijo.com',
             logo: {
                 '@type': 'ImageObject',
                 url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
             },
         },
+        mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': `https://kanelijo.com/blog/${post.slug}`,
+        }
     }
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#FAFAFA]">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E86043] selection:text-white pb-16">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-            <Navbar />
-            <main className="flex-grow pt-24 pb-16">
-                
-                {/* Breadcrumbs */}
-                <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
-                    <div className="flex items-center gap-2 text-xs font-bold text-gray-400">
-                        <Link href="/" className="hover:text-gray-600">Home</Link>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                        <Link href="/blog" className="hover:text-gray-600">Blog</Link>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                        <span className="text-gray-600 truncate">{post.title}</span>
-                    </div>
-                </div>
+            
+            {/* Real-time reading progress bar & view telemetry */}
+            <BlogViewTracker slug={post.slug} />
 
-                <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-                    
-                    {/* Header */}
-                    <div className="space-y-4">
-                        <span className="px-3 py-1 bg-[#E83A30]/10 text-[#E83A30] border border-[#E83A30]/20 rounded-full text-xs font-black uppercase tracking-wider">
+            {/* Breadcrumb Navigation */}
+            <div className="pt-6 sm:pt-8 pb-4 border-b border-stone-200/50">
+                <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <nav className="flex items-center gap-2 text-xs font-bold text-stone-400">
+                        <Link href="/" className="hover:text-stone-700 transition-colors">Home</Link>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                        <Link href="/blog" className="hover:text-stone-700 transition-colors">Blog</Link>
+                        <ChevronRight className="w-3.5 h-3.5" />
+                        <span className="text-stone-700 truncate max-w-[200px] sm:max-w-md">{post.title}</span>
+                    </nav>
+                </div>
+            </div>
+
+            <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
+                
+                {/* Article Header */}
+                <header className="space-y-6">
+                    <div className="flex flex-wrap items-center gap-3">
+                        <span className="px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider">
                             {post.category}
                         </span>
-                        
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-gray-950 tracking-tight leading-tight">
-                            {post.title}
-                        </h1>
+                        {post.isFeatured && (
+                            <span className="px-3 py-1 rounded-full bg-[#E83A30] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
+                                <Sparkles className="w-3 h-3" /> Featured Article
+                            </span>
+                        )}
+                    </div>
 
-                        <p className="text-gray-500 text-lg leading-relaxed font-normal">
-                            {post.excerpt}
-                        </p>
+                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-serif text-[#111111] font-normal tracking-tight leading-[1.14]">
+                        {post.title}
+                    </h1>
 
-                        <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-gray-400 border-t border-gray-100">
-                            <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 rounded-full bg-[#E83A30]/10 flex items-center justify-center text-[#E83A30] font-black">
-                                    {post.author[0]}
-                                </div>
-                                <div>
-                                    <p className="text-gray-800 font-bold leading-none">{post.author}</p>
-                                    <p className="text-[10px] mt-0.5">{post.authorRole}</p>
-                                </div>
+                    <p className="text-stone-600 text-lg sm:text-xl leading-relaxed font-normal">
+                        {post.excerpt}
+                    </p>
+
+                    {/* Metadata Bar & Author */}
+                    <div className="pt-6 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                            <div className="w-11 h-11 rounded-full bg-[#FDECE7] text-[#D95338] flex items-center justify-center font-black text-base shadow-2xs">
+                                {post.authorName[0]}
                             </div>
-                            
-                            <div className="flex items-center gap-1.5 font-semibold">
-                                <Calendar className="w-4 h-4 text-gray-300" />
-                                {new Date(post.publishDate).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}
-                            </div>
-
-                            <div className="flex items-center gap-1.5 font-semibold">
-                                <Clock className="w-4 h-4 text-gray-300" />
-                                {post.readTime}
+                            <div>
+                                <p className="text-stone-900 font-bold text-sm leading-tight">{post.authorName}</p>
+                                <p className="text-stone-400 text-xs mt-0.5">{post.authorRole}</p>
                             </div>
                         </div>
-                    </div>
 
-                    {/* Cover image */}
-                    <div className="relative aspect-[2/1] rounded-3xl overflow-hidden shadow-sm border border-gray-100 bg-gray-100">
-                        <img 
-                            src={post.coverImage} 
-                            alt={post.title}
-                            className="w-full h-full object-cover"
-                        />
+                        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-500">
+                            <span className="flex items-center gap-1.5">
+                                <Calendar className="w-4 h-4 text-stone-400" />
+                                {new Date(post.publishedAt).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}
+                            </span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1.5">
+                                <Clock className="w-4 h-4 text-stone-400" />
+                                {post.readTime}
+                            </span>
+                            <span>•</span>
+                            <span className="flex items-center gap-1.5 text-stone-700 bg-stone-100 px-2.5 py-1 rounded-full">
+                                <Eye className="w-3.5 h-3.5 text-[#E83A30]" />
+                                {(post.viewsCount || 1).toLocaleString()} reads
+                            </span>
+                        </div>
                     </div>
+                </header>
 
-                    {/* Markdown Body Content */}
-                    <div className="prose prose-red max-w-none">
+                {/* Cover Image */}
+                <div className="relative aspect-[16/9] rounded-[32px] overflow-hidden border border-stone-200/80 bg-stone-100 shadow-xs">
+                    <img
+                        src={post.coverImage}
+                        alt={post.title}
+                        className="w-full h-full object-cover"
+                    />
+                </div>
+
+                {/* Social Share & Action Bar */}
+                <BlogShareActions title={post.title} slug={post.slug} />
+
+                {/* Article Content */}
+                <div className="bg-white rounded-[36px] p-6 sm:p-12 border border-stone-200/80 shadow-xs">
+                    <div className="max-w-2xl mx-auto">
                         {renderMarkdown(post.content)}
                     </div>
 
-                    {/* Bottom Back Button */}
-                    <div className="pt-8 border-t border-gray-100">
-                        <Link 
+                    {/* Inline Platform Recommendation Box */}
+                    <div className="mt-12 p-6 sm:p-8 rounded-[28px] bg-[#FAF9F6] border border-stone-200 text-center space-y-3">
+                        <span className="text-[11px] font-black uppercase tracking-wider text-[#D95338]">
+                            Direct Owner Contact • 0% Commission
+                        </span>
+                        <h4 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">
+                            Need a verified room or PG near your college?
+                        </h4>
+                        <p className="text-stone-600 text-xs sm:text-sm max-w-md mx-auto">
+                            Kanelijo lists student-ready rooms in Sehore with real photos, GPS locations, and direct landlord phone numbers.
+                        </p>
+                        <div className="pt-2">
+                            <Link
+                                href="/rooms"
+                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#E83A30] hover:bg-[#d03326] text-white text-xs font-bold transition-all shadow-sm"
+                            >
+                                <span>Find Rooms in Sehore</span>
+                                <ChevronRight className="w-4 h-4" />
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Bottom Back Button & Related Articles */}
+                <div className="pt-8 space-y-8">
+                    <div className="flex items-center justify-between">
+                        <Link
                             href="/blog"
-                            className="inline-flex items-center gap-2 text-sm font-bold text-[#E83A30] hover:text-[#d03326] transition-colors"
+                            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-stone-700 hover:text-[#E83A30] transition-colors"
                         >
-                            <ArrowLeft className="w-4 h-4" /> Back to Blog Index
+                            <ArrowLeft className="w-4 h-4" /> Back to All Articles
                         </Link>
                     </div>
 
-                </article>
+                    {/* Related Articles */}
+                    {relatedPosts.length > 0 && (
+                        <div className="space-y-4 pt-6 border-t border-stone-200">
+                            <h3 className="text-xl font-serif text-[#111111] font-normal">Related Reads</h3>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                {relatedPosts.map(rp => (
+                                    <Link
+                                        key={rp.slug}
+                                        href={`/blog/${rp.slug}`}
+                                        className="p-5 rounded-[28px] bg-white border border-stone-200/80 hover:border-stone-300 hover:shadow-xs transition-all flex flex-col justify-between group"
+                                    >
+                                        <div className="space-y-2">
+                                            <span className="text-[10px] font-black uppercase tracking-wider text-[#D95338]">
+                                                {rp.category}
+                                            </span>
+                                            <h4 className="font-serif text-lg text-stone-900 group-hover:text-[#E83A30] transition-colors line-clamp-2">
+                                                {rp.title}
+                                            </h4>
+                                            <p className="text-stone-500 text-xs line-clamp-2">
+                                                {rp.excerpt}
+                                            </p>
+                                        </div>
+                                        <span className="pt-4 text-xs font-bold text-[#E83A30] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                                            Read More ➜
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </div>
+
             </main>
-            <Footer />
+
+            <div className="mt-16">
+                <Footer />
+            </div>
         </div>
     )
 }
