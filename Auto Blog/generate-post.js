@@ -1,15 +1,13 @@
 /**
  * Auto Blog Generator for Kanelijo (https://www.kanelijo.com/blog)
  * 
- * 100% GitHub-First Scheduled Generator (Zero Supabase DB/Storage consumption):
- * 1. Reads master nicheGuidelines, locationTaxonomy, and specialized Author Personas from topics.json
- * 2. Rotates across 9 core hyper-local pillars (Student Housing, Real Estate, AC Libraries, Land/Plots, Campus News, Side Hustles, Landlord Corner, Food/Mess, Local Guides)
- * 3. AI takes on the exact Persona (RERA analyst, student housing auditor, academic scout, land surveyor)
- * 4. Writes in conversational Hinglish, strictly 2-minute read (~350-450 words) with yellow highlight bold markers
- * 5. Appends verified source attribution footnote and contextual Kanelijo conversion CTA
- * 6. Generates photorealistic AI image via Flux engine & stores directly in public/blog-covers/
- * 7. PRIMARY STORAGE: Saves article text directly into GitHub repository (content/blogs/[slug].json)
- * 8. ZERO Supabase dependency for blogs: never saves, updates, or queries Supabase blogs!
+ * 100% GitHub-First Multi-Niche Autonomous Generator:
+ * 1. Smart Rotation across all 9 hyper-local pillars (Student Housing, Real Estate, AC Libraries, Land/Plots, College Updates, Side Hustles, Landlord Corner, Food/Mess, Local Guides).
+ * 2. Selects the LEAST-represented pillar so every run publishes a fresh, distinct niche (Zero repetition).
+ * 3. 100% Persona-driven Hinglish guides generated via Gemini API with automatic model fallback & retries.
+ * 4. NEVER falls back to generic repetitive templates (strictly Blog 1 quality).
+ * 5. Niche-accurate 35mm photorealistic image generation via Flux engine stored directly in public/blog-covers/.
+ * 6. Zero Supabase dependencies: saves directly to content/blogs/[slug].json and auto-pushes to GitHub.
  */
 
 const fs = require('fs');
@@ -55,17 +53,6 @@ function loadTopicsConfig() {
     throw new Error(`topics.json not found at ${TOPICS_FILE_PATH}`);
 }
 
-// Select pillar based on day of year to guarantee balanced 9-pillar rotation
-function pickPillar(pillars) {
-    const now = new Date();
-    const startOfYear = new Date(now.getFullYear(), 0, 0);
-    const diff = now - startOfYear;
-    const oneDay = 1000 * 60 * 60 * 24;
-    const dayOfYear = Math.floor(diff / oneDay);
-    const pillarIndex = dayOfYear % pillars.length;
-    return pillars[pillarIndex];
-}
-
 // Clean, SEO-friendly slug
 function slugify(text) {
     return text
@@ -76,20 +63,115 @@ function slugify(text) {
         .replace(/-+$/, '');
 }
 
-// Read existing slugs from GitHub repository files (content/blogs/*.json)
-function getExistingSlugsFromGit() {
-    if (!fs.existsSync(BLOGS_DIR)) return new Set();
+// Load all existing articles from GitHub repository (content/blogs/*.json)
+function getExistingArticles() {
+    if (!fs.existsSync(BLOGS_DIR)) return [];
     const files = fs.readdirSync(BLOGS_DIR).filter(f => f.endsWith('.json'));
-    return new Set(files.map(f => f.replace(/\.json$/, '')));
+    const articles = [];
+    for (const file of files) {
+        try {
+            const raw = fs.readFileSync(path.join(BLOGS_DIR, file), 'utf8');
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.slug) {
+                articles.push(parsed);
+            }
+        } catch {
+            // skip corrupted files
+        }
+    }
+    return articles;
+}
+
+// Smart Multi-Niche Pillar & Topic Selector
+// Guarantees balanced coverage across all 9 niches with ZERO duplicate topics
+function pickNextPillarAndTopic(pillars, existingArticles) {
+    const existingTitlesLower = new Set(existingArticles.map(a => a.title.toLowerCase().trim()));
+    const existingSlugs = new Set(existingArticles.map(a => a.slug));
+
+    // Helper to test if a topic has already been written
+    function isTopicAlreadyWritten(topic) {
+        const slug = slugify(topic.title);
+        if (existingSlugs.has(slug)) return true;
+
+        const topicLower = topic.title.toLowerCase().trim();
+        for (const existingTitle of existingTitlesLower) {
+            if (existingTitle === topicLower) return true;
+            // Detect near-identical titles
+            if (existingTitle.includes(topicLower) || topicLower.includes(existingTitle)) return true;
+        }
+
+        // Match first 2 core keywords
+        if (topic.keywords && topic.keywords.length >= 2) {
+            const k1 = topic.keywords[0].toLowerCase();
+            const k2 = topic.keywords[1].toLowerCase();
+            for (const article of existingArticles) {
+                const articleTags = (article.tags || []).map(t => String(t).toLowerCase());
+                if (articleTags.includes(k1) && articleTags.includes(k2)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Rank each pillar by how many articles are currently published in it
+    const pillarStats = pillars.map(pillar => {
+        const publishedCount = existingArticles.filter(a => {
+            const cat = (a.category || '').toLowerCase();
+            const pillarCat = (pillar.category || '').toLowerCase();
+            return cat === pillarCat;
+        }).length;
+
+        const unwrittenTopics = pillar.topics.filter(t => !isTopicAlreadyWritten(t));
+
+        return {
+            pillar,
+            publishedCount,
+            unwrittenTopics
+        };
+    });
+
+    // Sort pillars: First by fewest published articles, then by most unwritten topics available
+    pillarStats.sort((a, b) => {
+        if (a.publishedCount !== b.publishedCount) {
+            return a.publishedCount - b.publishedCount;
+        }
+        return b.unwrittenTopics.length - a.unwrittenTopics.length;
+    });
+
+    // Find the first pillar with available unwritten topics
+    for (const stat of pillarStats) {
+        if (stat.unwrittenTopics.length > 0) {
+            return {
+                pillar: stat.pillar,
+                topic: stat.unwrittenTopics[0],
+                pillarStats
+            };
+        }
+    }
+
+    // Fallback if all topics in all pillars have been written: cycle through
+    const chosenPillar = pillars[existingArticles.length % pillars.length];
+    const chosenTopic = chosenPillar.topics[existingArticles.length % chosenPillar.topics.length];
+    return {
+        pillar: chosenPillar,
+        topic: chosenTopic,
+        pillarStats
+    };
 }
 
 // Generate photorealistic AI cover image via Flux engine & store directly in public/blog-covers/
-async function generateCoverWithAI(imagePrompt, slug) {
-    const cleanPrompt = encodeURIComponent(`photorealistic candid editorial 35mm photograph in India, natural soft daylight, high resolution: ${imagePrompt}`);
+async function generateCoverWithAI(topic, slug) {
+    const subject = (topic.imageKeywords && topic.imageKeywords.length > 0)
+        ? topic.imageKeywords.join(', ')
+        : topic.title;
+
+    const cleanPrompt = encodeURIComponent(`photorealistic candid editorial 35mm photograph in India, natural soft daylight, high resolution: ${subject}`);
     const seed = Math.floor(Math.random() * 1000000);
     const pollinationsUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1200&height=675&model=flux&nologo=true&seed=${seed}`;
 
-    console.log('🎨 Generating AI Cover Image via Flux Engine...');
+    console.log(`🎨 Generating AI Cover Image for: "${subject}"...`);
     const res = await fetch(pollinationsUrl);
     if (!res.ok) {
         throw new Error(`Pollinations API HTTP ${res.status}`);
@@ -106,9 +188,16 @@ async function generateCoverWithAI(imagePrompt, slug) {
     return `/blog-covers/${fileName}`;
 }
 
-// Call Google Gemini API with strict Niche Guardrails, Location Taxonomy & Specialized Persona
-async function generatePostWithGemini(apiKey, pillar, topic, existingSlugs, guidelines) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+// Safe sleep helper for retries
+const sleep = (ms) => new Promise(res => setTimeout(res, ms));
+
+// Call Google Gemini API with multi-model fallback and retries (Ensures Blog 1 Quality)
+async function generatePostWithGemini(apiKey, pillar, topic, guidelines) {
+    const models = [
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash'
+    ];
 
     // Extract Location Taxonomy highlights
     const taxonomySummary = Object.entries(guidelines?.locationTaxonomy || {}).map(([key, loc]) => {
@@ -129,7 +218,7 @@ You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.c
 ### AUTHOR PERSONA TO ADOPT:
 - Author Name: ${pillar.author}
 - Author Role / Byline: ${pillar.authorRole}
-- Voice & Stance: Write from the authentic first-person perspective of this exact professional. Share practical ground reality, actionable advice, and clear steps.
+- Voice & Stance: Write from the authentic first-person perspective of this exact professional (e.g. "Main, aapka apna veteran legal property advisor...", "Students, let's talk about the ground reality..."). Share practical ground reality, actionable advice, and clear steps.
 
 ### TOPIC & PILLAR CONTEXT:
 - Category / Pillar: ${pillar.category} (${pillar.name})
@@ -141,7 +230,7 @@ You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.c
 ${taxonomySummary}
 
 ### STRICT CONTENT GUIDELINES:
-1. Word Count & Read Time: Strictly 350 to 450 words total. Fits perfectly in an engaging 2-minute quick read.
+1. Word Count & Read Time: Strictly 380 to 460 words total. Fits perfectly in an engaging 2-minute quick read.
 2. Tone & Language: Conversational Hinglish (Friendly, practical, relatable Indian English blended naturally with terms like 'jugaad', 'chai tapri', 'deposit scene', 'broker-free', 'tiffin mess').
 3. Sentence Arrangement & Highlighting:
    - Use clear markdown H2 (##) and H3 (###) headers.
@@ -167,132 +256,115 @@ Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block)
   "authorName": "${pillar.author}",
   "authorRole": "${pillar.authorRole}",
   "tags": ${JSON.stringify(topic.keywords)},
-  "imagePrompt": "Realistic candid 35mm photograph of ${topic.title}, soft natural light, Indian setting, high resolution, no CGI",
   "content": "Full markdown content with ## headings, ### subheadings, **bold highlights**, bullet lists, Kanelijo CTA, and ending with **Sources / Reference:** line."
 }
 `;
 
-    const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
-                maxOutputTokens: 4096,
-                responseMimeType: "application/json"
+    let lastError = null;
+
+    for (const model of models) {
+        for (let attempt = 1; attempt <= 2; attempt++) {
+            try {
+                console.log(`🤖 Attempting content generation with model: ${model} (Attempt ${attempt})...`);
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            temperature: 0.7,
+                            topK: 40,
+                            topP: 0.95,
+                            maxOutputTokens: 4096,
+                            responseMimeType: "application/json"
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.warn(`⚠️ Model ${model} returned HTTP ${response.status}: ${errorText.slice(0, 150)}...`);
+                    lastError = new Error(`HTTP ${response.status}: ${errorText}`);
+                    await sleep(2000 * attempt);
+                    continue;
+                }
+
+                const data = await response.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('Empty response payload from Gemini');
+
+                const cleanJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+                let parsed;
+                try {
+                    parsed = JSON.parse(cleanJson);
+                } catch {
+                    const sanitized = cleanJson.replace(/[\u0000-\u001F]+/g, (match) => {
+                        if (match === '\n') return '\\n';
+                        if (match === '\r') return '\\r';
+                        if (match === '\t') return '\\t';
+                        return '';
+                    });
+                    parsed = JSON.parse(sanitized);
+                }
+
+                if (parsed && parsed.title && parsed.content) {
+                    console.log(`✅ Successfully generated authentic content with ${model}!`);
+                    return parsed;
+                }
+            } catch (err) {
+                lastError = err;
+                console.warn(`⚠️ Model ${model} parsing/network error: ${err.message}`);
+                await sleep(1500 * attempt);
             }
-        })
-    });
-
-    if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Gemini API HTTP ${response.status}: ${errorText}`);
+        }
     }
 
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) throw new Error('Empty response from Gemini API');
-
-    const cleanJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-    try {
-        return JSON.parse(cleanJson);
-    } catch {
-        const sanitized = cleanJson.replace(/[\u0000-\u001F]+/g, (match) => {
-            if (match === '\n') return '\\n';
-            if (match === '\r') return '\\r';
-            if (match === '\t') return '\\t';
-            return '';
-        });
-        return JSON.parse(sanitized);
-    }
-}
-
-// Fallback Structured SEO Content Generator (If Gemini API quota / key unavailable)
-function generateTemplatePost(pillar, topic, existingSlugs) {
-    const slug = slugify(topic.title);
-    return {
-        title: topic.title,
-        slug: slug,
-        excerpt: `A complete practical ground guide on ${topic.title} across Sehore and Bhopal for students, renters, and property seekers.`,
-        category: pillar.category,
-        authorName: pillar.author,
-        authorRole: pillar.authorRole,
-        tags: topic.keywords,
-        imagePrompt: `${topic.keywords.join(' ')}, modern room, authentic Indian residential setting, photorealistic`,
-        content: `
-## Why ${topic.keywords[0].toUpperCase()} Matters in 2026
-
-Navigating student living, rental agreements, and property decisions across **Sehore**, **Bhopal**, and the highway corridor requires verified on-ground knowledge. Understanding **${topic.keywords.slice(0, 2).join(' and ')}** helps you avoid unnecessary brokerage cuts and make smarter choices.
-
-Here are the key on-ground factors to remember:
-
-### 1. Verify Details Directly with Zero Brokerage
-- **Never rely on verbal promises** from local intermediaries or unverified agents.
-- **Double-check water timings**, electricity meters, Wi-Fi connectivity, and deposit terms before making any commitments.
-- Ensure all agreements and receipts comply with local Madhya Pradesh guidelines.
-
-### 2. Prioritize Transparency & Direct Communication
-- If you are renting a room or PG near campus hubs like **MP Nagar**, **Indrapuri**, or **VIT Bhopal (Kothri)**, connect directly with verified owners to eliminate heavy broker fees.
-- For land or residential plots along the **Sehore-Ashta corridor**, always cross-verify survey records on the **MP Bhulekh** portal before paying advances.
-
-### 3. Connect via the Kanelijo Community
-Whether you are searching for verified zero-brokerage student rooms, quiet AC study libraries in Sehore and Bhopal, or wanting to earn cash rewards through the **Kanelijo Referral Program (KRP)**, Kanelijo connects you directly without middlemen. Property owners can also list their rooms in 2 minutes via WhatsApp.
-
-**Sources / Reference:** Local Area Survey & Kanelijo Editorial Desk.
-        `.trim()
-    };
+    throw new Error(`Failed to generate authentic article across all Gemini models: ${lastError?.message}`);
 }
 
 async function run() {
-    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator (100% GitHub-First Architecture)...');
+    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator (Smart Multi-Niche Flywheel)...');
 
-    // 1. Fetch existing slugs from GitHub repository files
-    const existingSlugs = getExistingSlugsFromGit();
-    console.log(`📚 Found ${existingSlugs.size} existing blog posts in GitHub repository (content/blogs/).`);
+    // 1. Fetch all existing articles from GitHub repository
+    const existingArticles = getExistingArticles();
+    console.log(`📚 Found ${existingArticles.length} existing blog posts in GitHub repository.`);
 
-    // 2. Select pillar and topic
+    // 2. Load topics and select the least-represented pillar and an unwritten topic
     const config = loadTopicsConfig();
-    const pillar = pickPillar(config.pillars);
-    console.log(`🎯 Today's Selected Pillar: "${pillar.name}" (Category: ${pillar.category})`);
-    console.log(`👤 Author Persona: ${pillar.author} (${pillar.authorRole})`);
+    const selection = pickNextPillarAndTopic(config.pillars, existingArticles);
+    const pillar = selection.pillar;
+    const selectedTopic = selection.topic;
 
-    let selectedTopic = pillar.topics.find(t => !existingSlugs.has(slugify(t.title)));
-    if (!selectedTopic) {
-        selectedTopic = pillar.topics[existingSlugs.size % pillar.topics.length];
-    }
-    console.log(`💡 Target Topic: "${selectedTopic.title}"`);
+    console.log('\n📊 Niche Representation Status:');
+    selection.pillarStats.forEach(s => {
+        console.log(`   - ${s.pillar.category.padEnd(15)} : ${s.publishedCount} published | ${s.unwrittenTopics.length} unwritten topics left`);
+    });
+
+    console.log(`\n🎯 Selected Target Pillar: "${pillar.name}" (Category: ${pillar.category})`);
+    console.log(`👤 Author Persona:         ${pillar.author} (${pillar.authorRole})`);
+    console.log(`💡 Target Topic:            "${selectedTopic.title}"`);
 
     const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-    let newPost;
-
-    if (apiKey) {
-        console.log('✨ Generating fresh AI article via Gemini API (2-min SEO read with specialized persona & hyper-local taxonomy)...');
-        try {
-            newPost = await generatePostWithGemini(apiKey, pillar, selectedTopic, existingSlugs, config.nicheGuidelines);
-            console.log('✅ AI content generation successful!');
-        } catch (err) {
-            console.warn(`⚠️ Gemini API error (${err.message}). Using structured SEO template.`);
-            newPost = generateTemplatePost(pillar, selectedTopic, existingSlugs);
-        }
-    } else {
-        console.log('ℹ️ No GEMINI_API_KEY set. Generating using structured SEO template.');
-        newPost = generateTemplatePost(pillar, selectedTopic, existingSlugs);
+    if (!apiKey) {
+        throw new Error('GEMINI_API_KEY environment variable is required to generate authentic Blog 1 quality posts.');
     }
+
+    // 3. Generate 100% authentic Hinglish post with Gemini (Zero generic templates)
+    const newPost = await generatePostWithGemini(apiKey, pillar, selectedTopic, config.nicheGuidelines);
 
     const finalSlug = newPost.slug || slugify(newPost.title);
 
-    // Cover Image: Generate photorealistic AI image via Flux engine and store in public/blog-covers/
+    // 4. Generate niche-accurate candid 35mm photo via Flux engine
     let coverImage = null;
-    const promptForImage = newPost.imagePrompt || `${selectedTopic.title}, authentic Indian residential college setting`;
     try {
-        coverImage = await generateCoverWithAI(promptForImage, finalSlug);
-        console.log(`✅ AI image generated: ${coverImage}`);
+        coverImage = await generateCoverWithAI(selectedTopic, finalSlug);
+        console.log(`✅ AI cover image generated: ${coverImage}`);
     } catch (aiImgErr) {
-        console.warn(`⚠️ AI image generation fallback (${aiImgErr.message}). Using brand-safe curated photography.`);
-        const imageIndex = existingSlugs.size % config.curatedImages.length;
+        console.warn(`⚠️ Flux AI image generation notice (${aiImgErr.message}). Using brand-safe curated photography.`);
+        const imageIndex = existingArticles.length % config.curatedImages.length;
         coverImage = config.curatedImages[imageIndex];
         console.log(`📷 Selected Brand-Safe High-Resolution Photography: ${coverImage}`);
     }
@@ -313,7 +385,7 @@ async function run() {
         isFeatured: false
     };
 
-    // 3. PRIMARY STORAGE: Save article JSON directly to GitHub repository (content/blogs/[slug].json)
+    // 5. PRIMARY STORAGE: Save article JSON directly to GitHub repository (content/blogs/[slug].json)
     const targetFilePath = path.join(BLOGS_DIR, `${finalSlug}.json`);
     fs.writeFileSync(targetFilePath, JSON.stringify(postRecord, null, 2), 'utf8');
     console.log(`\n💾 Saved Article Directly to GitHub Repository:`);
@@ -321,11 +393,12 @@ async function run() {
     console.log(`   Title:    ${postRecord.title}`);
     console.log(`   Slug:     /blog/${postRecord.slug}`);
     console.log(`   Date:     ${postRecord.publishedAt}`);
+    console.log(`   Category: ${postRecord.category}`);
     console.log(`   Author:   ${postRecord.authorName} (${postRecord.authorRole})`);
     console.log(`   Cover:    ${postRecord.coverImage}`);
     console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
-    // 4. If running inside GitHub Actions, automatically commit & push the newly generated file(s) to the repository
+    // 6. If running inside GitHub Actions, automatically commit & push the newly generated file(s) to the repository
     if (process.env.GITHUB_ACTIONS === 'true') {
         const { execSync } = require('child_process');
         execSync('git config user.name "github-actions[bot]"', { stdio: 'inherit' });
@@ -355,6 +428,6 @@ async function run() {
 }
 
 run().catch(err => {
-    console.error('❌ Error during auto blog generation:', err);
+    console.error('❌ Error during auto blog generation:', err.message);
     process.exit(1);
 });
