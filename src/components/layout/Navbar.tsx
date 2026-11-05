@@ -47,8 +47,8 @@ export default function Navbar() {
                             height={28}
                             className="group-hover:scale-105 transition-transform rounded-md shadow-2xs"
                         />
-                        <span className="text-xs font-black tracking-widest uppercase text-stone-900 group-hover:text-black">
-                            KANELIJO
+                        <span className="font-brand text-base font-extrabold tracking-tight text-stone-900 group-hover:text-[#E05A38] transition-colors">
+                            Kanelijo
                         </span>
                     </Link>
 

@@ -18,6 +18,10 @@
 }
 
 @layer utilities {
+  .font-brand {
+    font-family: 'Plus Jakarta Sans', var(--font-poppins), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
   .font-lobster {
     font-family: var(--font-lobster);
   }

@@ -116,6 +116,9 @@ export default function RootLayout({
                 <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
                 <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
             </head>
             <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
                     {/* Global SEO: Organization + WebSite structured data */}

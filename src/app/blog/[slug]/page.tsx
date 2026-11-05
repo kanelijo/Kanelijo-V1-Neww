@@ -329,7 +329,7 @@ export default async function BlogDetailPage({ params }: Props) {
             <nav className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-2.5">
                 <div className="max-w-4xl mx-auto flex items-center justify-between text-xs font-medium text-stone-600">
                     <div className="flex items-center gap-1.5 truncate">
-                        <Link href="/" className="hover:text-black transition-colors font-bold text-stone-900">
+                        <Link href="/" className="font-brand font-extrabold tracking-tight text-stone-900 hover:text-[#E05A38] transition-colors text-sm">
                             Kanelijo
                         </Link>
                         <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />

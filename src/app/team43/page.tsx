@@ -175,8 +175,8 @@ export default function Team43Page() {
                                 height={26}
                                 className="rounded-md group-hover:scale-105 transition-transform shadow-2xs"
                             />
-                            <span className="text-xs font-black tracking-widest uppercase text-stone-500 group-hover:text-black">
-                                KANELIJO
+                            <span className="font-brand text-sm font-extrabold tracking-tight text-stone-700 group-hover:text-black transition-colors">
+                                Kanelijo
                             </span>
                         </Link>
                         <span className="text-stone-300 text-xs">/</span>
