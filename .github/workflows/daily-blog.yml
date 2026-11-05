@@ -21,14 +21,9 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Supabase Client
-        run: |
-          npm install @supabase/supabase-js
-
       - name: Generate and Publish Post to Supabase
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: |
-          node "Auto Blog/generate-post.js"
+        run: node "Auto Blog/generate-post.js"
