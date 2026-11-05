@@ -126,11 +126,6 @@ export default function Team43Page() {
                 href: 'https://thesecurebox.vercel.app/',
                 isExternal: true,
             },
-            tertiaryAction: {
-                label: 'Overview',
-                href: '/securebox',
-                isExternal: false,
-            },
             badge: 'Android & Web'
         },
         {
@@ -420,16 +415,6 @@ export default function Team43Page() {
                                                     <ExternalLink className="w-3 h-3 text-stone-400" />
                                                 </Link>
                                             )
-                                        )}
-
-                                        {build.tertiaryAction && (
-                                            <Link
-                                                href={build.tertiaryAction.href}
-                                                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs sm:text-sm transition-colors"
-                                            >
-                                                <span>{build.tertiaryAction.label}</span>
-                                                <ArrowRight className="w-3 h-3 text-stone-400" />
-                                            </Link>
                                         )}
 
                                         {build.updatedAt && (

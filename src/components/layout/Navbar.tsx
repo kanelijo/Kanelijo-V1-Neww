@@ -124,15 +124,6 @@ export default function Navbar() {
                         >
                             Contact
                         </Link>
-
-                        <Link
-                            href="/securebox"
-                            className="whitespace-nowrap px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-700 hover:text-black hover:bg-stone-200/60 rounded-full transition-all flex items-center gap-1.5 ml-1"
-                        >
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38]" />
-                            <span>SecureBox</span>
-                            <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338]">New</span>
-                        </Link>
                     </div>
 
                     {/* Desktop Right Actions */}

@@ -104,14 +104,6 @@ export default function Footer() {
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/securebox" className="text-[#D95338] hover:text-[#b83b22] transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5">
-                                        <span>Crafting: SecureBox</span>
-                                        <span className="text-[9px] uppercase font-black px-2 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] border border-[#E05A38]/30">
-                                            New App
-                                        </span>
-                                    </Link>
-                                </li>
-                                <li>
                                     <Link href="/blog" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
                                         Blog &amp; Insights
                                     </Link>
@@ -159,7 +151,6 @@ export default function Footer() {
                     </div>
 
                     <div className="flex items-center gap-4 font-medium text-stone-600">
-                        <Link href="/securebox" className="hover:text-black transition-colors">SecureBox APK</Link>
                         <Link href="/rooms" className="hover:text-black transition-colors">Kanelijo</Link>
                         <Link href="/team43" className="hover:text-black transition-colors">Team43</Link>
                         <Link href="/join" className="hover:text-black transition-colors">Join Us</Link>

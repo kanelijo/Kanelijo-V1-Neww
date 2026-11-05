@@ -120,13 +120,6 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         <Coffee className="w-3.5 h-3.5 text-[#E05A38]" />
                         <span>Study Cafes</span>
                     </Link>
-                    <Link
-                        href="/securebox"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#141518] text-white hover:bg-black transition-all shadow-2xs"
-                    >
-                        <span>🛡️</span>
-                        <span>SecureBox App</span>
-                    </Link>
                 </div>
 
                 {/* Hero Banner Card */}
