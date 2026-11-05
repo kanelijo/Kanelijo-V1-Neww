@@ -61,57 +61,201 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-// Markdown parser with home-page inspired typography
+// Helper to parse inline bold (**text**), italics (*text*), and links, highlighting bold in yellow
+function parseInline(text: string): React.ReactNode[] {
+    if (!text) return []
+    const regex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)]+)\))/g
+    const elements: React.ReactNode[] = []
+    let lastIndex = 0
+    let match: RegExpExecArray | null
+
+    while ((match = regex.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+            elements.push(text.slice(lastIndex, match.index))
+        }
+
+        if (match[2]) {
+            // **bold** text highlighted with vivid stationery yellow background
+            elements.push(
+                <mark
+                    key={match.index}
+                    className="bg-[#FEF08A] text-stone-900 font-bold px-1.5 py-0.5 rounded-xs shadow-2xs mx-0.5 inline tracking-tight"
+                >
+                    {match[2]}
+                </mark>
+            )
+        } else if (match[3]) {
+            // *italic*
+            elements.push(
+                <em key={match.index} className="italic text-stone-700">
+                    {match[3]}
+                </em>
+            )
+        } else if (match[4] && match[5]) {
+            // [text](url)
+            elements.push(
+                <a
+                    key={match.index}
+                    href={match[5]}
+                    className="text-[#E05A38] font-bold underline hover:text-black transition-colors"
+                >
+                    {match[4]}
+                </a>
+            )
+        }
+
+        lastIndex = regex.lastIndex
+    }
+
+    if (lastIndex < text.length) {
+        elements.push(text.slice(lastIndex))
+    }
+
+    return elements.length > 0 ? elements : [text]
+}
+
+// Markdown parser with clean sentence grouping, styled headings, and highlighted key takeaways
 function renderMarkdown(content: string) {
     if (!content) return null
-    return content.split('\n').map((line, idx) => {
-        const trimmed = line.trim()
-        if (!trimmed) return <div key={idx} className="h-3" />
 
-        if (trimmed.startsWith('## ')) {
-            return (
-                <h2 key={idx} className="text-xl sm:text-2xl font-serif text-[#111111] font-normal mt-8 mb-3 tracking-tight leading-snug">
-                    {trimmed.replace('## ', '')}
+    const rawLines = content.split('\n')
+    const blocks: React.ReactNode[] = []
+    let i = 0
+
+    while (i < rawLines.length) {
+        const line = rawLines[i].trim()
+
+        if (!line) {
+            i++
+            continue
+        }
+
+        // 1. Heading 2 (##)
+        if (line.startsWith('## ')) {
+            const headingText = line.replace(/^##\s+/, '')
+            blocks.push(
+                <h2
+                    key={`h2-${i}`}
+                    className="text-xl sm:text-2xl font-serif text-[#111111] font-bold mt-8 mb-4 tracking-tight leading-snug border-b border-stone-100 pb-2 flex items-center gap-2"
+                >
+                    <span className="w-1.5 h-5 rounded-full bg-[#E05A38] shrink-0" />
+                    <span>{headingText}</span>
                 </h2>
             )
+            i++
+            continue
         }
 
-        if (trimmed.startsWith('### ')) {
-            return (
-                <h3 key={idx} className="text-lg sm:text-xl font-serif text-stone-900 font-normal mt-6 mb-2 tracking-tight">
-                    {trimmed.replace('### ', '')}
+        // 2. Heading 3 (###)
+        if (line.startsWith('### ')) {
+            const headingText = line.replace(/^###\s+/, '')
+            blocks.push(
+                <h3
+                    key={`h3-${i}`}
+                    className="text-lg sm:text-xl font-serif text-stone-900 font-bold mt-6 mb-3 tracking-tight leading-snug flex items-center gap-2"
+                >
+                    <span className="w-1 h-3.5 rounded-full bg-amber-400 shrink-0" />
+                    <span>{headingText}</span>
                 </h3>
             )
+            i++
+            continue
         }
 
-        if (trimmed.startsWith('- ')) {
-            return (
-                <ul key={idx} className="list-disc pl-5 mb-3 space-y-1">
-                    <li className="text-stone-800 leading-relaxed text-[15px] sm:text-[17px]">
-                        {trimmed.replace('- ', '')}
-                    </li>
+        // 3. Footnote / Source Reference
+        if (
+            line.toLowerCase().startsWith('**sources / reference') ||
+            line.toLowerCase().startsWith('sources / reference') ||
+            line.toLowerCase().startsWith('**source:') ||
+            line.toLowerCase().startsWith('sources:')
+        ) {
+            const cleanCitation = line
+                .replace(/\*\*sources?\s*\/\s*references?:\*\*/i, '')
+                .replace(/sources?\s*\/\s*references?:/i, '')
+                .replace(/\*\*sources?:\*\*/i, '')
+                .replace(/sources?:/i, '')
+                .trim()
+
+            blocks.push(
+                <div
+                    key={`source-${i}`}
+                    className="mt-8 p-4 bg-amber-50/80 border border-amber-200/90 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-stone-800 shadow-2xs"
+                >
+                    <span className="text-lg shrink-0">📚</span>
+                    <div className="space-y-0.5">
+                        <span className="font-bold text-stone-900 uppercase tracking-wider text-[10px] block">
+                            Verified Source &amp; Citations
+                        </span>
+                        <div className="text-stone-700 font-medium leading-relaxed">
+                            {parseInline(cleanCitation)}
+                        </div>
+                    </div>
+                </div>
+            )
+            i++
+            continue
+        }
+
+        // 4. Bulleted List (* or -) - Group consecutive items into a single <ul>
+        if (line.match(/^[-*]\s+/)) {
+            const listItems: string[] = []
+            while (i < rawLines.length && rawLines[i].trim().match(/^[-*]\s+/)) {
+                listItems.push(rawLines[i].trim().replace(/^[-*]\s+/, ''))
+                i++
+            }
+            blocks.push(
+                <ul
+                    key={`ul-${i}`}
+                    className="list-disc pl-6 my-4 space-y-2.5 text-stone-800 text-[15px] sm:text-[17px] leading-relaxed marker:text-[#E05A38]"
+                >
+                    {listItems.map((item, itemIdx) => (
+                        <li key={itemIdx} className="leading-relaxed">
+                            {parseInline(item)}
+                        </li>
+                    ))}
                 </ul>
             )
+            continue
         }
 
-        if (trimmed.match(/^\d+\.\s/)) {
-            const cleanText = trimmed.replace(/^\d+\.\s/, '')
-            const num = trimmed.match(/^\d+/)?.[0]
-            return (
-                <ol key={idx} className="list-decimal pl-5 mb-3 space-y-1">
-                    <li className="text-stone-800 leading-relaxed text-[15px] sm:text-[17px]">
-                        <strong className="text-stone-900 font-bold">{num}.</strong> {cleanText}
-                    </li>
+        // 5. Numbered List (1., 2.) - Group consecutive items into a single <ol>
+        if (line.match(/^\d+\.\s+/)) {
+            const listItems: { num: string; text: string }[] = []
+            while (i < rawLines.length && rawLines[i].trim().match(/^\d+\.\s+/)) {
+                const currentLine = rawLines[i].trim()
+                const num = currentLine.match(/^\d+/)?.[0] || '1'
+                const text = currentLine.replace(/^\d+\.\s+/, '')
+                listItems.push({ num, text })
+                i++
+            }
+            blocks.push(
+                <ol
+                    key={`ol-${i}`}
+                    className="list-decimal pl-6 my-4 space-y-3 text-stone-800 text-[15px] sm:text-[17px] leading-relaxed marker:font-bold marker:text-stone-900"
+                >
+                    {listItems.map((item, itemIdx) => (
+                        <li key={itemIdx} className="leading-relaxed pl-1">
+                            {parseInline(item.text)}
+                        </li>
+                    ))}
                 </ol>
             )
+            continue
         }
 
-        return (
-            <p key={idx} className="text-stone-800 leading-[1.8] text-[16px] sm:text-[18px] mb-4 font-normal">
-                {trimmed}
+        // 6. Normal Paragraph
+        blocks.push(
+            <p
+                key={`p-${i}`}
+                className="text-stone-800 leading-[1.85] text-[16px] sm:text-[18px] mb-5 font-normal tracking-normal"
+            >
+                {parseInline(line)}
             </p>
         )
-    })
+        i++
+    }
+
+    return blocks
 }
 
 export default async function BlogDetailPage({ params }: Props) {
@@ -161,7 +305,7 @@ export default async function BlogDetailPage({ params }: Props) {
             logo: {
                 '@type': 'ImageObject',
                 url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-            },
+            }
         },
         mainEntityOfPage: {
             '@type': 'WebPage',
@@ -170,24 +314,42 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-16">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
-            
-            {/* Reading progress bar */}
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-20">
+            {/* View Count Incrementer (Real, Unique Session Tracking) */}
             <BlogViewTracker slug={post.slug} />
 
-            {/* Breadcrumb Pill Navigation */}
-            <div className="pt-4 sm:pt-6">
-                <div className="max-w-3xl mx-auto px-4 sm:px-6">
-                    <nav className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-stone-200/80 shadow-2xs text-[10px] sm:text-[11px] font-black tracking-widest uppercase text-stone-500">
-                        <Link href="/" className="hover:text-stone-900 transition-colors">Home</Link>
-                        <ChevronRight className="w-3 h-3 text-stone-400" />
-                        <Link href="/blog" className="hover:text-stone-900 transition-colors">The Gazette</Link>
-                        <ChevronRight className="w-3 h-3 text-stone-400" />
-                        <span className="text-[#E05A38]">{post.category || 'Guides'}</span>
-                    </nav>
+            {/* Structured Data */}
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+            />
+
+            {/* Top Navigation Bar with Newspaper Feel */}
+            <nav className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-2.5">
+                <div className="max-w-4xl mx-auto flex items-center justify-between text-xs font-medium text-stone-600">
+                    <div className="flex items-center gap-1.5 truncate">
+                        <Link href="/" className="hover:text-black transition-colors font-bold text-stone-900">
+                            Kanelijo
+                        </Link>
+                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                        <Link href="/blog" className="hover:text-black transition-colors text-stone-500 hover:underline">
+                            Gazette
+                        </Link>
+                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0 hidden sm:inline" />
+                        <span className="text-[#E05A38] font-bold truncate hidden sm:inline">
+                            {post.category || 'Guides'}
+                        </span>
+                    </div>
+
+                    <Link
+                        href="/blog"
+                        className="inline-flex items-center gap-1 text-[#E05A38] hover:text-black transition-colors font-bold shrink-0"
+                    >
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                        <span>All Stories</span>
+                    </Link>
                 </div>
-            </div>
+            </nav>
 
             {/* Main Article Container */}
             <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-3 sm:pt-5">
@@ -270,18 +432,24 @@ export default async function BlogDetailPage({ params }: Props) {
                         Direct Owner Contact • 0% Brokerage
                     </span>
                     <h3 className="text-xl font-serif text-[#111111] font-normal">
-                        Need a verified student room or PG in Sehore?
+                        Looking for verified rooms, PGs, or properties in Sehore &amp; Bhopal?
                     </h3>
                     <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-xl">
-                        Kanelijo lists student-ready rooms with verified photos, exact locations, and direct landlord phone numbers.
+                        Kanelijo connects students, families, and tenants directly with verified owners with zero broker fees.
                     </p>
-                    <div className="pt-1">
+                    <div className="pt-1 flex flex-wrap items-center gap-3">
                         <Link
                             href="/rooms"
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-bold transition-all shadow-sm"
                         >
                             <Home className="w-3.5 h-3.5" />
                             <span>Browse Verified Rooms</span>
+                        </Link>
+                        <Link
+                            href="/properties"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold transition-all shadow-2xs"
+                        >
+                            <span>Browse Plots &amp; Properties</span>
                         </Link>
                     </div>
                 </div>

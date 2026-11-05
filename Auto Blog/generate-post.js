@@ -5,9 +5,10 @@
  * 1. Reads master nicheGuidelines, locationTaxonomy, and specialized Author Personas from topics.json
  * 2. Rotates across 9 core hyper-local pillars (Student Housing, Real Estate, AC Libraries, Land/Plots, Campus News, Side Hustles, Landlord Corner, Food/Mess, Local Guides)
  * 3. AI takes on the exact Persona (RERA analyst, student housing auditor, academic scout, land surveyor)
- * 4. Writes in conversational Hinglish, strictly 2-minute read (~350-450 words)
+ * 4. Writes in conversational Hinglish, strictly 2-minute read (~350-450 words) with yellow highlight bold markers
  * 5. Appends verified source attribution footnote and contextual Kanelijo conversion CTA
- * 6. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
+ * 6. Generates custom photorealistic AI image via Pollinations Flux & stores in Supabase Storage
+ * 7. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
  */
 
 const fs = require('fs');
@@ -64,56 +65,39 @@ function slugify(text) {
         .replace(/-+$/, '');
 }
 
-// Attempt official Google Gemini Image Generation & upload to Supabase Storage via REST
-async function generateCoverWithGoogleGemini(apiKey, imagePrompt, slug, supabaseUrl, supabaseKey) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
-    
-    const promptText = `A clean, warm, beautiful, photorealistic candid photograph in India: ${imagePrompt}. 35mm photography, warm soft natural daylight, peaceful atmosphere, high resolution. Strictly NO text, NO watermarks, NO cartoons, NO CGI, NO distorted anatomy.`;
+// Generate photorealistic AI cover image via Flux engine & store directly in Supabase Storage
+async function generateCoverWithAI(imagePrompt, slug, supabaseUrl, supabaseKey) {
+    const cleanPrompt = encodeURIComponent(`photorealistic candid editorial 35mm photograph in India, natural soft daylight, high resolution: ${imagePrompt}`);
+    const seed = Math.floor(Math.random() * 1000000);
+    const pollinationsUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1200&height=675&model=flux&nologo=true&seed=${seed}`;
 
-    const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-                responseModalities: ["IMAGE"]
-            }
-        })
-    });
-
+    console.log('🎨 Generating AI Cover Image via Flux Engine...');
+    const res = await fetch(pollinationsUrl);
     if (!res.ok) {
-        const errJson = await res.json().catch(() => ({}));
-        throw new Error(errJson.error?.message || `HTTP ${res.status}`);
+        throw new Error(`Pollinations API HTTP ${res.status}`);
     }
 
-    const data = await res.json();
-    const imagePart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
-    if (!imagePart || !imagePart.inlineData?.data) {
-        throw new Error('No inline image returned by Gemini');
-    }
+    const arrayBuffer = await res.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const fileName = `${slug}-${Date.now()}.jpg`;
 
-    const buffer = Buffer.from(imagePart.inlineData.data, 'base64');
-    const mimeType = imagePart.inlineData.mimeType || 'image/jpeg';
-    const ext = mimeType.includes('png') ? 'png' : 'jpg';
-    const fileName = `${slug}-${Date.now()}.${ext}`;
-
-    // Upload directly to Supabase Storage via pure REST
+    // Upload directly to Supabase Storage bucket 'blog-covers'
     const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/blog-covers/${fileName}`, {
         method: 'POST',
         headers: {
             'apikey': supabaseKey,
             'Authorization': `Bearer ${supabaseKey}`,
-            'Content-Type': mimeType
+            'Content-Type': 'image/jpeg'
         },
         body: buffer
     });
 
-    if (!uploadRes.ok) {
-        const err = await uploadRes.text();
-        throw new Error(`Supabase Storage upload failed: ${err}`);
+    if (uploadRes.ok) {
+        return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
     }
 
-    return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
+    // Fall back to direct image URL if storage upload failed
+    return pollinationsUrl;
 }
 
 // Call Google Gemini API with strict Niche Guardrails, Location Taxonomy & Specialized Persona
@@ -162,9 +146,10 @@ CONTENT SPECIFICATIONS:
 3. SEO TITLE: High click-through rate, informative, numbers or actionable hook (e.g., "${topic ? topic.title : 'Essential Local Living Guide'}").
 4. SLUG: Clean URL string, lowercase, hyphenated (cannot duplicate: ${Array.from(existingSlugs).join(', ')}).
 5. EXCERPT: 140-160 characters summarizing the article for Google search snippets.
-6. CONTENT FORMATTING:
+6. CONTENT FORMATTING & HIGHLIGHTS:
    - Clean Markdown with "## " for 2 to 3 main sections.
    - Use "### " for actionable tips and "- " for clean bullet points.
+   - Use **bold text** generously on key terms, numbers, laws, and tips (they render with a bright yellow highlighter on the website!).
    - Strictly NO HTML tags, NO frontmatter, NO wrapping code fences.
    - Length: Strictly ~350 to 450 words.
    - Contextual CTA: Naturally mention Kanelijo solutions:
@@ -238,18 +223,18 @@ function generateTemplatePost(pillar, topic, existingSlugs) {
         content: `
 ## Why ${topic.keywords[0].toUpperCase()} Matters in 2026
 
-Navigating student living, rental agreements, and property decisions across Sehore, Bhopal, and the highway corridor requires verified on-ground knowledge. Understanding ${topic.keywords.slice(0, 2).join(' and ')} helps you avoid unnecessary brokerage cuts and make smarter choices.
+Navigating student living, rental agreements, and property decisions across **Sehore**, **Bhopal**, and the highway corridor requires verified on-ground knowledge. Understanding **${topic.keywords.slice(0, 2).join(' and ')}** helps you avoid unnecessary brokerage cuts and make smarter choices.
 
 Here are the key on-ground factors to remember:
 
 ### 1. Verify Details Directly with Zero Brokerage
-- Never rely on verbal promises from local intermediaries or unverified agents.
-- Double-check water timings, electricity meters, Wi-Fi connectivity, and deposit terms before making any commitments.
+- **Never rely on verbal promises** from local intermediaries or unverified agents.
+- **Double-check water timings**, electricity meters, Wi-Fi connectivity, and deposit terms before making any commitments.
 - Ensure all agreements and receipts comply with local Madhya Pradesh guidelines.
 
 ### 2. Prioritize Transparency & Direct Communication
-- If you are renting a room or PG near campus hubs like MP Nagar, Indrapuri, or VIT Bhopal (Kothri), connect directly with verified owners to eliminate heavy broker fees.
-- For land or residential plots along the Sehore-Ashta corridor, always cross-verify survey records on the MP Bhulekh portal before paying advances.
+- If you are renting a room or PG near campus hubs like **MP Nagar**, **Indrapuri**, or **VIT Bhopal (Kothri)**, connect directly with verified owners to eliminate heavy broker fees.
+- For land or residential plots along the **Sehore-Ashta corridor**, always cross-verify survey records on the **MP Bhulekh** portal before paying advances.
 
 ### 3. Connect via the Kanelijo Community
 Whether you are searching for verified zero-brokerage student rooms, quiet AC study libraries in Sehore and Bhopal, or wanting to earn cash rewards through the **Kanelijo Referral Program (KRP)**, Kanelijo connects you directly without middlemen. Property owners can also list their rooms in 2 minutes via WhatsApp.
@@ -346,19 +331,14 @@ async function run() {
 
     const finalSlug = newPost.slug || slugify(newPost.title);
 
-    // Cover Image: Try official Google Gemini image generation first
+    // Cover Image: Generate photorealistic AI image via Flux engine & store in Supabase Storage
     let coverImage = null;
-    if (apiKey && newPost.imagePrompt) {
-        try {
-            console.log('🎨 Attempting Google Gemini official image generation...');
-            coverImage = await generateCoverWithGoogleGemini(apiKey, newPost.imagePrompt, finalSlug, supabaseUrl, supabaseKey);
-            console.log(`✅ Google Gemini image generated & stored in Supabase: ${coverImage}`);
-        } catch (geminiImgErr) {
-            console.warn(`⚠️ Google Gemini image generation unavailable (${geminiImgErr.message}). Using 100% brand-safe curated photography.`);
-        }
-    }
-
-    if (!coverImage) {
+    const promptForImage = newPost.imagePrompt || `${selectedTopic.title}, authentic Indian residential college setting`;
+    try {
+        coverImage = await generateCoverWithAI(promptForImage, finalSlug, supabaseUrl, supabaseKey);
+        console.log(`✅ AI image generated & stored in Supabase: ${coverImage}`);
+    } catch (aiImgErr) {
+        console.warn(`⚠️ AI image generation fallback (${aiImgErr.message}). Using brand-safe curated photography.`);
         const imageIndex = existingSlugs.size % config.curatedImages.length;
         coverImage = config.curatedImages[imageIndex];
         console.log(`📷 Selected Brand-Safe High-Resolution Photography: ${coverImage}`);
@@ -386,6 +366,7 @@ async function run() {
     console.log(`   Date:     ${postRecord.published_at}`);
     console.log(`   Category: ${postRecord.category}`);
     console.log(`   Author:   ${postRecord.author_name} (${postRecord.author_role})`);
+    console.log(`   Cover:    ${postRecord.cover_image}`);
     console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
     await upsertPostToSupabase(supabaseUrl, supabaseKey, postRecord);
