@@ -69,20 +69,14 @@ export default async function BlogIndexPage() {
             <header className="pt-6 sm:pt-10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
                     
-                    {/* Newspaper Sub-Header Meta (Location & Tagline, Zero Weather) */}
-                    <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs text-stone-500 font-medium px-1 pb-1 border-b border-stone-200/70">
-                        <div className="flex items-center gap-2">
-                            <span className="font-bold text-stone-800">📍 Sehore &amp; Bhopal, MP</span>
-                            <span className="text-stone-300">•</span>
-                            <span className="hidden sm:inline">Modern Living &amp; Zero Brokerage</span>
-                        </div>
-                        <div className="flex items-center gap-2 ml-auto">
-                            <span className="hidden sm:inline text-stone-400">Daily Updates</span>
-                            <span className="hidden sm:inline text-stone-300">•</span>
-                            <Link href="/rooms" className="text-[#E05A38] hover:text-black font-bold text-xs transition-colors hover:underline">
-                                Browse Rooms →
-                            </Link>
-                        </div>
+                    {/* Page Heading matching Homepage typography */}
+                    <div className="space-y-1">
+                        <h1 className="text-3xl sm:text-5xl font-serif text-[#111111] font-normal leading-[1.15]">
+                            The Kanelijo <span className="text-[#E05A38]">Gazette</span>
+                        </h1>
+                        <p className="text-xs sm:text-sm text-stone-600 max-w-lg leading-relaxed pt-0.5">
+                            Verified rental checklists, student living guides, and zero-brokerage updates.
+                        </p>
                     </div>
 
                     {/* Latest Story Notification Bar with Live Accurate Timestamp */}
@@ -119,19 +113,6 @@ export default async function BlogIndexPage() {
                             </Link>
                         </aside>
                     )}
-
-                    {/* Page Heading matching Homepage typography */}
-                    <div className="space-y-1">
-                        <p className="text-xs font-black tracking-widest uppercase text-stone-500">
-                            STUDENT LIVING &amp; ZERO BROKERAGE
-                        </p>
-                        <h1 className="text-3xl sm:text-5xl font-serif text-[#111111] font-normal leading-[1.15]">
-                            The Kanelijo <span className="text-[#E05A38]">Gazette</span>
-                        </h1>
-                        <p className="text-xs sm:text-sm text-stone-600 max-w-lg leading-relaxed pt-0.5">
-                            Verified rental checklists, student living guides, and zero-brokerage updates.
-                        </p>
-                    </div>
 
                     {/* Most Read & Most Visited Slideshow Carousel */}
                     <BlogSlideshow posts={posts} />
