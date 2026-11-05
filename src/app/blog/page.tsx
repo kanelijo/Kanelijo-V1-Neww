@@ -70,11 +70,11 @@ export default async function BlogIndexPage() {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
                     
                     {/* Page Heading matching Homepage typography */}
-                    <div className="space-y-1">
+                    <div className="space-y-1 text-center">
                         <h1 className="text-3xl sm:text-5xl font-serif text-[#111111] font-normal leading-[1.15]">
                             The Kanelijo <span className="text-[#E05A38]">Gazette</span>
                         </h1>
-                        <p className="text-xs sm:text-sm text-stone-600 max-w-lg leading-relaxed pt-0.5">
+                        <p className="text-xs sm:text-sm text-stone-600 max-w-lg leading-relaxed pt-0.5 mx-auto">
                             Verified rental checklists, student living guides, and zero-brokerage updates.
                         </p>
                     </div>

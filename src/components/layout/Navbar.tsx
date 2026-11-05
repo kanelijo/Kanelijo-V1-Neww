@@ -20,8 +20,16 @@ export default function Navbar() {
         setIsMobileMenuOpen(false);
     }, [pathname]);
 
-    // Isolated pages: Login, Signup, Complete Profile, and standalone apps/Team43 have their own dedicated header
-    if (pathname === '/login' || pathname === '/signup' || pathname === '/complete-profile' || pathname === '/securebox' || pathname === '/team43') {
+    // Isolated pages: Login, Signup, Complete Profile, standalone apps/Team43, and Blog have no global header
+    if (
+        pathname === '/login' ||
+        pathname === '/signup' ||
+        pathname === '/complete-profile' ||
+        pathname === '/securebox' ||
+        pathname === '/team43' ||
+        pathname === '/blog' ||
+        pathname.startsWith('/blog/')
+    ) {
         return null;
     }
 
@@ -195,168 +203,51 @@ export default function Navbar() {
 
             {/* Mobile Dropdown Menu Drawer */}
             {isMobileMenuOpen && (
-                <div className="md:hidden border-t border-stone-200/80 bg-[#FAF9F6] shadow-xl max-h-[calc(100vh-4rem)] overflow-y-auto px-4 py-4 space-y-3">
-                    {/* Featured Team43 Card */}
-                    <Link
-                        href="/team43"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="block p-3.5 rounded-2xl bg-[#141518] text-white hover:bg-black transition-all shadow-md group border border-stone-800"
-                    >
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-black text-xs text-[#E05A38] group-hover:scale-105 transition-transform">
-                                    43
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-1.5">
-                                        <span className="text-xs font-black tracking-widest uppercase text-white">TEAM43</span>
-                                        <span className="px-1.5 py-0.5 rounded-full bg-[#E05A38] text-[9px] font-bold text-white uppercase tracking-wider">Engineering</span>
-                                    </div>
-                                    <p className="text-[11px] text-stone-400 font-medium">Kanelijo Core, Labs &amp; Products</p>
-                                </div>
-                            </div>
-                            <ArrowRight className="w-4 h-4 text-stone-400 group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                <div className="md:hidden border-t border-stone-200/80 bg-[#FAF9F6] shadow-xl px-5 py-4 space-y-3">
+                    {!loading && user ? (
+                        <div className="space-y-2">
+                            <Link
+                                href="/dashboard"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                            >
+                                Dashboard
+                            </Link>
+                            <Link
+                                href={(user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full py-2.5 px-4 rounded-full bg-[#111111] text-white text-center text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors shadow-sm"
+                            >
+                                List Room
+                            </Link>
                         </div>
-                    </Link>
-
-                    {/* Featured SecureBox App Link */}
-                    <Link
-                        href="/securebox"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center justify-between p-3 rounded-xl bg-white border border-stone-200/90 hover:border-[#E05A38]/40 transition-all shadow-2xs group"
-                    >
-                        <div className="flex items-center gap-2.5">
-                            <span className="w-2 h-2 rounded-full bg-[#E05A38]" />
-                            <div>
-                                <div className="flex items-center gap-1.5">
-                                    <span className="text-xs font-bold uppercase tracking-wider text-stone-900 group-hover:text-[#E05A38] transition-colors">SecureBox App</span>
-                                    <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338]">New</span>
-                                </div>
-                                <p className="text-[11px] text-stone-500 font-medium">Android APK &amp; Web Conversation</p>
-                            </div>
+                    ) : (
+                        <div className="space-y-2">
+                            <Link
+                                href="/login"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                            >
+                                Log in
+                            </Link>
+                            <Link
+                                href="/signup"
+                                onClick={() => setIsMobileMenuOpen(false)}
+                                className="block w-full py-2.5 px-4 rounded-full bg-[#111111] text-white text-center text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors shadow-sm"
+                            >
+                                Sign up
+                            </Link>
                         </div>
-                        <span className="text-xs font-bold text-[#E05A38]">Get App →</span>
-                    </Link>
+                    )}
 
-                    {/* Navigation Links Grid */}
-                    <div className="grid grid-cols-2 gap-2 pt-1">
+                    <div className="pt-1 text-center">
                         <Link
-                            href="/rooms"
+                            href="/team43"
                             onClick={() => setIsMobileMenuOpen(false)}
-                            className={`p-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all text-center ${
-                                pathname === '/rooms'
-                                    ? 'bg-[#FDECE7] border-[#D95338] text-[#D95338]'
-                                    : 'bg-white border-stone-200/80 text-stone-700 hover:text-black hover:border-stone-300'
-                            }`}
+                            className="inline-block text-xs text-stone-600 hover:text-black underline underline-offset-4 font-semibold tracking-wide transition-colors"
                         >
-                            Find Rooms
+                            Team43
                         </Link>
-                        <Link
-                            href="/properties"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className={`p-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all text-center ${
-                                pathname === '/properties' || pathname.startsWith('/properties/')
-                                    ? 'bg-[#FDECE7] border-[#D95338] text-[#D95338]'
-                                    : 'bg-white border-stone-200/80 text-stone-700 hover:text-black hover:border-stone-300'
-                            }`}
-                        >
-                            Properties
-                        </Link>
-                        <Link
-                            href="/education"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className={`p-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all text-center ${
-                                pathname === '/education' || pathname.startsWith('/education/')
-                                    ? 'bg-[#FDECE7] border-[#D95338] text-[#D95338]'
-                                    : 'bg-white border-stone-200/80 text-stone-700 hover:text-black hover:border-stone-300'
-                            }`}
-                        >
-                            Education
-                        </Link>
-                        <Link
-                            href="/blog"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className={`p-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all text-center flex items-center justify-center gap-1.5 ${
-                                pathname === '/blog' || pathname.startsWith('/blog/')
-                                    ? 'bg-[#FDECE7] border-[#D95338] text-[#D95338]'
-                                    : 'bg-white border-stone-200/80 text-stone-700 hover:text-black hover:border-stone-300'
-                            }`}
-                        >
-                            <span>Gazette</span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-pulse" />
-                        </Link>
-                        <Link
-                            href="/contact"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className={`p-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all text-center ${
-                                pathname === '/contact'
-                                    ? 'bg-[#FDECE7] border-[#D95338] text-[#D95338]'
-                                    : 'bg-white border-stone-200/80 text-stone-700 hover:text-black hover:border-stone-300'
-                            }`}
-                        >
-                            Contact
-                        </Link>
-                        <Link
-                            href="/referral"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className={`p-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border transition-all text-center ${
-                                pathname === '/referral'
-                                    ? 'bg-[#FDECE7] border-[#D95338] text-[#D95338]'
-                                    : 'bg-white border-stone-200/80 text-stone-700 hover:text-black hover:border-stone-300'
-                            }`}
-                        >
-                            🤝 Referral
-                        </Link>
-                    </div>
-
-                    {/* Mobile Action Buttons */}
-                    <div className="pt-2 border-t border-stone-200/80 space-y-2">
-                        {!loading && user ? (
-                            <div className="grid grid-cols-2 gap-2">
-                                <Link
-                                    href="/dashboard"
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                    className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-white border border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50"
-                                >
-                                    <LayoutDashboard className="w-3.5 h-3.5" />
-                                    Dashboard
-                                </Link>
-                                <Link
-                                    href={(user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'}
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                    className="flex items-center justify-center py-2.5 px-3 rounded-full bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:bg-black"
-                                >
-                                    List Room
-                                </Link>
-                            </div>
-                        ) : (
-                            <div className="space-y-2">
-                                <div className="grid grid-cols-2 gap-2">
-                                    <Link
-                                        href="/login"
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-white border border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50"
-                                    >
-                                        <User className="w-3.5 h-3.5" />
-                                        Log in
-                                    </Link>
-                                    <Link
-                                        href="/quick-list"
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        className="flex items-center justify-center py-2.5 px-3 rounded-full bg-white border border-stone-200 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50"
-                                    >
-                                        Quick List
-                                    </Link>
-                                </div>
-                                <Link
-                                    href="/signup"
-                                    onClick={() => setIsMobileMenuOpen(false)}
-                                    className="block text-center py-2.5 px-3 rounded-full bg-[#111111] text-white text-xs font-bold uppercase tracking-wider hover:bg-black shadow-sm"
-                                >
-                                    Sign up free
-                                </Link>
-                            </div>
-                        )}
                     </div>
                 </div>
             )}
