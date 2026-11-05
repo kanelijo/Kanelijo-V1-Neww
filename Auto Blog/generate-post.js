@@ -1,14 +1,15 @@
 /**
  * Auto Blog Generator for Kanelijo (https://www.kanelijo.com/blog)
  * 
- * 100% Cloud-Based Scheduled Generator (GitHub Actions / Zero PC Uptime):
+ * 100% GitHub-First Scheduled Generator (Zero Supabase DB/Storage consumption):
  * 1. Reads master nicheGuidelines, locationTaxonomy, and specialized Author Personas from topics.json
  * 2. Rotates across 9 core hyper-local pillars (Student Housing, Real Estate, AC Libraries, Land/Plots, Campus News, Side Hustles, Landlord Corner, Food/Mess, Local Guides)
  * 3. AI takes on the exact Persona (RERA analyst, student housing auditor, academic scout, land surveyor)
  * 4. Writes in conversational Hinglish, strictly 2-minute read (~350-450 words) with yellow highlight bold markers
  * 5. Appends verified source attribution footnote and contextual Kanelijo conversion CTA
- * 6. Generates photorealistic AI image via Flux engine & stores in Supabase Storage
- * 7. PRIMARY STORAGE: Saves article text directly into GitHub repository (content/blogs/[slug].json) to preserve Supabase database quota!
+ * 6. Generates photorealistic AI image via Flux engine & stores directly in public/blog-covers/
+ * 7. PRIMARY STORAGE: Saves article text directly into GitHub repository (content/blogs/[slug].json)
+ * 8. ZERO Supabase dependency for blogs: never saves, updates, or queries Supabase blogs!
  */
 
 const fs = require('fs');
@@ -17,10 +18,14 @@ const path = require('path');
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const TOPICS_FILE_PATH = path.join(__dirname, 'topics.json');
 const BLOGS_DIR = path.join(PROJECT_ROOT, 'content', 'blogs');
+const PUBLIC_COVERS_DIR = path.join(PROJECT_ROOT, 'public', 'blog-covers');
 
-// Ensure content/blogs directory exists
+// Ensure necessary directories exist
 if (!fs.existsSync(BLOGS_DIR)) {
     fs.mkdirSync(BLOGS_DIR, { recursive: true });
+}
+if (!fs.existsSync(PUBLIC_COVERS_DIR)) {
+    fs.mkdirSync(PUBLIC_COVERS_DIR, { recursive: true });
 }
 
 // Helper to load .env.local when running locally
@@ -78,8 +83,8 @@ function getExistingSlugsFromGit() {
     return new Set(files.map(f => f.replace(/\.json$/, '')));
 }
 
-// Generate photorealistic AI cover image via Flux engine & store directly in Supabase Storage
-async function generateCoverWithAI(imagePrompt, slug, supabaseUrl, supabaseKey) {
+// Generate photorealistic AI cover image via Flux engine & store directly in public/blog-covers/
+async function generateCoverWithAI(imagePrompt, slug) {
     const cleanPrompt = encodeURIComponent(`photorealistic candid editorial 35mm photograph in India, natural soft daylight, high resolution: ${imagePrompt}`);
     const seed = Math.floor(Math.random() * 1000000);
     const pollinationsUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=1200&height=675&model=flux&nologo=true&seed=${seed}`;
@@ -92,30 +97,13 @@ async function generateCoverWithAI(imagePrompt, slug, supabaseUrl, supabaseKey) 
 
     const arrayBuffer = await res.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const fileName = `${slug}-${Date.now()}.jpg`;
+    const fileName = `${slug}.jpg`;
+    const targetFilePath = path.join(PUBLIC_COVERS_DIR, fileName);
 
-    // Upload directly to Supabase Storage bucket 'blog-covers' if credentials available
-    if (supabaseUrl && supabaseKey) {
-        try {
-            const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/blog-covers/${fileName}`, {
-                method: 'POST',
-                headers: {
-                    'apikey': supabaseKey,
-                    'Authorization': `Bearer ${supabaseKey}`,
-                    'Content-Type': 'image/jpeg'
-                },
-                body: buffer
-            });
+    fs.writeFileSync(targetFilePath, buffer);
+    console.log(`🖼️ Saved Cover Image to public/blog-covers/${fileName}`);
 
-            if (uploadRes.ok) {
-                return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
-            }
-        } catch {
-            // fallback to direct URL
-        }
-    }
-
-    return pollinationsUrl;
+    return `/blog-covers/${fileName}`;
 }
 
 // Call Google Gemini API with strict Niche Guardrails, Location Taxonomy & Specialized Persona
@@ -132,65 +120,55 @@ async function generatePostWithGemini(apiKey, pillar, topic, existingSlugs, guid
         "STRICTLY FORBIDDEN: Politics, elections, religious debates, or controversial social controversies.",
         "STRICTLY FORBIDDEN: Medical treatments, prescription drugs, health diagnosis, or body supplements.",
         "STRICTLY FORBIDDEN: Metro rail projects, heavy transit, or irrelevant civil mega infrastructure (stay 100% on Education, Students, Real Estate, Land & Property).",
-        "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, Ashta, Ichhawar, Bhairunda (MP).",
-        "STRICTLY FORBIDDEN: Mentioning or promoting unverified third-party local brokers. Always champion direct zero-brokerage verified listings via Kanelijo.",
-        "STRICTLY FORBIDDEN: Generic robotic filler phrases like 'In conclusion', 'In today's fast-paced world', 'It is crucial to note', 'Delve into'."
-    ]).map(r => `  - ${r}`).join('\n');
+        "STRICTLY FORBIDDEN: Any foreign locations or irrelevant cities. Must stay strictly anchored in Sehore, Bhopal, Ashta, Ichhawar, Bhairunda (MP)."
+    ]).join('\n');
 
     const prompt = `
-YOU ARE: ${pillar.author} (${pillar.authorRole}) for Kanelijo (https://www.kanelijo.com), the zero-brokerage verified student living and local property discovery platform in Madhya Pradesh.
+You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.com), India's modern zero-brokerage living and property discovery platform.
 
-YOUR SPECIALIZED PERSONA & VOICE:
-${pillar.personaPrompt || "You are an experienced local insider providing honest, high-value, practical advice with zero fluff."}
+### AUTHOR PERSONA TO ADOPT:
+- Author Name: ${pillar.author}
+- Author Role / Byline: ${pillar.authorRole}
+- Voice & Stance: Write from the authentic first-person perspective of this exact professional. Share practical ground reality, actionable advice, and clear steps.
 
-LANGUAGE & TONE:
-${guidelines?.toneAndVoice?.languageStyle || "Conversational Hinglish (Friendly, practical Indian English blended naturally with terms like 'jugaad', 'chai tapri', 'deposit scene', 'broker-free', 'tiffin mess'). Strictly avoid corporate jargon."}
+### TOPIC & PILLAR CONTEXT:
+- Category / Pillar: ${pillar.category} (${pillar.name})
+- Target Article Title: "${topic.title}"
+- Focus Long-Tail Keywords to Naturally Weave: ${topic.keywords.join(', ')}
+- Target Locations / Anchors: ${guidelines?.primaryLocations?.join(', ') || 'Sehore, Bhopal, Ashta, Ichhawar, Bhairunda (MP)'}
 
-TARGET REGIONAL TAXONOMY (ANCHOR NATURALLY):
+### GEOGRAPHIC TAXONOMY:
 ${taxonomySummary}
 
-ASSIGNMENT:
-- Pillar: ${pillar.name}
-- Category: ${pillar.category}
-- Base Topic: ${topic ? topic.title : 'Hyper-Local Living & Property Guide'}
-- Target Long-Tail SEO Keywords to Naturally Integrate: ${topic ? topic.keywords.join(', ') : 'kanelijo, zero brokerage, student rooms, sehore, bhopal'}
+### STRICT CONTENT GUIDELINES:
+1. Word Count & Read Time: Strictly 350 to 450 words total. Fits perfectly in an engaging 2-minute quick read.
+2. Tone & Language: Conversational Hinglish (Friendly, practical, relatable Indian English blended naturally with terms like 'jugaad', 'chai tapri', 'deposit scene', 'broker-free', 'tiffin mess').
+3. Sentence Arrangement & Highlighting:
+   - Use clear markdown H2 (##) and H3 (###) headers.
+   - Use concise, well-spaced paragraphs (2-3 sentences each).
+   - Use clear bullet points or numbered steps with bold lead-ins for effortless scanning.
+   - Mark key takeaways, essential numbers, deadlines, or warnings in **bold**. In our reading view, bold text is styled with a subtle yellow highlighter accent. Keep bold phrases focused and punchy (2 to 5 words).
+4. Authentic Citations & Footnote:
+   - Do NOT invent fake circulars, imaginary court dates, or hallucinated fees.
+   - End the article with a clean 1-line source attribution: "**Sources / Reference:** [Mention official source name, e.g. MP Bhulekh / DTE MP / RERA MP / Dainik Bhaskar / Area Survey]".
+5. Contextual Kanelijo CTA:
+   - Naturally integrate Kanelijo's zero-brokerage verified rooms, direct WhatsApp listing for landlords, or cash earnings via the Kanelijo Referral Program (KRP).
 
-STRICT GUARDRAILS & FORBIDDEN TOPICS (ZERO TOLERANCE):
+### STRICT NEGATIVE CONSTRAINTS:
 ${negativeRules}
 
-CONTENT SPECIFICATIONS:
-1. OBJECTIVE: Write an authoritative, engaging, high-CTR, strictly 2-MINUTE READ (~350 to 450 words) blog post.
-2. AUDIENCE: College students, UPSC/exam aspirants, freshers, or local property owners in Bhopal, Sehore, Ashta, Ichhawar, or Bhairunda.
-3. SEO TITLE: High click-through rate, informative, numbers or actionable hook (e.g., "${topic ? topic.title : 'Essential Local Living Guide'}").
-4. SLUG: Clean URL string, lowercase, hyphenated (cannot duplicate: ${Array.from(existingSlugs).join(', ')}).
-5. EXCERPT: 140-160 characters summarizing the article for Google search snippets.
-6. CONTENT FORMATTING & HIGHLIGHTS:
-   - Clean Markdown with "## " for 2 to 3 main sections.
-   - Use "### " for actionable tips and "- " for clean bullet points.
-   - Use **bold text** generously on key terms, numbers, laws, and tips (they render with a bright yellow highlighter on the website!).
-   - Strictly NO HTML tags, NO frontmatter, NO wrapping code fences.
-   - Length: Strictly ~350 to 450 words.
-   - Contextual CTA: Naturally mention Kanelijo solutions:
-     * If student/room topic: Mention finding zero-brokerage verified rooms or joining the Kanelijo Referral Program (KRP).
-     * If landlord/owner topic: Mention listing properties directly via Kanelijo's WhatsApp portal without middleman cuts.
-     * If land/property topic: Invite readers to explore verified local listings and zero-brokerage plots on Kanelijo.
-   - MANDATORY FOOTNOTE: Conclude the article with a 1-line source citation footnote:
-     "**Sources / Reference:** [Mention official source name, e.g. RERA MP / MP Bhulekh / DTE MP / Local Area Survey]".
-7. ACCURATE AI IMAGE PROMPT (MANDATORY):
-   - Describe a single photorealistic 35mm candid photographic scene depicting the specific subject in an authentic Indian residential/student setting.
-   - Absolutely NO text, NO letters, NO logos, NO watermarks, NO cartoons, NO 3D renders.
-
-Output strictly a JSON object with keys:
+### OUTPUT FORMAT:
+Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block):
 {
-  "title": "...",
-  "slug": "...",
-  "excerpt": "...",
+  "title": "${topic.title}",
+  "slug": "${slugify(topic.title)}",
+  "excerpt": "A punchy 1-2 sentence meta description (120-150 chars) in Hinglish.",
   "category": "${pillar.category}",
   "authorName": "${pillar.author}",
   "authorRole": "${pillar.authorRole}",
-  "tags": ["..."],
-  "imagePrompt": "...",
-  "content": "..."
+  "tags": ${JSON.stringify(topic.keywords)},
+  "imagePrompt": "Realistic candid 35mm photograph of ${topic.title}, soft natural light, Indian setting, high resolution, no CGI",
+  "content": "Full markdown content with ## headings, ### subheadings, **bold highlights**, bullet lists, Kanelijo CTA, and ending with **Sources / Reference:** line."
 }
 `;
 
@@ -201,38 +179,34 @@ Output strictly a JSON object with keys:
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
                 temperature: 0.7,
-                responseMimeType: 'application/json'
+                topK: 40,
+                topP: 0.95,
+                maxOutputTokens: 2048,
+                responseMimeType: "application/json"
             }
         })
     });
 
     if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Gemini API error (${response.status}): ${errorText}`);
+        throw new Error(`Gemini API HTTP ${response.status}: ${errorText}`);
     }
 
     const data = await response.json();
-    const candidateText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!candidateText) {
-        throw new Error('No candidate content received from Gemini API');
-    }
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawText) throw new Error('Empty response from Gemini API');
 
-    return JSON.parse(candidateText);
+    const cleanJson = rawText.replace(/^```json\s*/, '').replace(/\s*```$/, '').trim();
+    return JSON.parse(cleanJson);
 }
 
-// Fallback high-quality template generator if no API key is present
+// Fallback Structured SEO Content Generator (If Gemini API quota / key unavailable)
 function generateTemplatePost(pillar, topic, existingSlugs) {
-    const rawSlug = slugify(topic.title);
-    let finalSlug = rawSlug;
-    let counter = 1;
-    while (existingSlugs.has(finalSlug)) {
-        finalSlug = `${rawSlug}-${counter++}`;
-    }
-
+    const slug = slugify(topic.title);
     return {
         title: topic.title,
-        slug: finalSlug,
-        excerpt: `Discover essential insights on ${topic.keywords[0]} with practical tips for students, renters, and property owners in Sehore, Bhopal and MP. Read in 2 minutes.`,
+        slug: slug,
+        excerpt: `A complete practical ground guide on ${topic.title} across Sehore and Bhopal for students, renters, and property seekers.`,
         category: pillar.category,
         authorName: pillar.author,
         authorRole: pillar.authorRole,
@@ -262,27 +236,8 @@ Whether you are searching for verified zero-brokerage student rooms, quiet AC st
     };
 }
 
-// Non-blocking Supabase sync helper (optional secondary backup)
-async function syncToSupabaseBackup(supabaseUrl, supabaseKey, postRecord) {
-    if (!supabaseUrl || !supabaseKey) return;
-    try {
-        await fetch(`${supabaseUrl}/rest/v1/blogs?on_conflict=slug`, {
-            method: 'POST',
-            headers: {
-                'apikey': supabaseKey,
-                'Authorization': `Bearer ${supabaseKey}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'resolution=merge-duplicates,return=minimal'
-            },
-            body: JSON.stringify([postRecord])
-        });
-    } catch {
-        // non-blocking
-    }
-}
-
 async function run() {
-    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator (GitHub-First Architecture)...');
+    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator (100% GitHub-First Architecture)...');
 
     // 1. Fetch existing slugs from GitHub repository files
     const existingSlugs = getExistingSlugsFromGit();
@@ -319,16 +274,11 @@ async function run() {
 
     const finalSlug = newPost.slug || slugify(newPost.title);
 
-    // Optional Supabase credentials for image upload
-    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const supabaseUrl = rawUrl ? rawUrl.replace(/\/+$/, '') : null;
-
-    // Cover Image: Generate photorealistic AI image via Flux engine
+    // Cover Image: Generate photorealistic AI image via Flux engine and store in public/blog-covers/
     let coverImage = null;
     const promptForImage = newPost.imagePrompt || `${selectedTopic.title}, authentic Indian residential college setting`;
     try {
-        coverImage = await generateCoverWithAI(promptForImage, finalSlug, supabaseUrl, supabaseKey);
+        coverImage = await generateCoverWithAI(promptForImage, finalSlug);
         console.log(`✅ AI image generated: ${coverImage}`);
     } catch (aiImgErr) {
         console.warn(`⚠️ AI image generation fallback (${aiImgErr.message}). Using brand-safe curated photography.`);
@@ -365,28 +315,19 @@ async function run() {
     console.log(`   Cover:    ${postRecord.coverImage}`);
     console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
-    // 4. Optional background sync to Supabase (Zero-risk, does not fail if Supabase is at quota)
-    await syncToSupabaseBackup(supabaseUrl, supabaseKey, {
-        ...postRecord,
-        cover_image: postRecord.coverImage,
-        author_name: postRecord.authorName,
-        author_role: postRecord.authorRole,
-        read_time: postRecord.readTime,
-        published_at: postRecord.publishedAt,
-        views_count: postRecord.viewsCount,
-        is_featured: postRecord.isFeatured
-    });
-
-    // 5. If running inside GitHub Actions, automatically commit & push the newly generated file to the repository
+    // 4. If running inside GitHub Actions, automatically commit & push the newly generated file(s) to the repository
     if (process.env.GITHUB_ACTIONS === 'true') {
         try {
             const { execSync } = require('child_process');
             execSync('git config user.name "github-actions[bot]"', { stdio: 'inherit' });
             execSync('git config user.email "github-actions[bot]@users.noreply.github.com"', { stdio: 'inherit' });
             execSync(`git add "content/blogs/${finalSlug}.json"`, { stdio: 'inherit' });
+            if (coverImage && coverImage.startsWith('/blog-covers/')) {
+                execSync(`git add "public${coverImage}"`, { stdio: 'inherit' });
+            }
             execSync(`git commit -m "content(blog): auto-publish ${finalSlug} [skip ci]"`, { stdio: 'inherit' });
             execSync('git push origin main', { stdio: 'inherit' });
-            console.log(`🚀 Successfully committed and pushed content/blogs/${finalSlug}.json to GitHub repository!`);
+            console.log(`🚀 Successfully committed and pushed new article to GitHub repository!`);
         } catch (gitErr) {
             console.warn(`⚠️ Git auto-commit notice in GitHub Actions: ${gitErr.message}`);
         }

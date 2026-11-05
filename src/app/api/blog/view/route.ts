@@ -19,28 +19,8 @@ export async function POST(req: NextRequest) {
 
         const supabase = createClient(supabaseUrl, serviceRoleKey)
 
-        // 1. Increment view count on blog post
-        const { error: rpcError } = await supabase.rpc('increment_blog_view', { post_slug: slug })
-        
-        // If RPC is missing, fallback to direct update
-        if (rpcError) {
-            const { data: blog } = await supabase
-                .from('blogs')
-                .select('views_count')
-                .eq('slug', slug)
-                .single()
-
-            if (blog) {
-                await supabase
-                    .from('blogs')
-                    .update({ views_count: (blog.views_count || 0) + 1 })
-                    .eq('slug', slug)
-            }
-        }
-
-        // 2. Log deep visitor analytics to blog_views
+        // Log deep visitor analytics to blog_views (does not touch or modify blogs table)
         const userAgent = req.headers.get('user-agent') || ''
-        const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || ''
 
         try {
             await supabase

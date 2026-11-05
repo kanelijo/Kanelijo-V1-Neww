@@ -1,7 +1,6 @@
 import fs from 'fs'
 import path from 'path'
 import { BlogPost, FALLBACK_BLOG_POSTS } from '@/lib/blogs'
-import { createClient } from '@supabase/supabase-js'
 
 const BLOGS_DIR = path.join(process.cwd(), 'content', 'blogs')
 
@@ -79,116 +78,23 @@ export function getLocalBlogPostBySlug(slug: string): BlogPost | null {
     }
 }
 
-// Fallback Supabase client
-function getSupabaseClient() {
-    const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://sybyxiwwdxqpspxsuniq.supabase.co').replace(/\/+$/, '')
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || ''
-    
-    return createClient(url, key, {
-        auth: {
-            persistSession: false,
-            autoRefreshToken: false,
-        }
-    })
-}
-
-function mapDbRowToBlogPost(row: any): BlogPost {
-    const rawAuthor = row.author_name || 'Kanelijo Editorial'
-    return {
-        id: String(row.id || ''),
-        slug: String(row.slug || ''),
-        title: String(row.title || 'Kanelijo Student Guide'),
-        excerpt: String(row.excerpt || ''),
-        content: String(row.content || ''),
-        coverImage: row.cover_image || 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&q=80&w=1200',
-        category: row.category || 'Guides',
-        authorName: rawAuthor,
-        authorRole: row.author_role || 'Student Welfare',
-        readTime: row.read_time || '2 min read',
-        viewsCount: Number(row.views_count) || 0,
-        publishedAt: row.published_at || row.created_at || new Date().toISOString(),
-        isFeatured: Boolean(row.is_featured),
-        tags: Array.isArray(row.tags) ? row.tags : []
-    }
-}
-
-// Fetch all blog posts: Prioritize GitHub repository files (Zero DB queries!), fallback to Supabase
+// Fetch all blog posts directly from GitHub repository files (Zero Supabase DB usage)
 export async function getBlogPosts(): Promise<BlogPost[]> {
-    // 1. Primary: Load directly from GitHub repository (content/blogs/*.json)
     const localPosts = getLocalBlogPosts()
     if (localPosts.length > 0) {
         return localPosts
     }
-
-    // 2. Secondary: Fallback to Supabase
-    try {
-        const supabase = getSupabaseClient()
-        const { data, error } = await supabase
-            .from('blogs')
-            .select('*')
-            .order('published_at', { ascending: false })
-
-        if (error || !data || data.length === 0) {
-            return FALLBACK_BLOG_POSTS
-        }
-
-        return data.map(mapDbRowToBlogPost)
-    } catch (err) {
-        console.error('Error in getBlogPosts:', err)
-        return FALLBACK_BLOG_POSTS
-    }
+    return FALLBACK_BLOG_POSTS
 }
 
-// Fetch single blog post by slug: Prioritize GitHub repository file, fallback to Supabase
+// Fetch single blog post by slug from GitHub repository file (Zero Supabase DB usage)
 export async function getBlogPostBySlug(slug: string): Promise<BlogPost | null> {
     if (!slug) return null
-
-    // 1. Primary: Load from GitHub repository
-    const localPost = getLocalBlogPostBySlug(slug)
-    if (localPost) {
-        return localPost
-    }
-
-    // 2. Secondary: Fallback to Supabase
-    try {
-        const cleanSlug = String(slug).trim().toLowerCase()
-        const supabase = getSupabaseClient()
-
-        const { data, error } = await supabase
-            .from('blogs')
-            .select('*')
-            .eq('slug', cleanSlug)
-            .maybeSingle()
-
-        if (error || !data) {
-            return null
-        }
-
-        return mapDbRowToBlogPost(data)
-    } catch (err) {
-        console.error(`Error in getBlogPostBySlug for ${slug}:`, err)
-        return null
-    }
+    return getLocalBlogPostBySlug(slug)
 }
 
-// Get all slugs
+// Get all slugs from GitHub repository files
 export async function getAllBlogSlugs(): Promise<string[]> {
     const localPosts = getLocalBlogPosts()
-    if (localPosts.length > 0) {
-        return localPosts.map(p => p.slug)
-    }
-
-    try {
-        const supabase = getSupabaseClient()
-        const { data } = await supabase
-            .from('blogs')
-            .select('slug')
-
-        if (data && data.length > 0) {
-            return data.map((d: any) => String(d.slug))
-        }
-    } catch {
-        // ignore
-    }
-    return []
+    return localPosts.map(p => p.slug)
 }
