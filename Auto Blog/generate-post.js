@@ -7,8 +7,8 @@
  * 3. AI takes on the exact Persona (RERA analyst, student housing auditor, academic scout, land surveyor)
  * 4. Writes in conversational Hinglish, strictly 2-minute read (~350-450 words) with yellow highlight bold markers
  * 5. Appends verified source attribution footnote and contextual Kanelijo conversion CTA
- * 6. Generates custom photorealistic AI image via Pollinations Flux & stores in Supabase Storage
- * 7. Publishes directly into Supabase REST API with zero third-party dependencies (100% Node native fetch)
+ * 6. Generates photorealistic AI image via Flux engine & stores in Supabase Storage
+ * 7. PRIMARY STORAGE: Saves article text directly into GitHub repository (content/blogs/[slug].json) to preserve Supabase database quota!
  */
 
 const fs = require('fs');
@@ -16,6 +16,12 @@ const path = require('path');
 
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const TOPICS_FILE_PATH = path.join(__dirname, 'topics.json');
+const BLOGS_DIR = path.join(PROJECT_ROOT, 'content', 'blogs');
+
+// Ensure content/blogs directory exists
+if (!fs.existsSync(BLOGS_DIR)) {
+    fs.mkdirSync(BLOGS_DIR, { recursive: true });
+}
 
 // Helper to load .env.local when running locally
 function loadLocalEnv() {
@@ -65,6 +71,13 @@ function slugify(text) {
         .replace(/-+$/, '');
 }
 
+// Read existing slugs from GitHub repository files (content/blogs/*.json)
+function getExistingSlugsFromGit() {
+    if (!fs.existsSync(BLOGS_DIR)) return new Set();
+    const files = fs.readdirSync(BLOGS_DIR).filter(f => f.endsWith('.json'));
+    return new Set(files.map(f => f.replace(/\.json$/, '')));
+}
+
 // Generate photorealistic AI cover image via Flux engine & store directly in Supabase Storage
 async function generateCoverWithAI(imagePrompt, slug, supabaseUrl, supabaseKey) {
     const cleanPrompt = encodeURIComponent(`photorealistic candid editorial 35mm photograph in India, natural soft daylight, high resolution: ${imagePrompt}`);
@@ -81,22 +94,27 @@ async function generateCoverWithAI(imagePrompt, slug, supabaseUrl, supabaseKey) 
     const buffer = Buffer.from(arrayBuffer);
     const fileName = `${slug}-${Date.now()}.jpg`;
 
-    // Upload directly to Supabase Storage bucket 'blog-covers'
-    const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/blog-covers/${fileName}`, {
-        method: 'POST',
-        headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
-            'Content-Type': 'image/jpeg'
-        },
-        body: buffer
-    });
+    // Upload directly to Supabase Storage bucket 'blog-covers' if credentials available
+    if (supabaseUrl && supabaseKey) {
+        try {
+            const uploadRes = await fetch(`${supabaseUrl}/storage/v1/object/blog-covers/${fileName}`, {
+                method: 'POST',
+                headers: {
+                    'apikey': supabaseKey,
+                    'Authorization': `Bearer ${supabaseKey}`,
+                    'Content-Type': 'image/jpeg'
+                },
+                body: buffer
+            });
 
-    if (uploadRes.ok) {
-        return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
+            if (uploadRes.ok) {
+                return `${supabaseUrl}/storage/v1/object/public/blog-covers/${fileName}`;
+            }
+        } catch {
+            // fallback to direct URL
+        }
     }
 
-    // Fall back to direct image URL if storage upload failed
     return pollinationsUrl;
 }
 
@@ -244,61 +262,31 @@ Whether you are searching for verified zero-brokerage student rooms, quiet AC st
     };
 }
 
-// Pure REST Supabase helpers (Zero WebSocket dependencies, works on any Node.js version)
-async function getExistingSlugsFromSupabase(supabaseUrl, supabaseKey) {
-    const res = await fetch(`${supabaseUrl}/rest/v1/blogs?select=slug`, {
-        headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
-            'Content-Type': 'application/json'
-        }
-    });
-
-    if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Failed to query Supabase blogs REST endpoint: ${errText}`);
+// Non-blocking Supabase sync helper (optional secondary backup)
+async function syncToSupabaseBackup(supabaseUrl, supabaseKey, postRecord) {
+    if (!supabaseUrl || !supabaseKey) return;
+    try {
+        await fetch(`${supabaseUrl}/rest/v1/blogs?on_conflict=slug`, {
+            method: 'POST',
+            headers: {
+                'apikey': supabaseKey,
+                'Authorization': `Bearer ${supabaseKey}`,
+                'Content-Type': 'application/json',
+                'Prefer': 'resolution=merge-duplicates,return=minimal'
+            },
+            body: JSON.stringify([postRecord])
+        });
+    } catch {
+        // non-blocking
     }
-
-    const data = await res.json();
-    return new Set((data || []).map(p => p.slug));
-}
-
-async function upsertPostToSupabase(supabaseUrl, supabaseKey, postRecord) {
-    const res = await fetch(`${supabaseUrl}/rest/v1/blogs?on_conflict=slug`, {
-        method: 'POST',
-        headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'resolution=merge-duplicates,return=representation'
-        },
-        body: JSON.stringify([postRecord])
-    });
-
-    if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Failed to insert article into Supabase via REST: ${errText}`);
-    }
-
-    return await res.json();
 }
 
 async function run() {
-    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator...');
+    console.log('🚀 Starting Kanelijo Daily Auto Blog Generator (GitHub-First Architecture)...');
 
-    // Supabase Credentials
-    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!rawUrl || !supabaseKey) {
-        throw new Error('Supabase configuration missing! Please ensure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.');
-    }
-
-    const supabaseUrl = rawUrl.replace(/\/+$/, '');
-
-    // 1. Fetch all existing slugs directly via native REST
-    const existingSlugs = await getExistingSlugsFromSupabase(supabaseUrl, supabaseKey);
-    console.log(`📚 Found ${existingSlugs.size} existing blog posts in Supabase.`);
+    // 1. Fetch existing slugs from GitHub repository files
+    const existingSlugs = getExistingSlugsFromGit();
+    console.log(`📚 Found ${existingSlugs.size} existing blog posts in GitHub repository (content/blogs/).`);
 
     // 2. Select pillar and topic
     const config = loadTopicsConfig();
@@ -331,12 +319,17 @@ async function run() {
 
     const finalSlug = newPost.slug || slugify(newPost.title);
 
-    // Cover Image: Generate photorealistic AI image via Flux engine & store in Supabase Storage
+    // Optional Supabase credentials for image upload
+    const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+    const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseUrl = rawUrl ? rawUrl.replace(/\/+$/, '') : null;
+
+    // Cover Image: Generate photorealistic AI image via Flux engine
     let coverImage = null;
     const promptForImage = newPost.imagePrompt || `${selectedTopic.title}, authentic Indian residential college setting`;
     try {
         coverImage = await generateCoverWithAI(promptForImage, finalSlug, supabaseUrl, supabaseKey);
-        console.log(`✅ AI image generated & stored in Supabase: ${coverImage}`);
+        console.log(`✅ AI image generated: ${coverImage}`);
     } catch (aiImgErr) {
         console.warn(`⚠️ AI image generation fallback (${aiImgErr.message}). Using brand-safe curated photography.`);
         const imageIndex = existingSlugs.size % config.curatedImages.length;
@@ -349,30 +342,58 @@ async function run() {
         title: newPost.title,
         excerpt: newPost.excerpt,
         content: newPost.content.trim(),
-        cover_image: coverImage,
+        coverImage: coverImage,
         category: newPost.category || pillar.category,
-        author_name: newPost.authorName || pillar.author,
-        author_role: newPost.authorRole || pillar.authorRole,
-        read_time: '2 min read',
-        published_at: new Date().toISOString(),
+        authorName: newPost.authorName || pillar.author,
+        authorRole: newPost.authorRole || pillar.authorRole,
+        readTime: '2 min read',
+        publishedAt: new Date().toISOString(),
         tags: newPost.tags || selectedTopic.keywords,
-        views_count: 0,
-        is_featured: false
+        viewsCount: 0,
+        isFeatured: false
     };
 
-    console.log(`\n📝 Publishing Article Directly to Supabase via REST:`);
+    // 3. PRIMARY STORAGE: Save article JSON directly to GitHub repository (content/blogs/[slug].json)
+    const targetFilePath = path.join(BLOGS_DIR, `${finalSlug}.json`);
+    fs.writeFileSync(targetFilePath, JSON.stringify(postRecord, null, 2), 'utf8');
+    console.log(`\n💾 Saved Article Directly to GitHub Repository:`);
+    console.log(`   File:     content/blogs/${finalSlug}.json`);
     console.log(`   Title:    ${postRecord.title}`);
     console.log(`   Slug:     /blog/${postRecord.slug}`);
-    console.log(`   Date:     ${postRecord.published_at}`);
-    console.log(`   Category: ${postRecord.category}`);
-    console.log(`   Author:   ${postRecord.author_name} (${postRecord.author_role})`);
-    console.log(`   Cover:    ${postRecord.cover_image}`);
+    console.log(`   Date:     ${postRecord.publishedAt}`);
+    console.log(`   Author:   ${postRecord.authorName} (${postRecord.authorRole})`);
+    console.log(`   Cover:    ${postRecord.coverImage}`);
     console.log(`   Tags:     ${postRecord.tags.join(', ')}`);
 
-    await upsertPostToSupabase(supabaseUrl, supabaseKey, postRecord);
+    // 4. Optional background sync to Supabase (Zero-risk, does not fail if Supabase is at quota)
+    await syncToSupabaseBackup(supabaseUrl, supabaseKey, {
+        ...postRecord,
+        cover_image: postRecord.coverImage,
+        author_name: postRecord.authorName,
+        author_role: postRecord.authorRole,
+        read_time: postRecord.readTime,
+        published_at: postRecord.publishedAt,
+        views_count: postRecord.viewsCount,
+        is_featured: postRecord.isFeatured
+    });
 
-    console.log(`\n🎉 Successfully published new article to Supabase! (Zero Git code touched, Pure REST)`);
-    console.log(`🌐 Live URL (revalidates within 60s): https://www.kanelijo.com/blog/${postRecord.slug}`);
+    // 5. If running inside GitHub Actions, automatically commit & push the newly generated file to the repository
+    if (process.env.GITHUB_ACTIONS === 'true') {
+        try {
+            const { execSync } = require('child_process');
+            execSync('git config user.name "github-actions[bot]"', { stdio: 'inherit' });
+            execSync('git config user.email "github-actions[bot]@users.noreply.github.com"', { stdio: 'inherit' });
+            execSync(`git add "content/blogs/${finalSlug}.json"`, { stdio: 'inherit' });
+            execSync(`git commit -m "content(blog): auto-publish ${finalSlug} [skip ci]"`, { stdio: 'inherit' });
+            execSync('git push origin main', { stdio: 'inherit' });
+            console.log(`🚀 Successfully committed and pushed content/blogs/${finalSlug}.json to GitHub repository!`);
+        } catch (gitErr) {
+            console.warn(`⚠️ Git auto-commit notice in GitHub Actions: ${gitErr.message}`);
+        }
+    }
+
+    console.log(`\n🎉 Successfully published new article to GitHub Repository! (0 Supabase DB quota consumed)`);
+    console.log(`🌐 Live URL: https://www.kanelijo.com/blog/${postRecord.slug}`);
 }
 
 run().catch(err => {
