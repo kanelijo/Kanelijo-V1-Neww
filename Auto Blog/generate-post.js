@@ -75,23 +75,50 @@ function slugify(text) {
         .replace(/-+$/, '');
 }
 
-// Generate unique, custom AI cover image URL strictly matched to the article content
-function generateAiImageUrl(imagePrompt, fallbackKeywords, topicTitle) {
-    let promptText = imagePrompt;
-    if (!promptText || promptText.trim().length < 10) {
-        const kw = fallbackKeywords ? fallbackKeywords.join(' ') : 'student room rental';
-        promptText = `${topicTitle || ''} ${kw} Indian student living warm natural sunlight 35mm photorealistic photography`;
+// Attempt official Google Gemini Image Generation & upload to Supabase Storage
+async function generateCoverWithGoogleGemini(apiKey, imagePrompt, slug, supabase) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${apiKey}`;
+    
+    const promptText = `A clean, warm, beautiful, photorealistic editorial photograph for a student housing platform in India: ${imagePrompt}. 35mm photography, warm soft natural lighting, peaceful atmosphere, high resolution. Strictly NO text, NO watermarks, NO cartoons, NO distorted anatomy.`;
+
+    const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+                responseModalities: ["IMAGE"]
+            }
+        })
+    });
+
+    if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error?.message || `HTTP ${res.status}`);
     }
 
-    const cleanPrompt = promptText
-        .replace(/["'\n\r]/g, ' ')
-        .replace(/[^\w\s,.-]/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim()
-        .slice(0, 260);
+    const data = await res.json();
+    const imagePart = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+    if (!imagePart || !imagePart.inlineData?.data) {
+        throw new Error('No inline image returned by Gemini');
+    }
 
-    const seed = Math.floor(Math.random() * 1000000);
-    return `https://image.pollinations.ai/prompt/${encodeURIComponent(cleanPrompt)}?width=1200&height=675&model=flux&nologo=true&seed=${seed}`;
+    const buffer = Buffer.from(imagePart.inlineData.data, 'base64');
+    const mimeType = imagePart.inlineData.mimeType || 'image/jpeg';
+    const ext = mimeType.includes('png') ? 'png' : 'jpg';
+    const fileName = `${slug}-${Date.now()}.${ext}`;
+
+    // Upload directly to Supabase Storage 'blog-covers' public bucket
+    const { error: uploadError } = await supabase.storage
+        .from('blog-covers')
+        .upload(fileName, buffer, { contentType: mimeType, upsert: true });
+
+    if (uploadError) {
+        throw new Error(`Supabase Storage upload failed: ${uploadError.message}`);
+    }
+
+    const { data: pubData } = supabase.storage.from('blog-covers').getPublicUrl(fileName);
+    return pubData.publicUrl;
 }
 
 // Call Google Gemini API
@@ -258,14 +285,26 @@ async function run() {
         newPost = generateTemplatePost(pillar, selectedTopic, existingSlugs);
     }
 
-    // Generate unique AI cover image via FLUX model strictly matched to the article
-    const coverImage = generateAiImageUrl(newPost.imagePrompt, selectedTopic.keywords, selectedTopic.title);
-    console.log(`🎨 Generated Unique AI Cover Image (FLUX model):`);
-    console.log(`   Prompt: "${newPost.imagePrompt || selectedTopic.title}"`);
-    console.log(`   URL:    ${coverImage}`);
-
     const todayDate = getTodayIST();
     const finalSlug = newPost.slug || slugify(newPost.title);
+
+    // Cover Image: Try official Google Gemini image generation first
+    let coverImage = null;
+    if (apiKey && newPost.imagePrompt) {
+        try {
+            console.log('🎨 Attempting Google Gemini official image generation...');
+            coverImage = await generateCoverWithGoogleGemini(apiKey, newPost.imagePrompt, finalSlug, supabase);
+            console.log(`✅ Google Gemini image generated & stored in Supabase: ${coverImage}`);
+        } catch (geminiImgErr) {
+            console.warn(`⚠️ Google Gemini image generation unavailable (${geminiImgErr.message}). Using 100% brand-safe curated photography.`);
+        }
+    }
+
+    if (!coverImage) {
+        const imageIndex = existingSlugs.size % config.curatedImages.length;
+        coverImage = config.curatedImages[imageIndex];
+        console.log(`📷 Selected Brand-Safe High-Resolution Photography: ${coverImage}`);
+    }
 
     const postRecord = {
         slug: finalSlug,
@@ -295,7 +334,7 @@ async function run() {
         throw new Error(`Failed to insert article into Supabase: ${insertError.message}`);
     }
 
-    console.log(`\n🎉 Successfully published new article to Supabase with AI-generated FLUX image!`);
+    console.log(`\n🎉 Successfully published new article to Supabase! (Zero Git code touched)`);
     console.log(`🌐 Live URL (revalidates within 60s): https://www.kanelijo.com/blog/${postRecord.slug}`);
 }
 
