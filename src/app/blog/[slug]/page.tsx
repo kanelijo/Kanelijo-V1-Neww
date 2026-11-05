@@ -1,8 +1,8 @@
 import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getBlogPostBySlug, getAllBlogSlugs, getBlogPosts } from '@/lib/blogs'
-import { ArrowLeft, Calendar, Clock, ChevronRight, Eye, Share2, Sparkles, MessageCircle, Copy, Check } from 'lucide-react'
+import { getBlogPostBySlug, getBlogPosts } from '@/lib/blogs'
+import { ArrowLeft, Calendar, Clock, ChevronRight, Eye, Sparkles } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
 import BlogViewTracker from '@/components/blog/BlogViewTracker'
 import BlogShareActions from '@/components/blog/BlogShareActions'
@@ -14,45 +14,55 @@ interface Props {
     }
 }
 
-// Revalidate every 60s
+// Force dynamic SSR + allow dynamic on-demand slugs
+export const dynamic = 'force-dynamic'
+export const dynamicParams = true
 export const revalidate = 60
 
 // Dynamic SEO metadata
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const post = await getBlogPostBySlug(params.slug)
-    if (!post) return {}
+    try {
+        const post = await getBlogPostBySlug(params?.slug)
+        if (!post) {
+            return {
+                title: 'Article Not Found | Kanelijo Blog',
+                description: 'The requested student housing guide or article could not be found.',
+            }
+        }
 
-    return {
-        title: `${post.title} — Kanelijo`,
-        description: post.excerpt,
-        alternates: { canonical: `https://kanelijo.com/blog/${post.slug}` },
-        openGraph: {
-            title: `${post.title} | Kanelijo`,
+        const cover = post.coverImage || 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'
+
+        return {
+            title: `${post.title} — Kanelijo`,
             description: post.excerpt,
-            url: `https://kanelijo.com/blog/${post.slug}`,
-            siteName: 'Kanelijo',
-            images: [post.coverImage],
-            type: 'article',
-            publishedTime: post.publishedAt,
-            authors: [post.authorName],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title: post.title,
-            description: post.excerpt,
-            images: [post.coverImage],
+            alternates: { canonical: `https://kanelijo.com/blog/${post.slug}` },
+            openGraph: {
+                title: `${post.title} | Kanelijo`,
+                description: post.excerpt,
+                url: `https://kanelijo.com/blog/${post.slug}`,
+                siteName: 'Kanelijo',
+                images: [cover],
+                type: 'article',
+                publishedTime: post.publishedAt,
+                authors: [post.authorName || 'Kanelijo Editorial'],
+            },
+            twitter: {
+                card: 'summary_large_image',
+                title: post.title,
+                description: post.excerpt,
+                images: [cover],
+            }
+        }
+    } catch {
+        return {
+            title: 'Kanelijo Blog — Student Living Guides',
         }
     }
 }
 
-// Static params for ultra-fast SSG
-export async function generateStaticParams() {
-    const slugs = await getAllBlogSlugs()
-    return slugs.map(slug => ({ slug }))
-}
-
 // Markdown parser helper with editorial styling
 function renderMarkdown(content: string) {
+    if (!content) return null
     return content.split('\n').map((line, idx) => {
         const trimmed = line.trim()
         if (!trimmed) return <div key={idx} className="h-4" />
@@ -104,12 +114,32 @@ function renderMarkdown(content: string) {
 }
 
 export default async function BlogDetailPage({ params }: Props) {
-    const post = await getBlogPostBySlug(params.slug)
+    const slug = params?.slug
+    if (!slug) notFound()
+
+    const post = await getBlogPostBySlug(slug)
     if (!post) notFound()
 
-    // Fetch related articles
-    const allPosts = await getBlogPosts()
-    const relatedPosts = allPosts.filter(p => p.slug !== post.slug).slice(0, 2)
+    // Fetch related articles safely
+    let relatedPosts: any[] = []
+    try {
+        const allPosts = await getBlogPosts()
+        relatedPosts = allPosts.filter(p => p.slug !== post.slug).slice(0, 2)
+    } catch {
+        // non-blocking
+    }
+
+    const coverUrl = post.coverImage || 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'
+    const authorInitials = (post.authorName && post.authorName.trim().length > 0) ? post.authorName.trim()[0].toUpperCase() : 'K'
+    
+    let formattedDate = 'Recent'
+    try {
+        if (post.publishedAt) {
+            formattedDate = new Date(post.publishedAt).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })
+        }
+    } catch {
+        formattedDate = 'Recent'
+    }
 
     const articleJsonLd = {
         '@context': 'https://schema.org',
@@ -117,12 +147,12 @@ export default async function BlogDetailPage({ params }: Props) {
         '@id': `https://kanelijo.com/blog/${post.slug}#blogposting`,
         headline: post.title,
         description: post.excerpt,
-        image: post.coverImage,
+        image: coverUrl,
         datePublished: post.publishedAt,
         author: {
             '@type': 'Person',
-            name: post.authorName,
-            jobTitle: post.authorRole,
+            name: post.authorName || 'Kanelijo Editorial',
+            jobTitle: post.authorRole || 'Student Welfare',
         },
         publisher: {
             '@type': 'Organization',
@@ -165,7 +195,7 @@ export default async function BlogDetailPage({ params }: Props) {
                 <header className="space-y-6">
                     <div className="flex flex-wrap items-center gap-3">
                         <span className="px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider">
-                            {post.category}
+                            {post.category || 'Guides'}
                         </span>
                         {post.isFeatured && (
                             <span className="px-3 py-1 rounded-full bg-[#E83A30] text-white text-[11px] font-bold flex items-center gap-1 shadow-2xs">
@@ -178,31 +208,33 @@ export default async function BlogDetailPage({ params }: Props) {
                         {post.title}
                     </h1>
 
-                    <p className="text-stone-600 text-lg sm:text-xl leading-relaxed font-normal">
-                        {post.excerpt}
-                    </p>
+                    {post.excerpt && (
+                        <p className="text-stone-600 text-lg sm:text-xl leading-relaxed font-normal">
+                            {post.excerpt}
+                        </p>
+                    )}
 
                     {/* Metadata Bar & Author */}
                     <div className="pt-6 border-t border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
                             <div className="w-11 h-11 rounded-full bg-[#FDECE7] text-[#D95338] flex items-center justify-center font-black text-base shadow-2xs">
-                                {post.authorName[0]}
+                                {authorInitials}
                             </div>
                             <div>
-                                <p className="text-stone-900 font-bold text-sm leading-tight">{post.authorName}</p>
-                                <p className="text-stone-400 text-xs mt-0.5">{post.authorRole}</p>
+                                <p className="text-stone-900 font-bold text-sm leading-tight">{post.authorName || 'Kanelijo Editorial'}</p>
+                                <p className="text-stone-400 text-xs mt-0.5">{post.authorRole || 'Student Welfare'}</p>
                             </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-500">
                             <span className="flex items-center gap-1.5">
                                 <Calendar className="w-4 h-4 text-stone-400" />
-                                {new Date(post.publishedAt).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                {formattedDate}
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1.5">
                                 <Clock className="w-4 h-4 text-stone-400" />
-                                {post.readTime}
+                                {post.readTime || '2 min read'}
                             </span>
                             <span>•</span>
                             <span className="flex items-center gap-1.5 text-stone-700 bg-stone-100 px-2.5 py-1 rounded-full">
@@ -216,7 +248,7 @@ export default async function BlogDetailPage({ params }: Props) {
                 {/* Cover Image */}
                 <div className="relative aspect-[16/9] rounded-[32px] overflow-hidden border border-stone-200/80 bg-stone-100 shadow-xs">
                     <img
-                        src={post.coverImage}
+                        src={coverUrl}
                         alt={post.title}
                         className="w-full h-full object-cover"
                     />
@@ -278,7 +310,7 @@ export default async function BlogDetailPage({ params }: Props) {
                                     >
                                         <div className="space-y-2">
                                             <span className="text-[10px] font-black uppercase tracking-wider text-[#D95338]">
-                                                {rp.category}
+                                                {rp.category || 'Guides'}
                                             </span>
                                             <h4 className="font-serif text-lg text-stone-900 group-hover:text-[#E83A30] transition-colors line-clamp-2">
                                                 {rp.title}
