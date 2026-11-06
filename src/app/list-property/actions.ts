@@ -21,6 +21,7 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
         metadata = {
             bhk_type: formData.get('bhkType'),
             total_area: formData.get('homeArea'),
+            area_unit: formData.get('homeAreaUnit') || 'Sq Ft',
             furnishing: formData.get('homeFurnishing'),
             floor_number: formData.get('floorNumber'),
             total_floors: formData.get('totalFloors'),
@@ -32,7 +33,7 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
     } else if (propertyType === 'plot') {
         metadata = {
             area: formData.get('plotArea'),
-            area_unit: formData.get('plotAreaUnit'),
+            area_unit: formData.get('plotAreaUnit') || 'Gaj',
             length: formData.get('plotLength'),
             width: formData.get('plotWidth'),
             facing: formData.get('plotFacing'),
@@ -43,6 +44,7 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
     } else if (propertyType === 'hall') {
         metadata = {
             carpet_area: formData.get('hallArea'),
+            area_unit: formData.get('hallAreaUnit') || 'Sq Ft',
             washrooms: formData.get('hallWashrooms'),
             furnishing: formData.get('hallFurnishing'),
             power_backup: formData.get('hallPower') === 'yes',
@@ -61,8 +63,8 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
             price: parseFloat(formData.get('price') as string),
             address: formData.get('address') as string,
             city: formData.get('city') as string,
-            latitude: parseFloat(formData.get('latitude') as string),
-            longitude: parseFloat(formData.get('longitude') as string),
+            latitude: parseFloat(formData.get('latitude') as string) || null,
+            longitude: parseFloat(formData.get('longitude') as string) || null,
             images: imageUrls,
             metadata: metadata,
             contact_name: formData.get('contactName') as string,

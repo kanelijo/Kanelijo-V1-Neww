@@ -28,7 +28,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     
     // Support deep-linking via ?tab=bookings from the notification bell
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
+    const validTabs = ['profile', 'properties', 'real-estate', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
     const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'
     
     const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'>(initialTab)
@@ -556,6 +556,128 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
 
 
 
+
+                {/* --- REAL ESTATE TAB --- */}
+                {activeTab === 'real-estate' && (
+                    <div className="animate-in fade-in duration-300">
+                        <div className="flex items-center justify-between mb-6">
+                            <div>
+                                <h2 className="text-xl font-black text-gray-900">Real Estate Properties</h2>
+                                <p className="text-sm text-gray-500 font-medium">Homes, Plots & Commercial Halls you listed on Kanelijo</p>
+                            </div>
+                            <a
+                                href="/list-property"
+                                className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:from-[#d03326] hover:to-[#e0883f] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-orange-500/20 transition-all flex items-center gap-1.5"
+                            >
+                                + List Property Free
+                            </a>
+                        </div>
+
+                        {properties.length === 0 ? (
+                            <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
+                                <div className="text-5xl mb-4">🏠</div>
+                                <h3 className="text-xl font-bold text-gray-900 mb-2">No Properties Listed Yet</h3>
+                                <p className="text-gray-500 font-medium max-w-md mx-auto mb-6">
+                                    Sell or rent your Home, Residential Plot, or Commercial Hall with direct buyers and zero brokerage.
+                                </p>
+                                <a
+                                    href="/list-property"
+                                    className="inline-block px-8 py-3.5 bg-[#111111] hover:bg-black text-white font-bold rounded-2xl shadow-lg transition-all text-sm uppercase tracking-wider"
+                                >
+                                    + List Your First Property
+                                </a>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-4">
+                                {properties.map((property) => (
+                                    <div
+                                        key={property.id}
+                                        className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-5 items-start sm:items-center hover:border-gray-200 transition-all"
+                                    >
+                                        <div
+                                            className="w-full sm:w-40 aspect-video sm:aspect-square rounded-2xl bg-gray-100 bg-cover bg-center flex-shrink-0 border border-gray-100"
+                                            style={{
+                                                backgroundImage: `url(${property.images && property.images.length > 0 ? property.images[0] : '/images/default_room.png'})`
+                                            }}
+                                        />
+                                        <div className="flex-1 min-w-0 w-full">
+                                            <div className="flex items-center justify-between mb-1.5">
+                                                <span className="text-xs font-black text-[#E83A30] uppercase tracking-wider">
+                                                    {property.property_type === 'home' ? '🏠 Home' : property.property_type === 'plot' ? '🏗️ Plot' : '🏢 Shop'} · For {property.listing_type}
+                                                </span>
+                                                <span
+                                                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+                                                        property.status === 'active'
+                                                            ? 'bg-green-50 text-green-700 border-green-200'
+                                                            : property.status === 'sold' || property.status === 'rented'
+                                                            ? 'bg-gray-100 text-gray-600 border-gray-200'
+                                                            : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+                                                    }`}
+                                                >
+                                                    {property.status === 'active' ? '🟢 Active' : property.status}
+                                                </span>
+                                            </div>
+
+                                            <h3 className="text-lg font-bold text-gray-900 mb-1 truncate">{property.title}</h3>
+                                            <p className="text-sm font-medium text-gray-500 truncate mb-3">📍 {property.address}, {property.city}</p>
+
+                                            <div className="flex items-center gap-2 mb-3 flex-wrap">
+                                                {property.property_type === 'home' && property.metadata?.total_area && (
+                                                    <span className="bg-orange-50 border border-orange-200 text-orange-950 font-bold text-xs px-2.5 py-1 rounded-full">
+                                                        📐 {property.metadata.total_area} {property.metadata.area_unit || 'Sq Ft'}
+                                                    </span>
+                                                )}
+                                                {property.property_type === 'plot' && property.metadata?.area && (
+                                                    <span className="bg-orange-50 border border-orange-200 text-orange-950 font-bold text-xs px-2.5 py-1 rounded-full">
+                                                        📐 {property.metadata.area} {property.metadata.area_unit || 'Gaj'}
+                                                    </span>
+                                                )}
+                                                {property.property_type === 'hall' && property.metadata?.carpet_area && (
+                                                    <span className="bg-orange-50 border border-orange-200 text-orange-950 font-bold text-xs px-2.5 py-1 rounded-full">
+                                                        📐 {property.metadata.carpet_area} {property.metadata.area_unit || 'Sq Ft'}
+                                                    </span>
+                                                )}
+                                                {property.views > 0 && (
+                                                    <span className="text-xs text-gray-400 font-medium ml-1">
+                                                        👁 {property.views} views
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-50">
+                                                <div className="text-lg font-black text-gray-900 font-serif">
+                                                    ₹{property.price?.toLocaleString('en-IN')}
+                                                    {property.listing_type === 'rent' && <span className="text-xs font-sans text-gray-500 font-normal">/mo</span>}
+                                                </div>
+
+                                                <div className="flex items-center gap-2">
+                                                    <a
+                                                        href={`/properties/${property.id}`}
+                                                        className="px-3.5 py-1.5 text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                                                    >
+                                                        View
+                                                    </a>
+                                                    <button
+                                                        onClick={() => setEditingProperty(property)}
+                                                        className="px-3.5 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1"
+                                                    >
+                                                        <Edit3 className="w-3.5 h-3.5" /> Edit
+                                                    </button>
+                                                    <button
+                                                        onClick={() => confirmDeleteProperty(property.id)}
+                                                        className="px-3.5 py-1.5 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center gap-1"
+                                                    >
+                                                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                )}
 
                 {/* --- INQUIRIES TAB --- */}
                 {activeTab === 'inquiries' && (
