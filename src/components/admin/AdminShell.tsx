@@ -7,7 +7,7 @@ import {
     CreditCard, ShieldAlert, Activity, Database, Flame,
     IndianRupee, Globe, LogOut, ChevronRight, Star,
     CheckCircle2, XCircle, Trash2, Zap, BarChart3,
-    Clock, TrendingUp, Package, Menu, X
+    Clock, TrendingUp, Package, Menu, X, Sun, Moon
 } from 'lucide-react'
 import DeleteUserButton from './DeleteUserButton'
 import DeleteEntityButton from './DeleteEntityButton'
@@ -66,14 +66,14 @@ function StatTile({ label, value, sub, icon: Icon, color, iconColor }: {
     label: string; value: string | number; sub?: string; icon: any; color: string; iconColor: string
 }) {
     return (
-        <div className={`rounded-2xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 bg-white border border-gray-100 shadow-sm ${color}`}>
+        <div className={`rounded-2xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 bg-white dark:bg-[#151822] border border-gray-100 dark:border-gray-800 shadow-sm ${color}`}>
             <div className={`p-2.5 sm:p-3 rounded-xl ${iconColor}`}>
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-                <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">{label}</p>
-                <p className="text-gray-900 text-xl sm:text-2xl font-black">{value}</p>
-                {sub && <p className="text-gray-400 text-[10px] font-medium mt-0.5">{sub}</p>}
+                <p className="text-gray-400 dark:text-gray-500 text-[10px] font-bold uppercase tracking-widest">{label}</p>
+                <p className="text-gray-900 dark:text-gray-100 text-xl sm:text-2xl font-black">{value}</p>
+                {sub && <p className="text-gray-400 dark:text-gray-500 text-[10px] font-medium mt-0.5">{sub}</p>}
             </div>
         </div>
     )
@@ -102,7 +102,7 @@ function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string;
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E83A30]" />
             </div>
             <div>
-                <h2 className="text-gray-900 font-black text-lg sm:text-xl tracking-tight leading-snug">{title}</h2>
+                <h2 className="text-gray-900 dark:text-white font-black text-lg sm:text-xl tracking-tight leading-snug">{title}</h2>
                 {count !== undefined && (
                     <p className="text-gray-400 text-[11px] sm:text-xs font-bold mt-0.5">{count} records</p>
                 )}
@@ -116,6 +116,40 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     const [activeView, setActiveView] = useState('overview')
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [isDarkMode, setIsDarkMode] = useState(false)
+    const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+    useEffect(() => {
+        const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('kanelijo_admin_theme') : null
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            setIsDarkMode(true)
+            document.documentElement.classList.add('dark')
+        }
+    }, [])
+
+    const toggleDarkMode = () => {
+        const nextMode = !isDarkMode
+        setIsDarkMode(nextMode)
+        if (nextMode) {
+            document.documentElement.classList.add('dark')
+            localStorage.setItem('kanelijo_admin_theme', 'dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+            localStorage.setItem('kanelijo_admin_theme', 'light')
+        }
+    }
+
+    const handleLogout = async () => {
+        setIsLoggingOut(true)
+        try {
+            const supabase = createClient()
+            await supabase.auth.signOut()
+        } catch (err) {
+            console.error('Logout error:', err)
+        } finally {
+            window.location.href = '/login'
+        }
+    }
 
     const [pendingList, setPendingList] = useState<any[]>(pendingRooms || [])
     const [liveAlert, setLiveAlert] = useState<{ title: string; id: string } | null>(null)
@@ -182,7 +216,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     }, [])
 
     return (
-        <div className="flex h-full bg-[#f8f9fa] overflow-hidden font-sans relative">
+        <div className={`flex h-full overflow-hidden font-sans relative transition-colors duration-200 ${isDarkMode ? 'dark bg-[#0b0d13] text-gray-100' : 'bg-[#f8f9fa] text-gray-900'}`}>
             {/* ── Mobile Backdrop (dim background when drawer is open) ─ */}
             {mobileMenuOpen && (
                 <div
@@ -194,7 +228,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
             {/* ── Mobile Drawer (slides in ABOVE the content, does not contract blocks) ─ */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white border-r border-gray-200 flex flex-col md:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
+                className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-[#12141c] border-r border-gray-200 dark:border-gray-800 flex flex-col md:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
                     mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
@@ -205,7 +239,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                             <Zap className="w-4 h-4 text-white" />
                         </div>
                         <div>
-                            <p className="text-gray-950 font-black text-sm leading-none">Kanelijo</p>
+                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kanelijo</p>
                             <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
                         </div>
                     </div>
@@ -267,20 +301,41 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     </a>
                 </nav>
 
-                {/* Bottom User Info */}
-                <div className="border-t border-gray-100 p-3.5 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[#E83A30] text-xs font-black">A</span>
-                    </div>
-                    <div className="overflow-hidden flex-1">
-                        <p className="text-gray-900 text-xs font-bold truncate">Admin</p>
-                        <p className="text-gray-400 text-[10px] truncate">{adminUser?.email || 'founder@kanelijo.com'}</p>
+                {/* Bottom User Info with Dark Mode & Logout */}
+                <div className="border-t border-gray-150 dark:border-gray-800 p-3.5 bg-gray-50/60 dark:bg-gray-900/40">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
+                            <span className="text-[#E83A30] text-xs font-black">A</span>
+                        </div>
+                        <div className="overflow-hidden flex-1 min-w-0">
+                            <p className="text-gray-900 dark:text-gray-100 text-xs font-bold truncate">Admin</p>
+                            <p className="text-gray-400 dark:text-gray-500 text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
+                        </div>
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                            <button
+                                onClick={toggleDarkMode}
+                                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                                className="p-2 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-amber-400 hover:bg-gray-150 dark:hover:bg-gray-800 transition-colors"
+                                aria-label="Toggle dark mode"
+                            >
+                                {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                            </button>
+                            <button
+                                onClick={handleLogout}
+                                disabled={isLoggingOut}
+                                title="Log Out"
+                                className="p-2 rounded-xl text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+                                aria-label="Log Out"
+                            >
+                                <LogOut className="w-4 h-4" />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </aside>
 
             {/* ── Left Sidebar (Desktop Only: Milk White) ───────────── */}
-            <aside className={`hidden md:flex flex-col bg-white border-r border-gray-200/80 transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
+            <aside className={`hidden md:flex flex-col bg-white dark:bg-[#12141c] border-r border-gray-200/80 dark:border-gray-800/80 transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
                 {/* Logo / Brand */}
                 <div className="flex items-center gap-3 px-4 py-5 border-b border-gray-100">
                     <div className="w-8 h-8 bg-[#E83A30] rounded-lg flex items-center justify-center flex-shrink-0">
@@ -288,7 +343,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     </div>
                     {!sidebarCollapsed && (
                         <div className="overflow-hidden">
-                            <p className="text-gray-950 font-black text-sm leading-none">Kanelijo</p>
+                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kanelijo</p>
                             <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
                         </div>
                     )}
@@ -362,15 +417,59 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     )}
                 </nav>
 
-                {/* Bottom User Info */}
-                <div className={`border-t border-gray-100 p-3 flex items-center gap-3 ${sidebarCollapsed ? 'justify-center' : ''}`}>
-                    <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
-                        <span className="text-[#E83A30] text-xs font-black">A</span>
+                {/* Bottom User Info with Dark Mode & Logout */}
+                <div className={`border-t border-gray-150 dark:border-gray-800 p-3 bg-gray-50/60 dark:bg-gray-900/40 ${sidebarCollapsed ? 'flex flex-col items-center gap-2' : ''}`}>
+                    <div className="flex items-center gap-3 w-full">
+                        <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
+                            <span className="text-[#E83A30] text-xs font-black">A</span>
+                        </div>
+                        {!sidebarCollapsed && (
+                            <>
+                                <div className="overflow-hidden flex-1 min-w-0">
+                                    <p className="text-gray-900 dark:text-gray-100 text-xs font-bold truncate">Admin</p>
+                                    <p className="text-gray-400 dark:text-gray-500 text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
+                                </div>
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                    <button
+                                        onClick={toggleDarkMode}
+                                        title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                                        className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-amber-400 hover:bg-gray-150 dark:hover:bg-gray-800 transition-colors"
+                                        aria-label="Toggle dark mode"
+                                    >
+                                        {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                                    </button>
+                                    <button
+                                        onClick={handleLogout}
+                                        disabled={isLoggingOut}
+                                        title="Log Out"
+                                        className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+                                        aria-label="Log Out"
+                                    >
+                                        <LogOut className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </>
+                        )}
                     </div>
-                    {!sidebarCollapsed && (
-                        <div className="overflow-hidden flex-1">
-                            <p className="text-gray-900 text-xs font-bold truncate">Admin</p>
-                            <p className="text-gray-400 text-[10px] truncate">{adminUser?.email || 'founder@kanelijo.com'}</p>
+                    {sidebarCollapsed && (
+                        <div className="flex flex-col items-center gap-1 pt-1">
+                            <button
+                                onClick={toggleDarkMode}
+                                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                                className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-amber-400 hover:bg-gray-150 dark:hover:bg-gray-800 transition-colors"
+                                aria-label="Toggle dark mode"
+                            >
+                                {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+                            </button>
+                            <button
+                                onClick={handleLogout}
+                                disabled={isLoggingOut}
+                                title="Log Out"
+                                className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+                                aria-label="Log Out"
+                            >
+                                <LogOut className="w-4 h-4" />
+                            </button>
                         </div>
                     )}
                 </div>
@@ -379,12 +478,12 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
             {/* ── Main Content (Milk White) ────────────────────────── */}
             <main className="flex-1 w-full min-w-0 overflow-y-auto">
                 {/* Top Bar */}
-                <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 py-3 flex items-center justify-between">
+                <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#12141c]/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         {/* Mobile Hamburger Toggle Button */}
                         <button
                             onClick={() => setMobileMenuOpen(true)}
-                            className="md:hidden p-2 -ml-1 rounded-xl text-gray-700 hover:text-gray-950 hover:bg-gray-100 active:scale-95 transition-all focus:outline-none border border-gray-200/80 bg-white shadow-xs"
+                            className="md:hidden p-2 -ml-1 rounded-xl text-gray-700 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 transition-all focus:outline-none border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xs"
                             aria-label="Open navigation menu"
                             title="Open Menu"
                         >
@@ -402,7 +501,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     </span>
                                 )}
                             </div>
-                            <h1 className="text-gray-950 font-black text-base sm:text-lg tracking-tight leading-tight mt-0.5">
+                            <h1 className="text-gray-950 dark:text-white font-black text-base sm:text-lg tracking-tight leading-tight mt-0.5">
                                 {NAV_ITEMS.find(n => n.id === activeView)?.label || 'Overview'}
                             </h1>
                         </div>
@@ -464,10 +563,10 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                             </div>
 
                             {/* LIVE REFERRAL ROOM REVIEW REQUESTS QUEUE */}
-                            <div className="bg-white border-2 border-orange-200/90 rounded-2xl p-6 shadow-sm">
+                            <div className="bg-white dark:bg-[#151822] border-2 border-orange-200/90 dark:border-orange-500/30 rounded-2xl p-6 shadow-sm">
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
                                     <div className="flex items-center gap-2.5">
-                                        <h3 className="font-black text-gray-950 text-base">
+                                        <h3 className="font-black text-gray-950 dark:text-white text-base">
                                             Referral Room Review Requests
                                         </h3>
                                         <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-100 text-[#E83A30]">
@@ -509,9 +608,9 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                             </div>
 
                             {/* Recent Transactions Preview */}
-                            <div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
                                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                                    <span className="text-gray-900 font-black text-sm">Recent Transactions</span>
+                                    <span className="text-gray-900 dark:text-white font-black text-sm">Recent Transactions</span>
                                     <button onClick={() => setActiveView('transactions')} className="text-[#E83A30] text-xs font-bold hover:underline">View All →</button>
                                 </div>
                                 <div className="divide-y divide-gray-50">
@@ -569,11 +668,11 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     {activeView === 'listings' && (
                         <div>
                             <SectionHeader icon={Home} title="All Listings" count={allListings.length} />
-                            <div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left">
                                         <thead>
-                                            <tr className="border-b border-gray-150 border-gray-100 bg-gray-50/50">
+                                            <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/60">
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Property</th>
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Type</th>
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Owner</th>
@@ -583,7 +682,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-right">Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                                             {allListings.map((entity, i) => (
                                                 <tr key={i} className="hover:bg-gray-55/50 hover:bg-gray-50/30 transition-colors">
                                                     <td className="px-6 py-4 text-gray-900 font-bold text-sm max-w-[180px] truncate">{entity.title}</td>
@@ -632,10 +731,10 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     {activeView === 'users' && (
                         <div>
                             <SectionHeader icon={Users} title="User Directory" count={recentUsers?.length} />
-                            <div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
                                 <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
                                     <table className="w-full text-left">
-                                        <thead className="sticky top-0 bg-white z-10 border-b border-gray-150 bg-gray-50/50">
+                                        <thead className="sticky top-0 bg-white dark:bg-[#151822] z-10 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/60">
                                             <tr>
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">User</th>
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Role</th>
@@ -644,7 +743,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-right">Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                                             {(recentUsers || []).map((u, i) => (
                                                 <tr key={i} className="hover:bg-gray-50/30 transition-colors">
                                                     <td className="px-6 py-4">
@@ -677,10 +776,10 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     {activeView === 'transactions' && (
                         <div>
                             <SectionHeader icon={CreditCard} title="Financial Transactions" count={allTransactions.length} />
-                            <div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
                                 <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
                                     <table className="w-full text-left">
-                                        <thead className="sticky top-0 bg-white z-10 border-b border-gray-150 bg-gray-50/50">
+                                        <thead className="sticky top-0 bg-white dark:bg-[#151822] z-10 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/60">
                                             <tr>
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Amount</th>
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Type</th>
@@ -689,7 +788,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                                 <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-right">Status</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100">
+                                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                                             {allTransactions.map((tx, i) => (
                                                 <tr key={i} className="hover:bg-gray-50/30 transition-colors">
                                                     <td className="px-6 py-4">
