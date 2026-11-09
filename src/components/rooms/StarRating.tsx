@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Star } from 'lucide-react'
+// Icons replaced with Font Awesome
 import { createClient } from '@/utils/supabase/client'
 
 interface StarRatingProps {
@@ -80,13 +80,7 @@ export default function StarRating({
                             onMouseLeave={() => interactive && !isSubmitting && setHoverRating(null)}
                             onClick={() => handleRate(starValue)}
                         >
-                            <Star 
-                                className={`${starSize} transition-colors ${
-                                    isFilled 
-                                        ? 'fill-amber-400 text-amber-400' 
-                                        : 'fill-gray-100 text-gray-300'
-                                }`} 
-                            />
+                            <i className={`${starSize} transition-colors ${isFilled ? "fa-solid fa-star text-amber-400" : "fa-regular fa-star text-gray-300"}`} />
                         </button>
                     )
                 })}

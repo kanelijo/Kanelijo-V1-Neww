@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Share2, Check, Copy, MessageCircle } from 'lucide-react'
+// Icons replaced with Font Awesome
 
 interface ShareButtonProps {
     title: string
@@ -99,11 +99,11 @@ export default function ShareButton({ title, text, url, className = "", variant 
             >
                 {variant === 'icon' ? (
                     <div className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-sm border border-gray-100/50 hover:bg-gray-100 text-gray-700">
-                        <Share2 className="w-5 h-5" />
+                        <i className="fa-solid fa-share-nodes text-base" />
                     </div>
                 ) : (
                     <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 rounded-xl font-bold text-sm">
-                        <Share2 className="w-4 h-4" /> Share
+                        <i className="fa-solid fa-share-nodes text-sm" /> Share
                     </div>
                 )}
             </button>
@@ -123,14 +123,14 @@ export default function ShareButton({ title, text, url, className = "", variant 
                                 onClick={shareToWhatsApp}
                                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#25D366] hover:bg-[#1DA851] text-white font-bold rounded-xl transition-colors"
                             >
-                                <MessageCircle className="w-5 h-5" /> WhatsApp
+                                <i className="fa-brands fa-whatsapp text-lg" /> WhatsApp
                             </button>
                             
                             <button 
                                 onClick={copyToClipboard}
                                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-50 hover:bg-gray-100 text-gray-900 border border-gray-200 font-bold rounded-xl transition-colors"
                             >
-                                {copied ? <Check className="w-5 h-5 text-green-600" /> : <Copy className="w-5 h-5" />}
+                                {copied ? <i className="fa-solid fa-check text-green-600 text-base" /> : <i className="fa-solid fa-copy text-base" />}
                                 {copied ? 'Copied to Clipboard!' : 'Copy Link'}
                             </button>
                         </div>

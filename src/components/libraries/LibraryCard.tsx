@@ -1,4 +1,4 @@
-import { MapPin, BookOpen, Users, Wifi, Wind, Coffee, Zap, Star } from "lucide-react";
+// Icons replaced with Font Awesome
 import Link from "next/link";
 import ImageGallery from '../rooms/ImageGallery';
 import ShareButton from '../rooms/ShareButton';
@@ -56,7 +56,7 @@ export default function LibraryCard({
                             </span>
                         )}
                         <div className="bg-white px-2.5 py-1.5 w-fit rounded-xl text-xs font-bold text-gray-700 border border-gray-100 flex items-center gap-1.5">
-                            <BookOpen className="w-3.5 h-3.5 text-[#F0994E]" />
+                            <i className="fa-solid fa-book-open text-[#F0994E] text-xs" />
                             Library
                         </div>
                     </div>
@@ -71,7 +71,7 @@ export default function LibraryCard({
                     </div>
 
                     <div className="absolute bottom-3 right-3 bg-white px-2.5 py-1 rounded-xl text-xs font-bold text-gray-700 border border-gray-100 flex items-center gap-1 z-10">
-                        <Users className="w-3.5 h-3.5 text-[#E83A30]" />
+                        <i className="fa-solid fa-users text-[#E83A30] text-xs" />
                         {seating_capacity} Seats
                     </div>
                 </div>
@@ -83,7 +83,7 @@ export default function LibraryCard({
                         </h3>
                         {total_reviews > 0 && (
                             <div className="flex items-center gap-1 shrink-0 bg-yellow-50 px-1.5 py-0.5 rounded-xl border border-yellow-100">
-                                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-500" />
+                                <i className="fa-solid fa-star text-yellow-400 text-xs" />
                                 <span className="text-xs font-bold text-gray-900">{typeof average_rating === 'number' ? average_rating.toFixed(1) : average_rating}</span>
                                 <span className="text-xs text-gray-400">({total_reviews})</span>
                             </div>
@@ -91,7 +91,7 @@ export default function LibraryCard({
                     </div>
 
                     <div className="flex items-center text-gray-500 text-sm mb-3">
-                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0 text-gray-400" />
+                        <i className="fa-solid fa-location-dot text-gray-400 text-xs mr-1 flex-shrink-0" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 

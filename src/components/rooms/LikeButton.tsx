@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Heart } from 'lucide-react'
+// Icons replaced with Font Awesome
 import { toggleSaveRoom } from '@/app/actions/saveRoom'
 import { useRouter } from 'next/navigation'
 
@@ -50,7 +50,7 @@ export default function LikeButton({ roomId, initialIsSaved, className }: LikeBu
                 ${className || 'absolute top-4 right-4'}`}
             aria-label={isSaved ? "Unsave Room" : "Save Room"}
         >
-            <Heart className={`w-5 h-5 transition-transform ${isSaved ? 'fill-current scale-110' : 'scale-100 hover:scale-110'}`} />
+            <i className={`text-base transition-transform ${isSaved ? 'fa-solid fa-heart text-red-500 scale-110' : 'fa-regular fa-heart scale-100 hover:scale-110'}`} />
         </button>
     )
 }

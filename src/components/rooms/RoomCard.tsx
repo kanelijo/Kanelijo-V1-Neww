@@ -1,4 +1,4 @@
-import { MapPin, Star, Wifi, Wind, Car, CookingPot, ShowerHead, Tv } from "lucide-react";
+// Icons replaced with Font Awesome
 import Link from "next/link";
 import ImageGallery from './ImageGallery';
 import LikeButton from './LikeButton';
@@ -66,7 +66,7 @@ export default function RoomCard({
                     </div>
 
                     <div className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-bold text-stone-800 border border-stone-200/60 shadow-2xs flex items-center gap-1 z-10">
-                        <Star className="w-3.5 h-3.5 text-yellow-500 fill-yellow-500" />
+                        <i className="fa-solid fa-star text-yellow-500 text-xs" />
                         <span>{rating.toFixed(1)}</span>
                     </div>
                 </div>
@@ -78,7 +78,7 @@ export default function RoomCard({
                     </h3>
 
                     <div className="flex items-center text-stone-500 text-xs sm:text-sm mb-3">
-                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0 text-stone-400" />
+                        <i className="fa-solid fa-location-dot text-stone-400 text-xs mr-1 flex-shrink-0" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 
@@ -86,7 +86,7 @@ export default function RoomCard({
                     {distance_km != null && (
                         <div className="flex items-center gap-1.5 mb-3 -mt-1">
                             <span className="inline-flex items-center gap-1 bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-[#D95338]/20">
-                                <MapPin className="w-3 h-3" />
+                                <i className="fa-solid fa-location-dot text-[10px]" />
                                 <span>{distance_km < 1 ? `${Math.round(distance_km * 1000)}m away` : `${distance_km.toFixed(1)} km away`}</span>
                             </span>
                         </div>

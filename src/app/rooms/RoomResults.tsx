@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import RoomCard from '@/components/rooms/RoomCard'
-import { Map as MapIcon, List } from 'lucide-react'
+// Icons replaced with Font Awesome
 
 const InnerMap = dynamic(() => import('@/components/maps/InnerMap'), {
     ssr: false,
@@ -108,9 +108,9 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                     className="bg-gray-900 hover:bg-black text-white px-6 py-3.5 rounded-full font-bold shadow-2xl flex items-center gap-2 hover:scale-105 transition-all text-sm shadow-gray-900/30 border border-gray-700 backdrop-blur-sm"
                 >
                     {showMap ? (
-                        <><List className="w-5 h-5" /> Show List</>
+                        <><i className="fa-solid fa-list text-base" /> Show List</>
                     ) : (
-                        <><MapIcon className="w-5 h-5" /> Show Map</>
+                        <><i className="fa-solid fa-map text-base" /> Show Map</>
                     )}
                 </button>
             </div>

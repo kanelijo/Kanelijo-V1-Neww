@@ -659,6 +659,7 @@ Step 2: Upload Aadhar/PAN to Cloudinary
 
 - **Loading bar:** `nextjs-toploader` (red, `#E83A30`) on every page transition
 - **Skeleton loading:** `loading.tsx` files for all major routes
+- **Icon System:** Powered globally by Font Awesome Kit (`https://kit.fontawesome.com/e719864575.js`). Do not use AI generated SVGs or default icons; always use Font Awesome classes (`fa-solid`, `fa-brands`, `fa-regular`).
 - **Image CDN:** Cloudinary (with Next.js image optimization)
 - **Preventing double-submit:**
   - Server action forms (login/signup): `SubmitButton` uses `useFormStatus`

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Instagram, Youtube, MessageCircle } from "lucide-react";
+// Icons replaced with Font Awesome
 import { usePathname } from "next/navigation";
 
 export default function Footer() {
@@ -49,7 +49,7 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-stone-50 text-stone-700 hover:text-black transition-all text-xs font-bold border border-stone-200 shadow-2xs whitespace-nowrap"
                             >
-                                <Youtube className="w-3.5 h-3.5 text-red-600" />
+                                <i className="fa-brands fa-youtube text-red-600 text-sm" />
                                 <span>YouTube</span>
                             </a>
                             <a
@@ -58,7 +58,7 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-stone-50 text-stone-700 hover:text-black transition-all text-xs font-bold border border-stone-200 shadow-2xs whitespace-nowrap"
                             >
-                                <Instagram className="w-3.5 h-3.5 text-pink-600" />
+                                <i className="fa-brands fa-instagram text-pink-600 text-sm" />
                                 <span>Instagram</span>
                             </a>
                             <a
@@ -67,7 +67,7 @@ export default function Footer() {
                                 rel="noopener noreferrer"
                                 className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-stone-50 text-stone-700 hover:text-black transition-all text-xs font-bold border border-stone-200 shadow-2xs whitespace-nowrap"
                             >
-                                <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                                <i className="fa-brands fa-whatsapp text-emerald-600 text-sm" />
                                 <span>WhatsApp</span>
                             </a>
                         </div>

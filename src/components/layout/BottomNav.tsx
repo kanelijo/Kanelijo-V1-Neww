@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Search, Plus, User, Building2 } from 'lucide-react'
+// Icons replaced with Font Awesome
 import { useAuth } from '@/hooks/useAuth'
 
 export default function BottomNav() {
@@ -62,11 +62,11 @@ export default function BottomNav() {
     const activeTab = getActive()
 
     const tabs = [
-        { key: 'home', label: 'Home', icon: Home, href: '/' },
-        { key: 'explore', label: 'Explore', icon: Search, href: '/rooms' },
-        { key: 'add', label: 'List', icon: Plus, href: addHref },
-        { key: 'property', label: 'Property', icon: Building2, href: '/properties' },
-        { key: 'profile', label: 'Profile', icon: User, href: profileHref },
+        { key: 'home', label: 'Home', faIcon: 'fa-solid fa-house', href: '/' },
+        { key: 'explore', label: 'Explore', faIcon: 'fa-solid fa-magnifying-glass', href: '/rooms' },
+        { key: 'add', label: 'List', faIcon: 'fa-solid fa-plus', href: addHref },
+        { key: 'property', label: 'Property', faIcon: 'fa-solid fa-building', href: '/properties' },
+        { key: 'profile', label: 'Profile', faIcon: 'fa-solid fa-user', href: profileHref },
     ]
 
     return (
@@ -74,7 +74,7 @@ export default function BottomNav() {
             <div className="flex items-stretch h-[60px]">
                 {tabs.map(tab => {
                     const isActive = activeTab === tab.key
-                    const Icon = tab.icon
+                    
                     const isAddButton = tab.key === 'add'
 
                     return (
@@ -89,7 +89,7 @@ export default function BottomNav() {
                                 /* Floating-style center "List" button */
                                 <>
                                     <div className="absolute -top-4 w-12 h-12 rounded-full bg-[#E05A38] hover:bg-[#d04a28] flex items-center justify-center shadow-lg shadow-[#E05A38]/30 border-[3px] border-[#FAF9F6] active:scale-95 transition-transform">
-                                        <Plus className="w-5 h-5 text-white stroke-[2.5]" />
+                                        <i className="fa-solid fa-plus text-white text-base" />
                                     </div>
                                     <span className="absolute bottom-1 text-[10px] font-bold text-stone-500">
                                         List
@@ -101,7 +101,7 @@ export default function BottomNav() {
                                     {isActive && (
                                         <span className="w-1 h-1 rounded-full bg-[#D95338] absolute top-1.5" />
                                     )}
-                                    <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110 stroke-[2.2]' : 'stroke-[1.8]'}`} />
+                                    <i className={`${tab.faIcon} text-base transition-transform ${isActive ? 'scale-110 text-[#D95338]' : 'text-stone-400'}`} />
                                     <span className={`text-[10px] ${isActive ? 'font-black text-[#D95338]' : 'font-medium text-stone-500'}`}>
                                         {tab.label}
                                     </span>

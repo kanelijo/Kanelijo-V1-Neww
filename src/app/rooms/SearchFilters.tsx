@@ -2,7 +2,7 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useState, useEffect, useTransition, useRef, useCallback } from 'react'
-import { Search, SlidersHorizontal, MapPin } from 'lucide-react'
+// Icons replaced with Font Awesome
 
 const POPULAR_AREAS = ['Englishpura', 'Chanakyapuri', 'Avadhpuri', 'Ganga Ashram']
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
@@ -76,7 +76,7 @@ export default function SearchFilters() {
                 className="w-full lg:hidden flex items-center justify-between bg-white border border-stone-200 rounded-full px-5 py-3 shadow-xs font-bold text-stone-900 mb-4 transition-all hover:bg-stone-50 active:scale-[0.98]"
             >
                 <div className="flex items-center gap-2">
-                    <SlidersHorizontal className="w-4 h-4 text-[#D95338]" />
+                    <i className="fa-solid fa-sliders text-[#D95338] text-sm" />
                     <span className="text-xs font-bold uppercase tracking-wider">Filters & Search</span>
                     {(roomType || tenantType || maxPrice !== '15000' || area || query || city) && (
                         <span className="w-2 h-2 rounded-full bg-[#D95338]" />
@@ -92,7 +92,7 @@ export default function SearchFilters() {
                 ${isOpen ? 'block' : 'hidden lg:block'}
             `}>
                 <div className="flex items-center gap-2 mb-6 pb-4 border-b border-stone-100">
-                    <SlidersHorizontal className="w-4 h-4 text-[#D95338]" />
+                    <i className="fa-solid fa-sliders text-[#D95338] text-sm" />
                     <h2 className="font-serif text-lg text-[#111111] font-normal">Filter Rooms</h2>
                     {isPending && <span className="ml-auto text-[10px] font-bold uppercase text-stone-400 animate-pulse">Updating...</span>}
                 </div>
@@ -103,7 +103,7 @@ export default function SearchFilters() {
                         Search Keywords
                     </label>
                     <div className="relative">
-                        <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <i className="fa-solid fa-magnifying-glass text-stone-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             value={query}
@@ -117,7 +117,7 @@ export default function SearchFilters() {
                 {/* Area Filter */}
                 <div className="mb-6">
                     <label className="block text-xs font-black tracking-widest uppercase text-stone-500 mb-2.5 flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#D95338]" /> Popular Areas
+                        <i className="fa-solid fa-location-dot text-[#D95338] text-xs" /> Popular Areas
                     </label>
                     <div className="flex flex-wrap gap-2">
                         {POPULAR_AREAS.map((areaName) => (

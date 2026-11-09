@@ -1,4 +1,4 @@
-import { MapPin, ShoppingBag, Store, Tag, Star } from "lucide-react";
+// Icons replaced with Font Awesome
 import Link from "next/link";
 import ImageGallery from '../rooms/ImageGallery';
 import ShareButton from '../rooms/ShareButton';
@@ -41,7 +41,7 @@ export default function ShopCard({
                             </span>
                         )}
                         <div className="bg-white px-2.5 py-1.5 w-fit rounded-xl text-xs font-bold text-gray-700 border border-gray-100 flex items-center gap-1.5 uppercase">
-                            <Store className="w-3.5 h-3.5 text-[#E83A30]" />
+                            <i className="fa-solid fa-store text-[#E83A30] text-xs" />
                             {shop_type}
                         </div>
                     </div>
@@ -63,7 +63,7 @@ export default function ShopCard({
                         </h3>
                         {total_reviews > 0 && (
                             <div className="flex items-center gap-1 shrink-0 bg-yellow-50 px-1.5 py-0.5 rounded-xl border border-yellow-100">
-                                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-500" />
+                                <i className="fa-solid fa-star text-yellow-400 text-xs" />
                                 <span className="text-xs font-bold text-gray-900">{typeof average_rating === 'number' ? average_rating.toFixed(1) : average_rating}</span>
                                 <span className="text-xs text-gray-400">({total_reviews})</span>
                             </div>
@@ -71,7 +71,7 @@ export default function ShopCard({
                     </div>
 
                     <div className="flex items-center text-gray-500 text-sm mb-3">
-                        <MapPin className="w-3.5 h-3.5 mr-1 flex-shrink-0 text-gray-400" />
+                        <i className="fa-solid fa-location-dot text-gray-400 text-xs mr-1 flex-shrink-0" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 
@@ -80,7 +80,7 @@ export default function ShopCard({
                         <div className="flex flex-col">
                             <span className="text-xs text-gray-400 font-bold mb-0.5 uppercase tracking-wider">Avg. Pricing</span>
                             <span className="text-sm font-black text-gray-900 flex items-center gap-1">
-                                <Tag className="w-3.5 h-3.5 text-gray-400" />
+                                <i className="fa-solid fa-tag text-gray-400 text-xs" />
                                 {price_range || "Contact for details"}
                             </span>
                         </div>

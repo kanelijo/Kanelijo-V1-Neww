@@ -89,9 +89,7 @@ export default function JoinTeamPage() {
                 </p>
                 <div className="flex justify-center items-center gap-2 text-stone-400 text-xs sm:text-sm animate-bounce mt-3">
                     <span>Scroll to walk the road</span>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
+                    <i className="fa-solid fa-chevron-down text-xs" />
                 </div>
             </div>
 

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { User, LayoutDashboard, Shield, Menu, X, ArrowRight } from "lucide-react";
+// Icons replaced with Font Awesome
 import { useAuth } from "@/hooks/useAuth";
 import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
@@ -135,7 +135,7 @@ export default function Navbar() {
                                     href="/dashboard"
                                     className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                                 >
-                                    <LayoutDashboard className="w-3.5 h-3.5" />
+                                    <i className="fa-solid fa-table-columns text-xs" />
                                     Dashboard
                                 </Link>
                                 <Link
@@ -150,7 +150,7 @@ export default function Navbar() {
                                 href="/login"
                                 className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                             >
-                                <User className="w-3.5 h-3.5" />
+                                <i className="fa-solid fa-user text-xs" />
                                 Log in
                             </Link>
                         )}
@@ -183,9 +183,9 @@ export default function Navbar() {
                             aria-expanded={isMobileMenuOpen}
                         >
                             {isMobileMenuOpen ? (
-                                <X className="w-5 h-5 text-stone-900" />
+                                <i className="fa-solid fa-xmark text-lg text-stone-900" />
                             ) : (
-                                <Menu className="w-5 h-5 text-stone-900" />
+                                <i className="fa-solid fa-bars text-lg text-stone-900" />
                             )}
                         </button>
                     </div>

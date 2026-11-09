@@ -114,9 +114,7 @@ function MapCore({
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-10 pointer-events-none">
                 <div className="relative">
                     <div className="w-10 h-10 text-[#E83A30] drop-shadow-lg" style={{ animation: hasLocationSet ? 'none' : 'bounce 2s infinite' }}>
-                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                        </svg>
+                        <i className="fa-solid fa-location-dot text-4xl text-[#E83A30]" aria-hidden="true" />
                     </div>
                     <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/30 rounded-full blur-[2px]" />
                 </div>

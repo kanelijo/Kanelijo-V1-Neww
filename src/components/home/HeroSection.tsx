@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, Building2, BookOpen, Coffee, Plus, Home } from "lucide-react";
+// Icons replaced with Font Awesome
 import Image from "next/image";
 import { TypewriterAnimation } from "./Typewriter";
 import { DetectedCityText, DetailedCityFooter } from "./DetectedCity";
@@ -40,7 +40,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                 {/* Action Card — clean rounded-3xl white surface */}
                 <div className="max-w-2xl mx-auto mb-12 p-8 sm:p-10 rounded-[36px] bg-white border border-stone-200/80 shadow-xs">
                     <div className="w-12 h-12 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mx-auto mb-4">
-                        <Search className="w-6 h-6 stroke-[2.2]" />
+                        <i className="fa-solid fa-magnifying-glass text-xl" />
                     </div>
                     <h2 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal mb-2">
                         Start exploring verified places
@@ -53,14 +53,14 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             href="/rooms"
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-black transition-transform active:scale-95 shadow-md"
                         >
-                            <Search className="w-4 h-4 stroke-[2.5]" />
+                            <i className="fa-solid fa-magnifying-glass text-xs" />
                             <span>Explore Rooms</span>
                         </Link>
                         <Link
                             href={isLoggedIn ? "/list-room" : "/signup"}
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-900 font-bold text-sm shadow-xs transition-transform active:scale-95"
                         >
-                            <Plus className="w-4 h-4 stroke-[2.5]" />
+                            <i className="fa-solid fa-plus text-xs" />
                             <span>List Your Room</span>
                         </Link>
                     </div>
@@ -96,28 +96,28 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         href="/rooms?q=college"
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <Building2 className="w-3.5 h-3.5 text-[#E05A38]" />
+                        <i className="fa-solid fa-building text-xs text-[#E05A38]" />
                         <span>Near Colleges</span>
                     </Link>
                     <Link
                         href="/properties"
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <Home className="w-3.5 h-3.5 text-[#E05A38]" />
+                        <i className="fa-solid fa-house text-xs text-[#E05A38]" />
                         <span>Properties</span>
                     </Link>
                     <Link
                         href="/education"
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <BookOpen className="w-3.5 h-3.5 text-[#E05A38]" />
+                        <i className="fa-solid fa-book-open text-xs text-[#E05A38]" />
                         <span>Libraries</span>
                     </Link>
                     <Link
                         href="/shops"
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <Coffee className="w-3.5 h-3.5 text-[#E05A38]" />
+                        <i className="fa-solid fa-mug-hot text-xs text-[#E05A38]" />
                         <span>Study Cafes</span>
                     </Link>
                 </div>

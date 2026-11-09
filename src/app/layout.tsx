@@ -119,6 +119,11 @@ export default function RootLayout({
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+                {/* Font Awesome 7 Kit requested by user */}
+                <script dangerouslySetInnerHTML={{ __html: "window.FontAwesomeConfig = { autoReplaceSvg: 'nest' };" }} />
+                <script src="https://kit.fontawesome.com/e719864575.js" crossOrigin="anonymous"></script>
+                {/* Font Awesome CSS fallback for instant SSR glyph rendering */}
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossOrigin="anonymous" referrerPolicy="no-referrer" />
             </head>
             <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
                     {/* Global SEO: Organization + WebSite structured data */}
