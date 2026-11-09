@@ -4,9 +4,10 @@ import React, { useRef, useState, useEffect, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import Map, { NavigationControl, GeolocateControl, Marker } from 'react-map-gl/mapbox'
 import type { MapRef } from 'react-map-gl/mapbox'
-import { MapPin, Maximize2, Minimize2, LocateFixed, X } from 'lucide-react'
+import { MapPin, Maximize2, Minimize2, LocateFixed, X, ShieldCheck } from 'lucide-react'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import { createClient } from '@/utils/supabase/client'
+import { getCityConfig, CityConfig } from '@/utils/cityBoundaries'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
@@ -15,6 +16,7 @@ interface LocationPickerProps {
     longitude: string
     onLocationSelect: (lat: string, lng: string) => void
     className?: string
+    city?: string
 }
 
 // Renders the map. Used both inline and inside a portal for fullscreen.
@@ -34,6 +36,7 @@ function MapCore({
     handleManualLocate,
     isFullscreen,
     setIsFullscreen,
+    activeCityConfig,
 }: any) {
     return (
         <div className={isFullscreen ? 'fixed inset-0 z-[9999] bg-black' : 'relative w-full h-full'}>
@@ -45,7 +48,7 @@ function MapCore({
                         setIsFullscreen(!isFullscreen)
                         setTimeout(() => mapRef.current?.getMap()?.resize(), 150)
                     }}
-                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center"
+                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center cursor-pointer"
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
                 >
                     {isFullscreen
@@ -58,7 +61,7 @@ function MapCore({
                     type="button"
                     onClick={handleManualLocate}
                     disabled={isLocating}
-                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60"
+                    className="bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60 cursor-pointer"
                     title="Use My Current Location"
                 >
                     {isLocating
@@ -68,12 +71,20 @@ function MapCore({
                 </button>
             </div>
 
+            {/* City Boundary Indicator Badge */}
+            {activeCityConfig && (
+                <div className="absolute top-3 right-14 z-20 bg-white/95 backdrop-blur-md border border-gray-200 px-3 py-1.5 rounded-xl shadow-md flex items-center gap-1.5 text-xs font-bold text-gray-800 pointer-events-none">
+                    <span className="w-2 h-2 rounded-full bg-[#E83A30] inline-block animate-pulse"></span>
+                    <span>{activeCityConfig.name} Boundary</span>
+                </div>
+            )}
+
             {/* X close button only visible in fullscreen (top-right) */}
             {isFullscreen && (
                 <button
                     type="button"
                     onClick={() => { setIsFullscreen(false); setTimeout(() => mapRef.current?.getMap()?.resize(), 150) }}
-                    className="absolute top-3 right-16 z-20 bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg"
+                    className="absolute top-3 right-3 z-30 bg-white/95 hover:bg-white border border-gray-200 p-2 rounded-xl shadow-lg cursor-pointer"
                     title="Exit Fullscreen"
                 >
                     <X className="w-5 h-5 text-gray-700" />
@@ -130,21 +141,22 @@ function MapCore({
 
             {/* Instruction overlays */}
             {!hasLocationSet && !locateError && (
-                <div className="absolute inset-x-0 top-4 mx-auto w-11/12 max-w-sm bg-black/80 backdrop-blur-md border border-white/20 text-white text-[13px] leading-snug font-medium rounded-xl p-3 shadow-2xl flex items-start gap-3 z-10">
+                <div className="absolute inset-x-0 top-14 mx-auto w-11/12 max-w-sm bg-black/80 backdrop-blur-md border border-white/20 text-white text-[13px] leading-snug font-medium rounded-xl p-3 shadow-2xl flex items-start gap-3 z-10">
                     <div className="bg-[#E83A30] p-1.5 rounded-full mt-0.5">
                         <MapPin className="w-4 h-4" />
                     </div>
                     <div>
-                        <p className="font-bold mb-0.5">Tap 📍 to use your location</p>
-                        <p className="text-gray-300 text-xs">Or drag the map to place the pin on your building.</p>
+                        <p className="font-bold mb-0.5">Place pin within {activeCityConfig?.name || 'city'}</p>
+                        <p className="text-gray-300 text-xs">The red dashed line marks the accurate boundary. Move map to pinpoint your building.</p>
                     </div>
                 </div>
             )}
 
             {hasLocationSet && (
                 <div className="absolute bottom-3 inset-x-0 mx-auto w-max z-10 pointer-events-none">
-                    <div className="bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg">
-                        Move the map to position the pin precisely
+                    <div className="bg-black/70 backdrop-blur-sm text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                        <span>Move map to adjust exact pin position</span>
                     </div>
                 </div>
             )}
@@ -152,15 +164,28 @@ function MapCore({
     )
 }
 
-export default function LocationPickerMap({ latitude, longitude, onLocationSelect, className = "w-full h-[400px]" }: LocationPickerProps) {
+export default function LocationPickerMap({
+    latitude,
+    longitude,
+    onLocationSelect,
+    className = "w-full h-[400px]",
+    city
+}: LocationPickerProps) {
     const mapRef = useRef<MapRef>(null)
     const geoControlRef = useRef<any>(null)
 
-    const defaultCenter = { lat: 23.2599, lng: 77.4126 }
-    const lat = latitude ? parseFloat(latitude) : defaultCenter.lat
-    const lng = longitude ? parseFloat(longitude) : defaultCenter.lng
+    const activeCityConfig = getCityConfig(
+        city || (latitude && longitude ? { lat: parseFloat(latitude), lng: parseFloat(longitude) } : undefined)
+    )
 
-    const [viewState, setViewState] = useState({ latitude: lat, longitude: lng, zoom: latitude ? 15 : 4 })
+    const lat = latitude ? parseFloat(latitude) : activeCityConfig.center[1]
+    const lng = longitude ? parseFloat(longitude) : activeCityConfig.center[0]
+
+    const [viewState, setViewState] = useState({
+        latitude: lat,
+        longitude: lng,
+        zoom: latitude ? 15.5 : activeCityConfig.zoom
+    })
     const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
     const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
     const [isFullscreen, setIsFullscreen] = useState(false)
@@ -170,6 +195,69 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
     const [mounted, setMounted] = useState(false)
 
     useEffect(() => { setMounted(true) }, [])
+
+    // Helper to draw the accurate city boundary layer on Mapbox
+    const drawCityBoundary = useCallback((mapInstance: any, config: CityConfig) => {
+        if (!mapInstance || !mapInstance.isStyleLoaded()) return
+
+        try {
+            const existingSource = mapInstance.getSource('city-boundary') as any
+            if (existingSource) {
+                existingSource.setData(config.boundaryGeoJson)
+            } else {
+                mapInstance.addSource('city-boundary', {
+                    type: 'geojson',
+                    data: config.boundaryGeoJson
+                })
+
+                // Subtle transparent fill
+                mapInstance.addLayer({
+                    id: 'city-boundary-fill',
+                    type: 'fill',
+                    source: 'city-boundary',
+                    paint: {
+                        'fill-color': '#E83A30',
+                        'fill-opacity': 0.06
+                    }
+                })
+
+                // High-visibility dashed boundary stroke
+                mapInstance.addLayer({
+                    id: 'city-boundary-line',
+                    type: 'line',
+                    source: 'city-boundary',
+                    paint: {
+                        'line-color': '#E83A30',
+                        'line-width': 2.5,
+                        'line-dasharray': [3, 2]
+                    }
+                })
+            }
+        } catch (err) {
+            console.error('Error drawing city boundary on map:', err)
+        }
+    }, [])
+
+    // Update boundary whenever city changes or style reloads
+    useEffect(() => {
+        const map = mapRef.current?.getMap()
+        if (map && mounted) {
+            if (map.isStyleLoaded()) {
+                drawCityBoundary(map, activeCityConfig)
+            } else {
+                map.once('style.load', () => drawCityBoundary(map, activeCityConfig))
+            }
+
+            // If user hasn't set custom pin yet, center on new city
+            if (!latitude) {
+                map.flyTo({
+                    center: activeCityConfig.center,
+                    zoom: activeCityConfig.zoom,
+                    duration: 1000
+                })
+            }
+        }
+    }, [city, activeCityConfig, mounted, drawCityBoundary, latitude])
 
     // Fetch existing locations for context markers
     useEffect(() => {
@@ -196,19 +284,24 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
         if (latitude && longitude) {
             const parsedLat = parseFloat(latitude), parsedLng = parseFloat(longitude)
             if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
-                setViewState(prev => ({ ...prev, latitude: parsedLat, longitude: parsedLng, zoom: prev.zoom < 10 ? 15 : prev.zoom }))
+                setViewState(prev => ({ ...prev, latitude: parsedLat, longitude: parsedLng, zoom: prev.zoom < 10 ? 15.5 : prev.zoom }))
                 setHasLocationSet(true)
             }
         }
     }, [latitude, longitude])
 
     const onMapLoad = useCallback(() => {
+        const map = mapRef.current?.getMap()
+        if (map) {
+            drawCityBoundary(map, activeCityConfig)
+        }
+
         // Auto-geolocate if no coords set yet
         if (!latitude && !hasAttemptedGeolocate) {
             setHasAttemptedGeolocate(true)
             setTimeout(() => { try { geoControlRef.current?.trigger() } catch {} }, 600)
         }
-    }, [latitude, hasAttemptedGeolocate])
+    }, [latitude, hasAttemptedGeolocate, drawCityBoundary, activeCityConfig])
 
     const handleManualLocate = useCallback(() => {
         if (!navigator.geolocation) { setLocateError('Geolocation not supported by your browser.'); return }
@@ -264,17 +357,17 @@ export default function LocationPickerMap({ latitude, longitude, onLocationSelec
         viewState, setViewState, mapRef, geoControlRef, onMapLoad,
         handleMoveEnd, handleGeolocate, existingLocations, hasLocationSet,
         isLocating, locateError, setLocateError, handleManualLocate,
-        isFullscreen, setIsFullscreen,
+        isFullscreen, setIsFullscreen, activeCityConfig
     }
 
     return (
         <>
-            {/* Inline map (always rendered so mapRef stays valid) */}
+            {/* Inline map */}
             <div className={`relative rounded-2xl overflow-hidden border border-gray-200 shadow-inner z-0 ${className} ${isFullscreen ? 'invisible' : ''}`}>
                 <MapCore {...sharedProps} isFullscreen={false} />
             </div>
 
-            {/* Fullscreen Portal — rendered at document.body to escape parent overflow/z-index */}
+            {/* Fullscreen Portal */}
             {isFullscreen && mounted && createPortal(
                 <div
                     className="fixed inset-0 z-[9999] overflow-hidden"
