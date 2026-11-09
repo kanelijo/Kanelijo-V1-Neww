@@ -974,15 +974,56 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             {/* STEP 2: Location */}
             <div className={step === 2 ? "space-y-5" : "hidden"}>
 
+                {/* City Boundary & Localized Search Indicator */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-gradient-to-r from-orange-50/90 to-white border border-orange-200 rounded-2xl shadow-xs">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-xl bg-[#E83A30] text-white flex items-center justify-center shadow-xs flex-shrink-0">
+                            <MapPin className="w-4 h-4" />
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-orange-800">
+                                    Local Search Active
+                                </span>
+                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100/80 px-2 py-0.2 rounded-full">
+                                    Accurate City Limits
+                                </span>
+                            </div>
+                            <p className="text-xs font-bold text-gray-800 mt-0.5">
+                                Showing deep verified locations strictly in <span className="font-black text-[#E83A30]">{selectedCity}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Quick City Switcher */}
+                    <div className="flex items-center gap-1.5 self-start sm:self-auto">
+                        <span className="text-[11px] font-bold text-gray-400 mr-1 hidden sm:inline">Switch:</span>
+                        {['Bhopal', 'Sehore', 'Indore'].map((cName) => (
+                            <button
+                                key={cName}
+                                type="button"
+                                onClick={() => handleCitySwitch(cName)}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                    selectedCity === cName
+                                        ? 'bg-[#E83A30] text-white shadow-sm'
+                                        : 'bg-white border border-gray-200 text-gray-600 hover:border-orange-300 hover:text-black'
+                                }`}
+                            >
+                                {cName}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
                 {/* Full Address with Mapbox Live Suggestions */}
                 <div className="relative" ref={addressWrapperRef}>
                     <div className="flex items-center justify-between mb-2">
                         <label className="block text-sm font-semibold text-gray-700">
-                            Full Address <span className="text-red-500">*</span>
+                            Full Address in {selectedCity} <span className="text-red-500">*</span>
                         </label>
                         {isSearchingAddress && (
                             <span className="text-xs text-gray-400 flex items-center gap-1 font-medium">
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E83A30]" /> Searching Mapbox...
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E83A30]" /> Searching {selectedCity}...
                             </span>
                         )}
                     </div>
@@ -999,7 +1040,13 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 handleAddressBlur()
                             }}
                             rows={3}
-                            placeholder="Type street, house number, mohalla, or colony (e.g. House 14, Chanakyapuri, Sehore)..."
+                            placeholder={
+                                selectedCity === 'Bhopal'
+                                    ? "e.g. Plot 14, Zone 1, MP Nagar or House 12, Arera Colony, Bhopal..."
+                                    : selectedCity === 'Sehore'
+                                    ? "e.g. Near Crescent Water Park, Englishpura or House 8, Chanakyapuri, Sehore..."
+                                    : "Type street, colony, house number, or market in " + selectedCity + "..."
+                            }
                             className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors resize-none"
                         ></textarea>
 
@@ -1010,12 +1057,14 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         )}
                     </div>
 
-                    {/* Mapbox Live Address Dropdown */}
+                    {/* Mapbox Live Address Dropdown with Precise Locations */}
                     {showAddressDropdown && addressSuggestions.length > 0 && (
-                        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-gray-100 max-h-64 overflow-y-auto">
-                            <div className="px-3 py-1.5 bg-gray-50 border-b border-gray-100 text-[11px] font-semibold text-gray-500 flex items-center justify-between">
-                                <span>Mapbox Suggestions</span>
-                                <span className="text-[10px] text-gray-400">Select to auto-fill area & landmarks</span>
+                        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-gray-100 max-h-72 overflow-y-auto">
+                            <div className="px-3 py-1.5 bg-orange-50/70 border-b border-orange-100 text-[11px] font-bold text-orange-800 flex items-center justify-between">
+                                <span className="flex items-center gap-1.5">
+                                    <MapPin className="w-3.5 h-3.5 text-[#E83A30]" /> {selectedCity} Locations
+                                </span>
+                                <span className="text-[10px] text-gray-500 font-medium">Auto-pins boundary & landmarks</span>
                             </div>
                             {addressSuggestions.map((item, idx) => (
                                 <button
@@ -1025,17 +1074,17 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                         e.preventDefault()
                                         handleSelectAddressSuggestion(item)
                                     }}
-                                    className="w-full text-left p-3 hover:bg-orange-50/70 transition-colors flex items-start gap-2.5 text-xs group"
+                                    className="w-full text-left p-3 hover:bg-orange-50/70 transition-colors flex items-start gap-2.5 text-xs group cursor-pointer"
                                 >
                                     <div className="p-1.5 bg-gray-100 rounded-lg group-hover:bg-orange-100 text-[#E83A30] flex-shrink-0 mt-0.5">
                                         <MapPin className="w-3.5 h-3.5" />
                                     </div>
-                                    <div className="min-w-0">
+                                    <div className="min-w-0 flex-1">
                                         <p className="font-bold text-gray-900 truncate">
-                                            {item.text || item.place_name.split(',')[0]}
+                                            {item.mainText || item.text || item.place_name.split(',')[0]}
                                         </p>
                                         <p className="text-[11px] text-gray-500 truncate mt-0.5">
-                                            {item.place_name}
+                                            {item.subText || item.place_name}
                                         </p>
                                     </div>
                                 </button>
@@ -1044,7 +1093,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     )}
 
                     <p className="text-[11px] text-gray-400 mt-1">
-                        Mapbox suggests verified locations as you type to auto-fill area, pin the map & detect landmarks.
+                        Mapbox suggests deep local places strictly within {selectedCity}. Out-of-state results are filtered out.
                     </p>
                 </div>
 
@@ -1188,6 +1237,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         <LocationPickerMap 
                             latitude={latitude} 
                             longitude={longitude} 
+                            city={selectedCity}
                             onLocationSelect={async (latStr, lngStr) => {
                                 setLatitude(latStr)
                                 setLongitude(lngStr)
@@ -1199,7 +1249,14 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 if (!isNaN(lat) && !isNaN(lng)) {
                                     setIsDetectingLandmarks(true)
                                     try {
-                                        const { address: revAddress, area: revArea, landmarks: revLandmarks } = await reverseGeocodeMapbox(lat, lng)
+                                        const { address: revAddress, area: revArea, city: revCity, landmarks: revLandmarks } = await reverseGeocodeMapbox(lat, lng)
+                                        if (revCity) {
+                                            const matched = getCityConfig(revCity)
+                                            if (matched.name !== selectedCity) {
+                                                setSelectedCity(matched.name)
+                                                setKnownAreas(matched.knownAreas)
+                                            }
+                                        }
                                         if (revArea) {
                                             setSuggestedAreas(prev => Array.from(new Set([revArea, ...prev])))
                                             setKnownAreas(prev => prev.includes(revArea) ? prev : [revArea, ...prev])
