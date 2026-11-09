@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle, ArrowRight, ShieldCheck, User } from 'lucide-react'
+import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle, ArrowRight, ShieldCheck, User, Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import imageCompression from 'browser-image-compression'
 import { submitRoomListing, fetchNearbyEcosystem, checkRoomListingEligibility } from './actions'
@@ -9,6 +9,13 @@ import { submitGuestRoomListing } from '@/app/quick-list/actions'
 import { createClient } from '@/utils/supabase/client'
 import dynamic from 'next/dynamic'
 import { calculateDistance } from '@/utils/distance'
+import { 
+    searchMapboxAddresses, 
+    extractAreaFromFeature, 
+    fetchNearbyLandmarksMapbox, 
+    reverseGeocodeMapbox, 
+    type MapboxAddressFeature 
+} from '@/utils/mapboxSuggestions'
 
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
@@ -111,6 +118,142 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [latitude, setLatitude] = useState('')
     const [longitude, setLongitude] = useState('')
     const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+
+    // Mapbox Address, Area & Landmark Autocomplete state
+    const [addressSuggestions, setAddressSuggestions] = useState<MapboxAddressFeature[]>([])
+    const [isSearchingAddress, setIsSearchingAddress] = useState(false)
+    const [showAddressDropdown, setShowAddressDropdown] = useState(false)
+    const [suggestedAreas, setSuggestedAreas] = useState<string[]>([])
+    const [suggestedLandmarks, setSuggestedLandmarks] = useState<string[]>([])
+    const [isDetectingLandmarks, setIsDetectingLandmarks] = useState(false)
+    const [customAreaMode, setCustomAreaMode] = useState(false)
+    const [knownAreas, setKnownAreas] = useState<string[]>([
+        'Englishpura',
+        'Chanakyapuri',
+        'Avadhpuri',
+        'Ganga Ashram',
+        'Housing Board Colony',
+        'Bhopal Naka',
+        'Murdi Mohalla',
+        'Indrapuri',
+        'MP Nagar'
+    ])
+    const addressWrapperRef = useRef<HTMLDivElement>(null)
+    const addressSearchTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+    // Close address dropdown on outside click
+    useEffect(() => {
+        function handleClickOutside(event: MouseEvent) {
+            if (addressWrapperRef.current && !addressWrapperRef.current.contains(event.target as Node)) {
+                setShowAddressDropdown(false)
+            }
+        }
+        document.addEventListener('mousedown', handleClickOutside)
+        return () => document.removeEventListener('mousedown', handleClickOutside)
+    }, [])
+
+    const handleAddressChange = (newVal: string) => {
+        setAddress(newVal)
+        if (addressSearchTimerRef.current) {
+            clearTimeout(addressSearchTimerRef.current)
+        }
+
+        if (newVal.trim().length >= 3) {
+            setIsSearchingAddress(true)
+            addressSearchTimerRef.current = setTimeout(async () => {
+                const results = await searchMapboxAddresses(newVal)
+                setAddressSuggestions(results)
+                setShowAddressDropdown(results.length > 0)
+                setIsSearchingAddress(false)
+            }, 350)
+        } else {
+            setAddressSuggestions([])
+            setShowAddressDropdown(false)
+            setIsSearchingAddress(false)
+        }
+    }
+
+    const handleSelectAddressSuggestion = async (feature: MapboxAddressFeature) => {
+        setAddress(feature.place_name)
+        setShowAddressDropdown(false)
+
+        if (feature.center && feature.center.length === 2) {
+            const [lng, lat] = feature.center
+            setLatitude(lat.toString())
+            setLongitude(lng.toString())
+            setLocationStatus('success')
+
+            // 1. Detect & suggest Area / Locality
+            const detectedArea = extractAreaFromFeature(feature)
+            if (detectedArea) {
+                setSuggestedAreas(prev => Array.from(new Set([detectedArea, ...prev])))
+                setKnownAreas(prev => prev.includes(detectedArea) ? prev : [detectedArea, ...prev])
+                if (!area) {
+                    setArea(detectedArea)
+                }
+            }
+
+            // 2. Detect & suggest Nearby Landmarks
+            setIsDetectingLandmarks(true)
+            try {
+                const [mapboxLandmarks, ecoPlaces] = await Promise.all([
+                    fetchNearbyLandmarksMapbox(lat, lng),
+                    fetchNearbyEcosystem(lat, lng).catch(() => [])
+                ])
+
+                const combinedLandmarks: string[] = [...mapboxLandmarks]
+                const seen = new Set(mapboxLandmarks.map(l => l.toLowerCase()))
+
+                for (const p of ecoPlaces || []) {
+                    const landmarkLabel = `Near ${p.name}`
+                    if (!seen.has(landmarkLabel.toLowerCase())) {
+                        seen.add(landmarkLabel.toLowerCase())
+                        combinedLandmarks.push(landmarkLabel)
+                    }
+                }
+
+                const topLandmarks = combinedLandmarks.slice(0, 5)
+                setSuggestedLandmarks(topLandmarks)
+
+                // If landmark field is currently empty, pre-fill with the first landmark
+                if (!landmark && topLandmarks.length > 0) {
+                    setLandmark(topLandmarks[0])
+                }
+            } catch (err) {
+                console.error('Error auto-detecting landmarks:', err)
+            } finally {
+                setIsDetectingLandmarks(false)
+            }
+        }
+    }
+
+    const handleAddressBlur = async () => {
+        // If address is filled but no coordinates or no area detected, do a geocode lookup
+        if (address.trim().length >= 4 && (!latitude || !longitude || !area)) {
+            try {
+                const results = await searchMapboxAddresses(address)
+                if (results && results.length > 0) {
+                    const top = results[0]
+                    if (!latitude || !longitude) {
+                        setLatitude(top.center[1].toString())
+                        setLongitude(top.center[0].toString())
+                        setLocationStatus('success')
+                    }
+                    const detectedArea = extractAreaFromFeature(top)
+                    if (detectedArea) {
+                        setSuggestedAreas(prev => Array.from(new Set([detectedArea, ...prev])))
+                        if (!area) setArea(detectedArea)
+                    }
+                    fetchNearbyLandmarksMapbox(top.center[1], top.center[0]).then(lm => {
+                        if (lm.length > 0) {
+                            setSuggestedLandmarks(lm)
+                            if (!landmark) setLandmark(lm[0])
+                        }
+                    })
+                }
+            } catch {}
+        }
+    }
 
     // ---- STEP VALIDATION ----
     const validateStep = (currentStep: number): boolean => {
@@ -687,49 +830,207 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             </div>
 
             {/* STEP 2: Location */}
-            <div className={step === 2 ? "space-y-4" : "hidden"}>
+            <div className={step === 2 ? "space-y-5" : "hidden"}>
 
-                <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address <span className="text-red-500">*</span></label>
-                    <textarea
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        rows={3}
-                        placeholder="Complete address including house number and street..."
-                        className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors resize-none"
-                    ></textarea>
+                {/* Full Address with Mapbox Live Suggestions */}
+                <div className="relative" ref={addressWrapperRef}>
+                    <div className="flex items-center justify-between mb-2">
+                        <label className="block text-sm font-semibold text-gray-700">
+                            Full Address <span className="text-red-500">*</span>
+                        </label>
+                        {isSearchingAddress && (
+                            <span className="text-xs text-gray-400 flex items-center gap-1 font-medium">
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E83A30]" /> Searching Mapbox...
+                            </span>
+                        )}
+                    </div>
+
+                    <div className="relative">
+                        <textarea
+                            value={address}
+                            onChange={(e) => handleAddressChange(e.target.value)}
+                            onFocus={() => {
+                                if (addressSuggestions.length > 0) setShowAddressDropdown(true)
+                            }}
+                            onBlur={() => {
+                                setTimeout(() => setShowAddressDropdown(false), 250)
+                                handleAddressBlur()
+                            }}
+                            rows={3}
+                            placeholder="Type street, house number, mohalla, or colony (e.g. House 14, Chanakyapuri, Sehore)..."
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors resize-none"
+                        ></textarea>
+
+                        {isSearchingAddress && (
+                            <div className="absolute right-3 top-3">
+                                <Loader2 className="w-4 h-4 text-[#E83A30] animate-spin" />
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Mapbox Live Address Dropdown */}
+                    {showAddressDropdown && addressSuggestions.length > 0 && (
+                        <div className="absolute left-0 right-0 top-full mt-1.5 bg-white border border-gray-200 rounded-xl shadow-xl z-50 overflow-hidden divide-y divide-gray-100 max-h-64 overflow-y-auto">
+                            <div className="px-3 py-1.5 bg-gray-50 border-b border-gray-100 text-[11px] font-semibold text-gray-500 flex items-center justify-between">
+                                <span>Mapbox Suggestions</span>
+                                <span className="text-[10px] text-gray-400">Select to auto-fill area & landmarks</span>
+                            </div>
+                            {addressSuggestions.map((item, idx) => (
+                                <button
+                                    key={item.id || idx}
+                                    type="button"
+                                    onMouseDown={(e) => {
+                                        e.preventDefault()
+                                        handleSelectAddressSuggestion(item)
+                                    }}
+                                    className="w-full text-left p-3 hover:bg-orange-50/70 transition-colors flex items-start gap-2.5 text-xs group"
+                                >
+                                    <div className="p-1.5 bg-gray-100 rounded-lg group-hover:bg-orange-100 text-[#E83A30] flex-shrink-0 mt-0.5">
+                                        <MapPin className="w-3.5 h-3.5" />
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="font-bold text-gray-900 truncate">
+                                            {item.text || item.place_name.split(',')[0]}
+                                        </p>
+                                        <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                                            {item.place_name}
+                                        </p>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    <p className="text-[11px] text-gray-400 mt-1">
+                        Mapbox suggests verified locations as you type to auto-fill area, pin the map & detect landmarks.
+                    </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Area / Locality and Nearby Landmark Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    
+                    {/* Area / Locality with Mapbox Auto-Detection */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Area / Locality <span className="text-red-500">*</span></label>
-                        <select
-                            value={area}
-                            onChange={(e) => setArea(e.target.value)}
-                            className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 ${!area ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
-                            required
-                        >
-                            <option value="" disabled hidden>Select Area</option>
-                            <option value="Englishpura" className="text-gray-900">Englishpura</option>
-                            <option value="Chanakyapuri" className="text-gray-900">Chanakyapuri</option>
-                            <option value="Avadhpuri" className="text-gray-900">Avadhpuri</option>
-                            <option value="Ganga Ashram" className="text-gray-900">Ganga Ashram</option>
-                        </select>
+                        <div className="flex items-center justify-between mb-2">
+                            <label className="block text-sm font-semibold text-gray-700">
+                                Area / Locality <span className="text-red-500">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                onClick={() => setCustomAreaMode(!customAreaMode)}
+                                className="text-xs text-[#E83A30] hover:underline font-medium"
+                            >
+                                {customAreaMode ? 'Select from list' : '+ Enter custom'}
+                            </button>
+                        </div>
+
+                        {customAreaMode ? (
+                            <input
+                                value={area}
+                                onChange={(e) => setArea(e.target.value)}
+                                placeholder="Enter area / mohalla name..."
+                                className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                            />
+                        ) : (
+                            <select
+                                value={area}
+                                onChange={(e) => {
+                                    if (e.target.value === '__custom__') {
+                                        setCustomAreaMode(true)
+                                        setArea('')
+                                    } else {
+                                        setArea(e.target.value)
+                                    }
+                                }}
+                                className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] ${!area ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
+                                required
+                            >
+                                <option value="" disabled hidden>Select Area / Locality</option>
+                                {knownAreas.map((loc) => (
+                                    <option key={loc} value={loc} className="text-gray-900">{loc}</option>
+                                ))}
+                                <option value="__custom__" className="text-[#E83A30] font-semibold">+ Other / Custom area...</option>
+                            </select>
+                        )}
+
+                        {/* Mapbox Suggested Area Chips */}
+                        {suggestedAreas.length > 0 && (
+                            <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                                <span className="text-[11px] font-medium text-gray-400">Suggested Area:</span>
+                                {suggestedAreas.map((sArea, idx) => (
+                                    <button
+                                        key={idx}
+                                        type="button"
+                                        onClick={() => {
+                                            setArea(sArea)
+                                            if (!knownAreas.includes(sArea)) {
+                                                setKnownAreas(prev => [sArea, ...prev])
+                                            }
+                                            setCustomAreaMode(false)
+                                        }}
+                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-all flex items-center gap-1 ${
+                                            area === sArea
+                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                                : 'bg-white hover:bg-orange-50 text-gray-700 border-gray-200 hover:border-orange-200'
+                                        }`}
+                                    >
+                                        <MapPin className="w-3 h-3 text-[#E83A30]" />
+                                        <span>{sArea}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
+
+                    {/* Nearby Landmark with Mapbox Suggestions */}
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Nearby Landmark <span className="text-gray-400 font-normal">(Optional)</span></label>
+                        <div className="flex items-center justify-between mb-2">
+                            <label className="block text-sm font-semibold text-gray-700">
+                                Nearby Landmark <span className="text-gray-400 font-normal">(Optional)</span>
+                            </label>
+                            {isDetectingLandmarks && (
+                                <span className="text-xs text-gray-400 flex items-center gap-1 font-medium">
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#E83A30]" /> Detecting...
+                                </span>
+                            )}
+                        </div>
+
                         <input
                             value={landmark}
                             onChange={(e) => setLandmark(e.target.value)}
                             placeholder="e.g., Near BSS College, Behind City Library"
-                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                            className="w-full bg-gray-50 text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
                         />
+
+                        {/* Mapbox Suggested Landmark Chips */}
+                        {suggestedLandmarks.length > 0 && (
+                            <div className="flex items-center gap-1.5 flex-wrap mt-2">
+                                <span className="text-[11px] font-medium text-gray-400">Suggested Landmarks:</span>
+                                {suggestedLandmarks.map((sLandmark, idx) => (
+                                    <button
+                                        key={idx}
+                                        type="button"
+                                        onClick={() => setLandmark(sLandmark)}
+                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-all flex items-center gap-1 ${
+                                            landmark === sLandmark
+                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                                                : 'bg-white hover:bg-orange-50 text-gray-700 border-gray-200 hover:border-orange-200'
+                                        }`}
+                                    >
+                                        <span>+ {sLandmark}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                <div className="flex flex-col gap-3">
+                {/* Mapbox Pinpoint Location */}
+                <div className="flex flex-col gap-3 pt-2">
                     <div className="flex items-center justify-between">
-                        <label className="block text-sm font-semibold text-gray-700">Pinpoint Exact Location <span className="text-red-500">*</span></label>
+                        <label className="block text-sm font-semibold text-gray-700">
+                            Pinpoint Exact Location <span className="text-red-500">*</span>
+                        </label>
                         {latitude && longitude ? (
                             <span className="text-green-600 text-xs font-bold flex items-center gap-1 bg-green-50 px-2.5 py-1 rounded-full border border-green-200">
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Coordinates Saved
@@ -745,10 +1046,36 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         <LocationPickerMap 
                             latitude={latitude} 
                             longitude={longitude} 
-                            onLocationSelect={(lat, lng) => {
-                                setLatitude(lat)
-                                setLongitude(lng)
+                            onLocationSelect={async (latStr, lngStr) => {
+                                setLatitude(latStr)
+                                setLongitude(lngStr)
                                 setLocationStatus('success')
+
+                                // Reverse geocode the new pin location to keep area & landmarks synced
+                                const lat = parseFloat(latStr)
+                                const lng = parseFloat(lngStr)
+                                if (!isNaN(lat) && !isNaN(lng)) {
+                                    setIsDetectingLandmarks(true)
+                                    try {
+                                        const { address: revAddress, area: revArea, landmarks: revLandmarks } = await reverseGeocodeMapbox(lat, lng)
+                                        if (revArea) {
+                                            setSuggestedAreas(prev => Array.from(new Set([revArea, ...prev])))
+                                            setKnownAreas(prev => prev.includes(revArea) ? prev : [revArea, ...prev])
+                                            if (!area) setArea(revArea)
+                                        }
+                                        if (revLandmarks.length > 0) {
+                                            setSuggestedLandmarks(revLandmarks)
+                                            if (!landmark) setLandmark(revLandmarks[0])
+                                        }
+                                        if (!address && revAddress) {
+                                            setAddress(revAddress)
+                                        }
+                                    } catch (err) {
+                                        console.error('Reverse geocode error:', err)
+                                    } finally {
+                                        setIsDetectingLandmarks(false)
+                                    }
+                                }
                             }} 
                             className="w-full h-full"
                         />
