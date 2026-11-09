@@ -116,7 +116,69 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     const [activeView, setActiveView] = useState('overview')
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
-    const pendingCount = pendingRooms?.length || 0
+    const [pendingList, setPendingList] = useState<any[]>(pendingRooms || [])
+    const [liveAlert, setLiveAlert] = useState<{ title: string; id: string } | null>(null)
+    const [isLiveActive, setIsLiveActive] = useState(true)
+
+    const pendingCount = pendingList.length
+
+    const handleRoomStatusUpdate = (roomId: string, newStatus: 'Available' | 'Rejected') => {
+        setPendingList(prev => prev.filter(r => r.id !== roomId))
+    }
+
+    // Real-time Supabase Subscription for live referral room submissions
+    useEffect(() => {
+        const supabase = createClient()
+
+        const channel = supabase
+            .channel('admin-realtime-pending-rooms')
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'rooms'
+                },
+                async (payload) => {
+                    if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+                        const row = payload.new as any
+                        const isPending = ['pending', 'pending review'].includes((row.status || '').toLowerCase())
+
+                        if (isPending) {
+                            const { data: fullRoom } = await supabase
+                                .from('rooms')
+                                .select('id, title, description, rent_monthly, security_deposit, room_type, tenant_type, address, landmark, amenities, images, owner_name, owner_phone, created_at, owner_id, profiles!owner_id(full_name, phone, email), referrer_profiles!owner_id(upi_id, phonepe_number, bank_account_name)')
+                                .eq('id', row.id)
+                                .single()
+
+                            if (fullRoom) {
+                                setPendingList(prev => {
+                                    const exists = prev.some(r => r.id === fullRoom.id)
+                                    if (exists) {
+                                        return prev.map(r => r.id === fullRoom.id ? fullRoom : r)
+                                    }
+                                    return [fullRoom, ...prev]
+                                })
+                                setLiveAlert({ title: fullRoom.title, id: fullRoom.id })
+                            }
+                        } else {
+                            setPendingList(prev => prev.filter(r => r.id !== row.id))
+                        }
+                    } else if (payload.eventType === 'DELETE') {
+                        setPendingList(prev => prev.filter(r => r.id !== (payload.old as any).id))
+                    }
+                }
+            )
+            .subscribe((status) => {
+                if (status === 'SUBSCRIBED') {
+                    setIsLiveActive(true)
+                }
+            })
+
+        return () => {
+            supabase.removeChannel(channel)
+        }
+    }, [])
 
     return (
         <div className="flex h-full bg-[#f8f9fa] overflow-hidden font-sans">
