@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import ListRoomForm from './ListRoomForm';
-import BackButton from '@/components/ui/BackButton';
 
 export default async function ListRoomPage() {
     const supabase = createClient();
@@ -43,22 +42,18 @@ export default async function ListRoomPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-14 md:pt-24 pb-12 relative">
-            
-            <BackButton />
-            
+        <div className="min-h-screen bg-gray-50 pt-3 sm:pt-6 pb-12 relative">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-4 text-center">
-                    <h1 className="text-3xl font-black text-gray-900 tracking-tight">List Your Room</h1>
-                    <p className="text-gray-500 mt-2">
-                        Fill out the details to get your property seen by hundreds of students.
+                <div className="mb-3 text-center">
+                    <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">List Your Room</h1>
+                    <p className="text-gray-500 text-xs sm:text-sm mt-1">
+                        Fill out the details to get your property seen by students.
                     </p>
                 </div>
                 <div className="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-gray-100">
                     <ListRoomForm />
                 </div>
             </div>
-            
         </div>
     );
 }

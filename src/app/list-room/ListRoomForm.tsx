@@ -139,7 +139,6 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [addressSuggestions, setAddressSuggestions] = useState<MapboxAddressFeature[]>([])
     const [isSearchingAddress, setIsSearchingAddress] = useState(false)
     const [showAddressDropdown, setShowAddressDropdown] = useState(false)
-    const [suggestedAreas, setSuggestedAreas] = useState<string[]>([])
     const [suggestedLandmarks, setSuggestedLandmarks] = useState<string[]>([])
     const [isDetectingLandmarks, setIsDetectingLandmarks] = useState(false)
     const [customAreaMode, setCustomAreaMode] = useState(false)
@@ -258,17 +257,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             setLongitude(lng.toString())
             setLocationStatus('success')
 
-            // 1. Detect & suggest Area / Locality
-            const detectedArea = extractAreaFromFeature(feature)
-            if (detectedArea) {
-                setSuggestedAreas(prev => Array.from(new Set([detectedArea, ...prev])))
-                setKnownAreas(prev => prev.includes(detectedArea) ? prev : [detectedArea, ...prev])
-                if (!area) {
-                    setArea(detectedArea)
-                }
-            }
-
-            // 2. Detect & suggest Nearby Landmarks
+            // Detect & suggest Nearby Landmarks
             setIsDetectingLandmarks(true)
             try {
                 const [mapboxLandmarks, ecoPlaces] = await Promise.all([
@@ -303,8 +292,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     }
 
     const handleAddressBlur = async () => {
-        // If address is filled but no coordinates or no area detected, do a geocode lookup
-        if (address.trim().length >= 4 && (!latitude || !longitude || !area)) {
+        // If address is filled but no coordinates, do a geocode lookup
+        if (address.trim().length >= 4 && (!latitude || !longitude)) {
             try {
                 const results = await searchMapboxAddresses(address, {
                     city: selectedCity,
@@ -316,11 +305,6 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         setLatitude(top.center[1].toString())
                         setLongitude(top.center[0].toString())
                         setLocationStatus('success')
-                    }
-                    const detectedArea = extractAreaFromFeature(top)
-                    if (detectedArea) {
-                        setSuggestedAreas(prev => Array.from(new Set([detectedArea, ...prev])))
-                        if (!area) setArea(detectedArea)
                     }
                     fetchNearbyLandmarksMapbox(top.center[1], top.center[0]).then(lm => {
                         if (lm.length > 0) {
@@ -810,7 +794,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             )}
 
             {/* Step Indicators */}
-            <div className="flex items-center justify-between mb-8 px-4 relative">
+            <div className="flex items-center justify-between mb-4 sm:mb-6 px-4 relative">
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 -z-10 rounded-full"></div>
                 <div className={`absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#E83A30] -z-10 rounded-full transition-all duration-500`} style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
 
@@ -1071,16 +1055,12 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             ))}
                         </div>
                     )}
-
-                    <p className="text-[11px] text-gray-400 mt-1">
-                        Mapbox suggests deep local places strictly within {selectedCity}. Out-of-state results are filtered out.
-                    </p>
                 </div>
 
                 {/* Area / Locality and Nearby Landmark Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     
-                    {/* Area / Locality with Mapbox Auto-Detection */}
+                    {/* Area / Locality */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
                             <label className="block text-sm font-semibold text-gray-700">
@@ -1122,34 +1102,6 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 ))}
                                 <option value="__custom__" className="text-[#E83A30] font-semibold">+ Other / Custom area...</option>
                             </select>
-                        )}
-
-                        {/* Mapbox Suggested Area Chips */}
-                        {suggestedAreas.length > 0 && (
-                            <div className="flex items-center gap-1.5 flex-wrap mt-2">
-                                <span className="text-[11px] font-medium text-gray-400">Suggested Area:</span>
-                                {suggestedAreas.map((sArea, idx) => (
-                                    <button
-                                        key={idx}
-                                        type="button"
-                                        onClick={() => {
-                                            setArea(sArea)
-                                            if (!knownAreas.includes(sArea)) {
-                                                setKnownAreas(prev => [sArea, ...prev])
-                                            }
-                                            setCustomAreaMode(false)
-                                        }}
-                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border transition-all flex items-center gap-1 ${
-                                            area === sArea
-                                                ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
-                                                : 'bg-white hover:bg-orange-50 text-gray-700 border-gray-200 hover:border-orange-200'
-                                        }`}
-                                    >
-                                        <MapPin className="w-3 h-3 text-[#E83A30]" />
-                                        <span>{sArea}</span>
-                                    </button>
-                                ))}
-                            </div>
                         )}
                     </div>
 
@@ -1229,18 +1181,13 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 if (!isNaN(lat) && !isNaN(lng)) {
                                     setIsDetectingLandmarks(true)
                                     try {
-                                        const { address: revAddress, area: revArea, city: revCity, landmarks: revLandmarks } = await reverseGeocodeMapbox(lat, lng)
+                                        const { address: revAddress, city: revCity, landmarks: revLandmarks } = await reverseGeocodeMapbox(lat, lng)
                                         if (revCity) {
                                             const matched = getCityConfig(revCity)
                                             if (matched.name !== selectedCity) {
                                                 setSelectedCity(matched.name)
                                                 setKnownAreas(matched.knownAreas)
                                             }
-                                        }
-                                        if (revArea) {
-                                            setSuggestedAreas(prev => Array.from(new Set([revArea, ...prev])))
-                                            setKnownAreas(prev => prev.includes(revArea) ? prev : [revArea, ...prev])
-                                            if (!area) setArea(revArea)
                                         }
                                         if (revLandmarks.length > 0) {
                                             setSuggestedLandmarks(revLandmarks)
@@ -1259,7 +1206,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             className="w-full h-full"
                         />
                     </div>
-                    <p className="text-xs text-gray-500 font-medium">Mapbox automatically finds you. Move the map to place the pin on your building.</p>
+                    <p className="text-xs text-gray-500 font-medium">Move the map to position the pin on your building.</p>
                 </div>
 
                     <div className="pt-6 border-t border-gray-100">
