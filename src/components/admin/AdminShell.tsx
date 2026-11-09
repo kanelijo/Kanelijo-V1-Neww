@@ -7,7 +7,7 @@ import {
     CreditCard, ShieldAlert, Activity, Database, Flame,
     IndianRupee, Globe, LogOut, ChevronRight, Star,
     CheckCircle2, XCircle, Trash2, Zap, BarChart3,
-    Clock, TrendingUp, Package
+    Clock, TrendingUp, Package, Menu, X
 } from 'lucide-react'
 import DeleteUserButton from './DeleteUserButton'
 import DeleteEntityButton from './DeleteEntityButton'
@@ -53,10 +53,10 @@ function QuickAction({ icon: Icon, label, color, onClick }: {
     return (
         <button
             onClick={onClick}
-            className={`flex flex-col items-center justify-center gap-3 p-6 rounded-2xl border transition-all hover:scale-105 active:scale-95 cursor-pointer group ${color}`}
+            className={`flex flex-col items-center justify-center gap-2 sm:gap-3 p-4 sm:p-6 rounded-2xl border transition-all hover:scale-105 active:scale-95 cursor-pointer group ${color}`}
         >
-            <Icon className="w-7 h-7 transition-transform group-hover:scale-110" />
-            <span className="text-xs font-bold text-center leading-tight">{label}</span>
+            <Icon className="w-6 h-6 sm:w-7 sm:h-7 transition-transform group-hover:scale-110" />
+            <span className="text-[11px] sm:text-xs font-bold text-center leading-tight">{label}</span>
         </button>
     )
 }
@@ -66,13 +66,13 @@ function StatTile({ label, value, sub, icon: Icon, color, iconColor }: {
     label: string; value: string | number; sub?: string; icon: any; color: string; iconColor: string
 }) {
     return (
-        <div className={`rounded-2xl p-5 flex items-center gap-4 bg-white border border-gray-100 shadow-sm ${color}`}>
-            <div className={`p-3 rounded-xl ${iconColor}`}>
-                <Icon className="w-5 h-5" />
+        <div className={`rounded-2xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 bg-white border border-gray-100 shadow-sm ${color}`}>
+            <div className={`p-2.5 sm:p-3 rounded-xl ${iconColor}`}>
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
                 <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">{label}</p>
-                <p className="text-gray-900 text-2xl font-black">{value}</p>
+                <p className="text-gray-900 text-xl sm:text-2xl font-black">{value}</p>
                 {sub && <p className="text-gray-400 text-[10px] font-medium mt-0.5">{sub}</p>}
             </div>
         </div>
@@ -97,14 +97,14 @@ function RoleBadge({ role }: { role: string }) {
 // ─── Section Header ───────────────────────────────────────────────────────────
 function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string; count?: number }) {
     return (
-        <div className="flex items-center gap-3 mb-6">
-            <div className="p-2.5 rounded-xl bg-gray-100 border border-gray-200/60">
-                <Icon className="w-5 h-5 text-[#E83A30]" />
+        <div className="flex items-center gap-3 mb-4 sm:mb-6">
+            <div className="p-2 sm:p-2.5 rounded-xl bg-gray-100 border border-gray-200/60 flex-shrink-0">
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E83A30]" />
             </div>
             <div>
-                <h2 className="text-gray-900 font-black text-xl tracking-tight">{title}</h2>
+                <h2 className="text-gray-900 font-black text-lg sm:text-xl tracking-tight leading-snug">{title}</h2>
                 {count !== undefined && (
-                    <p className="text-gray-400 text-xs font-bold mt-0.5">{count} records</p>
+                    <p className="text-gray-400 text-[11px] sm:text-xs font-bold mt-0.5">{count} records</p>
                 )}
             </div>
         </div>
@@ -115,6 +115,7 @@ function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string;
 export default function AdminShell({ stats, allTransactions, allListings, recentUsers, pendingRooms, adminUser }: AdminShellProps) {
     const [activeView, setActiveView] = useState('overview')
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
     const [pendingList, setPendingList] = useState<any[]>(pendingRooms || [])
     const [liveAlert, setLiveAlert] = useState<{ title: string; id: string } | null>(null)
@@ -181,9 +182,114 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     }, [])
 
     return (
-        <div className="flex h-full bg-[#f8f9fa] overflow-hidden font-sans">
-            {/* ── Left Sidebar (Milk White) ─────────────────────────── */}
-            <aside className={`flex flex-col bg-white border-r border-gray-200/80 transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
+        <div className="flex h-full bg-[#f8f9fa] overflow-hidden font-sans relative">
+            {/* ── Mobile Backdrop (dim background when drawer is open) ─ */}
+            {mobileMenuOpen && (
+                <div
+                    className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 md:hidden transition-opacity duration-300"
+                    onClick={() => setMobileMenuOpen(false)}
+                    aria-hidden="true"
+                />
+            )}
+
+            {/* ── Mobile Drawer (slides in ABOVE the content, does not contract blocks) ─ */}
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white border-r border-gray-200 flex flex-col md:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
+                    mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+                }`}
+            >
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100">
+                    <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-[#E83A30] rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
+                            <Zap className="w-4 h-4 text-white" />
+                        </div>
+                        <div>
+                            <p className="text-gray-950 font-black text-sm leading-none">Kanelijo</p>
+                            <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="p-2 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                        aria-label="Close menu"
+                    >
+                        <X className="w-5 h-5" />
+                    </button>
+                </div>
+
+                {/* Status indicator */}
+                <div className="mx-3 mt-3 mb-1 px-3 py-2 rounded-xl bg-green-50 border border-green-150 flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-green-600 animate-pulse flex-shrink-0" />
+                    <span className="text-green-700 text-[10px] font-bold uppercase tracking-wider">System Healthy</span>
+                    {pendingCount > 0 && (
+                        <span className="ml-auto bg-[#E83A30] text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+                            {pendingCount} review{pendingCount > 1 ? 's' : ''}
+                        </span>
+                    )}
+                </div>
+
+                {/* Nav Links */}
+                <nav className="flex-1 px-2 py-3 space-y-1 overflow-y-auto">
+                    {NAV_ITEMS.map(item => {
+                        const Icon = item.icon
+                        const isActive = activeView === item.id
+                        const badgeCount = item.badge === 'pending' ? pendingCount : null
+
+                        return (
+                            <button
+                                key={item.id}
+                                onClick={() => {
+                                    setActiveView(item.id)
+                                    setMobileMenuOpen(false)
+                                }}
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left ${
+                                    isActive
+                                        ? 'bg-[#E83A30]/5 text-[#E83A30] border border-[#E83A30]/10 font-bold'
+                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-transparent'
+                                }`}
+                            >
+                                <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#E83A30]' : 'text-gray-400'}`} />
+                                <span className="text-sm font-bold flex-1">{item.label}</span>
+                                {badgeCount !== null && badgeCount > 0 && (
+                                    <span className="ml-auto bg-[#E83A30] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                        {badgeCount}
+                                    </span>
+                                )}
+                            </button>
+                        )
+                    })}
+
+                    <div className="border-t border-gray-100 my-2" />
+
+                    <a href="https://vercel.com/kanelijo" target="_blank" rel="noopener noreferrer"
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
+                        <Globe className="w-4 h-4 flex-shrink-0" />
+                        <span className="text-sm font-bold">Vercel</span>
+                        <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
+                    </a>
+                    <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer"
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
+                        <Database className="w-4 h-4 flex-shrink-0" />
+                        <span className="text-sm font-bold">Supabase</span>
+                        <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
+                    </a>
+                </nav>
+
+                {/* Bottom User Info */}
+                <div className="border-t border-gray-100 p-3.5 flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
+                        <span className="text-[#E83A30] text-xs font-black">A</span>
+                    </div>
+                    <div className="overflow-hidden flex-1">
+                        <p className="text-gray-900 text-xs font-bold truncate">Admin</p>
+                        <p className="text-gray-400 text-[10px] truncate">{adminUser?.email || 'founder@kanelijo.com'}</p>
+                    </div>
+                </div>
+            </aside>
+
+            {/* ── Left Sidebar (Desktop Only: Milk White) ───────────── */}
+            <aside className={`hidden md:flex flex-col bg-white border-r border-gray-200/80 transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
                 {/* Logo / Brand */}
                 <div className="flex items-center gap-3 px-4 py-5 border-b border-gray-100">
                     <div className="w-8 h-8 bg-[#E83A30] rounded-lg flex items-center justify-center flex-shrink-0">
@@ -286,53 +392,77 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
             </aside>
 
             {/* ── Main Content (Milk White) ────────────────────────── */}
-            <main className="flex-1 overflow-y-auto">
+            <main className="flex-1 w-full min-w-0 overflow-y-auto">
                 {/* Top Bar */}
-                <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-xl border-b border-gray-200/60 px-6 py-3 flex items-center justify-between">
-                    <div>
-                        <p className="text-gray-400 text-[10px] font-bold uppercase tracking-widest">Kanelijo Admin</p>
-                        <h1 className="text-gray-900 font-black text-base tracking-tight">
-                            {NAV_ITEMS.find(n => n.id === activeView)?.label || 'Overview'}
-                        </h1>
-                    </div>
+                <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-gray-200/80 px-4 sm:px-6 py-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 bg-gray-150 border border-gray-200 px-3 py-1.5 rounded-xl bg-gray-50">
+                        {/* Mobile Hamburger Toggle Button */}
+                        <button
+                            onClick={() => setMobileMenuOpen(true)}
+                            className="md:hidden p-2 -ml-1 rounded-xl text-gray-700 hover:text-gray-950 hover:bg-gray-100 active:scale-95 transition-all focus:outline-none border border-gray-200/80 bg-white shadow-xs"
+                            aria-label="Open navigation menu"
+                            title="Open Menu"
+                        >
+                            <Menu className="w-5 h-5 text-gray-800" />
+                        </button>
+
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <p className="text-gray-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest leading-none">
+                                    Kanelijo Admin
+                                </p>
+                                {pendingCount > 0 && (
+                                    <span className="md:hidden bg-[#E83A30] text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">
+                                        {pendingCount}
+                                    </span>
+                                )}
+                            </div>
+                            <h1 className="text-gray-950 font-black text-base sm:text-lg tracking-tight leading-tight mt-0.5">
+                                {NAV_ITEMS.find(n => n.id === activeView)?.label || 'Overview'}
+                            </h1>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex items-center gap-1.5 sm:gap-2 bg-gray-50 border border-gray-200 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl">
                             <div className="w-1.5 h-1.5 rounded-full bg-green-600 animate-pulse" />
-                            <span className="text-gray-500 text-xs font-bold">Production · v1.0</span>
+                            <span className="text-gray-600 text-[11px] sm:text-xs font-bold whitespace-nowrap">
+                                {isLiveActive ? 'Live Sync Active' : 'Production · v1.0'}
+                            </span>
                         </div>
                     </div>
                 </header>
 
-                <div className="p-6 lg:p-8">
+                <div className="p-4 sm:p-6 lg:p-8">
                     {/* ═══ OVERVIEW ═══════════════════════════════════════ */}
                     {activeView === 'overview' && (
-                        <div className="space-y-8">
+                        <div className="space-y-6 sm:space-y-8">
                             {/* Revenue Hero Card (Vibrant Accent Gradient) */}
-                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E83A30] to-[#f46830] p-8 text-white shadow-md border border-transparent">
+                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E83A30] to-[#f46830] p-5 sm:p-8 text-white shadow-md border border-transparent">
                                 <div className="absolute top-0 right-0 opacity-10 pointer-events-none">
-                                    <IndianRupee className="w-64 h-64 -mt-10 -mr-10" />
+                                    <IndianRupee className="w-52 h-52 sm:w-64 sm:h-64 -mt-10 -mr-10" />
                                 </div>
-                                <p className="text-white/80 text-xs font-bold uppercase tracking-widest mb-2">Total Lifetime Revenue</p>
-                                <div className="flex items-end gap-3">
-                                    <h2 className="text-white text-6xl font-black tracking-tighter">
+                                <p className="text-white/80 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1 sm:mb-2">Total Lifetime Revenue</p>
+                                <div className="flex items-end gap-2.5 sm:gap-3">
+                                    <h2 className="text-white text-3xl sm:text-6xl font-black tracking-tight">
                                         ₹{stats.totalRevenue.toLocaleString()}
                                     </h2>
-                                    <span className="text-white/90 text-sm font-bold mb-2 flex items-center gap-1">
-                                        <TrendingUp className="w-4 h-4" /> Live
+                                    <span className="text-white/90 text-xs sm:text-sm font-bold mb-1 sm:mb-2 flex items-center gap-1">
+                                        <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Live
                                     </span>
                                 </div>
-                                <div className="flex gap-4 mt-6">
-                                    <div className="bg-white/10 border border-white/20 px-4 py-2 rounded-xl">
-                                        <p className="text-white/70 text-[10px] uppercase tracking-wider font-bold">Transactions</p>
-                                        <p className="text-white font-black text-lg">{stats.transactionCount}</p>
+                                <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-4 sm:mt-6">
+                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-center sm:text-left">
+                                        <p className="text-white/70 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold">Transactions</p>
+                                        <p className="text-white font-black text-sm sm:text-lg mt-0.5">{stats.transactionCount}</p>
                                     </div>
-                                    <div className="bg-white/10 border border-white/20 px-4 py-2 rounded-xl">
-                                        <p className="text-white/70 text-[10px] uppercase tracking-wider font-bold">Unlocks ₹</p>
-                                        <p className="text-white font-black text-lg">₹{stats.unlockRevenue}</p>
+                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-center sm:text-left">
+                                        <p className="text-white/70 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold">Unlocks ₹</p>
+                                        <p className="text-white font-black text-sm sm:text-lg mt-0.5">₹{stats.unlockRevenue}</p>
                                     </div>
-                                    <div className="bg-white/10 border border-white/20 px-4 py-2 rounded-xl">
-                                        <p className="text-white/70 text-[10px] uppercase tracking-wider font-bold">Payments ₹</p>
-                                        <p className="text-white font-black text-lg">₹{stats.paymentRevenue}</p>
+                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-center sm:text-left">
+                                        <p className="text-white/70 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold">Payments ₹</p>
+                                        <p className="text-white font-black text-sm sm:text-lg mt-0.5">₹{stats.paymentRevenue}</p>
                                     </div>
                                 </div>
                             </div>
@@ -677,6 +807,37 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     )}
                 </div>
             </main>
+
+            {/* Live Notification Pill for Real-time Submissions */}
+            {liveAlert && (
+                <div className="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] bg-white border-2 border-orange-400 rounded-2xl p-4 shadow-2xl animate-in slide-in-from-bottom duration-300">
+                    <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-xl bg-orange-100 flex items-center justify-center flex-shrink-0 text-[#E83A30]">
+                            <Zap className="w-4 h-4 animate-bounce" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                            <p className="text-[10px] font-black uppercase text-[#E83A30] tracking-wider">New Referral Room Submitted!</p>
+                            <p className="text-xs font-bold text-gray-900 truncate mt-0.5">{liveAlert.title}</p>
+                            <button
+                                onClick={() => {
+                                    setActiveView('pending')
+                                    setLiveAlert(null)
+                                }}
+                                className="mt-2 text-xs font-bold text-white bg-[#E83A30] hover:bg-[#d03326] px-3 py-1 rounded-lg inline-block shadow-sm transition-colors"
+                            >
+                                Review Now →
+                            </button>
+                        </div>
+                        <button
+                            onClick={() => setLiveAlert(null)}
+                            className="text-gray-400 hover:text-gray-600 p-1 -mr-1 -mt-1"
+                            aria-label="Dismiss alert"
+                        >
+                            <X className="w-4 h-4" />
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
