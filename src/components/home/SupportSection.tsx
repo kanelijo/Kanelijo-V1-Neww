@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Heart, Coffee, Loader2, CheckCircle2 } from "lucide-react";
+// Icons powered by Font Awesome Kit
 import Link from 'next/link';
 
 declare global {
@@ -53,7 +53,7 @@ export default function SupportSection() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                 <div className="flex-1 text-center md:text-left">
                     <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-[#E86043] mb-3">
-                        <Heart className="w-3.5 h-3.5 fill-current" />
+                        <i className="fa-solid fa-heart text-xs text-[#E86043]" />
                         <span>Support Our Mission</span>
                     </div>
 
@@ -67,7 +67,7 @@ export default function SupportSection() {
 
                     {donateSuccess ? (
                         <div className="inline-flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-5 py-2.5 text-emerald-300 font-bold text-sm">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                            <i className="fa-solid fa-circle-check text-sm text-emerald-400" />
                             <span>Thank you for fueling Kanelijo! 🎉</span>
                         </div>
                     ) : (
@@ -79,14 +79,14 @@ export default function SupportSection() {
                                     disabled={isDonating}
                                     className="px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm rounded-full border border-white/15 transition-all disabled:opacity-50 active:scale-95"
                                 >
-                                    {isDonating ? <Loader2 className="w-4 h-4 animate-spin" /> : `₹${amt}`}
+                                    {isDonating ? <i className="fa-solid fa-circle-notch fa-spin text-sm" /> : `₹${amt}`}
                                 </button>
                             ))}
                             <Link
                                 href="/help"
                                 className="px-6 py-2.5 bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold text-xs sm:text-sm rounded-full transition-all shadow-md active:scale-95 flex items-center gap-2"
                             >
-                                <Coffee className="w-4 h-4" />
+                                <i className="fa-solid fa-mug-hot text-xs" />
                                 <span>Support Custom</span>
                             </Link>
                         </div>
