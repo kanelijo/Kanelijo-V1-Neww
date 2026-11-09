@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { IndianRupee, MapPin, Star, Navigation } from "lucide-react";
+// Icons powered by Font Awesome Kit
 import { calculateDistance } from "@/utils/distance";
 
 interface RoomDisplay {
@@ -104,7 +104,7 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                                 {/* Distance Badge */}
                                 {room.distance !== undefined && (
                                     <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full shadow-2xs border border-stone-200/70 flex items-center gap-1 z-10">
-                                        <Navigation className="w-3 h-3 text-[#D95338] fill-current" />
+                                        <i className="fa-solid fa-location-arrow text-[10px] text-[#D95338]" />
                                         <span className="text-[10px] font-black tracking-tight text-stone-900">
                                             {room.distance < 1 ? `${Math.round(room.distance * 1000)}m away` : `${room.distance.toFixed(1)}km away`}
                                         </span>
@@ -124,14 +124,14 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                                     </h3>
                                     {room.rating > 0 && (
                                         <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-stone-100 text-[10px] font-bold text-stone-700 flex-shrink-0">
-                                            <Star className="w-3 h-3 fill-yellow-400 text-yellow-500" />
+                                            <i className="fa-solid fa-star text-yellow-500 text-[10px]" />
                                             <span>{room.rating}</span>
                                         </div>
                                     )}
                                 </div>
 
                                 <div className="flex items-center text-stone-500 text-xs mb-3 truncate">
-                                    <MapPin className="w-3.5 h-3.5 mr-1 text-stone-400 flex-shrink-0" />
+                                    <i className="fa-solid fa-location-dot text-stone-400 text-xs mr-1 flex-shrink-0" />
                                     <span className="truncate">{room.location}</span>
                                 </div>
 

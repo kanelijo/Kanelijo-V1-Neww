@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+// Icons powered by Font Awesome Kit
 import Image from "next/image";
 
 export default function ExpansionPlan() {
@@ -19,7 +19,7 @@ export default function ExpansionPlan() {
             {/* Content */}
             <div className="relative z-10 flex flex-col items-center max-w-2xl mx-auto">
                 <div className="w-12 h-12 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mb-4">
-                    <MapPin className="w-6 h-6 stroke-[2.2]" />
+                    <i className="fa-solid fa-location-dot text-xl text-[#D95338]" />
                 </div>
 
                 <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-2">

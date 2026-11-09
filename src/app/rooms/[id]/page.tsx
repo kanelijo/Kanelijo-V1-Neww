@@ -1,12 +1,11 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { MapPin, IndianRupee, Shield, CheckCircle2, User, Zap, BookOpen, GraduationCap, ShoppingBag, HeartPulse, Bus, Book, Navigation } from 'lucide-react'
+// Icons powered by Font Awesome Kit
 
 // Force dynamic rendering so room details are always fresh
 export const dynamic = 'force-dynamic'
 import LikeButton from '@/components/rooms/LikeButton'
-import BackButton from '@/components/ui/BackButton'
 import PropertyImageSlider from '@/components/properties/PropertyImageSlider'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
 import StarRating from '@/components/rooms/StarRating'
@@ -92,7 +91,6 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     }
 
     // 2b. Log room view for owner analytics (fire-and-forget, non-blocking)
-    // Only log if the viewer is NOT the owner themselves
     if (!user || user.id !== room.owner_id) {
         supabase
             .from('room_views')
@@ -137,8 +135,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     const defaultImage = "/images/default_room.png"
     const images = room.images && room.images.length > 0 ? room.images : [defaultImage]
 
-    // Animation classes for a premium feel
-    const blockStyle = "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:-translate-y-1 animate-in fade-in slide-in-from-bottom-8"
+    // Subtle 3D card elevation styling
+    const cardStyle = "bg-white p-6 md:p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100/80 transition-all duration-300 hover:shadow-[0_12px_36px_rgb(0,0,0,0.09)] hover:-translate-y-0.5"
 
     // JSON-LD Structured Data for Google Rich Snippets
     const knownCities = ['Sehore', 'Bhopal', 'Indore', 'Hoshangabad', 'Raisen', 'Dewas']
@@ -189,32 +187,64 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-0 md:pt-4 font-sans">
+        <div className="bg-gray-50 min-h-screen pb-20 pt-1 sm:pt-2 font-sans">
             {/* Add JSON-LD to the page */}
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
             />
             
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 md:space-y-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4 md:space-y-6">
                 
-                {/* Back Button */}
-                <div className="relative mb-0 mt-2">
-                     <BackButton className="relative top-0 left-0 hover:translate-x-0 group" label="Back to Search" />
+                {/* Working Breadcrumb Navigation */}
+                <div className="flex items-center justify-between gap-3 text-xs font-semibold text-gray-500 py-1">
+                    <nav className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide py-1">
+                        <Link href="/" className="hover:text-[#E83A30] transition-colors flex items-center gap-1 text-gray-500">
+                            Home
+                        </Link>
+                        <span className="text-gray-300">/</span>
+                        <Link href="/rooms" className="hover:text-[#E83A30] transition-colors text-gray-500">
+                            Rooms
+                        </Link>
+                        <span className="text-gray-300">/</span>
+                        <Link href={`/rooms?city=${encodeURIComponent(detailCity)}`} className="hover:text-[#E83A30] transition-colors text-gray-500">
+                            {detailCity}
+                        </Link>
+                        <span className="text-gray-300">/</span>
+                        <span className="text-gray-900 font-bold truncate max-w-[140px] sm:max-w-xs">
+                            {room.title}
+                        </span>
+                    </nav>
+                    <Link 
+                        href="/rooms" 
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-gray-700 hover:text-[#E83A30] bg-white px-3.5 py-1.5 rounded-full border border-gray-200 shadow-sm transition-all hover:border-[#E83A30]/30 hover:shadow"
+                    >
+                        <span className="text-[11px]">←</span> All Rooms
+                    </Link>
                 </div>
 
                 {/* Main Content Grid */}
-                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 md:gap-8">
                     
                     {/* Left/Main Column */}
-                    <div className="xl:col-span-2 space-y-8">
+                    <div className="xl:col-span-2 space-y-6 md:space-y-8">
                         
-                        {/* Header Info Block - Removed box for cleaner look */}
-                        <div className="relative py-2">
+                        {/* 1. Image Gallery Block (ON TOP) */}
+                        <PropertyImageSlider images={images} title={room.title} />
+
+                        {/* 2. Header Info Block (Below Image Gallery with 3D Card Elevation) */}
+                        <div className={cardStyle}>
                             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                                 <div className="flex-1">
-                                    <div className="inline-block px-3 py-1 bg-orange-100 text-[#E83A30] text-xs font-black rounded-lg mb-3 uppercase tracking-wider">
-                                        {room.room_type}
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <span className="inline-block px-3 py-1 bg-orange-100 text-[#E83A30] text-xs font-black rounded-lg uppercase tracking-wider">
+                                            {room.room_type}
+                                        </span>
+                                        {room.tenant_type && (
+                                            <span className="inline-block px-2.5 py-1 bg-gray-100 text-gray-600 text-xs font-bold rounded-lg capitalize">
+                                                {room.tenant_type}
+                                            </span>
+                                        )}
                                     </div>
                                     <h1 className="text-2xl md:text-3xl font-black text-gray-900 mb-3 tracking-tight leading-tight">
                                         {room.title}
@@ -229,13 +259,13 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     </div>
 
                                     <div className="flex items-start text-gray-600 font-medium gap-2">
-                                        <MapPin className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
+                                        <i className="fa-solid fa-location-dot text-[#E83A30] text-lg flex-shrink-0 mt-0.5" />
                                         <span>{room.landmark ? `${room.landmark}, ${room.address}` : room.address}</span>
                                     </div>
                                 </div>
                                 
-                                <div className="flex flex-col items-start md:items-end justify-start min-w-[200px]">
-                                    <div className="absolute top-6 right-6 md:relative md:top-auto md:right-auto z-10 flex gap-3">
+                                <div className="flex flex-row md:flex-col items-center md:items-end justify-between border-t md:border-t-0 pt-4 md:pt-0 border-gray-100 min-w-[200px]">
+                                    <div className="flex items-center gap-2.5 order-2 md:order-1">
                                          <ShareButton 
                                              title={room.title}
                                              text={`Check out this ${room.room_type} in ${room.address.split(',')[0]} on Kanelijo!`}
@@ -249,27 +279,24 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                          />
                                          <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative transition-transform hover:scale-110" />
                                     </div>
-                                    <div className="mt-8 md:mt-4">
+                                    <div className="order-1 md:order-2 text-left md:text-right">
                                         <div className="text-2xl md:text-3xl font-black text-[#E83A30] flex items-center">
-                                            <IndianRupee className="w-6 h-6 md:w-7 md:h-7 mr-1" />
-                                            {room.rent_monthly}
+                                            <i className="fa-solid fa-indian-rupee-sign text-xl md:text-2xl mr-1" />
+                                            {room.rent_monthly?.toLocaleString('en-IN')}
                                         </div>
-                                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest block text-left md:text-right mt-1">/ month</span>
-                                    </div>
-                                    <div className="mt-3 flex items-center gap-2">
-                                        <div className="bg-gray-100 px-3 py-1.5 rounded-lg text-xs font-bold text-gray-600 border border-gray-200">
-                                            Deposit: ₹{room.security_deposit || 0}
+                                        <span className="text-xs font-bold text-gray-400 uppercase tracking-widest block text-left md:text-right mt-0.5">/ month</span>
+                                        <div className="mt-2 flex items-center md:justify-end">
+                                            <div className="bg-gray-100 px-2.5 py-1 rounded-lg text-xs font-bold text-gray-600 border border-gray-200">
+                                                Deposit: ₹{room.security_deposit ? room.security_deposit.toLocaleString('en-IN') : 0}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Image Gallery Block */}
-                        <PropertyImageSlider images={images} title={room.title} />
-
-                        {/* Property Description & Rules */}
-                        <div className={blockStyle}>
+                        {/* 3. Property Description & Rules */}
+                        <div className={cardStyle}>
                             <h2 className="text-2xl font-black text-gray-900 mb-5 relative inline-block">
                                 About this Property
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
@@ -281,7 +308,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             {room.rules && (
                                 <div className="mt-8 pt-8 border-t border-gray-100">
                                     <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                        <Shield className="w-5 h-5 text-orange-500" /> House Rules
+                                        <i className="fa-solid fa-shield-halved text-orange-500 text-lg mr-1" /> House Rules
                                     </h3>
                                     <p className="text-gray-600 leading-relaxed whitespace-pre-wrap font-medium">
                                         {room.rules}
@@ -290,8 +317,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             )}
                         </div>
 
-                        {/* Amenities */}
-                        <div className={blockStyle}>
+                        {/* 4. Amenities */}
+                        <div className={cardStyle}>
                             <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
                                 Amenities Included
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
@@ -300,7 +327,7 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6 mt-6">
                                     {room.amenities.map((amenity: string, idx: number) => (
                                         <div key={idx} className="flex items-center gap-3 text-gray-800 font-bold bg-gray-50 px-4 py-3 rounded-xl border border-gray-100 transition-colors hover:border-orange-200 hover:bg-orange-50/50">
-                                            <CheckCircle2 className="w-5 h-5 text-[#E83A30]" />
+                                            <i className="fa-solid fa-circle-check text-[#E83A30] text-lg" />
                                             <span className="text-sm">{amenity}</span>
                                         </div>
                                     ))}
@@ -310,13 +337,13 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             )}
                         </div>
 
-                        {/* Nearby Places */}
-                        <div className={blockStyle}>
+                        {/* 5. Nearby Places */}
+                        <div className={cardStyle}>
                             <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
                                 Nearby Places
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
                             </h2>
-                            <div className="bg-orange-50/50 border border-orange-100 p-6 rounded-xl mt-6">
+                            <div className="bg-orange-50/50 border border-orange-100 p-6 rounded-2xl mt-6">
                                 <p className="text-gray-600 font-medium">
                                     Landmark: <span className="font-bold text-gray-900">{room.landmark || "Not provided"}</span>
                                 </p>
@@ -326,18 +353,18 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                         <h3 className="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wider">Owner Added Ecosystem</h3>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {room.nearby_places.map((place: any, idx: number) => {
-                                                let Icon = MapPin
-                                                if (place.category === 'library') Icon = BookOpen
-                                                else if (place.category === 'school') Icon = GraduationCap
-                                                else if (place.category === 'shop') Icon = ShoppingBag
-                                                else if (place.category === 'hospital') Icon = HeartPulse
-                                                else if (place.category === 'transport') Icon = Bus
-                                                else if (place.category === 'coaching') Icon = Book
+                                                let faClass = 'fa-solid fa-location-dot'
+                                                if (place.category === 'library') faClass = 'fa-solid fa-book-open'
+                                                else if (place.category === 'school') faClass = 'fa-solid fa-graduation-cap'
+                                                else if (place.category === 'shop') faClass = 'fa-solid fa-bag-shopping'
+                                                else if (place.category === 'hospital') faClass = 'fa-solid fa-heart-pulse'
+                                                else if (place.category === 'transport') faClass = 'fa-solid fa-bus'
+                                                else if (place.category === 'coaching') faClass = 'fa-solid fa-book'
                                                 
                                                 return (
                                                     <div key={idx} className="flex items-center gap-3 bg-white p-3 rounded-xl border border-orange-100 shadow-sm transition-all hover:shadow-md hover:border-orange-300">
-                                                        <div className="bg-orange-100 p-2.5 rounded-lg text-orange-600 border border-orange-200">
-                                                            <Icon className="w-5 h-5 flex-shrink-0" />
+                                                        <div className="bg-orange-100 p-2.5 rounded-lg text-orange-600 border border-orange-200 flex items-center justify-center w-10 h-10">
+                                                            <i className={`${faClass} text-base flex-shrink-0`} />
                                                         </div>
                                                         <div>
                                                             <p className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">{place.name}</p>
@@ -354,14 +381,14 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             </div>
                         </div>
 
-                        {/* Map Location */}
-                        <div className={blockStyle}>
+                        {/* 6. Map Location */}
+                        <div className={cardStyle}>
                             <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
                                 Location Overview
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
                             </h2>
                             <p className="text-gray-500 font-medium mb-6">Explore the neighborhood and precise location.</p>
-                            <div className="h-[300px] w-full rounded-lg overflow-hidden shadow-inner isolate z-0 border border-gray-200">
+                            <div className="h-[320px] w-full rounded-2xl overflow-hidden shadow-inner isolate z-0 border border-gray-200">
                                 <RoomMap 
                                     rooms={[room]} 
                                     interactive={true} 
@@ -369,27 +396,34 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     className="w-full h-full"
                                 />
                             </div>
-                            {/* Navigate in Google Maps */}
-                            {room.latitude && room.longitude && (
-                                <a
-                                    href={`https://www.google.com/maps/dir/?api=1&destination=${room.latitude},${room.longitude}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="mt-4 w-full flex items-center justify-center gap-3 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition-all"
-                                >
-                                    <Navigation className="w-5 h-5" />
-                                    Get Directions
-                                </a>
-                            )}
+
+                            {/* Working Directions Navigation Button */}
+                            {(() => {
+                                const hasCoords = room.latitude && room.longitude && !isNaN(Number(room.latitude)) && Number(room.latitude) !== 0;
+                                const destination = hasCoords 
+                                    ? `${room.latitude},${room.longitude}`
+                                    : encodeURIComponent(`${room.landmark ? room.landmark + ', ' : ''}${room.address}, ${detailCity}, Madhya Pradesh`);
+                                return (
+                                    <a
+                                        href={`https://www.google.com/maps/dir/?api=1&destination=${destination}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-4 w-full flex items-center justify-center gap-3 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-95 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md shadow-orange-500/20 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                                    >
+                                        <i className="fa-solid fa-location-arrow text-lg" />
+                                        Get Directions (Google Maps)
+                                    </a>
+                                )
+                            })()}
                         </div>
 
-                        {/* Rate This Room */}
-                        <div className={blockStyle}>
+                        {/* 7. Rate This Room */}
+                        <div className={cardStyle}>
                             <h2 className="text-2xl font-black text-gray-900 mb-6 relative inline-block">
                                 Rate this Room
                                 <span className="absolute -bottom-2 left-0 w-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] rounded-full"></span>
                             </h2>
-                            <div className="bg-gray-50 border border-gray-100 p-6 rounded-xl mt-6 flex flex-col items-center justify-center text-center">
+                            <div className="bg-gray-50 border border-gray-100 p-6 rounded-2xl mt-6 flex flex-col items-center justify-center text-center">
                                 {user ? (
                                     <>
                                         <p className="text-gray-900 font-bold mb-4">How was your experience?</p>
@@ -414,14 +448,14 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
 
                     {/* Right Column (Sidebar / Owner Info) */}
                     <div className="xl:col-span-1">
-                        <div className="sticky top-28 space-y-6">
+                        <div className="sticky top-20 space-y-6">
                             
                             {/* Owner Info Card */}
-                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                            <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100/80">
                                 <p className="text-gray-500 font-semibold mb-1 uppercase tracking-wider text-xs">Monthly Rent</p>
                                 <div className="flex items-end gap-1 mb-6">
                                     <span className="text-4xl font-black text-[#E83A30] flex items-center">
-                                        <IndianRupee className="w-8 h-8" />
+                                        <i className="fa-solid fa-indian-rupee-sign text-2xl mr-1" />
                                         {room.rent_monthly?.toLocaleString('en-IN')}
                                     </span>
                                     <span className="text-gray-500 font-medium mb-1">/month</span>
@@ -431,23 +465,23 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
 
                                 <h3 className="font-bold text-gray-900 mb-4">Contact Owner</h3>
                                 
-                                <div className="flex items-center gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
-                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center overflow-hidden">
+                                <div className="flex items-center gap-4 mb-6 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0">
                                         {isGuestListing ? (
                                             <div className="text-[#E83A30] font-bold text-xl">{guestName?.charAt(0).toUpperCase()}</div>
                                         ) : room.profiles?.profile_image ? (
                                             <img src={room.profiles.profile_image} alt="" className="w-full h-full object-cover" />
                                         ) : (
-                                            <User className="w-6 h-6 text-[#E83A30]" />
+                                            <i className="fa-solid fa-user text-xl text-[#E83A30]" />
                                         )}
                                     </div>
-                                    <div>
-                                        <p className="font-bold text-gray-900">{guestName || room.profiles?.full_name || 'Verified Owner'}</p>
+                                    <div className="min-w-0">
+                                        <p className="font-bold text-gray-900 truncate">{guestName || room.profiles?.full_name || 'Verified Owner'}</p>
                                         <p className="text-xs text-gray-500 font-medium flex items-center gap-1 mt-0.5">
                                             {isGuestListing ? (
-                                                <><User className="w-3 h-3 text-orange-500"/> Guest Owner</>
+                                                <><i className="fa-solid fa-user text-[11px] text-orange-500 mr-0.5" /> Guest Owner</>
                                             ) : (
-                                                <><Shield className="w-3 h-3 text-green-500"/> Verified Owner</>
+                                                <><i className="fa-solid fa-shield-halved text-[11px] text-green-500 mr-0.5" /> Verified Owner</>
                                             )}
                                         </p>
                                     </div>
@@ -473,8 +507,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                             </div>
                             
                             {/* Trust Banner */}
-                            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 text-center">
-                                <Shield className="w-8 h-8 mx-auto mb-3 text-[#E83A30]" />
+                            <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100/80 text-center">
+                                <i className="fa-solid fa-shield-halved text-3xl mx-auto mb-3 text-[#E83A30] block text-center" />
                                 <h4 className="font-bold text-gray-900 mb-2">Kanelijo Protection</h4>
                                 <p className="text-xs text-gray-500 font-medium leading-relaxed">
                                     We verify room details, but always visit the property before making any payment. We never charge brokerage fees.

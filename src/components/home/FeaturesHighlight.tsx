@@ -1,24 +1,24 @@
-import { ShieldCheck, IndianRupee, SearchCheck, HeartHandshake } from "lucide-react";
+// Icons powered by Font Awesome Kit
 
 export default function FeaturesHighlight() {
     const features = [
         {
-            icon: <IndianRupee className="w-5 h-5 stroke-[2.2]" />,
+            icon: <i className="fa-solid fa-indian-rupee-sign text-lg" />,
             title: "Free Listings for Owners",
             desc: "Property owner? List up to 2 rooms completely free — no hidden charges, zero broker commissions. Direct calls from students.",
         },
         {
-            icon: <ShieldCheck className="w-5 h-5 stroke-[2.2]" />,
+            icon: <i className="fa-solid fa-shield-halved text-lg" />,
             title: "100% In-Person Verified",
             desc: "We personally verify every owner and property in person. Move in with complete peace of mind knowing the listing is real.",
         },
         {
-            icon: <SearchCheck className="w-5 h-5 stroke-[2.2]" />,
+            icon: <i className="fa-solid fa-circle-check text-lg" />,
             title: "Direct Owner Connect",
             desc: "No middlemen, no hidden fees. Call or WhatsApp the landlord directly, arrange visits, and finalize on your terms.",
         },
         {
-            icon: <HeartHandshake className="w-5 h-5 stroke-[2.2]" />,
+            icon: <i className="fa-solid fa-handshake text-lg" />,
             title: "Student-First Mission",
             desc: "Built by students who experienced the struggle of finding a trustworthy room in a new town firsthand.",
         },

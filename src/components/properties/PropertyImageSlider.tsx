@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
+// Icons powered by Font Awesome Kit
 import Image from 'next/image'
 
 interface PropertyImageSliderProps {
@@ -62,7 +62,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
     return (
         <>
             {/* Main Slider */}
-            <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100/80 overflow-hidden">
                 {/* Hero Image */}
                 <div
                     className="relative aspect-[16/10] md:aspect-video w-full overflow-hidden cursor-pointer group"
@@ -82,7 +82,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
 
                     {/* Zoom hint */}
                     <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <ZoomIn className="w-3.5 h-3.5" /> View Full
+                        <i className="fa-solid fa-magnifying-glass-plus text-xs mr-1" /> View Full
                     </div>
 
                     {/* Counter */}
@@ -97,13 +97,13 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                                 onClick={(e) => { e.stopPropagation(); goLeft() }}
                                 className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-white hover:scale-110"
                             >
-                                <ChevronLeft className="w-5 h-5 text-gray-700" />
+                                <i className="fa-solid fa-chevron-left text-sm text-gray-700" />
                             </button>
                             <button
                                 onClick={(e) => { e.stopPropagation(); goRight() }}
                                 className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-white hover:scale-110"
                             >
-                                <ChevronRight className="w-5 h-5 text-gray-700" />
+                                <i className="fa-solid fa-chevron-right text-sm text-gray-700" />
                             </button>
                         </>
                     )}
@@ -144,7 +144,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                         onClick={() => setIsFullscreen(false)}
                         className="absolute top-4 right-4 z-50 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
                     >
-                        <X className="w-6 h-6" />
+                        <i className="fa-solid fa-xmark text-lg" />
                     </button>
 
                     {/* Counter */}
@@ -174,13 +174,13 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                                 onClick={(e) => { e.stopPropagation(); goLeft() }}
                                 className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-50"
                             >
-                                <ChevronLeft className="w-6 h-6" />
+                                <i className="fa-solid fa-chevron-left text-lg" />
                             </button>
                             <button
                                 onClick={(e) => { e.stopPropagation(); goRight() }}
                                 className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-50"
                             >
-                                <ChevronRight className="w-6 h-6" />
+                                <i className="fa-solid fa-chevron-right text-lg" />
                             </button>
                         </>
                     )}
