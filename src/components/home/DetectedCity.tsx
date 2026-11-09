@@ -2,64 +2,27 @@
 
 import { useState, useEffect } from "react";
 import { MapPin } from "lucide-react";
+import { detectUserCity, getStoredCity, setStoredCity } from "@/utils/userCityDetection";
 
 export function DetectedCityText() {
-    const [city, setCity] = useState("your city");
+    const [city, setCity] = useState(() => getStoredCity() || "Bhopal");
 
     useEffect(() => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(
-            async (pos) => {
-                try {
-                    const { latitude, longitude } = pos.coords;
-                    const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-                        { headers: { "Accept-Language": "en" } }
-                    );
-                    const data = await res.json();
-                    const detected =
-                        data?.address?.city ||
-                        data?.address?.town ||
-                        data?.address?.village ||
-                        data?.address?.suburb ||
-                        null;
-                    if (detected) setCity(detected);
-                } catch {}
-            },
-            () => {},
-            { timeout: 5000 }
-        );
+        detectUserCity().then((res) => {
+            if (res?.city) setCity(res.city);
+        });
     }, []);
 
     return <span>{city}</span>;
 }
 
 export function DetailedCityFooter() {
-    const [city, setCity] = useState("your city");
+    const [city, setCity] = useState(() => getStoredCity() || "Bhopal");
 
     useEffect(() => {
-        if (!navigator.geolocation) return;
-        navigator.geolocation.getCurrentPosition(
-            async (pos) => {
-                try {
-                    const { latitude, longitude } = pos.coords;
-                    const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-                        { headers: { "Accept-Language": "en" } }
-                    );
-                    const data = await res.json();
-                    const detected =
-                        data?.address?.city ||
-                        data?.address?.town ||
-                        data?.address?.village ||
-                        data?.address?.suburb ||
-                        null;
-                    if (detected) setCity(detected);
-                } catch {}
-            },
-            () => {},
-            { timeout: 5000 }
-        );
+        detectUserCity().then((res) => {
+            if (res?.city) setCity(res.city);
+        });
     }, []);
 
     return (

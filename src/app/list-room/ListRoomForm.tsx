@@ -17,6 +17,7 @@ import {
     type MapboxAddressFeature 
 } from '@/utils/mapboxSuggestions'
 import { getCityConfig, CITIES_CONFIG, calculateDistanceKm } from '@/utils/cityBoundaries'
+import { detectUserCity, setStoredCity, getStoredCity } from '@/utils/userCityDetection'
 
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
@@ -131,7 +132,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
 
     // City Boundary & Auto-Detection state
-    const [selectedCity, setSelectedCity] = useState<string>('Bhopal')
+    const [selectedCity, setSelectedCity] = useState<string>(() => getStoredCity() || 'Bhopal')
     const [isDetectingCity, setIsDetectingCity] = useState<boolean>(true)
 
     // Mapbox Address, Area & Landmark Autocomplete state
@@ -142,82 +143,61 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [suggestedLandmarks, setSuggestedLandmarks] = useState<string[]>([])
     const [isDetectingLandmarks, setIsDetectingLandmarks] = useState(false)
     const [customAreaMode, setCustomAreaMode] = useState(false)
-    const [knownAreas, setKnownAreas] = useState<string[]>(CITIES_CONFIG.Bhopal.knownAreas)
+    const [knownAreas, setKnownAreas] = useState<string[]>(() => {
+        const initialCity = getStoredCity() || 'Bhopal'
+        return getCityConfig(initialCity).knownAreas
+    })
     const addressWrapperRef = useRef<HTMLDivElement>(null)
     const addressSearchTimerRef = useRef<NodeJS.Timeout | null>(null)
 
-    // Auto-detect user city from coordinates, localStorage, or browser geolocation
+    // Auto-detect user city from coordinates, localStorage, GPS, or IP
     useEffect(() => {
-        const detectCity = async () => {
-            // 1. If coordinates are already set, detect immediately
-            if (latitude && longitude) {
-                const pLat = parseFloat(latitude), pLng = parseFloat(longitude)
-                if (!isNaN(pLat) && !isNaN(pLng)) {
-                    const matched = getCityConfig({ lat: pLat, lng: pLng })
-                    setSelectedCity(matched.name)
-                    setKnownAreas(matched.knownAreas)
-                    setIsDetectingCity(false)
-                    return
-                }
-            }
+        let isMounted = true
 
-            // 2. Check saved city preference
-            try {
-                const saved = localStorage.getItem('kanelijo_user_city')
-                if (saved) {
-                    const matched = getCityConfig(saved)
-                    setSelectedCity(matched.name)
-                    setKnownAreas(matched.knownAreas)
-                }
-            } catch {}
-
-            // 3. Browser geolocation auto-detection
-            if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        const { latitude: userLat, longitude: userLng } = pos.coords
-                        const detected = getCityConfig({ lat: userLat, lng: userLng })
-                        setSelectedCity(detected.name)
-                        setKnownAreas(detected.knownAreas)
-                        try {
-                            localStorage.setItem('kanelijo_user_city', detected.name)
-                        } catch {}
-                        setIsDetectingCity(false)
-                    },
-                    () => {
-                        setIsDetectingCity(false)
-                    },
-                    { timeout: 5000, maximumAge: 60000 }
-                )
-            } else {
+        // 1. If coordinates are already set, detect immediately
+        if (latitude && longitude) {
+            const pLat = parseFloat(latitude), pLng = parseFloat(longitude)
+            if (!isNaN(pLat) && !isNaN(pLng)) {
+                const matched = getCityConfig({ lat: pLat, lng: pLng })
+                setSelectedCity(matched.name)
+                setKnownAreas(matched.knownAreas)
+                setStoredCity(matched.name, { lat: pLat, lng: pLng })
                 setIsDetectingCity(false)
+                return
             }
         }
 
-        detectCity()
+        // 2. Run multi-tier auto-detection (GPS + IP fallback)
+        detectUserCity().then((res) => {
+            if (!isMounted) return
+            if (res?.city) {
+                setSelectedCity(res.city)
+                const config = getCityConfig(res.city)
+                setKnownAreas(config.knownAreas)
+            }
+            setIsDetectingCity(false)
+        })
+
+        return () => { isMounted = false }
     }, [latitude, longitude])
 
     // Handler to manually switch city with instant boundary and autocomplete update
     const handleCitySwitch = (newCityName: string) => {
         setSelectedCity(newCityName)
-        try {
-            localStorage.setItem('kanelijo_user_city', newCityName)
-        } catch {}
+        setStoredCity(newCityName)
         const config = getCityConfig(newCityName)
         setKnownAreas(config.knownAreas)
 
-        // If current coordinates are outside this city, reset pin so map flies to the new city
-        if (latitude && longitude) {
-            const pLat = parseFloat(latitude), pLng = parseFloat(longitude)
-            const dist = calculateDistanceKm(pLat, pLng, config.center[1], config.center[0])
-            if (dist > 35) {
-                setLatitude('')
-                setLongitude('')
-                setLocationStatus('idle')
-                setArea('')
-                setLandmark('')
-            }
-        }
+        // Reset pinned location so map flies to the new city boundary center
+        setLatitude('')
+        setLongitude('')
+        setLocationStatus('idle')
+        setArea('')
+        setLandmark('')
+
+        // Clear previous suggestions so nothing from old city lingers
+        setAddressSuggestions([])
+        setShowAddressDropdown(false)
 
         // Re-query suggestions if user has text in the address input
         if (address.trim().length >= 2) {

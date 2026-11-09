@@ -16,52 +16,52 @@ export interface CityConfig {
 
 // Accurate municipal perimeter for Bhopal (Bhopal Municipal Corporation)
 const BHOPAL_COORDINATES: [number, number][] = [
-    [77.3000, 23.3250], // Airport / Gandhi Nagar North-West
-    [77.3350, 23.3450], // Lambakheda
-    [77.3850, 23.3400], // Karond / Chhola
-    [77.4450, 23.3250], // Sukhi Sewaniya / Ayodhya Bypass North
-    [77.5050, 23.2950], // Bhanpur / Anand Nagar
-    [77.5350, 23.2650], // Govindpura / Piplani East
-    [77.5300, 23.2200], // Barkhera / BHEL South-East
-    [77.5150, 23.1850], // Bagsewaniya / Katara Hills
-    [77.4750, 23.1450], // Misrod / Hoshangabad Rd South
-    [77.4350, 23.1500], // Kolar / Samardha
-    [77.3950, 23.1650], // Salaiya / Nayapura
-    [77.3600, 23.1900], // Neelbad / Bhadbhada Dam
-    [77.3150, 23.2200], // Bada Talab (Upper Lake) South-West
-    [77.2750, 23.2600], // Bairagarh (Sant Hirdaram Nagar) West
-    [77.2800, 23.2950], // Halalpur / Lalghati North-West
-    [77.3000, 23.3250]  // Closing back
+    [77.2800, 23.3200], // Airport / Gandhi Nagar North-West
+    [77.3400, 23.3500], // Lambakheda
+    [77.3900, 23.3450], // Karond / Chhola
+    [77.4500, 23.3300], // Sukhi Sewaniya / Ayodhya Bypass North
+    [77.5100, 23.3000], // Bhanpur / Anand Nagar
+    [77.5450, 23.2700], // Govindpura / Piplani East
+    [77.5400, 23.2200], // Barkhera / BHEL South-East
+    [77.5200, 23.1800], // Bagsewaniya / Katara Hills
+    [77.4800, 23.1400], // Misrod / Hoshangabad Rd South
+    [77.4300, 23.1450], // Kolar / Samardha
+    [77.3900, 23.1600], // Salaiya / Nayapura
+    [77.3500, 23.1900], // Neelbad / Bhadbhada Dam
+    [77.3000, 23.2200], // Bada Talab (Upper Lake) South-West
+    [77.2600, 23.2600], // Bairagarh (Sant Hirdaram Nagar) West
+    [77.2650, 23.2950], // Halalpur / Lalghati North-West
+    [77.2800, 23.3200]  // Closing back
 ]
 
 // Accurate municipal perimeter for Sehore (Sehore Municipal Council)
 const SEHORE_COORDINATES: [number, number][] = [
-    [77.0650, 23.2350], // Bypass North / Crescent area
-    [77.0950, 23.2380], // Lisariya North-East
-    [77.1200, 23.2250], // Bhopal Naka / Highway Entry
-    [77.1300, 23.2050], // Housing Board Colony East
-    [77.1250, 23.1850], // Sherpur / Murdi Mohalla East
-    [77.1050, 23.1700], // Sugar Factory / Railway Station South-East
-    [77.0800, 23.1650], // Mandi South
-    [77.0550, 23.1700], // Kasba / River Sevan South-West
-    [77.0380, 23.1900], // Chanakyapuri West
-    [77.0350, 23.2100], // Englishpura West
-    [77.0450, 23.2280], // Ganga Ashram North-West
-    [77.0650, 23.2350]  // Closing back
+    [77.0600, 23.2450], // Bypass North / Crescent area
+    [77.0950, 23.2450], // Lisariya North-East
+    [77.1300, 23.2300], // Bhopal Naka / Highway Entry
+    [77.1400, 23.2050], // Housing Board Colony East
+    [77.1350, 23.1800], // Sherpur / Murdi Mohalla East
+    [77.1100, 23.1650], // Sugar Factory / Railway Station South-East
+    [77.0750, 23.1600], // Mandi South
+    [77.0500, 23.1650], // Kasba / River Sevan South-West
+    [77.0300, 23.1850], // Chanakyapuri West
+    [77.0250, 23.2100], // Englishpura West
+    [77.0400, 23.2350], // Ganga Ashram North-West
+    [77.0600, 23.2450]  // Closing back
 ]
 
 // Accurate municipal perimeter for Indore (Indore Municipal Corporation)
 const INDORE_COORDINATES: [number, number][] = [
-    [75.8200, 22.7850], // Super Corridor / Airport North
-    [75.8750, 22.7800], // Vijay Nagar / MR 10 North-East
-    [75.9250, 22.7550], // Radisson Square / Bypass East
-    [75.9400, 22.7150], // Bengali Square / Khajrana East
-    [75.9150, 22.6750], // Tejaji Nagar / Bypass South-East
-    [75.8700, 22.6550], // Bhanwarkuan / Rajiv Gandhi Circle South
-    [75.8300, 22.6650], // Rau / Silicon City South-West
-    [75.7950, 22.7050], // Annapurna / Rajendra Nagar West
-    [75.7850, 22.7500], // Airport Road / Dhar Rd West
-    [75.8200, 22.7850]  // Closing back
+    [75.8100, 22.7900], // Super Corridor / Airport North
+    [75.8750, 22.7850], // Vijay Nagar / MR 10 North-East
+    [75.9350, 22.7600], // Radisson Square / Bypass East
+    [75.9450, 22.7150], // Bengali Square / Khajrana East
+    [75.9200, 22.6700], // Tejaji Nagar / Bypass South-East
+    [75.8700, 22.6500], // Bhanwarkuan / Rajiv Gandhi Circle South
+    [75.8200, 22.6600], // Rau / Silicon City South-West
+    [75.7900, 22.7000], // Annapurna / Rajendra Nagar West
+    [75.7800, 22.7500], // Airport Road / Dhar Rd West
+    [75.8100, 22.7900]  // Closing back
 ]
 
 export const CITIES_CONFIG: Record<string, CityConfig> = {
@@ -69,7 +69,7 @@ export const CITIES_CONFIG: Record<string, CityConfig> = {
         name: 'Bhopal',
         state: 'Madhya Pradesh',
         center: [77.4126, 23.2599],
-        bbox: [77.2600, 23.1350, 77.5450, 23.3550],
+        bbox: [77.2400, 23.1200, 77.5600, 23.3600],
         zoom: 12.8,
         knownAreas: [
             'MP Nagar',
@@ -103,7 +103,7 @@ export const CITIES_CONFIG: Record<string, CityConfig> = {
         name: 'Sehore',
         state: 'Madhya Pradesh',
         center: [77.0844, 23.2033],
-        bbox: [77.0300, 23.1600, 77.1350, 23.2450],
+        bbox: [77.0200, 23.1500, 77.1500, 23.2600],
         zoom: 13.5,
         knownAreas: [
             'Englishpura',
@@ -132,7 +132,7 @@ export const CITIES_CONFIG: Record<string, CityConfig> = {
         name: 'Indore',
         state: 'Madhya Pradesh',
         center: [75.8577, 22.7196],
-        bbox: [75.7700, 22.6500, 75.9450, 22.7900],
+        bbox: [75.7600, 22.6400, 75.9500, 22.8000],
         zoom: 12.5,
         knownAreas: [
             'Vijay Nagar',
@@ -193,10 +193,8 @@ export function getCityConfig(cityNameOrCoords?: string | { lat: number; lng: nu
             }
         }
 
-        // If within 45km of closest known city, return it
-        if (minDistance <= 45) {
-            return closestCity
-        }
+        // Return closest city
+        return closestCity
     }
 
     // If city name is provided as string

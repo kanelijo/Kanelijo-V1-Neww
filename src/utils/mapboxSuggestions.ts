@@ -1,11 +1,10 @@
 /**
  * Mapbox Geocoding & POI Suggestions Utility for Kanelijo
- * Provides hyper-local address search, locality / area auto-detection, and nearby landmark suggestions.
- * Restricts or strictly biases suggestions to the detected city (Bhopal, Sehore, Indore, etc.)
- * so out-of-state or faraway results never pollute user search.
+ * Strictly isolates address suggestions to the detected city (e.g. Bhopal, Sehore, Indore).
+ * Absolutely no locations outside the detected city's bounding box can pass through.
  */
 
-import { getCityConfig, CityConfig, CITIES_CONFIG } from './cityBoundaries'
+import { getCityConfig, CityConfig, isPointInCityBbox } from './cityBoundaries'
 
 const MAPBOX_TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
@@ -29,8 +28,8 @@ export interface AddressSearchOptions {
 }
 
 /**
- * Searches Mapbox Places with strict local bias to the detected city.
- * Deep locations: addresses, street names, colonies, mohallas, POIs, landmarks.
+ * Searches Mapbox Places with 100% strict confinement to the specified city.
+ * Deep locations: street names, colonies, mohallas, building numbers, landmarks.
  */
 export async function searchMapboxAddresses(
     query: string,
@@ -42,98 +41,107 @@ export async function searchMapboxAddresses(
         options?.city || (options?.lat && options?.lng ? { lat: options.lat, lng: options.lng } : undefined)
     )
 
-    const [centerLng, centerLat] = (options?.lng && options?.lat)
-        ? [options.lng, options.lat]
-        : cityConfig.center
+    const [centerLng, centerLat] = cityConfig.center
+    const [minLng, minLat, maxLng, maxLat] = cityConfig.bbox
+    const cleaned = query.trim()
+
+    // Append city name to ensure deep search within city
+    const queryWithCity = cleaned.toLowerCase().includes(cityConfig.name.toLowerCase())
+        ? cleaned
+        : `${cleaned}, ${cityConfig.name}`
+
+    const results: MapboxAddressFeature[] = []
+    const seenCoordinates = new Set<string>()
 
     try {
         if (MAPBOX_TOKEN) {
-            // Include proximity and optional city bounding box
-            const bboxParam = options?.strictCityBbox !== false
-                ? `&bbox=${cityConfig.bbox.join(',')}`
-                : ''
-
-            // Focus on deep local types: address, neighborhood, locality, poi (NOT generic region/country)
-            const endpoint = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&country=in&proximity=${centerLng},${centerLat}${bboxParam}&types=address,neighborhood,locality,poi&limit=8`
+            // Strictly bound Mapbox request to city bbox and center proximity
+            const endpoint = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(queryWithCity)}.json?access_token=${MAPBOX_TOKEN}&country=in&proximity=${centerLng},${centerLat}&bbox=${minLng},${minLat},${maxLng},${maxLat}&types=address,neighborhood,locality,poi&limit=10`
 
             const res = await fetch(endpoint)
             const data = await res.json()
 
-            let features: MapboxAddressFeature[] = (data.features || []).map((feat: any) => formatFeature(feat, cityConfig.name))
-
-            // If strict bbox returned few results, try without strict bbox but with strong proximity and MP filter
-            if (features.length < 3) {
-                const wideEndpoint = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${MAPBOX_TOKEN}&country=in&proximity=${centerLng},${centerLat}&types=address,neighborhood,locality,poi&limit=8`
-                const wideRes = await fetch(wideEndpoint)
-                const wideData = await wideRes.json()
-
-                if (wideData.features) {
-                    const wideFeatures = wideData.features
-                        .map((feat: any) => formatFeature(feat, cityConfig.name))
-                        // Discard out-of-state results unless user explicitly searched for another state
-                        .filter((feat: MapboxAddressFeature) => isLocalToRegion(feat, cityConfig))
-
-                    // Merge deduplicated
-                    const existingIds = new Set(features.map(f => f.id))
-                    for (const wf of wideFeatures) {
-                        if (!existingIds.has(wf.id)) {
-                            features.push(wf)
+            if (data.features && Array.isArray(data.features)) {
+                for (const f of data.features) {
+                    if (f.center && f.center.length === 2) {
+                        const [fLng, fLat] = f.center
+                        // STRICT ISOLATION CHECK: Reject immediately if outside city bbox
+                        if (isPointInCityBbox(fLat, fLng, cityConfig)) {
+                            const coordKey = `${fLat.toFixed(4)},${fLng.toFixed(4)}`
+                            if (!seenCoordinates.has(coordKey)) {
+                                seenCoordinates.add(coordKey)
+                                results.push(formatFeature(f, cityConfig.name))
+                            }
                         }
                     }
                 }
             }
 
-            if (features.length > 0) {
-                return features.slice(0, 7)
+            // If queryWithCity produced 0 results, retry with cleaned query but STILL strictly filter by bbox
+            if (results.length === 0 && queryWithCity !== cleaned) {
+                const retryEndpoint = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(cleaned)}.json?access_token=${MAPBOX_TOKEN}&country=in&proximity=${centerLng},${centerLat}&bbox=${minLng},${minLat},${maxLng},${maxLat}&types=address,neighborhood,locality,poi&limit=10`
+                const retryRes = await fetch(retryEndpoint)
+                const retryData = await retryRes.json()
+
+                if (retryData.features && Array.isArray(retryData.features)) {
+                    for (const f of retryData.features) {
+                        if (f.center && f.center.length === 2) {
+                            const [fLng, fLat] = f.center
+                            if (isPointInCityBbox(fLat, fLng, cityConfig)) {
+                                const coordKey = `${fLat.toFixed(4)},${fLng.toFixed(4)}`
+                                if (!seenCoordinates.has(coordKey)) {
+                                    seenCoordinates.add(coordKey)
+                                    results.push(formatFeature(f, cityConfig.name))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
-        // Fallback to OpenStreetMap Nominatim with viewbox bounded to the city
-        const [minLng, minLat, maxLng, maxLat] = cityConfig.bbox
-        const nomQuery = encodeURIComponent(
-            query.toLowerCase().includes(cityConfig.name.toLowerCase())
-                ? query
-                : `${query}, ${cityConfig.name}, Madhya Pradesh, India`
-        )
-
-        const nomRes = await fetch(
-            `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&q=${nomQuery}&viewbox=${minLng},${maxLat},${maxLng},${minLat}&bounded=0&limit=6`,
-            {
-                headers: { 'Accept-Language': 'en', 'User-Agent': 'Kanelijo-App/1.0' }
-            }
-        )
-        const nomData = await nomRes.json()
-
-        if (Array.isArray(nomData)) {
-            return nomData.map((item: any) => {
-                const sub = item.address?.suburb || item.address?.neighbourhood || item.address?.residential || item.address?.road || ''
-                const city = item.address?.city || item.address?.town || cityConfig.name
-                const main = item.name || item.display_name.split(',')[0]
-                const full = item.display_name
-
-                return {
-                    id: item.place_id.toString(),
-                    text: main,
-                    place_name: full,
-                    center: [parseFloat(item.lon), parseFloat(item.lat)],
-                    mainText: main,
-                    subText: sub ? `${sub}, ${city}` : `${city}, Madhya Pradesh`,
-                    detectedArea: sub || cityConfig.knownAreas[0],
-                    context: [
-                        item.address?.suburb && { id: 'neighborhood.suburb', text: item.address.suburb },
-                        item.address?.neighbourhood && { id: 'neighborhood.nom', text: item.address.neighbourhood },
-                        item.address?.residential && { id: 'neighborhood.res', text: item.address.residential },
-                        item.address?.city && { id: 'place.city', text: item.address.city },
-                        item.address?.town && { id: 'place.town', text: item.address.town },
-                    ].filter(Boolean) as Array<{ id: string; text: string }>
+        // OpenStreetMap Nominatim Fallback with STRICT bounded=1
+        if (results.length < 2) {
+            const nomQuery = encodeURIComponent(`${cleaned}, ${cityConfig.name}, Madhya Pradesh, India`)
+            const nomRes = await fetch(
+                `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&q=${nomQuery}&viewbox=${minLng},${maxLat},${maxLng},${minLat}&bounded=1&limit=6`,
+                {
+                    headers: { 'Accept-Language': 'en', 'User-Agent': 'Kanelijo-App/1.0' }
                 }
-            })
+            )
+            const nomData = await nomRes.json()
+
+            if (Array.isArray(nomData)) {
+                for (const item of nomData) {
+                    const lat = parseFloat(item.lat)
+                    const lon = parseFloat(item.lon)
+
+                    // STRICT ISOLATION CHECK: Reject immediately if outside city bbox
+                    if (isPointInCityBbox(lat, lon, cityConfig)) {
+                        const coordKey = `${lat.toFixed(4)},${lon.toFixed(4)}`
+                        if (!seenCoordinates.has(coordKey)) {
+                            seenCoordinates.add(coordKey)
+                            const sub = item.address?.suburb || item.address?.neighbourhood || item.address?.residential || item.address?.road || ''
+                            const main = item.name || item.display_name.split(',')[0]
+                            results.push({
+                                id: item.place_id.toString(),
+                                text: main,
+                                place_name: item.display_name,
+                                center: [lon, lat],
+                                mainText: main,
+                                subText: sub ? `${sub}, ${cityConfig.name}` : `${cityConfig.name}, Madhya Pradesh`,
+                                detectedArea: sub || cityConfig.knownAreas[0]
+                            })
+                        }
+                    }
+                }
+            }
         }
     } catch (err) {
-        console.error('Error searching addresses:', err)
+        console.error('Error in searchMapboxAddresses:', err)
     }
 
-    return []
+    return results.slice(0, 6)
 }
 
 /**
@@ -154,44 +162,12 @@ function formatFeature(feat: any, defaultCity: string): MapboxAddressFeature {
 }
 
 /**
- * Ensures feature belongs to the local state (Madhya Pradesh) and not faraway states like TN, Maharashtra, Karnataka.
- */
-function isLocalToRegion(feature: MapboxAddressFeature, cityConfig: CityConfig): boolean {
-    const textAndContext = [
-        feature.place_name,
-        feature.text,
-        ...(feature.context?.map(c => c.text) || [])
-    ].join(' ').toLowerCase()
-
-    // If it mentions Madhya Pradesh, Bhopal, Sehore, Indore -> definitely local
-    if (
-        textAndContext.includes('madhya pradesh') ||
-        textAndContext.includes(cityConfig.name.toLowerCase()) ||
-        textAndContext.includes('bhopal') ||
-        textAndContext.includes('sehore') ||
-        textAndContext.includes('indore')
-    ) {
-        return true
-    }
-
-    // Exclude obvious other states
-    const otherStates = ['karnataka', 'tamil nadu', 'kerala', 'maharashtra', 'gujarat', 'telangana', 'andhra pradesh', 'delhi', 'punjab', 'haryana', 'west bengal', 'odisha', 'bihar']
-    for (const state of otherStates) {
-        if (textAndContext.includes(state)) {
-            return false
-        }
-    }
-
-    return true
-}
-
-/**
  * Extracts area / locality from a Mapbox feature or context.
  */
 export function extractAreaFromFeature(feature: MapboxAddressFeature): string | null {
     if (!feature) return null
 
-    // 1. Check neighborhood in context (most granular, e.g. "Chanakyapuri", "Englishpura", "Arera Colony")
+    // 1. Check neighborhood in context (e.g. "Chanakyapuri", "Englishpura", "MP Nagar", "Arera Colony")
     const neighborhood = feature.context?.find(c => c.id?.startsWith('neighborhood'))?.text
     if (neighborhood && neighborhood.trim().length > 0) return neighborhood.trim()
 
@@ -208,7 +184,7 @@ export function extractAreaFromFeature(feature: MapboxAddressFeature): string | 
     const subdistrict = feature.context?.find(c => c.id?.startsWith('subdistrict'))?.text
     if (subdistrict && subdistrict.trim().length > 0) return subdistrict.trim()
 
-    // 5. Check place (city/town, e.g. "Sehore", "Bhopal")
+    // 5. Check place
     const place = feature.context?.find(c => c.id?.startsWith('place'))?.text
     if (place && place.trim().length > 0) return place.trim()
 
@@ -266,7 +242,7 @@ export async function reverseGeocodeMapbox(
                 address = primary.place_name
                 area = extractAreaFromFeature(primary) || ''
 
-                // Extract city from place
+                // Extract city from place context
                 const placeContext = primary.context?.find((c: any) => c.id?.startsWith('place'))
                 if (placeContext) {
                     city = placeContext.text
