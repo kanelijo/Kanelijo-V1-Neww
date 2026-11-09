@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { MapPin, Mail, Lock } from 'lucide-react'
+import { MapPin, Mail, Lock, Gift } from 'lucide-react'
 import BackButton from '@/components/ui/BackButton'
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 import SubmitButton from '@/components/ui/SubmitButton'
@@ -10,13 +10,17 @@ import SubmitButton from '@/components/ui/SubmitButton'
 export default function Login({
     searchParams,
 }: {
-    searchParams: { message: string }
+    searchParams: { message?: string; next?: string }
 }) {
+    const nextUrl = searchParams?.next || '/dashboard'
+    const isReferralIntent = nextUrl.includes('referral')
+
     const signIn = async (formData: FormData) => {
         'use server'
 
         const email = formData.get('email') as string
         const password = formData.get('password') as string
+        const targetNext = (formData.get('next') as string) || '/dashboard'
         const supabase = createClient()
 
         const { error } = await supabase.auth.signInWithPassword({
@@ -26,10 +30,10 @@ export default function Login({
 
         if (error) {
             console.error('Login error:', error.message)
-            return redirect(`/login?message=${encodeURIComponent(error.message)}`)
+            return redirect(`/login?message=${encodeURIComponent(error.message)}&next=${encodeURIComponent(targetNext)}`)
         }
 
-        return redirect('/dashboard')
+        return redirect(targetNext)
     }
 
     return (
@@ -47,10 +51,20 @@ export default function Login({
                         </span>
                     </Link>
                     <h1 className="text-4xl font-black text-gray-900 leading-tight">
-                        Welcome back to your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E83A30] to-[#F0994E]">premium</span> rooms.
+                        {isReferralIntent ? (
+                            <>
+                                Join the <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E83A30] to-[#F0994E]">Ambassador Program</span> & earn cash payouts.
+                            </>
+                        ) : (
+                            <>
+                                Welcome back to your <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E83A30] to-[#F0994E]">premium</span> rooms.
+                            </>
+                        )}
                     </h1>
                     <p className="text-lg text-gray-600 font-medium">
-                        Log in to manage your listings, view saved properties, or check your inquiries securely.
+                        {isReferralIntent
+                            ? "Log in or create your account to unlock your referral dashboard, scout rooms in Sehore, and receive direct UPI earnings."
+                            : "Log in to manage your listings, view saved properties, or check your inquiries securely."}
                     </p>
                 </div>
 
@@ -69,10 +83,24 @@ export default function Login({
                     </div>
 
                     <div className="bg-white p-8 rounded-xl border border-gray-200 flex flex-col justify-center min-h-[500px]">
+                        {isReferralIntent && (
+                            <div className="mb-6 p-4 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200/80 rounded-2xl flex items-start gap-3 shadow-sm">
+                                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#E83A30] to-[#F0994E] flex items-center justify-center text-white flex-shrink-0 shadow-sm">
+                                    <Gift className="w-4 h-4" />
+                                </div>
+                                <div className="text-xs">
+                                    <p className="font-extrabold text-orange-950 uppercase tracking-wider text-[11px]">Kanelijo Referral Program</p>
+                                    <p className="text-orange-900/80 mt-0.5 font-medium leading-relaxed">
+                                        Log in or sign up to activate your Ambassador perks and earn guaranteed UPI payouts!
+                                    </p>
+                                </div>
+                            </div>
+                        )}
+
                         <h2 className="text-2xl font-black text-gray-900 mb-8 text-center tracking-tight">Log In</h2>
 
                         <div className="w-full flex flex-col gap-6">
-                            <GoogleAuthButton />
+                            <GoogleAuthButton text="Continue with Google" next={nextUrl} />
 
                             <div className="relative">
                                 <div className="absolute inset-0 flex items-center">
@@ -84,55 +112,59 @@ export default function Login({
                             </div>
 
                             <form className="flex-1 flex flex-col w-full justify-center gap-4 text-gray-700" action={signIn}>
+                                <input type="hidden" name="next" value={nextUrl} />
+                                
                                 <div>
                                     <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="email">
-                                    Email
-                                </label>
-                                <div className="relative">
-                                    <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                                    <input
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
-                                        name="email"
-                                        placeholder="you@example.com"
-                                        required
-                                    />
+                                        Email
+                                    </label>
+                                    <div className="relative">
+                                        <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <input
+                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
+                                            name="email"
+                                            placeholder="you@example.com"
+                                            required
+                                        />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div>
-                                <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="password">
-                                    Password
-                                </label>
-                                <div className="relative">
-                                    <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                                    <input
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
-                                        type="password"
-                                        name="password"
-                                        placeholder="••••••••"
-                                        required
-                                    />
+                                <div>
+                                    <label className="text-sm font-semibold text-gray-700 mb-1 block" htmlFor="password">
+                                        Password
+                                    </label>
+                                    <div className="relative">
+                                        <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <input
+                                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
+                                            type="password"
+                                            name="password"
+                                            placeholder="••••••••"
+                                            required
+                                        />
+                                    </div>
                                 </div>
-                            </div>
 
-                            <SubmitButton 
-                                className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-lg px-4 py-3 mt-4 w-full transition-colors"
-                                pendingText="Signing in"
-                            >
-                                Sign In
-                            </SubmitButton>
+                                <SubmitButton 
+                                    className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-lg px-4 py-3 mt-4 w-full transition-colors"
+                                    pendingText="Signing in"
+                                >
+                                    Sign In
+                                </SubmitButton>
 
-                            {searchParams?.message && (
-                                <p className="mt-4 p-4 bg-red-50 text-red-600 border border-red-100 text-center rounded-xl text-sm font-bold">
-                                    {searchParams.message}
-                                </p>
-                            )}
-
+                                {searchParams?.message && (
+                                    <p className="mt-4 p-4 bg-red-50 text-red-600 border border-red-100 text-center rounded-xl text-sm font-bold">
+                                        {searchParams.message}
+                                    </p>
+                                )}
                             </form>
 
                             <div className="mt-2 text-center text-sm text-gray-500 font-medium">
                                 Don't have an account?{' '}
-                                <Link href="/signup" className="text-[#E83A30] font-bold hover:underline">
+                                <Link 
+                                    href={`/signup${nextUrl !== '/dashboard' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} 
+                                    className="text-[#E83A30] font-bold hover:underline"
+                                >
                                     Sign up
                                 </Link>
                             </div>
@@ -150,4 +182,3 @@ export default function Login({
         </div>
     )
 }
-

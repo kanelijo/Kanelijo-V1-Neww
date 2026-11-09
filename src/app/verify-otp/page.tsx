@@ -12,6 +12,7 @@ import { triggerWelcomeEmailAction } from './actions'
 function OTPForm() {
     const searchParams = useSearchParams()
     const emailToVerify = searchParams.get('email')
+    const nextUrl = searchParams.get('next') || '/dashboard'
 
     // Updated to 6 digits
     const [otp, setOtp] = useState(['', '', '', '', '', ''])
@@ -107,8 +108,8 @@ function OTPForm() {
                 }).catch(err => console.error('Failed to claim room:', err))
             }
 
-            // OTP valid! Redirect to dashboard (or rooms if student)
-            router.push('/dashboard')
+            // OTP valid! Redirect to target or dashboard
+            router.push(nextUrl)
 
         } catch (err: any) {
             setError(err.message || "Invalid code. Please try again.")

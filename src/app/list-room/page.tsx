@@ -27,9 +27,18 @@ export default async function ListRoomPage() {
         ]);
     }
 
-    // Role check — students must complete identity verification first
-    // Owners and referrers are allowed to list properties.
-    if (profile && profile.role !== 'owner' && profile.role !== 'referrer') {
+    // Check if user is an active referrer (has a referrer_profiles record)
+    const { data: refProfile } = await supabase
+        .from('referrer_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    const isReferrer = !!refProfile || profile?.role === 'referrer';
+
+    // Role check — students who are NOT active referrers must complete identity verification first
+    // Owners and active referrers are allowed to list properties.
+    if (profile && profile.role !== 'owner' && !isReferrer) {
         redirect('/become-a-host');
     }
 

@@ -18,6 +18,7 @@ export async function signUpAction(formData: FormData) {
     const phone = formData.get('phone') as string
     const full_name = formData.get('full_name') as string
     const claim_code = formData.get('claim_code') as string
+    const next = (formData.get('next') as string) || '/dashboard'
 
     const supabase = createClient()
 
@@ -27,7 +28,7 @@ export async function signUpAction(formData: FormData) {
         email,
         password,
         options: {
-            emailRedirectTo: `${baseUrl}auth/callback?next=/dashboard`,
+            emailRedirectTo: `${baseUrl}auth/callback?next=${encodeURIComponent(next)}`,
             data: {
                 role: role,
                 phone: phone,
@@ -38,15 +39,15 @@ export async function signUpAction(formData: FormData) {
 
     if (error) {
         console.error('Signup error:', error.message)
-        return redirect(`/signup?message=${encodeURIComponent(error.message)}`)
+        return redirect(`/signup?message=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`)
     }
 
     // NOTE: Welcome email is NOT sent here — it is sent AFTER OTP verification
     // in verify-otp/page.tsx → triggerWelcomeEmailAction(), ensuring the user
     // only receives the welcome email once they have actually verified their account.
 
-    // Redirect to the OTP verification screen
-    let redirectUrl = `/verify-otp?email=${encodeURIComponent(email)}`
+    // Redirect to the OTP verification screen, passing forward 'next'
+    let redirectUrl = `/verify-otp?email=${encodeURIComponent(email)}&next=${encodeURIComponent(next)}`
     if (claim_code && claim_code.trim() !== '') {
         redirectUrl += `&claim_code=${encodeURIComponent(claim_code.trim().toUpperCase())}`
     }

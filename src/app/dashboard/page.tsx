@@ -32,6 +32,13 @@ export default async function Dashboard({
 
     const isOwner = profile?.role === 'owner'
 
+    // Fetch Referrer Profile (if user has activated KRP)
+    const { data: referrerProfile } = await supabase
+        .from('referrer_profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle()
+
     // 3. Fetch Rooms Based on Role
     let rooms: any[] = []
     let properties: any[] = []
@@ -187,6 +194,7 @@ export default async function Dashboard({
                     isOwner={isOwner}
                     message={message}
                     analytics={analytics}
+                    initialReferrerProfile={referrerProfile}
                 />
             </div>
 

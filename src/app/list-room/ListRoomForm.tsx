@@ -55,7 +55,16 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         .select('role')
                         .eq('id', user.id)
                         .single()
-                    if (profile) {
+
+                    const { data: refProfile } = await supabase
+                        .from('referrer_profiles')
+                        .select('id')
+                        .eq('user_id', user.id)
+                        .maybeSingle()
+
+                    if (refProfile && profile?.role !== 'owner') {
+                        setUserRole('referrer')
+                    } else if (profile) {
                         setUserRole(profile.role)
                     }
                 }

@@ -2,9 +2,10 @@
 
 import { useState, useRef, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin } from 'lucide-react'
+import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin, Gift, Wallet } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership, deleteProperty, updatePropertyStatus } from './actions'
+import { registerReferrer } from '@/app/referral/actions'
 import EditRoomModal from './EditRoomModal'
 import EditPropertyModal from './EditPropertyModal'
 import BookingsTab from '@/components/dashboard/BookingsTab'
@@ -20,18 +21,19 @@ interface DashboardClientProps {
     isOwner: boolean;
     message?: string;
     analytics?: any;
+    initialReferrerProfile?: any;
 }
 
-export default function DashboardClient({ userEmail, profile, rooms, properties = [], inquiries, isOwner, message, analytics }: DashboardClientProps) {
+export default function DashboardClient({ userEmail, profile, rooms, properties = [], inquiries, isOwner, message, analytics, initialReferrerProfile }: DashboardClientProps) {
     const supabase = createClient()
     const searchParams = useSearchParams()
     
-    // Support deep-linking via ?tab=bookings from the notification bell
+    // Support deep-linking via ?tab=bookings or ?tab=referral
     const urlTab = searchParams.get('tab')
-    const validTabs = ['profile', 'properties', 'real-estate', 'inquiries', 'bookings', ...(isOwner ? ['analytics'] : [])]
-    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'
+    const validTabs = ['profile', 'properties', 'real-estate', 'inquiries', 'bookings', 'referral', ...(isOwner ? ['analytics'] : [])]
+    const initialTab = (validTabs.includes(urlTab || '') ? urlTab : searchParams.get('activate_referral') === 'true' ? 'referral' : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'referral' | 'analytics'
     
-    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'analytics'>(initialTab)
+    const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'referral' | 'analytics'>(initialTab)
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -52,6 +54,58 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     const [transferringRoomId, setTransferringRoomId] = useState<string | null>(null)
     const [transferOwnerId, setTransferOwnerId] = useState('')
     const [isTransferring, setIsTransferring] = useState(false)
+
+    // Referral State
+    const [referrerProfile, setReferrerProfile] = useState<any>(initialReferrerProfile || null)
+    const hasReferrerProfile = !!referrerProfile
+    const [refUpi, setRefUpi] = useState('')
+    const [refPhonepe, setRefPhonepe] = useState(profile?.phone || '')
+    const [refWhatsapp, setRefWhatsapp] = useState(profile?.phone || '')
+    const [refProfession, setRefProfession] = useState(isOwner ? 'Property Owner' : 'Student')
+    const [isActivatingReferral, setIsActivatingReferral] = useState(false)
+    const [referralSuccessMsg, setReferralSuccessMsg] = useState('')
+    const [referralErrorMsg, setReferralErrorMsg] = useState('')
+
+    const handleActivateReferral = async (e: React.FormEvent) => {
+        e.preventDefault()
+        if (!refUpi.trim()) {
+            setReferralErrorMsg('Please enter your UPI ID to receive payouts.')
+            return
+        }
+
+        setIsActivatingReferral(true)
+        setReferralErrorMsg('')
+        try {
+            const res = await registerReferrer({
+                fullName: fullName || profile?.full_name || '',
+                address: profile?.address || 'Sehore',
+                profession: refProfession,
+                whatsappNumber: refWhatsapp,
+                contactNumber: phone || profile?.phone || '',
+                bankAccountName: fullName || profile?.full_name || '',
+                phonepeNumber: refPhonepe,
+                upiId: refUpi.trim(),
+                profileImage: avatarUrl
+            })
+
+            if (res.error) {
+                setReferralErrorMsg(res.error)
+            } else {
+                setReferralSuccessMsg('🎉 Kanelijo Ambassador program successfully activated!')
+                setReferrerProfile({
+                    user_id: profile.id,
+                    upi_id: refUpi.trim(),
+                    phonepe_number: refPhonepe,
+                    whatsapp_number: refWhatsapp,
+                    profession: refProfession,
+                })
+            }
+        } catch (err: any) {
+            setReferralErrorMsg(err.message || 'Failed to activate referral program.')
+        } finally {
+            setIsActivatingReferral(false)
+        }
+    }
 
     // Handlers
     const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -306,6 +360,19 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                         )}
                     </button>
                 )}
+
+                {/* Refer & Earn (KRP) Tab - Available to both Students & Owners */}
+                <button 
+                    onClick={() => setActiveTab('referral')}
+                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'referral' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-lg shadow-orange-500/20' : 'bg-white text-gray-700 hover:bg-orange-50 hover:text-[#E83A30] shadow-sm border border-orange-100'}`}
+                >
+                    <span className="flex items-center gap-3">
+                        <Gift className="w-5 h-5" /> Refer &amp; Earn
+                    </span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${activeTab === 'referral' ? 'bg-white/20 text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
+                        {hasReferrerProfile ? 'Active' : 'Earn ₹100+'}
+                    </span>
+                </button>
 
 
 
@@ -877,6 +944,179 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                 <a href="/list-room" className="inline-block px-8 py-3.5 bg-[#E83A30] hover:bg-[#d03326] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl transition-all hover:scale-105 active:scale-95">
                                     + List a Room
                                 </a>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* --- REFERRAL TAB --- */}
+                {activeTab === 'referral' && (
+                    <div className="space-y-6 animate-in fade-in duration-300">
+                        {!hasReferrerProfile ? (
+                            /* Activation Card */
+                            <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-orange-100">
+                                <div className="max-w-2xl">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <span className="px-3 py-1 rounded-full bg-orange-100 text-[#E83A30] text-xs font-black uppercase tracking-wider">
+                                            Kanelijo Ambassador Program (KRP)
+                                        </span>
+                                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                                            Zero Investment
+                                        </span>
+                                    </div>
+
+                                    <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
+                                        Turn Empty Rooms Into Guaranteed Cash Payouts
+                                    </h2>
+                                    <p className="text-sm text-gray-500 font-medium mt-2 leading-relaxed">
+                                        Whether you are a student or a host, activate your ambassador status with one click. Scout available rooms in Sehore, list them on Kanelijo, and get paid straight to your UPI ID once verified by our team.
+                                    </p>
+
+                                    {/* Milestones Card */}
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+                                        <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-3.5 text-center">
+                                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">1st Listing</span>
+                                            <span className="text-lg font-black text-emerald-600">₹5</span>
+                                            <span className="text-[10px] text-gray-400 block mt-0.5">Instant bonus</span>
+                                        </div>
+                                        <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-3.5 text-center">
+                                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">2nd Listing</span>
+                                            <span className="text-lg font-black text-emerald-600">₹10 total</span>
+                                            <span className="text-[10px] text-gray-400 block mt-0.5">Quick payout</span>
+                                        </div>
+                                        <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-3.5 text-center">
+                                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">5th Listing</span>
+                                            <span className="text-lg font-black text-emerald-600">₹25 total</span>
+                                            <span className="text-[10px] text-gray-400 block mt-0.5">Milestone bump</span>
+                                        </div>
+                                        <div className="bg-gradient-to-br from-orange-100 to-amber-100 border border-orange-200 rounded-2xl p-3.5 text-center shadow-sm">
+                                            <span className="text-[10px] font-black text-orange-950 uppercase tracking-wider block">10th Listing</span>
+                                            <span className="text-lg font-black text-[#E83A30]">₹100 total</span>
+                                            <span className="text-[10px] text-orange-900/80 font-bold block mt-0.5">Super Ambassador</span>
+                                        </div>
+                                    </div>
+
+                                    {/* Quick 1-Step Form */}
+                                    <form onSubmit={handleActivateReferral} className="bg-gray-50/80 border border-gray-200/80 rounded-2xl p-5 sm:p-6 space-y-4">
+                                        <h3 className="text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                                            <span>⚡</span> Enter Payout Details to Activate
+                                        </h3>
+
+                                        {referralErrorMsg && (
+                                            <p className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-bold border border-red-100">
+                                                {referralErrorMsg}
+                                            </p>
+                                        )}
+                                        {referralSuccessMsg && (
+                                            <p className="p-3 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold border border-emerald-200">
+                                                {referralSuccessMsg}
+                                            </p>
+                                        )}
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="text-xs font-bold text-gray-700 mb-1.5 block">
+                                                    Your UPI ID <span className="text-red-500">*</span>
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={refUpi}
+                                                    onChange={(e) => setRefUpi(e.target.value)}
+                                                    placeholder="e.g. yourname@okhdfcbank or 9876543210@paytm"
+                                                    required
+                                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#E83A30] focus:outline-none"
+                                                />
+                                                <span className="text-[11px] text-gray-400 mt-1 block">Cash payouts will be transferred here directly.</span>
+                                            </div>
+
+                                            <div>
+                                                <label className="text-xs font-bold text-gray-700 mb-1.5 block">
+                                                    WhatsApp Number <span className="text-red-500">*</span>
+                                                </label>
+                                                <input
+                                                    type="tel"
+                                                    value={refWhatsapp}
+                                                    onChange={(e) => setRefWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                                                    placeholder="10-digit WhatsApp number"
+                                                    required
+                                                    maxLength={10}
+                                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#E83A30] focus:outline-none"
+                                                />
+                                                <span className="text-[11px] text-gray-400 mt-1 block">For payment proofs and verification alerts.</span>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="submit"
+                                            disabled={isActivatingReferral}
+                                            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-orange-500/20 text-sm transition-all active:scale-[0.98] disabled:opacity-50"
+                                        >
+                                            {isActivatingReferral ? 'Activating Ambassador Status...' : 'Activate & Start Earning 🤝'}
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        ) : (
+                            /* Active Ambassador Dashboard */
+                            <div className="space-y-6">
+                                <div className="bg-gradient-to-br from-stone-900 via-gray-900 to-black text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-orange-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+                                    
+                                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                        <div>
+                                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-wider mb-3 border border-emerald-500/30">
+                                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                                Active Kanelijo Ambassador
+                                            </div>
+                                            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                                                Ambassador Hub
+                                            </h2>
+                                            <p className="text-gray-300 text-xs sm:text-sm mt-1 max-w-xl">
+                                                Your account is actively enabled to scout rooms and collect bounties. All payouts are sent to your verified UPI ID: <strong className="text-white underline">{referrerProfile.upi_id}</strong>.
+                                            </p>
+                                        </div>
+
+                                        <div className="flex flex-col sm:flex-row gap-3">
+                                            <Link
+                                                href="/list-room"
+                                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-95 text-white font-black rounded-2xl shadow-lg shadow-orange-500/25 transition-all text-sm"
+                                            >
+                                                <Plus className="w-4 h-4" /> List Room to Earn
+                                            </Link>
+                                            <Link
+                                                href="/referral"
+                                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl backdrop-blur-sm transition-all text-sm border border-white/10"
+                                            >
+                                                Full Wallet & Leaderboard ↗
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Registered Payout Method</div>
+                                        <div className="text-base font-black text-gray-900 truncate">{referrerProfile.upi_id}</div>
+                                        <div className="text-xs text-gray-500 mt-1">UPI Direct Transfer</div>
+                                    </div>
+
+                                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Status Verification</div>
+                                        <div className="text-base font-black text-emerald-600 flex items-center gap-1.5">
+                                            <CheckCircle2 className="w-4 h-4" /> Ready to Submit Rooms
+                                        </div>
+                                        <div className="text-xs text-gray-500 mt-1">Zero listing fees for Ambassadors</div>
+                                    </div>
+
+                                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+                                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">How It Works</div>
+                                        <div className="text-xs text-gray-600 font-medium leading-relaxed">
+                                            1. List room via <Link href="/list-room" className="text-[#E83A30] font-bold underline">List Room</Link><br/>
+                                            2. Admin calls owner to verify<br/>
+                                            3. Bounty credited to your wallet!
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         )}
                     </div>

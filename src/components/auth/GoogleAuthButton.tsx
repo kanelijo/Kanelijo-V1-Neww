@@ -4,9 +4,10 @@ import { createClient } from '@/utils/supabase/client'
 
 interface GoogleAuthButtonProps {
     text?: string
+    next?: string
 }
 
-export default function GoogleAuthButton({ text = "Continue with Google" }: GoogleAuthButtonProps) {
+export default function GoogleAuthButton({ text = "Continue with Google", next = "/dashboard" }: GoogleAuthButtonProps) {
     const supabase = createClient()
 
     const handleGoogleLogin = async () => {
@@ -18,7 +19,7 @@ export default function GoogleAuthButton({ text = "Continue with Google" }: Goog
         await supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-                redirectTo: `${origin}/auth/callback?next=/dashboard`,
+                redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
             },
         })
     }
@@ -42,4 +43,3 @@ export default function GoogleAuthButton({ text = "Continue with Google" }: Goog
         </button>
     )
 }
-

@@ -3,14 +3,14 @@
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Mail, Lock, User as UserIcon, Phone } from 'lucide-react'
+import { MapPin, Mail, Lock, User as UserIcon, Phone, Gift } from 'lucide-react'
 import { signUpAction } from './actions'
 import { useSearchParams } from 'next/navigation'
 import BackButton from '@/components/ui/BackButton'
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 import SubmitButton from '@/components/ui/SubmitButton'
 
-function SignupForm() {
+function SignupForm({ nextUrl }: { nextUrl: string }) {
     const searchParams = useSearchParams()
     const message = searchParams.get('message')
 
@@ -30,6 +30,7 @@ function SignupForm() {
 
     return (
         <form className="flex-1 flex flex-col w-full justify-center gap-5 text-gray-700" action={signUpAction} onSubmit={handleSubmit}>
+            <input type="hidden" name="next" value={nextUrl} />
             
             {/* Role Selection */}
             <div>
@@ -183,7 +184,10 @@ function SignupForm() {
 
             <div className="mt-4 pb-2 text-center text-sm font-medium text-gray-500 border-b border-gray-100">
                 Already have an account?{' '}
-                <Link href="/login" className="text-[#E83A30] font-bold hover:underline">
+                <Link 
+                    href={`/login${nextUrl !== '/dashboard' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`} 
+                    className="text-[#E83A30] font-bold hover:underline"
+                >
                     Log in
                 </Link>
             </div>
@@ -191,31 +195,54 @@ function SignupForm() {
     )
 }
 
-function SignupComponent() {
+function SignupContent() {
+    const searchParams = useSearchParams()
+    const nextUrl = searchParams.get('next') || '/dashboard'
+    const isReferralIntent = nextUrl.includes('referral')
+
     return (
         <div className="min-h-screen flex flex-col lg:flex-row">
-
-            {/* LEFT: Illustration Panel — fully visible */}
+            {/* LEFT: Illustration Panel */}
             <div className="hidden lg:flex lg:w-1/2 relative bg-gradient-to-br from-[#E83A30] to-[#F0994E] overflow-hidden">
                 <Image
                     src="/signup-welcome.webp"
                     alt="Welcome to Kanelijo"
                     fill
-                    className="object-cover"
-                    priority
+                    className="object-cover object-center opacity-90 mix-blend-multiply"
                     sizes="50vw"
+                    priority
                 />
-                {/* Subtle brand overlay at bottom */}
-                <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/40 to-transparent" />
-                <div className="absolute bottom-8 left-8 right-8">
-                    <p className="text-white font-black text-2xl">Find your perfect home.</p>
-                    <p className="text-white/80 font-medium text-sm mt-1">Join thousands of students already on Kanelijo.</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                <div className="relative z-10 flex flex-col justify-between p-12 text-white h-full">
+                    <Link href="/" className="flex items-center gap-3">
+                        <Image src="/favicon-round.png" alt="Kanelijo" width={40} height={40} className="w-10 h-10 object-contain drop-shadow" />
+                        <span className="text-3xl font-black tracking-tight text-white drop-shadow">Kanelijo</span>
+                    </Link>
+                    <div className="space-y-4 max-w-md">
+                        <div className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold tracking-wider uppercase">
+                            {isReferralIntent ? '🤝 Kanelijo Ambassador' : 'Zero Brokerage Platform'}
+                        </div>
+                        <h1 className="text-4xl font-black leading-tight drop-shadow-md">
+                            {isReferralIntent 
+                                ? 'Turn Empty Rooms Into Real UPI Cash.'
+                                : 'Find verified rooms in Sehore, directly from owners.'
+                            }
+                        </h1>
+                        <p className="text-white/80 text-sm leading-relaxed">
+                            {isReferralIntent
+                                ? 'Join hundreds of students and locals earning cash payouts every week by listing and scouting rooms.'
+                                : 'No middleman charges. Verified phone numbers. Clean and transparent listings for students and professionals.'
+                            }
+                        </p>
+                    </div>
                 </div>
             </div>
 
             {/* RIGHT: Form Panel */}
-            <div className="flex-1 flex flex-col w-full px-4 sm:px-8 sm:max-w-xl justify-center gap-2 mx-auto pt-2 pb-20 relative">
-                <BackButton />
+            <div className="flex-1 flex flex-col justify-center px-4 sm:px-8 lg:px-16 py-10 max-w-xl mx-auto w-full">
+                <div className="mb-4">
+                    <BackButton />
+                </div>
 
                 <div className="flex justify-center mb-4">
                     <Link href="/" className="flex items-center gap-2">
@@ -226,7 +253,7 @@ function SignupComponent() {
                     </Link>
                 </div>
 
-                {/* Mobile illustration — visible only on small screens */}
+                {/* Mobile illustration */}
                 <div className="lg:hidden rounded-3xl overflow-hidden border border-gray-200/60 shadow-lg mb-5">
                     <div className="relative w-full h-44">
                         <Image
@@ -239,16 +266,32 @@ function SignupComponent() {
                         />
                         <div className="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-black/60 to-transparent" />
                         <div className="absolute bottom-4 left-4 right-4">
-                            <p className="text-white font-black text-lg">Find your perfect home.</p>
+                            <p className="text-white font-black text-lg">
+                                {isReferralIntent ? 'Start Earning Cash Payouts' : 'Find your perfect home.'}
+                            </p>
                         </div>
                     </div>
                 </div>
 
                 <div className="bg-white p-6 sm:p-8 rounded-xl border border-gray-200">
+                    {isReferralIntent && (
+                        <div className="mb-6 p-4 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200/80 rounded-2xl flex items-start gap-3 shadow-sm">
+                            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#E83A30] to-[#F0994E] flex items-center justify-center text-white flex-shrink-0 shadow-sm">
+                                <Gift className="w-4 h-4" />
+                            </div>
+                            <div className="text-xs">
+                                <p className="font-extrabold text-orange-950 uppercase tracking-wider text-[11px]">Kanelijo Ambassador Program</p>
+                                <p className="text-orange-900/80 mt-0.5 font-medium leading-relaxed">
+                                    Create your account to unlock your dashboard and activate your Ambassador earnings!
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
                     <h2 className="text-2xl font-black text-gray-900 mb-6 text-center">Create your account</h2>
 
                     <div className="w-full flex flex-col gap-6 mb-6">
-                        <GoogleAuthButton text="Sign up with Google" />
+                        <GoogleAuthButton text="Sign up with Google" next={nextUrl} />
 
                         <div className="relative">
                             <div className="absolute inset-0 flex items-center">
@@ -260,9 +303,7 @@ function SignupComponent() {
                         </div>
                     </div>
 
-                    <Suspense fallback={<div className="h-64 flex items-center justify-center text-gray-400">Loading signup...</div>}>
-                        <SignupForm />
-                    </Suspense>
+                    <SignupForm nextUrl={nextUrl} />
 
                     <div className="mt-6 pt-6 border-t border-gray-100 text-center">
                         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Or quick list without account</p>
@@ -287,7 +328,7 @@ export default function Signup() {
                 <div className="text-center font-bold text-gray-500">Loading signup page...</div>
             </div>
         }>
-            <SignupComponent />
+            <SignupContent />
         </Suspense>
     )
 }

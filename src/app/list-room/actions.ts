@@ -32,13 +32,19 @@ export async function checkRoomListingEligibility() {
     }
 
     // Check if user is a referrer (referrers get free listings)
+    const { data: refProfile } = await supabase
+        .from('referrer_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle()
+
     const { data: profile } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', user.id)
         .single()
         
-    if (profile?.role === 'referrer') {
+    if (profile?.role === 'referrer' || !!refProfile) {
         return { needsPayment: false, currentCount: count || 0, nextPackStart: (count || 0) + 1 }
     }
 
@@ -106,7 +112,14 @@ export async function submitRoomListing(formData: {
         .eq('id', user.id)
         .single()
 
-    const isReferrer = profile?.role === 'referrer'
+    // Check if user is an active referrer (for bounty payout)
+    const { data: refProfile } = await supabase
+        .from('referrer_profiles')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle()
+
+    const isReferrer = profile?.role === 'referrer' || (profile?.role !== 'owner' && !!refProfile)
     const roomStatus = isReferrer ? 'Pending' : 'Available'
 
     // Helper for Haversine distance

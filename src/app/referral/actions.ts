@@ -7,14 +7,14 @@ import { sendAdminWithdrawalAlert } from '@/lib/emails/admin-notifications'
 
 export async function registerReferrer(formData: {
     fullName?: string
-    address: string
-    profession: string
-    whatsappNumber: string
-    contactNumber: string
-    bankAccountName: string
-    phonepeNumber: string
-    upiId: string
-    profileImage: string
+    address?: string
+    profession?: string
+    whatsappNumber?: string
+    contactNumber?: string
+    bankAccountName?: string
+    phonepeNumber?: string
+    upiId?: string
+    profileImage?: string
 }) {
     const supabase = createClient()
     const admin = createAdminClient()
@@ -24,40 +24,43 @@ export async function registerReferrer(formData: {
     if (!user) return { error: 'Not authenticated' }
 
     try {
-        // 1. Update profiles role to 'referrer', profile_image and full_name
-        // We use admin client because users don't have RLS to update their own role
-        const profileUpdates: any = {
-            role: 'referrer',
-            profile_image: formData.profileImage
+        // 1. Update profiles details WITHOUT overriding the user's primary role ('student' or 'owner')
+        const profileUpdates: any = {}
+        if (formData.profileImage) {
+            profileUpdates.profile_image = formData.profileImage
         }
         if (formData.fullName && formData.fullName.trim()) {
             profileUpdates.full_name = formData.fullName.trim()
         }
 
-        const { error: profileError } = await admin
-            .from('profiles')
-            .update(profileUpdates)
-            .eq('id', user.id)
+        if (Object.keys(profileUpdates).length > 0) {
+            const { error: profileError } = await admin
+                .from('profiles')
+                .update(profileUpdates)
+                .eq('id', user.id)
 
-        if (profileError) throw profileError
+            if (profileError) throw profileError
+        }
 
-        // 2. Insert or Update the detailed referrer data
+        // 2. Insert or Update the detailed referrer data in referrer_profiles
         const { error: referrerError } = await admin
             .from('referrer_profiles')
             .upsert({
                 user_id: user.id,
-                address: formData.address,
-                profession: formData.profession,
-                whatsapp_number: formData.whatsappNumber,
-                contact_number: formData.contactNumber,
-                bank_account_name: formData.bankAccountName,
-                phonepe_number: formData.phonepeNumber,
-                upi_id: formData.upiId
+                address: formData.address || '',
+                profession: formData.profession || 'Student',
+                whatsapp_number: formData.whatsappNumber || '',
+                contact_number: formData.contactNumber || '',
+                bank_account_name: formData.bankAccountName || '',
+                phonepe_number: formData.phonepeNumber || '',
+                upi_id: formData.upiId || ''
             }, { onConflict: 'user_id' })
 
         if (referrerError) throw referrerError
 
         revalidatePath('/referral')
+        revalidatePath('/dashboard')
+        revalidatePath('/list-room')
         return { success: true }
     } catch (err: any) {
         console.error('Error registering referrer:', err)
@@ -113,6 +116,7 @@ export async function requestWithdrawal(amount: number) {
         }
 
         revalidatePath('/referral')
+        revalidatePath('/dashboard')
         return { success: true }
     } catch (err: any) {
         console.error('Error requesting withdrawal:', err)
