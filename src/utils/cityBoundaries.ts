@@ -11,7 +11,7 @@ export interface CityConfig {
     bbox: [number, number, number, number] // [minLng, minLat, maxLng, maxLat]
     zoom: number
     knownAreas: string[]
-    boundaryGeoJson: GeoJSON.Feature<GeoJSON.Polygon | GeoJSON.MultiPolygon>
+    boundaryGeoJson: any
 }
 
 // Accurate municipal perimeter for Bhopal (Bhopal Municipal Corporation)
