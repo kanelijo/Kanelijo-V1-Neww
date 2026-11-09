@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache'
 import { sendAdminWithdrawalAlert } from '@/lib/emails/admin-notifications'
 
 export async function registerReferrer(formData: {
+    fullName?: string
     address: string
     profession: string
     whatsappNumber: string
@@ -23,14 +24,19 @@ export async function registerReferrer(formData: {
     if (!user) return { error: 'Not authenticated' }
 
     try {
-        // 1. Update profiles role to 'referrer' and save avatar URL
+        // 1. Update profiles role to 'referrer', profile_image and full_name
         // We use admin client because users don't have RLS to update their own role
+        const profileUpdates: any = {
+            role: 'referrer',
+            profile_image: formData.profileImage
+        }
+        if (formData.fullName && formData.fullName.trim()) {
+            profileUpdates.full_name = formData.fullName.trim()
+        }
+
         const { error: profileError } = await admin
             .from('profiles')
-            .update({
-                role: 'referrer',
-                profile_image: formData.profileImage
-            })
+            .update(profileUpdates)
             .eq('id', user.id)
 
         if (profileError) throw profileError
@@ -94,13 +100,17 @@ export async function requestWithdrawal(amount: number) {
 
         if (error) throw error
 
-        // 3. Immediately send admin notification email
-        await sendAdminWithdrawalAlert({
-            referrerName: profile?.full_name || 'Referrer',
-            amount: amount,
-            upiId: referrerProfile.upi_id,
-            phonepeNumber: referrerProfile.phonepe_number || ''
-        })
+        // 3. Send admin notification email (fail-safe)
+        try {
+            await sendAdminWithdrawalAlert({
+                referrerName: profile?.full_name || 'Referrer',
+                amount: amount,
+                upiId: referrerProfile.upi_id,
+                phonepeNumber: referrerProfile.phonepe_number || ''
+            })
+        } catch (emailErr) {
+            console.error('Email alert failed (non-fatal):', emailErr)
+        }
 
         revalidatePath('/referral')
         return { success: true }

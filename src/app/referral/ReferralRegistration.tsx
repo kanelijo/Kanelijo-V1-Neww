@@ -140,6 +140,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
 
             // 2. Call server action to register the referrer
             const payload = {
+                fullName,
                 address,
                 profession,
                 whatsappNumber,
@@ -161,6 +162,10 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
             onComplete({
                 user_id: user.id,
                 ...payload,
+                profiles: {
+                    full_name: fullName,
+                    profile_image: uploadedImageUrl || ''
+                },
                 created_at: new Date().toISOString()
             })
 
@@ -172,7 +177,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
     }
 
     return (
-        <main className="min-h-screen pt-20 pb-16 bg-gray-50 flex flex-col items-center">
+        <div className="min-h-[calc(100vh-3.5rem)] pt-3 sm:pt-6 pb-16 bg-gray-50 flex flex-col items-center">
             <div className="w-full max-w-xl px-4">
                 
                 {/* Process Stepper */}
@@ -433,6 +438,6 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                     )}
                 </div>
             </div>
-        </main>
+        </div>
     )
 }

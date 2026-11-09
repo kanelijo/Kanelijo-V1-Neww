@@ -27,13 +27,27 @@ export default function ReferralPage() {
         const fetchReferrerProfile = async () => {
             setDbLoading(true)
             try {
-                const { data } = await supabase
+                const { data: refData } = await supabase
                     .from('referrer_profiles')
-                    .select('*, profiles(full_name, profile_image)')
+                    .select('*')
                     .eq('user_id', user.id)
                     .maybeSingle()
 
-                setReferrerProfile(data ?? null)
+                if (refData) {
+                    // Explicitly fetch user profile from profiles table to ensure 100% reliable full_name and avatar
+                    const { data: profData } = await supabase
+                        .from('profiles')
+                        .select('full_name, profile_image, phone')
+                        .eq('id', user.id)
+                        .maybeSingle()
+
+                    setReferrerProfile({
+                        ...refData,
+                        profiles: profData || null
+                    })
+                } else {
+                    setReferrerProfile(null)
+                }
             } catch (err) {
                 console.error('Error fetching referrer profile:', err)
                 setReferrerProfile(null)
@@ -44,7 +58,7 @@ export default function ReferralPage() {
         }
 
         fetchReferrerProfile()
-    }, [authLoading, user?.id])
+    }, [authLoading, user?.id, supabase])
 
     const handleGoogleLogin = async () => {
         const origin = window.location.origin
@@ -59,13 +73,12 @@ export default function ReferralPage() {
     // ── Loading state: auth not yet resolved OR profile fetch in progress ──
     if (authLoading || dbLoading || (user && !profileChecked)) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-gray-50/60 p-4">
                 <div className="text-center">
-                    <svg className="animate-spin h-10 w-10 text-[#E83A30] mx-auto mb-4" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <p className="text-gray-500 font-medium">Loading Kanelijo Referrals...</p>
+                    <div className="relative w-12 h-12 mx-auto mb-4">
+                        <div className="w-12 h-12 rounded-full border-4 border-orange-100 border-t-[#E83A30] animate-spin" />
+                    </div>
+                    <p className="text-gray-600 font-semibold text-sm">Loading Kanelijo Ambassador...</p>
                 </div>
             </div>
         )
@@ -74,31 +87,49 @@ export default function ReferralPage() {
     // ── No user confirmed after auth resolved → show login screen ──
     if (!user) {
         return (
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-                <div className="max-w-md w-full bg-white rounded-2xl shadow-xl shadow-gray-100 p-8 border border-gray-100">
-                    <div className="text-center mb-8">
-                        <span className="text-5xl block mb-4">🤝</span>
-                        <h1 className="text-2xl font-black text-gray-900 tracking-tight">Kanelijo Referral Program</h1>
-                        <p className="text-gray-500 text-sm mt-2">
-                            List rooms, complete milestone tiers, and earn direct payouts up to ₹100 per milestone verified!
+            <div className="min-h-[calc(100vh-3.5rem)] bg-gradient-to-b from-orange-50/40 via-white to-gray-50 flex items-center justify-center p-4">
+                <div className="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 sm:p-8 border border-gray-100">
+                    <div className="text-center mb-6">
+                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-orange-100 to-red-50 flex items-center justify-center mx-auto mb-3 shadow-inner">
+                            <span className="text-3xl">🤝</span>
+                        </div>
+                        <span className="inline-block px-3 py-1 rounded-full bg-orange-100/70 text-[#E83A30] text-[11px] font-black uppercase tracking-wider mb-2">
+                            Kanelijo Ambassador Program
+                        </span>
+                        <h1 className="text-2xl font-black text-gray-900 tracking-tight">Earn Cash Payouts</h1>
+                        <p className="text-gray-500 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                            List rooms on Kanelijo, complete milestones, and get guaranteed payouts directly to your UPI!
                         </p>
                     </div>
 
-                    <div className="space-y-6">
-                        <div className="bg-orange-50 border border-orange-100 rounded-xl p-4 text-xs text-orange-800 space-y-2">
-                            <p className="font-bold">✨ Program Earnings Ladder:</p>
-                            <ul className="list-disc pl-4 space-y-1">
-                                <li><strong>1 Verified Listing</strong>: Earn ₹5</li>
-                                <li><strong>2 Verified Listings</strong>: Earn ₹10 total (Withdraw ₹5 instantly!)</li>
-                                <li><strong>3 Verified Listings</strong>: Earn ₹12 total</li>
-                                <li><strong>5 Verified Listings</strong>: Earn ₹25 total</li>
-                                <li><strong>10 Verified Listings</strong>: Earn ₹100 total</li>
-                            </ul>
+                    <div className="space-y-4">
+                        <div className="bg-gradient-to-br from-orange-50/80 to-amber-50/50 border border-orange-100/80 rounded-2xl p-4 text-xs text-orange-950 space-y-2.5">
+                            <p className="font-extrabold text-[13px] flex items-center gap-1.5 text-orange-900">
+                                <span>⚡</span> Guaranteed Milestone Earnings:
+                            </p>
+                            <div className="grid grid-cols-2 gap-2 text-[11px] font-semibold text-orange-900/90 pt-1">
+                                <div className="bg-white/80 p-2.5 rounded-xl border border-orange-100/60">
+                                    <span className="block text-gray-500 text-[10px]">1st Listing</span>
+                                    <span className="text-emerald-600 font-black text-sm">₹5</span>
+                                </div>
+                                <div className="bg-white/80 p-2.5 rounded-xl border border-orange-100/60">
+                                    <span className="block text-gray-500 text-[10px]">2nd Listing</span>
+                                    <span className="text-emerald-600 font-black text-sm">₹10 total</span>
+                                </div>
+                                <div className="bg-white/80 p-2.5 rounded-xl border border-orange-100/60">
+                                    <span className="block text-gray-500 text-[10px]">5th Listing</span>
+                                    <span className="text-emerald-600 font-black text-sm">₹25 total</span>
+                                </div>
+                                <div className="bg-white/80 p-2.5 rounded-xl border border-orange-100/60">
+                                    <span className="block text-gray-500 text-[10px]">10th Listing</span>
+                                    <span className="text-emerald-600 font-black text-sm">₹100 total</span>
+                                </div>
+                            </div>
                         </div>
 
                         <button
                             onClick={handleGoogleLogin}
-                            className="w-full flex items-center justify-center gap-3 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold rounded-xl px-4 py-3.5 transition-all shadow-sm active:scale-[0.98]"
+                            className="w-full flex items-center justify-center gap-3 bg-gray-900 hover:bg-black text-white font-bold rounded-2xl px-5 py-4 transition-all shadow-lg shadow-gray-200 active:scale-[0.98] text-sm"
                         >
                             <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
@@ -106,7 +137,7 @@ export default function ReferralPage() {
                                 <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
                                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
                             </svg>
-                            Sign in with Google
+                            Continue with Google
                         </button>
                     </div>
                 </div>
