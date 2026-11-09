@@ -176,7 +176,7 @@ export default function Team43Page() {
                                 className="rounded-md group-hover:scale-105 transition-transform shadow-2xs"
                             />
                             <span className="font-brand text-sm font-extrabold tracking-tight text-stone-700 group-hover:text-black transition-colors">
-                                Kanelijo
+                                Kane<span className="text-[#E83A30]">lijo</span>
                             </span>
                         </Link>
                         <span className="text-stone-300 text-xs">/</span>

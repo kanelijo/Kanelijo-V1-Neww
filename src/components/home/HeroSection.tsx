@@ -137,7 +137,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </div>
                     <div className="bg-white px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-100">
                         <p className="text-stone-500 text-xs sm:text-sm font-medium">
-                            <span className="text-[#E05A38] font-bold">Kanelijo</span> &mdash; Real homes, student libraries &amp; amenities across India
+                            <span className="font-bold text-stone-900">Kane<span className="text-[#E83A30]">lijo</span></span> &mdash; Real homes, student libraries &amp; amenities across India
                         </p>
                         <DetailedCityFooter />
                     </div>

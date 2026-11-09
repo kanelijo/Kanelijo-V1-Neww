@@ -48,7 +48,7 @@ export default function Navbar() {
                             className="group-hover:scale-105 transition-transform rounded-md shadow-2xs"
                         />
                         <span className="font-brand text-base font-extrabold tracking-tight text-stone-900 group-hover:text-[#E05A38] transition-colors">
-                            Kanelijo
+                            Kane<span className="text-[#E83A30]">lijo</span>
                         </span>
                     </Link>
 

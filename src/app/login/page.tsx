@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import { MapPin, Mail, Lock, Gift } from 'lucide-react'
+// Icons powered by Font Awesome Kit
 import BackButton from '@/components/ui/BackButton'
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 import SubmitButton from '@/components/ui/SubmitButton'
@@ -44,10 +44,10 @@ export default function Login({
                 <div className="hidden lg:flex flex-col gap-6 pr-10">
                     <Link href="/" className="flex items-center gap-2 mb-4">
                         <div className="w-12 h-12 bg-gradient-to-br from-[#E83A30] to-[#F0994E] rounded-xl flex items-center justify-center shadow-lg shadow-[#E83A30]/20">
-                            <MapPin className="text-white w-7 h-7" />
+                            <i className="fa-solid fa-location-dot text-white text-xl" />
                         </div>
                         <span className="text-4xl font-black tracking-tight text-gray-900">
-                            Kanelijo
+                            Kane<span className="text-[#E83A30]">lijo</span>
                         </span>
                     </Link>
                     <h1 className="text-4xl font-black text-gray-900 leading-tight">
@@ -74,10 +74,10 @@ export default function Login({
                     <div className="flex justify-center mb-8 lg:hidden">
                         <Link href="/" className="flex items-center gap-2">
                             <div className="w-12 h-12 bg-gradient-to-br from-[#E83A30] to-[#F0994E] rounded-xl flex items-center justify-center shadow-lg shadow-[#E83A30]/20">
-                                <MapPin className="text-white w-7 h-7" />
+                                <i className="fa-solid fa-location-dot text-white text-xl" />
                             </div>
                             <span className="text-3xl font-black tracking-tight text-gray-900">
-                                Kanelijo
+                                Kane<span className="text-[#E83A30]">lijo</span>
                             </span>
                         </Link>
                     </div>
@@ -86,7 +86,7 @@ export default function Login({
                         {isReferralIntent && (
                             <div className="mb-6 p-4 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200/80 rounded-2xl flex items-start gap-3 shadow-sm">
                                 <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#E83A30] to-[#F0994E] flex items-center justify-center text-white flex-shrink-0 shadow-sm">
-                                    <Gift className="w-4 h-4" />
+                                    <i className="fa-solid fa-gift text-sm" />
                                 </div>
                                 <div className="text-xs">
                                     <p className="font-extrabold text-orange-950 uppercase tracking-wider text-[11px]">Kanelijo Referral Program</p>
@@ -119,7 +119,7 @@ export default function Login({
                                         Email
                                     </label>
                                     <div className="relative">
-                                        <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <i className="fa-solid fa-envelope text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                                         <input
                                             className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
                                             name="email"
@@ -134,7 +134,7 @@ export default function Login({
                                         Password
                                     </label>
                                     <div className="relative">
-                                        <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                        <i className="fa-solid fa-lock text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                                         <input
                                             className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
                                             type="password"

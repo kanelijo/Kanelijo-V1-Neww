@@ -239,7 +239,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                             <Zap className="w-4 h-4 text-white" />
                         </div>
                         <div>
-                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kanelijo</p>
+                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kane<span className="text-[#E83A30]">lijo</span></p>
                             <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
                         </div>
                     </div>
@@ -343,7 +343,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     </div>
                     {!sidebarCollapsed && (
                         <div className="overflow-hidden">
-                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kanelijo</p>
+                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kane<span className="text-[#E83A30]">lijo</span></p>
                             <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
                         </div>
                     )}

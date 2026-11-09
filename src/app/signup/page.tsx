@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Mail, Lock, User as UserIcon, Phone, Gift } from 'lucide-react'
+// Icons powered by Font Awesome Kit
 import { signUpAction } from './actions'
 import { useSearchParams } from 'next/navigation'
 import BackButton from '@/components/ui/BackButton'
@@ -40,7 +40,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                 <div className="grid grid-cols-2 gap-4">
                     <label className={`cursor-pointer flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all font-bold ${role === 'student' ? 'border-[#E83A30] bg-orange-50 text-[#E83A30]' : 'border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300'}`}>
                         <input type="radio" name="role" value="student" checked={role === 'student'} onChange={() => setRole('student')} className="hidden" />
-                        <UserIcon className="w-5 h-5" /> Student / Seeker
+                        <i className="fa-solid fa-user text-sm" /> Student / Seeker
                     </label>
                     <label className={`cursor-pointer flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all font-bold ${role === 'owner' ? 'border-[#E83A30] bg-orange-50 text-[#E83A30]' : 'border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300'}`}>
                         <input type="radio" name="role" value="owner" checked={role === 'owner'} onChange={() => setRole('owner')} className="hidden" />
@@ -75,7 +75,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                     Full Name <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                    <UserIcon className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <i className="fa-solid fa-user text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                     <input
                         className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
                         name="full_name"
@@ -92,7 +92,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                     Email <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                    <Mail className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <i className="fa-solid fa-envelope text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                     <input
                         className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
                         name="email"
@@ -110,7 +110,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                         Mobile Number <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                        <Phone className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <i className="fa-solid fa-phone text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                         <input
                             className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
                             name="phone"
@@ -132,7 +132,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                         Confirm Mobile <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
-                        <Phone className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <i className="fa-solid fa-phone text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                         <input
                             className={`w-full bg-gray-50 border rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium ${phoneError ? 'border-red-500' : 'border-gray-200'}`}
                             type="tel"
@@ -158,7 +158,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                     Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
-                    <Lock className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <i className="fa-solid fa-lock text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" />
                     <input
                         className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium"
                         type="password"
@@ -216,7 +216,7 @@ function SignupContent() {
                 <div className="relative z-10 flex flex-col justify-between p-12 text-white h-full">
                     <Link href="/" className="flex items-center gap-3">
                         <Image src="/favicon-round.png" alt="Kanelijo" width={40} height={40} className="w-10 h-10 object-contain drop-shadow" />
-                        <span className="text-3xl font-black tracking-tight text-white drop-shadow">Kanelijo</span>
+                        <span className="text-3xl font-black tracking-tight text-white drop-shadow">Kane<span className="text-[#E83A30]">lijo</span></span>
                     </Link>
                     <div className="space-y-4 max-w-md">
                         <div className="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold tracking-wider uppercase">
@@ -248,7 +248,7 @@ function SignupContent() {
                     <Link href="/" className="flex items-center gap-2">
                         <Image src="/favicon-round.png" alt="Kanelijo" width={48} height={48} className="w-12 h-12 object-contain" />
                         <span className="text-3xl font-black tracking-tight text-gray-900">
-                            Kanelijo
+                            Kane<span className="text-[#E83A30]">lijo</span>
                         </span>
                     </Link>
                 </div>
@@ -277,7 +277,7 @@ function SignupContent() {
                     {isReferralIntent && (
                         <div className="mb-6 p-4 bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200/80 rounded-2xl flex items-start gap-3 shadow-sm">
                             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#E83A30] to-[#F0994E] flex items-center justify-center text-white flex-shrink-0 shadow-sm">
-                                <Gift className="w-4 h-4" />
+                                <i className="fa-solid fa-gift text-sm" />
                             </div>
                             <div className="text-xs">
                                 <p className="font-extrabold text-orange-950 uppercase tracking-wider text-[11px]">Kanelijo Ambassador Program</p>
