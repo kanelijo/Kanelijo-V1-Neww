@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { ArrowRight, Trophy, Zap, ShieldCheck } from 'lucide-react'
+// Icons powered by Font Awesome Kit
 
 export default function ReferralPromo() {
     return (
         <section className="rounded-[40px] bg-[#141518] text-white p-8 md:p-12 border border-white/10 relative overflow-hidden shadow-xl">
             <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
-                <Trophy className="w-64 h-64 -mt-10 -mr-10 transform rotate-12 text-white" />
+                <i className="fa-solid fa-trophy text-9xl -mt-6 -mr-6 transform rotate-12 text-white block" />
             </div>
 
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
@@ -28,7 +28,7 @@ export default function ReferralPromo() {
                             className="rounded-full bg-[#E05A38] hover:bg-[#d04a28] text-white font-bold px-7 py-3 text-sm transition-transform active:scale-95 shadow-md flex items-center gap-2"
                         >
                             <span>Start Earning Now</span>
-                            <ArrowRight className="w-4 h-4" />
+                            <i className="fa-solid fa-arrow-right text-xs" />
                         </Link>
                         <Link
                             href="/help"
@@ -41,7 +41,7 @@ export default function ReferralPromo() {
 
                 <div className="lg:col-span-2 bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-6 sm:p-7 space-y-4">
                     <h3 className="font-bold text-base tracking-tight text-white flex items-center gap-2">
-                        <Zap className="w-4 h-4 text-[#E05A38]" />
+                        <i className="fa-solid fa-bolt text-[#E05A38] text-sm" />
                         <span>Milestone Ladder</span>
                     </h3>
                     
@@ -69,7 +69,7 @@ export default function ReferralPromo() {
                     </div>
 
                     <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2 text-[10px] text-stone-400 font-bold uppercase tracking-wider">
-                        <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                        <i className="fa-solid fa-shield-halved text-emerald-400 text-sm flex-shrink-0" />
                         <span>Manually Verified & Released to UPI</span>
                     </div>
                 </div>
