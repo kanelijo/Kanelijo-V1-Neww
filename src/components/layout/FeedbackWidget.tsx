@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { MessageSquarePlus, X, CheckCircle2 } from 'lucide-react'
+// Icons powered by Font Awesome Kit
 
 const types = [
     { value: 'bug', emoji: '🐛', label: 'Bug Report' },
@@ -84,7 +84,7 @@ export default function FeedbackWidget() {
                             onClick={handleClose}
                             className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
                         >
-                            <X className="w-4 h-4" />
+                            <i className="fa-solid fa-xmark text-sm" />
                         </button>
                     </div>
 
@@ -93,7 +93,7 @@ export default function FeedbackWidget() {
                         {isSuccess ? (
                             <div className="text-center py-6">
                                 <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                                    <CheckCircle2 className="w-7 h-7 text-green-600" />
+                                    <i className="fa-solid fa-circle-check text-2xl text-green-600" />
                                 </div>
                                 <p className="font-bold text-gray-900">Thanks a lot! 🎉</p>
                                 <p className="text-sm text-gray-500 mt-1">We genuinely read every single one.</p>
@@ -171,9 +171,9 @@ export default function FeedbackWidget() {
                 className={`group flex items-center gap-2 px-4 py-3 rounded-2xl shadow-lg font-bold text-sm transition-all active:scale-95 ${isOpen ? 'bg-gray-700 text-white pr-5' : 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white hover:shadow-xl hover:shadow-[#E83A30]/30 hover:scale-105'}`}
             >
                 {isOpen ? (
-                    <><X className="w-4 h-4" /> Close</>
+                    <><i className="fa-solid fa-xmark text-sm" /> Close</>
                 ) : (
-                    <><MessageSquarePlus className="w-5 h-5 group-hover:rotate-12 transition-transform" /> Feedback</>
+                    <><i className="fa-solid fa-comment-dots text-base group-hover:rotate-12 transition-transform" /> Feedback</>
                 )}
             </button>
         </div>
