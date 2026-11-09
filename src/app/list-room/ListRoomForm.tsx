@@ -16,6 +16,7 @@ import {
     reverseGeocodeMapbox, 
     type MapboxAddressFeature 
 } from '@/utils/mapboxSuggestions'
+import { getCityConfig, CITIES_CONFIG, calculateDistanceKm } from '@/utils/cityBoundaries'
 
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
@@ -129,6 +130,10 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [longitude, setLongitude] = useState('')
     const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
 
+    // City Boundary & Auto-Detection state
+    const [selectedCity, setSelectedCity] = useState<string>('Bhopal')
+    const [isDetectingCity, setIsDetectingCity] = useState<boolean>(true)
+
     // Mapbox Address, Area & Landmark Autocomplete state
     const [addressSuggestions, setAddressSuggestions] = useState<MapboxAddressFeature[]>([])
     const [isSearchingAddress, setIsSearchingAddress] = useState(false)
@@ -137,19 +142,94 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [suggestedLandmarks, setSuggestedLandmarks] = useState<string[]>([])
     const [isDetectingLandmarks, setIsDetectingLandmarks] = useState(false)
     const [customAreaMode, setCustomAreaMode] = useState(false)
-    const [knownAreas, setKnownAreas] = useState<string[]>([
-        'Englishpura',
-        'Chanakyapuri',
-        'Avadhpuri',
-        'Ganga Ashram',
-        'Housing Board Colony',
-        'Bhopal Naka',
-        'Murdi Mohalla',
-        'Indrapuri',
-        'MP Nagar'
-    ])
+    const [knownAreas, setKnownAreas] = useState<string[]>(CITIES_CONFIG.Bhopal.knownAreas)
     const addressWrapperRef = useRef<HTMLDivElement>(null)
     const addressSearchTimerRef = useRef<NodeJS.Timeout | null>(null)
+
+    // Auto-detect user city from coordinates, localStorage, or browser geolocation
+    useEffect(() => {
+        const detectCity = async () => {
+            // 1. If coordinates are already set, detect immediately
+            if (latitude && longitude) {
+                const pLat = parseFloat(latitude), pLng = parseFloat(longitude)
+                if (!isNaN(pLat) && !isNaN(pLng)) {
+                    const matched = getCityConfig({ lat: pLat, lng: pLng })
+                    setSelectedCity(matched.name)
+                    setKnownAreas(matched.knownAreas)
+                    setIsDetectingCity(false)
+                    return
+                }
+            }
+
+            // 2. Check saved city preference
+            try {
+                const saved = localStorage.getItem('kanelijo_user_city')
+                if (saved) {
+                    const matched = getCityConfig(saved)
+                    setSelectedCity(matched.name)
+                    setKnownAreas(matched.knownAreas)
+                }
+            } catch {}
+
+            // 3. Browser geolocation auto-detection
+            if (typeof navigator !== 'undefined' && 'geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const { latitude: userLat, longitude: userLng } = pos.coords
+                        const detected = getCityConfig({ lat: userLat, lng: userLng })
+                        setSelectedCity(detected.name)
+                        setKnownAreas(detected.knownAreas)
+                        try {
+                            localStorage.setItem('kanelijo_user_city', detected.name)
+                        } catch {}
+                        setIsDetectingCity(false)
+                    },
+                    () => {
+                        setIsDetectingCity(false)
+                    },
+                    { timeout: 5000, maximumAge: 60000 }
+                )
+            } else {
+                setIsDetectingCity(false)
+            }
+        }
+
+        detectCity()
+    }, [latitude, longitude])
+
+    // Handler to manually switch city with instant boundary and autocomplete update
+    const handleCitySwitch = (newCityName: string) => {
+        setSelectedCity(newCityName)
+        try {
+            localStorage.setItem('kanelijo_user_city', newCityName)
+        } catch {}
+        const config = getCityConfig(newCityName)
+        setKnownAreas(config.knownAreas)
+
+        // If current coordinates are outside this city, reset pin so map flies to the new city
+        if (latitude && longitude) {
+            const pLat = parseFloat(latitude), pLng = parseFloat(longitude)
+            const dist = calculateDistanceKm(pLat, pLng, config.center[1], config.center[0])
+            if (dist > 35) {
+                setLatitude('')
+                setLongitude('')
+                setLocationStatus('idle')
+                setArea('')
+                setLandmark('')
+            }
+        }
+
+        // Re-query suggestions if user has text in the address input
+        if (address.trim().length >= 2) {
+            searchMapboxAddresses(address, {
+                city: newCityName,
+                strictCityBbox: true
+            }).then(results => {
+                setAddressSuggestions(results)
+                setShowAddressDropdown(results.length > 0)
+            })
+        }
+    }
 
     // Close address dropdown on outside click
     useEffect(() => {
@@ -168,14 +248,19 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             clearTimeout(addressSearchTimerRef.current)
         }
 
-        if (newVal.trim().length >= 3) {
+        if (newVal.trim().length >= 2) {
             setIsSearchingAddress(true)
             addressSearchTimerRef.current = setTimeout(async () => {
-                const results = await searchMapboxAddresses(newVal)
+                const results = await searchMapboxAddresses(newVal, {
+                    city: selectedCity,
+                    lat: latitude ? parseFloat(latitude) : undefined,
+                    lng: longitude ? parseFloat(longitude) : undefined,
+                    strictCityBbox: true
+                })
                 setAddressSuggestions(results)
                 setShowAddressDropdown(results.length > 0)
                 setIsSearchingAddress(false)
-            }, 350)
+            }, 300)
         } else {
             setAddressSuggestions([])
             setShowAddressDropdown(false)
@@ -241,7 +326,10 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
         // If address is filled but no coordinates or no area detected, do a geocode lookup
         if (address.trim().length >= 4 && (!latitude || !longitude || !area)) {
             try {
-                const results = await searchMapboxAddresses(address)
+                const results = await searchMapboxAddresses(address, {
+                    city: selectedCity,
+                    strictCityBbox: true
+                })
                 if (results && results.length > 0) {
                     const top = results[0]
                     if (!latitude || !longitude) {
