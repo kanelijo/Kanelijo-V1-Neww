@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
+import { createClient } from '@/utils/supabase/client'
 import {
     LayoutDashboard, Users, Home, ShoppingBag, BookOpen, 
     CreditCard, ShieldAlert, Activity, Database, Flame,
@@ -295,22 +296,54 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                 </div>
                             </div>
 
-                            {/* Pending Alert */}
-                            {pendingCount > 0 && (
-                                <button onClick={() => setActiveView('pending')}
-                                    className="w-full flex items-center gap-4 bg-orange-50 border border-orange-150 rounded-2xl p-5 hover:bg-orange-100/40 transition-all group text-left">
-                                    <div className="p-3 rounded-xl bg-orange-100/50">
-                                        <ShieldAlert className="w-6 h-6 text-orange-600" />
+                            {/* LIVE REFERRAL ROOM REVIEW REQUESTS QUEUE */}
+                            <div className="bg-white border-2 border-orange-200/90 rounded-2xl p-6 shadow-sm">
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="relative flex h-3 w-3">
+                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
+                                            <span className="relative inline-flex rounded-full h-3 w-3 bg-[#E83A30]"></span>
+                                        </span>
+                                        <h3 className="font-black text-gray-950 text-base">
+                                            Live Referral Room Review Requests
+                                        </h3>
+                                        <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-100 text-[#E83A30]">
+                                            {pendingCount} Awaiting Review
+                                        </span>
                                     </div>
-                                    <div className="flex-1">
-                                        <p className="text-orange-950 font-black text-sm">
-                                            {pendingCount} Room Listing{pendingCount > 1 ? 's' : ''} Awaiting Your Review
-                                        </p>
-                                        <p className="text-orange-700 text-xs font-semibold mt-0.5">Click to review and approve or deny referral payouts</p>
+                                    <button
+                                        onClick={() => setActiveView('pending')}
+                                        className="text-xs font-bold text-[#E83A30] hover:underline flex items-center gap-1"
+                                    >
+                                        Open Full Review Deck ({pendingCount}) →
+                                    </button>
+                                </div>
+
+                                {pendingList.length > 0 ? (
+                                    <div className="space-y-4">
+                                        {pendingList.slice(0, 3).map((room) => (
+                                            <AdminRoomApproval
+                                                key={room.id}
+                                                room={room as any}
+                                                onStatusChange={handleRoomStatusUpdate}
+                                            />
+                                        ))}
+                                        {pendingList.length > 3 && (
+                                            <button
+                                                onClick={() => setActiveView('pending')}
+                                                className="w-full py-3 text-center text-xs font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors border border-gray-200"
+                                            >
+                                                View all {pendingList.length} pending referral rooms in Review Deck →
+                                            </button>
+                                        )}
                                     </div>
-                                    <ChevronRight className="w-5 h-5 text-orange-600 group-hover:translate-x-1 transition-transform" />
-                                </button>
-                            )}
+                                ) : (
+                                    <div className="py-8 text-center text-gray-400 text-xs font-bold flex items-center justify-center gap-2">
+                                        <CheckCircle2 className="w-4 h-4 text-green-500" />
+                                        All caught up! Live sync is active and listening for new referral room submissions.
+                                    </div>
+                                )}
+                            </div>
 
                             {/* Recent Transactions Preview */}
                             <div className="bg-white border border-gray-200/60 rounded-2xl overflow-hidden shadow-sm">
@@ -346,22 +379,33 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     {/* ═══ PENDING REVIEWS ════════════════════════════════ */}
                     {activeView === 'pending' && (
                         <div className="space-y-4">
-                            <SectionHeader icon={ShieldAlert} title="Pending Referrer Listings & Payouts" count={pendingCount} />
-                            {pendingRooms && pendingRooms.length > 0 ? (
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+                                <SectionHeader icon={ShieldAlert} title="Pending Referrer Listings & Payouts" count={pendingCount} />
+                                <div className="flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 bg-green-50 border border-green-200 text-green-700 rounded-xl text-xs font-bold">
+                                    <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                                    <span>Live Sync Active</span>
+                                </div>
+                            </div>
+
+                            {pendingList && pendingList.length > 0 ? (
                                 <div className="space-y-4">
-                                    {pendingRooms.map((room) => (
-                                        <AdminRoomApproval key={room.id} room={room as any} />
+                                    {pendingList.map((room) => (
+                                        <AdminRoomApproval
+                                            key={room.id}
+                                            room={room as any}
+                                            onStatusChange={handleRoomStatusUpdate}
+                                        />
                                     ))}
                                 </div>
                             ) : (
-                                <div className="bg-white border border-gray-250 border-gray-200/60 rounded-2xl p-16 text-center shadow-sm">
-                                    <CheckCircle2 className="w-12 h-12 text-green-400 mx-auto mb-4" />
-                                    <p className="text-gray-500 font-bold text-sm">All clear! No pending listings to review.</p>
+                                <div className="bg-white border border-gray-200/60 rounded-2xl p-16 text-center shadow-sm">
+                                    <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
+                                    <h4 className="text-gray-900 font-black text-base mb-1">All Clear! No Pending Referral Listings</h4>
+                                    <p className="text-gray-500 font-medium text-xs">New rooms submitted by students/referrers will appear here live in real-time.</p>
                                 </div>
                             )}
                         </div>
                     )}
-
                     {/* ═══ ALL LISTINGS ════════════════════════════════════ */}
                     {activeView === 'listings' && (
                         <div>

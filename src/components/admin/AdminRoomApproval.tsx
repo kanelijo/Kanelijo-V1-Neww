@@ -32,9 +32,10 @@ interface PendingRoomProps {
             bank_account_name?: string
         }
     }
+    onStatusChange?: (roomId: string, status: 'Available' | 'Rejected') => void
 }
 
-export default function AdminRoomApproval({ room }: PendingRoomProps) {
+export default function AdminRoomApproval({ room, onStatusChange }: PendingRoomProps) {
     const [isLoading, setIsLoading] = useState(false)
     const [isApproved, setIsApproved] = useState(false)
     const [isDenied, setIsDenied] = useState(false)
@@ -52,6 +53,11 @@ export default function AdminRoomApproval({ room }: PendingRoomProps) {
                 setError(res.error)
             } else {
                 setIsApproved(true)
+                if (onStatusChange) {
+                    setTimeout(() => {
+                        onStatusChange(room.id, 'Available')
+                    }, 1200)
+                }
             }
         } catch (err: any) {
             setError(err.message || 'Approval failed')
@@ -75,6 +81,11 @@ export default function AdminRoomApproval({ room }: PendingRoomProps) {
             } else {
                 setIsDenied(true)
                 setShowDenyModal(false)
+                if (onStatusChange) {
+                    setTimeout(() => {
+                        onStatusChange(room.id, 'Rejected')
+                    }, 1200)
+                }
             }
         } catch (err: any) {
             setError(err.message || 'Denial failed')
