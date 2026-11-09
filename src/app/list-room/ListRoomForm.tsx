@@ -90,6 +90,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const [amenities, setAmenities] = useState<string[]>([])
     const [seaterType, setSeaterType] = useState('')
     const [capacity, setCapacity] = useState('')
+    const [bhkType, setBhkType] = useState('')
 
     // Nearby Ecosystem state
     const [nearbyPlaces, setNearbyPlaces] = useState<{name: string, category: string, distance: string, lat?: string, lng?: string}[]>([])
@@ -273,6 +274,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             if (!ownerPhone.trim() || ownerPhone.length < 10) stepErrors.push('Valid 10-digit Owner Phone Number is required')
             if (!title.trim()) stepErrors.push('Property title is required')
             if (!roomType) stepErrors.push('Property type must be selected')
+            if (roomType === 'Independent Flat' && !bhkType) stepErrors.push('Please specify the BHK configuration (e.g. 1 BHK, 2 BHK)')
             if (!tenantType) stepErrors.push('Tenant type must be selected')
         }
 
@@ -286,6 +288,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             if (!rentMonthly || parseInt(rentMonthly) < 500) stepErrors.push('Monthly rent is required (minimum ₹500)')
             if (roomType === 'Single Room' && !capacity) stepErrors.push('Please specify how many people will stay.')
             if (roomType === 'PG / Hostel' && !seaterType) stepErrors.push('Please specify the seater type.')
+            if (roomType === 'Independent Flat' && !bhkType) stepErrors.push('Please specify the BHK configuration.')
         }
 
         if (currentStep === 4) {
@@ -654,6 +657,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 latitude: latitude ? parseFloat(latitude) : null,
                 longitude: longitude ? parseFloat(longitude) : null,
                 amenities: [
+                    ...(bhkType && roomType === 'Independent Flat' ? [bhkType] : []),
                     ...amenities,
                     ...(seaterType && roomType === 'PG / Hostel' ? [seaterType] : []),
                     ...(capacity && roomType === 'Single Room' ? [`Capacity: ${capacity} Person`] : []),
@@ -805,7 +809,14 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         <label className="block text-sm font-semibold text-gray-700 mb-2">Property Type <span className="text-red-500">*</span></label>
                         <select
                             value={roomType}
-                            onChange={(e) => setRoomType(e.target.value)}
+                            onChange={(e) => {
+                                const newType = e.target.value
+                                setRoomType(newType)
+                                if (newType !== 'Independent Flat') setBhkType('')
+                                if (newType === 'PG / Hostel' && (tenantType === 'Anyone (Co-ed)' || tenantType === 'Family')) {
+                                    setTenantType('')
+                                }
+                            }}
                             className={`w-full bg-gray-50 border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] ${!roomType ? 'text-gray-400 border-red-300' : 'text-gray-900 border-gray-200'}`}
                             required
                         >
@@ -836,6 +847,40 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         </select>
                     </div>
                 </div>
+
+                {/* Independent Flat: BHK Configuration in Step 1 */}
+                {roomType === 'Independent Flat' && (
+                    <div className="p-4 bg-orange-50/70 border border-orange-200 rounded-2xl animate-in fade-in duration-200">
+                        <label className="block text-sm font-bold text-orange-900 mb-2">
+                            Flat Configuration (BHK) <span className="text-red-500">*</span>
+                        </label>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                            {['1 RK', '1 BHK', '2 BHK', '3 BHK', '4+ BHK'].map((bhk) => (
+                                <button
+                                    key={bhk}
+                                    type="button"
+                                    onClick={() => {
+                                        setBhkType(bhk)
+                                        if (!title || title.includes('BHK') || title.includes('1 RK') || title.toLowerCase().includes('independent flat')) {
+                                            setTitle(`${bhk} Independent Flat`)
+                                        }
+                                    }}
+                                    className={`py-2.5 px-3 border rounded-xl text-sm font-black transition-all text-center flex items-center justify-center gap-1.5 ${
+                                        bhkType === bhk
+                                            ? 'bg-[#E83A30] border-[#E83A30] text-white shadow-md shadow-red-500/20 scale-[1.02]'
+                                            : 'bg-white border-orange-200/80 text-gray-700 hover:border-[#E83A30] hover:bg-white'
+                                    }`}
+                                >
+                                    <Building2 className="w-3.5 h-3.5" />
+                                    <span>{bhk}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-xs text-orange-700/80 mt-2 font-medium">
+                            Select the room layout for your flat (e.g. 1 RK studio, 1 BHK, 2 BHK, 3 BHK).
+                        </p>
+                    </div>
+                )}
             </div>
 
             {/* STEP 2: Location */}
@@ -1310,6 +1355,31 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         <p className="text-xs text-gray-400 mt-2">Specify the occupant limit for this single unit.</p>
                     </div>
                 )}
+
+                {/* Independent Flat: BHK Configuration */}
+                {roomType === 'Independent Flat' && (
+                    <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">Flat Configuration (BHK) <span className="text-red-500">*</span></label>
+                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                            {['1 RK', '1 BHK', '2 BHK', '3 BHK', '4+ BHK'].map((bhk) => (
+                                <button
+                                    key={bhk}
+                                    type="button"
+                                    onClick={() => setBhkType(bhk)}
+                                    className={`p-3 border rounded-xl text-sm font-bold transition-all text-center flex items-center justify-center gap-1.5 ${
+                                        bhkType === bhk
+                                            ? 'bg-[#E83A30] border-[#E83A30] text-white shadow-md shadow-red-500/20'
+                                            : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                                    }`}
+                                >
+                                    <Building2 className="w-3.5 h-3.5" />
+                                    <span>{bhk}</span>
+                                </button>
+                            ))}
+                        </div>
+                        <p className="text-xs text-gray-400 mt-2">Selected flat layout: {bhkType || 'None selected'}</p>
+                    </div>
+                )}
             </div>
 
             {/* STEP 4: Amenities & Images */}
@@ -1325,7 +1395,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             'Washing Machine', 'Balcony', 'Tiffin Service',
                             'CCTV', 'Power Backup', 'Housekeeping', 'Wardrobe', 'Fridge',
                             'Study Lamp', 'Mirror', 'Curtains', 'Dustbin',
-                            ...(roomType === 'PG / Hostel' ? ['Mess', 'Beds Provided', 'Almirah', 'Light Bill Included'] : [])
+                            ...(roomType === 'PG / Hostel' ? ['Mess', 'Beds Provided', 'Almirah', 'Light Bill Included'] : []),
+                            ...(roomType === 'Independent Flat' ? ['Modular Kitchen', 'Gated Society', 'Lift / Elevator', 'Gas Pipeline'] : [])
                         ].map((amenity) => (
                             <button
                                 key={amenity}
