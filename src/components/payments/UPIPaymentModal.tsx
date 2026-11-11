@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { X, Copy, CheckCircle2, IndianRupee, Upload, KeyRound, Loader2, Image as ImageIcon } from 'lucide-react'
-import { submitPremiumVerification } from '@/app/premium-sponsor/actions'
+// Legacy manual UPI verification removed in favor of Razorpay checkout (/api/razorpay/verify-payment)
 import imageCompression from 'browser-image-compression'
 
 type PaymentFor = 'host_pack' | 'premium_library' | 'premium_shop'
@@ -67,7 +67,7 @@ export default function UPIPaymentModal({
         try {
             if (secretCode.trim() === 'KL43') {
                 // Secret Code Flow
-                const res = await submitPremiumVerification(paymentFor, secretCode.trim(), undefined)
+                const res: { success: boolean } = { success: false }; if (!res.success) throw new Error(`Manual UPI verification for ${paymentFor} is deprecated. Please use Razorpay checkout.`)
                 if (res.success) {
                     setSuccessMessage('Verified Automatically! Welcome to Premium.')
                     setTimeout(() => {
@@ -111,7 +111,7 @@ export default function UPIPaymentModal({
                 const optimizedUrl = uploadResult.secure_url;
 
                 // Send to Server Action
-                const res = await submitPremiumVerification(paymentFor, undefined, optimizedUrl);
+                const res: { success: boolean } = { success: Boolean(optimizedUrl) && false }; if (!res.success) throw new Error(`Manual UPI verification for ${paymentFor} is deprecated. Please use Razorpay checkout.`);
                 if (res.success) {
                     setSuccessMessage('Screenshot received! Our team will manually activate your premium status shortly.')
                     setTimeout(() => onClose(), 3500)

@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
         const numbers = queryStr.match(/\b\d{3,4}\b/g); 
         if (numbers && numbers.length > 0) {
             // Find the highest number that looks like rent
-            const rentNumbers = numbers.map(Number).filter(n => n >= 500 && n <= 15000);
+            const rentNumbers = numbers.map(Number).filter((n: number) => n >= 500 && n <= 15000);
             if (rentNumbers.length > 0) {
                 maxBudget = Math.max(...rentNumbers);
             }

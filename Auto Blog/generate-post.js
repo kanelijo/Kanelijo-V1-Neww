@@ -113,8 +113,7 @@ function pickNextPillarAndTopic(pillars, existingArticles) {
         const latestArticle = sorted[0];
         lastPillarIndex = pillars.findIndex(p => {
             const catMatches = (p.category || '').toLowerCase() === (latestArticle.category || '').toLowerCase();
-            const authorMatches = (p.author || '').toLowerCase() === (latestArticle.authorName || '').toLowerCase();
-            return catMatches || authorMatches;
+            return catMatches;
         });
     }
 

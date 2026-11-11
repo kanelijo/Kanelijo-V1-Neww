@@ -4,13 +4,13 @@ import ImageGallery from './ImageGallery';
 import LikeButton from './LikeButton';
 import ShareButton from './ShareButton';
 
-const AMENITY_ICONS: Record<string, any> = {
-    'WiFi': Wifi,
-    'AC': Wind,
-    'Parking': Car,
-    'Kitchen': CookingPot,
-    'Attached Bathroom': ShowerHead,
-    'TV': Tv,
+const AMENITY_ICONS: Record<string, string> = {
+    'WiFi': 'fa-solid fa-wifi',
+    'AC': 'fa-solid fa-wind',
+    'Parking': 'fa-solid fa-car',
+    'Kitchen': 'fa-solid fa-utensils',
+    'Attached Bathroom': 'fa-solid fa-shower',
+    'TV': 'fa-solid fa-tv',
 }
 
 const DEFAULT_IMAGE = "/images/default_room.png"
@@ -95,10 +95,10 @@ export default function RoomCard({
                     {/* Amenities Tags */}
                     <div className="flex flex-wrap gap-1.5 mb-4 pb-4 border-b border-stone-100">
                         {displayAmenities.map((amenity) => {
-                            const IconComp = AMENITY_ICONS[amenity]
+                            const iconClass = AMENITY_ICONS[amenity]
                             return (
                                 <span key={amenity} className="inline-flex items-center gap-1 bg-stone-50 text-stone-600 text-[11px] font-semibold px-2.5 py-1 rounded-full border border-stone-200/60">
-                                    {IconComp && <IconComp className="w-3 h-3 text-[#D95338]" />}
+                                    {iconClass && <i className={`${iconClass} text-[#D95338] text-[10px]`} aria-hidden="true" />}
                                     <span>{amenity}</span>
                                 </span>
                             )

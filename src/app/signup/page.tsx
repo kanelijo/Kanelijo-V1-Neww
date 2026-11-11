@@ -44,7 +44,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                     </label>
                     <label className={`cursor-pointer flex items-center justify-center gap-2 p-3 rounded-xl border-2 transition-all font-bold ${role === 'owner' ? 'border-[#E83A30] bg-orange-50 text-[#E83A30]' : 'border-gray-200 bg-gray-50 text-gray-500 hover:border-gray-300'}`}>
                         <input type="radio" name="role" value="owner" checked={role === 'owner'} onChange={() => setRole('owner')} className="hidden" />
-                        <MapPin className="w-5 h-5" /> Room Owner
+                        <i className="fa-solid fa-location-dot text-sm" aria-hidden="true" /> Room Owner
                     </label>
                 </div>
             </div>
@@ -57,7 +57,7 @@ function SignupForm({ nextUrl }: { nextUrl: string }) {
                     </label>
                     <p className="text-xs text-gray-500 mb-2">If you listed your room via WhatsApp, enter the secret code here to claim it.</p>
                     <div className="relative">
-                        <MapPin className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <i className="fa-solid fa-location-dot text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true" />
                         <input
                             className="w-full bg-gray-50 border border-gray-200 rounded-xl px-10 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:bg-white transition-all text-gray-900 font-medium tracking-widest uppercase placeholder-gray-400 placeholder:tracking-normal"
                             name="claim_code"

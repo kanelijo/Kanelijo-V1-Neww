@@ -3,12 +3,12 @@ import Link from "next/link";
 import ImageGallery from '../rooms/ImageGallery';
 import ShareButton from '../rooms/ShareButton';
 
-const AMENITY_ICONS: Record<string, any> = {
-    'WiFi': Wifi,
-    'AC': Wind,
-    'Water': Coffee,
-    'Personal Desk': Zap,
-    'Discussion Room': Users,
+const AMENITY_ICONS: Record<string, string> = {
+    'WiFi': 'fa-solid fa-wifi',
+    'AC': 'fa-solid fa-wind',
+    'Water': 'fa-solid fa-mug-hot',
+    'Personal Desk': 'fa-solid fa-bolt',
+    'Discussion Room': 'fa-solid fa-users',
 }
 
 const DEFAULT_IMAGE = "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2070&auto=format&fit=crop"
@@ -98,10 +98,10 @@ export default function LibraryCard({
                     {/* Amenities Tags */}
                     <div className="flex flex-wrap gap-1.5 mb-4 pb-4 border-b border-gray-100">
                         {displayAmenities.map((amenity) => {
-                            const IconComp = AMENITY_ICONS[amenity]
+                            const iconClass = AMENITY_ICONS[amenity]
                             return (
                                 <span key={amenity} className="inline-flex items-center gap-1 bg-orange-50/40 text-gray-600 text-xs font-semibold px-2.5 py-1 rounded-xl border border-orange-100/20">
-                                    {IconComp && <IconComp className="w-3 h-3 text-[#F0994E]" />}
+                                    {iconClass && <i className={`${iconClass} text-[#F0994E] text-[10px]`} aria-hidden="true" />}
                                     {amenity}
                                 </span>
                             )

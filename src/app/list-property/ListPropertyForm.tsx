@@ -622,11 +622,11 @@ export default function ListPropertyForm() {
                         {showMap ? (
                             <div className="mt-3">
                                 <LocationPickerMap
-                                    initialLat={latitude ? parseFloat(latitude) : undefined}
-                                    initialLng={longitude ? parseFloat(longitude) : undefined}
-                                    onLocationSelect={(lat: number, lng: number) => {
-                                        setLatitude(lat.toString())
-                                        setLongitude(lng.toString())
+                                    latitude={latitude}
+                                    longitude={longitude}
+                                    onLocationSelect={(lat: string, lng: string) => {
+                                        setLatitude(lat)
+                                        setLongitude(lng)
                                     }}
                                 />
                                 {latitude && (

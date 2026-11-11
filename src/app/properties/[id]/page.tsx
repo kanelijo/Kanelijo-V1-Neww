@@ -83,7 +83,7 @@ export default async function PropertyDetailPage({ params }: Props) {
     if (!property || error) notFound()
 
     // Safe view count increment (catches error silently so viewer isn't blocked by RLS)
-    supabase.from('properties').update({ views: (property.views || 0) + 1 }).eq('id', property.id).then().catch(() => {})
+    void supabase.from('properties').update({ views: (property.views || 0) + 1 }).eq('id', property.id).then(() => {}, () => {})
 
     // Extract area & unit based on property type
     let areaVal: number | null = null
