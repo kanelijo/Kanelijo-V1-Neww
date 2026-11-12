@@ -1,19 +1,24 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import BackButton from '@/components/ui/BackButton'
 import LoginForm from './LoginForm'
 
 export default function Login() {
     return (
-        <div className="min-h-screen bg-[#FAF9F6] flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-5 relative">
+        <div className="min-h-screen bg-[#FAF9F6] flex flex-col justify-center px-4 sm:px-6 lg:px-8 pt-3 pb-6 sm:py-6 relative">
             <div className="max-w-5xl w-full mx-auto">
                 {/* Compact top bar with Back button + Mobile Brand */}
-                <div className="flex items-center justify-between mb-5">
+                <div className="flex items-center justify-between mb-3 sm:mb-5">
                     <BackButton className="static" />
                     <Link href="/" className="flex items-center gap-2 lg:hidden">
-                        <div className="w-8 h-8 bg-gradient-to-br from-[#E83A30] to-[#F0994E] rounded-lg flex items-center justify-center shadow-sm">
-                            <i className="fa-solid fa-location-dot text-white text-sm" />
-                        </div>
+                        <Image
+                            src="/main-logo.jpeg"
+                            alt="Kanelijo Logo"
+                            width={30}
+                            height={30}
+                            className="rounded-md shadow-2xs"
+                        />
                         <span className="text-xl font-black tracking-tight text-[#111111]">
                             Kane<span className="text-[#E83A30]">lijo</span>
                         </span>
@@ -21,13 +26,17 @@ export default function Login() {
                     <div className="w-16 lg:hidden" />
                 </div>
 
-                <div className="grid lg:grid-cols-2 gap-10 items-center">
+                <div className="grid lg:grid-cols-2 gap-8 lg:gap-10 items-center">
                     {/* Left editorial branding (desktop) */}
                     <div className="hidden lg:flex flex-col gap-5 pr-6">
                         <Link href="/" className="flex items-center gap-2.5 w-fit">
-                            <div className="w-10 h-10 bg-gradient-to-br from-[#E83A30] to-[#F0994E] rounded-xl flex items-center justify-center shadow-md shadow-[#E83A30]/20">
-                                <i className="fa-solid fa-location-dot text-white text-lg" />
-                            </div>
+                            <Image
+                                src="/main-logo.jpeg"
+                                alt="Kanelijo Logo"
+                                width={36}
+                                height={36}
+                                className="rounded-lg shadow-2xs"
+                            />
                             <span className="text-3xl font-black tracking-tight text-[#111111]">
                                 Kane<span className="text-[#E83A30]">lijo</span>
                             </span>
