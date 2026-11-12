@@ -1,14 +1,62 @@
 import { Suspense } from 'react'
 import { Metadata } from 'next'
-import { createClient } from '@/utils/supabase/server'
+import { unstable_cache } from 'next/cache'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import SearchFilters from './SearchFilters'
 import RoomResults from './RoomResults'
 import KanelijoPicksCarousel from '@/components/rooms/KanelijoPicksCarousel'
 import Image from 'next/image'
 import { MapPin } from 'lucide-react'
 
-// Cache this page at the edge and revalidate every 60 seconds for extreme performance
-export const revalidate = 60
+// searchParams makes this page dynamic — revalidate alone won't cache.
+// unstable_cache caches Supabase query results for 60s across ALL requests
+// with the same params, eliminating repeated DB round-trips.
+
+function getPublicSupabase() {
+    return createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    )
+}
+
+// Cache the featured rooms separately — they never change per-request
+const getCachedFeaturedRooms = unstable_cache(
+    async () => {
+        const supabase = getPublicSupabase()
+        const { data } = await supabase
+            .from('rooms_with_ratings')
+            .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
+            .eq('is_featured', true)
+            .order('created_at', { ascending: false })
+            .limit(10)
+        return data || []
+    },
+    ['rooms-featured'],
+    { revalidate: 120, tags: ['rooms-featured'] }
+)
+
+// Cache the main room listing per unique filter combination
+const getCachedRooms = unstable_cache(
+    async (q: string, type: string, tenant: string, maxPrice: number | null, area: string, city: string) => {
+        const supabase = getPublicSupabase()
+        let query = supabase
+            .from('rooms_with_ratings')
+            .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
+            .order('created_at', { ascending: false })
+        if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
+        if (type) query = query.eq('room_type', type)
+        if (tenant) query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
+        if (maxPrice) query = query.lte('rent_monthly', maxPrice)
+        if (area) query = query.eq('landmark', area)
+        if (city) query = query.ilike('address', `%${city}%`)
+        const { data, error } = await query
+        if (error) console.error('getCachedRooms error:', error)
+        return data || []
+    },
+    ['rooms-list'],
+    { revalidate: 60, tags: ['rooms'] }
+)
 
 export async function generateMetadata({ searchParams }: { searchParams: { city?: string } }): Promise<Metadata> {
     const city = searchParams.city || ''
@@ -30,52 +78,22 @@ export default async function RoomsPage({
 }: {
     searchParams: { [key: string]: string | string[] | undefined }
 }) {
-    const supabase = createClient()
-
-    // Extract search params
-    const q = searchParams.q as string
-    const type = searchParams.type as string
-    const tenant = searchParams.tenant as string
+    const q = (searchParams.q as string) || ''
+    const type = (searchParams.type as string) || ''
+    const tenant = (searchParams.tenant as string) || ''
     const priceStr = searchParams.price as string
-    const area = searchParams.area as string
-    const city = searchParams.city as string
-
-    // ============================================================
-    // EXECUTE: Run main + featured queries in PARALLEL (not sequential)
-    // ============================================================
+    const area = (searchParams.area as string) || ''
+    const city = (searchParams.city as string) || ''
     const maxPrice = (priceStr && priceStr !== '15000') ? parseInt(priceStr, 10) : null
-    let mainQuery = supabase.from('rooms_with_ratings')
-        .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
-        .order('created_at', { ascending: false })
-    if (q) mainQuery = mainQuery.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
-    if (type) mainQuery = mainQuery.eq('room_type', type)
-    if (tenant) {
-        mainQuery = mainQuery.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
-    }
-    if (maxPrice) mainQuery = mainQuery.lte('rent_monthly', maxPrice)
-    if (area) mainQuery = mainQuery.eq('landmark', area)
-    if (city) mainQuery = mainQuery.ilike('address', `%${city}%`)
 
-    const featuredQuery = supabase
-        .from('rooms_with_ratings')
-        .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
-        .eq('is_featured', true)
-        .order('created_at', { ascending: false })
-        .limit(10)
+    // Both queries run from cache — only the FIRST request per unique param
+    // combination hits Supabase. All subsequent requests are instant.
+    const [rooms, featuredRoomsRaw] = await Promise.all([
+        getCachedRooms(q, type, tenant, maxPrice, area, city),
+        getCachedFeaturedRooms(),
+    ])
 
-    // Fire both queries at the same time — saves ~300-800ms round-trip
-    const [result, featuredResult] = await Promise.all([mainQuery, featuredQuery])
-    const rooms = result.data
-    const error = result.error
-    const featuredRoomsRaw = featuredResult.data
-
-    if (error) {
-        console.error("Error fetching rooms:", error)
-    }
-
-    // Format rooms data for the client component
-    // NOTE: saved rooms are loaded client-side to avoid a blocking auth.getUser() call on a public page
-    const formattedRooms = rooms?.map((room: any) => ({
+    const formattedRooms = rooms.map((room: any) => ({
         id: room.id,
         title: room.title,
         type: room.room_type,
@@ -83,17 +101,17 @@ export default async function RoomsPage({
         price: room.rent_monthly,
         rent_monthly: room.rent_monthly,
         rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
-        imageUrl: room.images && room.images.length > 0 ? room.images[0] : "/images/default_room.png",
+        imageUrl: room.images && room.images.length > 0 ? room.images[0] : '/images/default_room.png',
         images: room.images || [],
         amenities: room.amenities || [],
-        initialIsSaved: false, // Hydrated client-side by RoomResults to avoid blocking server render
+        initialIsSaved: false,
         latitude: room.latitude || null,
         longitude: room.longitude || null,
         distance_km: room.distance_km || null,
         relevance_score: room.relevance_score || null,
-    })) || []
+    }))
 
-    const featuredRooms = (featuredRoomsRaw || []).map((room: any) => ({
+    const featuredRooms = featuredRoomsRaw.map((room: any) => ({
         id: room.id,
         title: room.title,
         location: room.landmark ? `${room.landmark}, ${room.address}` : room.address,
@@ -105,7 +123,6 @@ export default async function RoomsPage({
 
     const searchContext: any = null
 
-    // Build ItemList JSON-LD for Google to index all room deep links
     const itemListJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'ItemList',
@@ -119,13 +136,13 @@ export default async function RoomsPage({
             name: room.title,
             image: room.imageUrl,
         })),
-    };
+    }
 
     return (
         <div className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A] pb-24 selection:bg-[#E86043] selection:text-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
-            {/* Editorial Header matching SecureBox design */}
+            {/* Editorial Header */}
             <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-3">
@@ -160,7 +177,6 @@ export default async function RoomsPage({
 
                     {/* Right Side: Results */}
                     <main className="flex-1 w-full pt-4 lg:pt-0">
-                        {/* Smart Search Context Banner */}
                         {searchContext && (
                             <div className="mb-6 flex items-center gap-2 bg-[#FDECE7] border border-[#E05A38]/30 rounded-2xl px-4 py-3">
                                 <MapPin className="w-4 h-4 text-[#D95338] flex-shrink-0" />
@@ -171,14 +187,13 @@ export default async function RoomsPage({
                             </div>
                         )}
 
-                        {/* Kanelijo Picks — Admin-curated featured rooms */}
                         {featuredRooms.length > 0 && (
                             <div className="mb-8">
                                 <KanelijoPicksCarousel rooms={featuredRooms} />
                             </div>
                         )}
 
-                        {!formattedRooms || formattedRooms.length === 0 ? (
+                        {formattedRooms.length === 0 ? (
                             <div className="bg-white rounded-[32px] overflow-hidden border border-stone-200/80 shadow-xs">
                                 <div className="relative w-full h-52">
                                     <Image

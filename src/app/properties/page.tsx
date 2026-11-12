@@ -1,8 +1,33 @@
-import { createClient } from '@/utils/supabase/server'
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import type { Metadata } from 'next'
+import { unstable_cache } from 'next/cache'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 
-export const revalidate = 60
+function getPublicSupabase() {
+  return createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false } }
+  )
+}
+
+// Cache properties per unique filter combo -- only first request hits Supabase
+const getCachedProperties = unstable_cache(
+  async (type: string, intent: string, city: string, sort: string) => {
+    const supabase = getPublicSupabase()
+    let query = supabase.from('properties').select('*').eq('status', 'active')
+    if (type) query = query.eq('property_type', type)
+    if (intent) query = query.eq('listing_type', intent)
+    if (city) query = query.ilike('city', `%${city}%`)
+    if (sort === 'price_asc') query = query.order('price', { ascending: true })
+    else if (sort === 'price_desc') query = query.order('price', { ascending: false })
+    else query = query.order('created_at', { ascending: false })
+    const { data } = await query
+    return data || []
+  },
+  ['properties-list'],
+  { revalidate: 60, tags: ['properties'] }
+)
 
 // ─── Price Formatter ─────────────────────────────────────────────────────────
 function formatPrice(price: number): string {
@@ -64,25 +89,13 @@ export default async function PropertiesPage({
 }: {
   searchParams: { [key: string]: string | undefined }
 }) {
-  const supabase = createClient()
+  const type = (searchParams.type || '') as string
+  const intent = (searchParams.intent || '') as string
+  const city = (searchParams.city || '') as string
+  const sort = (searchParams.sort || '') as string
 
-  const type = searchParams.type as string | undefined
-  const intent = searchParams.intent as string | undefined
-  const city = searchParams.city as string | undefined
-  const sort = searchParams.sort as string | undefined
-
-  // ── Supabase query ──────────────────────────────────────────────────────────
-  let query = supabase.from('properties').select('*').eq('status', 'active')
-
-  if (type) query = query.eq('property_type', type)
-  if (intent) query = query.eq('listing_type', intent)
-  if (city) query = query.ilike('city', `%${city}%`)
-
-  if (sort === 'price_asc') query = query.order('price', { ascending: true })
-  else if (sort === 'price_desc') query = query.order('price', { ascending: false })
-  else query = query.order('created_at', { ascending: false })
-
-  const { data: properties } = await query
+  // Served from cache -- only the first request per unique filter combo hits Supabase
+  const properties = await getCachedProperties(type, intent, city, sort)
 
   const hasFilters = !!(type || intent || city)
 
