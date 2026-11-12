@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Poppins, Lobster } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
@@ -32,7 +32,7 @@ export const viewport = {
 
 export const metadata: Metadata = {
     title: {
-        default: "Kanelijo — Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
+        default: "Kanelijo â€” Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
         template: "%s | Kanelijo"
     },
     description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops. Zero brokerage, direct owner contact.",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
         ],
     },
     openGraph: {
-        title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India",
+        title: "Kanelijo â€” Best Rooms, PGs, Libraries & Student Living in India",
         description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students across India.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
@@ -74,12 +74,12 @@ export const metadata: Metadata = {
             url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
             width: 512,
             height: 512,
-            alt: 'Kanelijo — Student Living Platform',
+            alt: 'Kanelijo â€” Student Living Platform',
         }],
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Kanelijo — Rooms, PGs & Libraries in India",
+        title: "Kanelijo â€” Rooms, PGs & Libraries in India",
         description: "Zero brokerage student housing & services. Find rooms, libraries, coaching across India.",
     },
     appleWebApp: {
@@ -119,7 +119,7 @@ export default function RootLayout({
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-                {/* Font Awesome loaded via Kit script below - CDN link removed to avoid loading FA twice and blocking page render */}
+                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossOrigin="anonymous" referrerPolicy="no-referrer" />
             </head>
             <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
                     {/* Global SEO: Organization + WebSite structured data */}
@@ -230,12 +230,7 @@ export default function RootLayout({
                     <Analytics />
                     <SpeedInsights />
                     <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-                    {/* Official Font Awesome Kit (ID: e719864575) - lazyOnload so it never blocks navigation */}
-                    <Script
-                        src="https://kit.fontawesome.com/e719864575.js"
-                        crossOrigin="anonymous"
-                        strategy="lazyOnload"
-                    />
+
                 </body>
         </html>
     );
