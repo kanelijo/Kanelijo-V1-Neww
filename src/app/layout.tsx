@@ -1,7 +1,8 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { Poppins, Lobster } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
+import MainShell from "@/components/layout/MainShell";
 import Footer from "@/components/layout/Footer";
 import ProfileCompletionGate from "@/components/auth/ProfileCompletionGate";
 import FeedbackWidget from "@/components/layout/FeedbackWidget";
@@ -220,9 +221,9 @@ export default function RootLayout({
                     <PostHogProvider>
                         <ProfileCompletionGate>
                         <Navbar />
-                        <main className="flex-grow pt-14 pb-20 md:pb-0">
+                        <MainShell>
                             {children}
-                        </main>
+                        </MainShell>
                     </ProfileCompletionGate>
                     </PostHogProvider>
                     <BottomNav />

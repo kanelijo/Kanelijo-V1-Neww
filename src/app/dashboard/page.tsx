@@ -1,7 +1,5 @@
 import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
-import Link from 'next/link'
-import { LogOut, Heart } from 'lucide-react'
 import DashboardClient from './DashboardClient'
 import FeedbackWidget from "@/components/layout/FeedbackWidget"
 
@@ -23,166 +21,124 @@ export default async function Dashboard({
 
     const message = searchParams.message as string
 
-    // 2. Fetch Profile Info
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single()
+    // 2. Fetch Profile + Referrer Profile in parallel
+    const [{ data: profile }, { data: referrerProfile }] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', user.id).single(),
+        supabase.from('referrer_profiles').select('*').eq('user_id', user.id).maybeSingle(),
+    ])
 
     const isOwner = profile?.role === 'owner'
 
-    // Fetch Referrer Profile (if user has activated KRP)
-    const { data: referrerProfile } = await supabase
-        .from('referrer_profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .maybeSingle()
-
-    // 3. Fetch Rooms Based on Role
+    // 3. Fetch Role-specific Data in parallel
     let rooms: any[] = []
     let properties: any[] = []
     let inquiries: any[] = []
     let analytics: any = null
 
     if (isOwner) {
-        // Fetch properties they created
-        const { data: myRooms } = await supabase
-            .from('rooms')
-            .select('*')
-            .eq('owner_id', user.id)
-            .order('created_at', { ascending: false })
+        const [{ data: myRooms }, { data: myInquiries }, { data: myProperties }] = await Promise.all([
+            supabase
+                .from('rooms')
+                .select('*')
+                .eq('owner_id', user.id)
+                .order('created_at', { ascending: false }),
+            supabase
+                .from('inquiries')
+                .select('*, student:profiles!student_id(full_name, phone, profile_image), room:rooms(title)')
+                .eq('owner_id', user.id)
+                .order('created_at', { ascending: false }),
+            supabase
+                .from('properties')
+                .select('*')
+                .eq('user_id', user.id)
+                .order('created_at', { ascending: false }),
+        ])
 
         if (myRooms) rooms = myRooms
-
-        // Fetch inquiries for their properties
-        const { data: myInquiries } = await supabase
-            .from('inquiries')
-            .select('*, student:profiles!student_id(full_name, phone, profile_image), room:rooms(title)')
-            .eq('owner_id', user.id)
-            .order('created_at', { ascending: false })
-
         if (myInquiries) inquiries = myInquiries
+        if (myProperties) properties = myProperties
 
-        // --- OWNER ANALYTICS ---
+        // --- OWNER ANALYTICS (2 parallel queries instead of 4 + 2*N sequential queries) ---
         const roomIds = rooms.map((r: any) => r.id)
-        const sevenDaysAgo = new Date()
-        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-        const weekStart = sevenDaysAgo.toISOString()
-
         if (roomIds.length > 0) {
-            // Total views per room (all time)
-            const { count: totalViews } = await supabase
-                .from('room_views')
-                .select('id', { count: 'exact', head: true })
-                .in('room_id', roomIds)
+            const sevenDaysAgo = new Date()
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
+            const sevenDaysAgoMs = sevenDaysAgo.getTime()
 
-            // Views this week
-            const { count: weeklyViews } = await supabase
-                .from('room_views')
-                .select('id', { count: 'exact', head: true })
-                .in('room_id', roomIds)
-                .gte('created_at', weekStart)
+            const [{ data: viewsData }, { data: savesData }] = await Promise.all([
+                supabase.from('room_views').select('room_id, created_at').in('room_id', roomIds),
+                supabase.from('saved_rooms').select('room_id, created_at').in('room_id', roomIds),
+            ])
 
-            // Total saves per room (all time)
-            const { count: totalSaves } = await supabase
-                .from('saved_rooms')
-                .select('id', { count: 'exact', head: true })
-                .in('room_id', roomIds)
+            const allViews = viewsData || []
+            const allSaves = savesData || []
 
-            // Saves this week
-            const { count: weeklySaves } = await supabase
-                .from('saved_rooms')
-                .select('id', { count: 'exact', head: true })
-                .in('room_id', roomIds)
-                .gte('created_at', weekStart)
-
-            // Total inquiries (all time) — already have from above
-            const totalInquiries = inquiries.length
-
-            // Weekly inquiries
-            const weeklyInquiries = inquiries.filter(
-                (inq: any) => new Date(inq.created_at) >= sevenDaysAgo
-            ).length
-
-            // Per-room breakdown
-            const perRoomStats: any[] = []
-            for (const room of rooms) {
-                const { count: roomViews } = await supabase
-                    .from('room_views')
-                    .select('id', { count: 'exact', head: true })
-                    .eq('room_id', room.id)
-
-                const { count: roomSaves } = await supabase
-                    .from('saved_rooms')
-                    .select('id', { count: 'exact', head: true })
-                    .eq('room_id', room.id)
-
-                const roomInquiries = inquiries.filter((inq: any) => inq.room?.title === room.title).length
-
-                perRoomStats.push({
-                    id: room.id,
-                    title: room.title,
-                    views: roomViews || 0,
-                    saves: roomSaves || 0,
-                    inquiries: roomInquiries,
-                })
+            const viewCountsByRoom = new Map<string, number>()
+            let weeklyViews = 0
+            for (const v of allViews) {
+                viewCountsByRoom.set(v.room_id, (viewCountsByRoom.get(v.room_id) || 0) + 1)
+                if (new Date(v.created_at).getTime() >= sevenDaysAgoMs) weeklyViews++
             }
 
+            const saveCountsByRoom = new Map<string, number>()
+            let weeklySaves = 0
+            for (const s of allSaves) {
+                saveCountsByRoom.set(s.room_id, (saveCountsByRoom.get(s.room_id) || 0) + 1)
+                if (new Date(s.created_at).getTime() >= sevenDaysAgoMs) weeklySaves++
+            }
+
+            const weeklyInquiries = inquiries.filter(
+                (inq: any) => new Date(inq.created_at).getTime() >= sevenDaysAgoMs
+            ).length
+
+            const perRoomStats = rooms.map((room: any) => ({
+                id: room.id,
+                title: room.title,
+                views: viewCountsByRoom.get(room.id) || 0,
+                saves: saveCountsByRoom.get(room.id) || 0,
+                inquiries: inquiries.filter((inq: any) => inq.room?.title === room.title).length,
+            }))
+
             analytics = {
-                totalViews: totalViews || 0,
-                weeklyViews: weeklyViews || 0,
-                totalSaves: totalSaves || 0,
-                weeklySaves: weeklySaves || 0,
-                totalInquiries,
+                totalViews: allViews.length,
+                weeklyViews,
+                totalSaves: allSaves.length,
+                weeklySaves,
+                totalInquiries: inquiries.length,
                 weeklyInquiries,
                 perRoomStats,
             }
         }
 
-        // Fetch properties they created (Real Estate)
-        const { data: myProperties } = await supabase
-            .from('properties')
-            .select('*')
-            .eq('user_id', user.id)
-            .order('created_at', { ascending: false })
-
-        if (myProperties) {
-            properties = myProperties
-            
-            // Calculate basic analytics for properties
+        if (properties.length > 0) {
             const totalPropertyViews = properties.reduce((acc: number, p: any) => acc + (p.views || 0), 0)
-            
             if (analytics) {
                 analytics.totalPropertyViews = totalPropertyViews
             } else {
                 analytics = { totalPropertyViews }
             }
         }
-
     } else {
-        // Fetch properties they saved
-        const { data: savedRoomsData } = await supabase
-            .from('saved_rooms')
-            .select('rooms(*)')
-            .eq('user_id', user.id)
+        const [{ data: savedRoomsData }, { data: sentInquiries }] = await Promise.all([
+            supabase
+                .from('saved_rooms')
+                .select('rooms(*)')
+                .eq('user_id', user.id),
+            supabase
+                .from('inquiries')
+                .select('*, room:rooms(title, address, images, owner_id)')
+                .eq('student_id', user.id)
+                .order('created_at', { ascending: false }),
+        ])
 
         if (savedRoomsData) {
             rooms = savedRoomsData.map((item: any) => item.rooms).filter(Boolean)
         }
-
-        // Fetch inquiries sent by this student
-        const { data: sentInquiries } = await supabase
-            .from('inquiries')
-            .select('*, room:rooms(title, address, images, owner_id)')
-            .eq('student_id', user.id)
-            .order('created_at', { ascending: false })
-
         if (sentInquiries) inquiries = sentInquiries
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen pt-14 md:pt-20">
+        <div className="bg-gray-50 min-h-screen">
             {/* Main Content Area */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
                 <DashboardClient 

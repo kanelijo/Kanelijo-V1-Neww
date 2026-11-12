@@ -1,12 +1,15 @@
 import { MetadataRoute } from 'next'
 import { createClient } from '@/utils/supabase/server'
+import { getBlogPosts } from '@/lib/blogs-server'
+
+const POPULAR_CITIES = ['Sehore', 'Bhopal', 'Indore', 'Jabalpur', 'Gwalior', 'Ujjain']
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const baseUrl = 'https://www.kanelijo.com'
     const supabase = createClient()
 
     // 1. Static Pages — high priority crawlable pages
-    const routes = [
+    const routes: MetadataRoute.Sitemap = [
         { path: '', priority: 1, changeFrequency: 'daily' as const },
         { path: '/rooms', priority: 0.9, changeFrequency: 'daily' as const },
         { path: '/referral', priority: 0.9, changeFrequency: 'daily' as const },
@@ -38,7 +41,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: r.priority,
     }))
 
-    // 2. Dynamic Deep-Link Routes — every listing gets its own indexed page
+    // 2. City-targeted room discovery URLs
+    const cityRoutes: MetadataRoute.Sitemap = POPULAR_CITIES.map(city => ({
+        url: `${baseUrl}/rooms?city=${encodeURIComponent(city)}`,
+        lastModified: new Date(),
+        changeFrequency: 'daily' as const,
+        priority: 0.85,
+    }))
+
+    // 3. Blog articles (Gazette)
+    let blogRoutes: MetadataRoute.Sitemap = []
+    try {
+        const posts = await getBlogPosts()
+        blogRoutes = posts.map(post => ({
+            url: `${baseUrl}/blog/${post.slug}`,
+            lastModified: post.publishedAt ? new Date(post.publishedAt) : new Date(),
+            changeFrequency: 'weekly' as const,
+            priority: 0.8,
+        }))
+    } catch {
+        blogRoutes = []
+    }
+
+    // 4. Dynamic Deep-Link Routes — every listing gets its own indexed page
     try {
         const [roomsReq, libsReq, shopsReq, eduReq, propsReq] = await Promise.all([
             supabase.from('rooms').select('id, created_at'),
@@ -46,7 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             supabase.from('shops').select('id, created_at'),
             supabase.from('education_services').select('id, created_at'),
             supabase.from('properties').select('id, created_at'),
-        ]);
+        ])
 
         const roomRoutes = (roomsReq.data || []).map(room => ({
             url: `${baseUrl}/rooms/${room.id}`,
@@ -83,8 +108,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             priority: 0.7,
         }))
 
-        return [...routes, ...roomRoutes, ...libRoutes, ...shopRoutes, ...eduRoutes, ...propRoutes]
-    } catch (error) {
-        return routes
+        return [...routes, ...cityRoutes, ...blogRoutes, ...roomRoutes, ...libRoutes, ...shopRoutes, ...eduRoutes, ...propRoutes]
+    } catch {
+        return [...routes, ...cityRoutes, ...blogRoutes]
     }
 }
