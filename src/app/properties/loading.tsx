@@ -2,7 +2,7 @@ export default function PropertiesLoading() {
     return (
         <div className="min-h-screen bg-[#FAF9F6]">
             {/* Header Skeleton */}
-            <div className="max-w-6xl mx-auto px-4 pt-10 pb-6 sm:pt-14 sm:pb-8">
+            <div className="max-w-6xl mx-auto px-4 pt-4 pb-5 sm:pt-6 sm:pb-6">
                 <div className="flex items-start justify-between gap-4">
                     <div>
                         <div className="h-3 w-36 bg-stone-200 rounded animate-pulse mb-2" />

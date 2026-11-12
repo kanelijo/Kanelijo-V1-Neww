@@ -6,7 +6,7 @@ import { DetectedCityText, DetailedCityFooter } from "./DetectedCity";
 
 export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     return (
-        <div className="pt-10 pb-12 sm:pt-16 sm:pb-20">
+        <div className="pt-4 pb-10 sm:pt-6 sm:pb-16">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
 
                 {/* Eyebrow and Referral Program Pill */}

@@ -1,4 +1,4 @@
-﻿import Link from 'next/link'
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { unstable_cache } from 'next/cache'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
@@ -109,7 +109,7 @@ export default async function PropertiesPage({
     <div className="min-h-screen bg-[#FAF9F6]">
 
       {/* ── Editorial Header ───────────────────────────────────────────────── */}
-      <div className="max-w-6xl mx-auto px-4 pt-10 pb-6 sm:pt-14 sm:pb-8">
+      <div className="max-w-6xl mx-auto px-4 pt-4 pb-5 sm:pt-6 sm:pb-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#E83A30] mb-2">

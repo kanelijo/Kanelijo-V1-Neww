@@ -143,7 +143,7 @@ export default async function RoomsPage({
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
             {/* Editorial Header */}
-            <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-10">
+            <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-4 pb-7 sm:pt-6 sm:pb-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-3">
                         VERIFIED STUDENT ACCOMMODATIONS

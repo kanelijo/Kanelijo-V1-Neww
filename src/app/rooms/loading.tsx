@@ -2,7 +2,7 @@ export default function RoomsLoading() {
     return (
         <div className="min-h-screen bg-[#FAF9F6] text-[#1A1A1A] pb-24">
             {/* Header Skeleton */}
-            <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-12 pb-10">
+            <div className="border-b border-stone-200/80 bg-[#FAF9F6] pt-4 pb-7 sm:pt-6 sm:pb-8">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="h-3 w-48 bg-stone-200 rounded animate-pulse mb-3" />
                     <div className="h-12 w-80 bg-stone-200 rounded animate-pulse mb-3" />
