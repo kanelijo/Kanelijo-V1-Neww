@@ -119,8 +119,7 @@ export default function RootLayout({
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
-                {/* Font Awesome Global WebFont Stylesheet */}
-                <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossOrigin="anonymous" referrerPolicy="no-referrer" />
+                {/* Font Awesome loaded via Kit script below - CDN link removed to avoid loading FA twice and blocking page render */}
             </head>
             <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
                     {/* Global SEO: Organization + WebSite structured data */}
@@ -231,11 +230,11 @@ export default function RootLayout({
                     <Analytics />
                     <SpeedInsights />
                     <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-                    {/* Official Font Awesome Kit (ID: e719864575) */}
+                    {/* Official Font Awesome Kit (ID: e719864575) - lazyOnload so it never blocks navigation */}
                     <Script
                         src="https://kit.fontawesome.com/e719864575.js"
                         crossOrigin="anonymous"
-                        strategy="afterInteractive"
+                        strategy="lazyOnload"
                     />
                 </body>
         </html>

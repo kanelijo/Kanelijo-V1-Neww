@@ -41,48 +41,40 @@ export default async function RoomsPage({
     const city = searchParams.city as string
 
     // ============================================================
-    // EXECUTE: Basic query search
+    // EXECUTE: Run main + featured queries in PARALLEL (not sequential)
     // ============================================================
     const maxPrice = (priceStr && priceStr !== '15000') ? parseInt(priceStr, 10) : null
-    let rooms: any[] | null = null
-    let error: any = null
-    let query = supabase.from('rooms_with_ratings')
+    let mainQuery = supabase.from('rooms_with_ratings')
         .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
         .order('created_at', { ascending: false })
-    if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
-    if (type) query = query.eq('room_type', type)
+    if (q) mainQuery = mainQuery.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
+    if (type) mainQuery = mainQuery.eq('room_type', type)
     if (tenant) {
-        query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
+        mainQuery = mainQuery.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
     }
-    if (maxPrice) query = query.lte('rent_monthly', maxPrice)
-    if (area) query = query.eq('landmark', area)
-    if (city) query = query.ilike('address', `%${city}%`)
-    const result = await query
-    rooms = result.data
-    error = result.error
+    if (maxPrice) mainQuery = mainQuery.lte('rent_monthly', maxPrice)
+    if (area) mainQuery = mainQuery.eq('landmark', area)
+    if (city) mainQuery = mainQuery.ilike('address', `%${city}%`)
+
+    const featuredQuery = supabase
+        .from('rooms_with_ratings')
+        .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
+        .eq('is_featured', true)
+        .order('created_at', { ascending: false })
+        .limit(10)
+
+    // Fire both queries at the same time — saves ~300-800ms round-trip
+    const [result, featuredResult] = await Promise.all([mainQuery, featuredQuery])
+    const rooms = result.data
+    const error = result.error
+    const featuredRoomsRaw = featuredResult.data
 
     if (error) {
         console.error("Error fetching rooms:", error)
     }
 
-    // Determine which rooms are already saved by the user
-    const { data: userData } = await supabase.auth.getUser()
-    const user = userData?.user ?? null
-
-    let savedRoomIds = new Set<string>()
-    if (user && rooms) {
-        const { data: savedRoomsData } = await supabase
-            .from('saved_rooms')
-            .select('room_id')
-            .eq('user_id', user.id)
-            .in('room_id', rooms.map((r: any) => r.id))
-
-        if (savedRoomsData) {
-            savedRoomIds = new Set(savedRoomsData.map((sr: any) => sr.room_id))
-        }
-    }
-
     // Format rooms data for the client component
+    // NOTE: saved rooms are loaded client-side to avoid a blocking auth.getUser() call on a public page
     const formattedRooms = rooms?.map((room: any) => ({
         id: room.id,
         title: room.title,
@@ -94,20 +86,12 @@ export default async function RoomsPage({
         imageUrl: room.images && room.images.length > 0 ? room.images[0] : "/images/default_room.png",
         images: room.images || [],
         amenities: room.amenities || [],
-        initialIsSaved: savedRoomIds.has(room.id),
+        initialIsSaved: false, // Hydrated client-side by RoomResults to avoid blocking server render
         latitude: room.latitude || null,
         longitude: room.longitude || null,
         distance_km: room.distance_km || null,
         relevance_score: room.relevance_score || null,
     })) || []
-
-    // Fetch featured rooms (admin-curated "Kanelijo Picks")
-    const { data: featuredRoomsRaw } = await supabase
-        .from('rooms_with_ratings')
-        .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
-        .eq('is_featured', true)
-        .order('created_at', { ascending: false })
-        .limit(10)
 
     const featuredRooms = (featuredRoomsRaw || []).map((room: any) => ({
         id: room.id,

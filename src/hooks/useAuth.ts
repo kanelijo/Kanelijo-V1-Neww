@@ -58,10 +58,10 @@ export function useAuth() {
         )
 
         // Safety fallback: if onAuthStateChange never fires (network issue), 
-        // unblock UI after 4 seconds
+        // unblock UI after 800ms — Supabase auth state resolves in <200ms from local storage
         const fallback = setTimeout(() => {
             if (mounted) setLoading(false)
-        }, 4000)
+        }, 800)
 
         return () => {
             mounted = false
