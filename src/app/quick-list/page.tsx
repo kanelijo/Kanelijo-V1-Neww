@@ -4,7 +4,7 @@ import { Sparkles, FileWarning } from 'lucide-react';
 
 export default function QuickListPage() {
     return (
-        <div className="min-h-screen bg-gray-50 pt-24 pb-12 relative">
+        <div className="min-h-screen bg-gray-50 pt-4 sm:pt-6 pb-12 relative">
             <BackButton />
             
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

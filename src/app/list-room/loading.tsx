@@ -1,6 +1,6 @@
 export default function ListRoomLoading() {
     return (
-        <div className="bg-gray-50 min-h-screen pt-28 pb-20 animate-pulse">
+        <div className="bg-gray-50 min-h-screen pt-4 sm:pt-6 pb-20 animate-pulse">
             <div className="max-w-3xl mx-auto px-4 space-y-6">
                 {/* Header */}
                 <div className="text-center space-y-3 mb-8">
