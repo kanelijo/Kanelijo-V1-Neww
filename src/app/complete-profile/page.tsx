@@ -3,7 +3,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
-import { Phone, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react'
+import { Phone, ArrowRight, ShieldCheck } from 'lucide-react'
 import Image from 'next/image'
 import { saveMobileNumberAction } from './actions'
 
@@ -14,7 +14,6 @@ function CompleteProfileForm() {
     const supabase = createClient()
 
     const [phone, setPhone] = useState('')
-    const [claimCode, setClaimCode] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [isChecking, setIsChecking] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -68,7 +67,7 @@ function CompleteProfileForm() {
         setIsLoading(true)
 
         try {
-            const result = await saveMobileNumberAction(cleaned, claimCode)
+            const result = await saveMobileNumberAction(cleaned)
 
             if (result.error) {
                 setError(result.error)
@@ -150,23 +149,6 @@ function CompleteProfileForm() {
                                 />
                             </div>
                             <p className="text-[11px] text-stone-400 font-medium">Enter your 10-digit WhatsApp/calling number.</p>
-                        </div>
-
-                        {/* Optional WhatsApp Room Claim Code */}
-                        <div className="space-y-1.5 pt-1 border-t border-stone-100">
-                            <label className="text-xs font-bold text-stone-600 uppercase tracking-wider flex items-center gap-1.5">
-                                <KeyRound className="w-3.5 h-3.5 text-stone-400" />
-                                <span>WhatsApp Room Code</span>
-                                <span className="text-stone-400 text-[10px] font-normal normal-case">(Optional)</span>
-                            </label>
-                            <input
-                                type="text"
-                                value={claimCode}
-                                onChange={(e) => setClaimCode(e.target.value.toUpperCase())}
-                                className="block w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-900 font-mono text-xs uppercase tracking-wider placeholder:normal-case placeholder:font-sans focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E83A30]/20 focus:border-[#E83A30] transition-all"
-                                placeholder="e.g. KAN-XYZ1 (if you listed via WhatsApp bot)"
-                                maxLength={10}
-                            />
                         </div>
 
                         {error && (

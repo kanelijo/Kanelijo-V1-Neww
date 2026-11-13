@@ -63,7 +63,7 @@ export default function SignupForm() {
 
             <form className="flex flex-col w-full gap-4 text-stone-700" action={signUpAction} onSubmit={handleSubmit}>
                 <input type="hidden" name="next" value={nextUrl} />
-                {/* Default role is student for all accounts — owners list rooms or claim code */}
+                {/* Default role is student for all accounts */}
                 <input type="hidden" name="role" value="student" />
 
                 {/* Full Name & Email */}
@@ -176,25 +176,6 @@ export default function SignupForm() {
                         >
                             <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`} />
                         </button>
-                    </div>
-                </div>
-
-                {/* Optional WhatsApp Room Claim Code */}
-                <div>
-                    <label className="text-xs font-bold text-stone-700 mb-1 flex items-center justify-between uppercase tracking-wide" htmlFor="claim_code">
-                        <span>WhatsApp Room Code</span>
-                        <span className="text-[10px] text-stone-400 font-normal lowercase">(optional for room owners)</span>
-                    </label>
-                    <div className="relative">
-                        <i className="fa-solid fa-key text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true" />
-                        <input
-                            id="claim_code"
-                            className="w-full bg-stone-50 border border-stone-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E83A30]/30 focus:border-[#E83A30] focus:bg-white transition-all text-stone-900 font-medium tracking-widest uppercase placeholder:tracking-normal placeholder:font-sans placeholder:text-stone-400"
-                            name="claim_code"
-                            type="text"
-                            placeholder="e.g. KAN-XYZ1 (if you listed via WhatsApp)"
-                            maxLength={10}
-                        />
                     </div>
                 </div>
 

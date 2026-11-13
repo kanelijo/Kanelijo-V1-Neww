@@ -4,7 +4,7 @@ import { createClient } from '@/utils/supabase/server'
 import { createAdminClient } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
 
-export async function saveMobileNumberAction(phone: string, claimCode?: string) {
+export async function saveMobileNumberAction(phone: string) {
     const cleanedPhone = phone.replace(/\D/g, '').slice(0, 10)
     if (cleanedPhone.length !== 10) {
         return { error: 'Please enter a valid 10-digit mobile number.' }
@@ -36,6 +36,7 @@ export async function saveMobileNumberAction(phone: string, claimCode?: string) 
     const fullName = existingProfile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'
 
     // 2. Upsert profile with mobile number
+    // NOTE: 'updated_at' is not in the profiles schema, so we do not include it.
     const { error: upsertError } = await client
         .from('profiles')
         .upsert({
@@ -43,8 +44,7 @@ export async function saveMobileNumberAction(phone: string, claimCode?: string) 
             email: user.email,
             full_name: fullName,
             phone: cleanedPhone,
-            role: role,
-            updated_at: new Date().toISOString()
+            role: role
         }, { onConflict: 'id' })
 
     if (upsertError) {
@@ -59,36 +59,6 @@ export async function saveMobileNumberAction(phone: string, claimCode?: string) 
             role: role
         }
     }).catch(err => console.warn('updateUser metadata warning:', err))
-
-    // 4. If a room claim code is passed, automatically claim the room and upgrade role to owner
-    if (claimCode && claimCode.trim()) {
-        try {
-            const formattedCode = claimCode.trim().toUpperCase()
-            const { data: room } = await client
-                .from('rooms')
-                .select('id')
-                .eq('claim_code', formattedCode)
-                .maybeSingle()
-
-            if (room) {
-                await client
-                    .from('rooms')
-                    .update({ owner_id: user.id, status: 'Available' })
-                    .eq('id', room.id)
-
-                await client
-                    .from('profiles')
-                    .update({ role: 'owner' })
-                    .eq('id', user.id)
-
-                await supabase.auth.updateUser({
-                    data: { role: 'owner' }
-                }).catch(() => {})
-            }
-        } catch (claimErr) {
-            console.error('[saveMobileNumberAction] Claim room error:', claimErr)
-        }
-    }
 
     revalidatePath('/', 'layout')
     return { success: true }
