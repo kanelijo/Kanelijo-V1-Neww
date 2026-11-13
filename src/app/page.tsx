@@ -12,8 +12,8 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Kanelijo — Verified Student Rooms, PGs, Libraries & Living | Zero Brokerage",
-    description: "Discover verified student rooms, PGs, hostels, study libraries, and student amenities across India. Zero brokerage, direct owner contact.",
+    title: "Kanelijo — Rooms, PG Rooms, Flats, Properties, Plots & Student Accessories | Zero Brokerage",
+    description: "Discover verified rooms, PG rooms, flats, properties, plots, study libraries, and student accessories across India. Zero brokerage, direct owner contact.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 
@@ -26,11 +26,11 @@ export default async function Home() {
         '@type': 'LocalBusiness',
         '@id': 'https://kanelijo.com/#localbusiness',
         name: 'Kanelijo',
-        description: 'Student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops across India. Zero brokerage, direct owner contact.',
+        description: 'Discover verified rooms, PG rooms, flats, properties, plots, study libraries, and student accessories across India. Zero brokerage, direct owner contact.',
         url: 'https://kanelijo.com',
         logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
         image: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-        priceRange: '₹500 - ₹15000',
+        priceRange: '₹500 - ₹50000',
         address: {
             '@type': 'PostalAddress',
             addressLocality: 'Sehore',
@@ -44,7 +44,7 @@ export default async function Home() {
             longitude: 77.0835,
         },
         areaServed: ['India'],
-        serviceType: ['Student Rooms', 'PG Accommodation', 'Hostels', 'Libraries', 'Coaching Classes', 'Stationery Shops'],
+        serviceType: ['Rooms', 'PG Rooms', 'Flats', 'Properties', 'Plots', 'Student Accessories', 'Libraries', 'Hostels'],
         openingHoursSpecification: {
             '@type': 'OpeningHoursSpecification',
             dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],

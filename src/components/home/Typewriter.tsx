@@ -2,7 +2,15 @@
 
 import { useState, useEffect } from "react";
 
-const typingWords = ["Rooms", "Libraries", "Coachings", "Schools", "Family Rooms"];
+const typingWords = [
+    "Rooms",
+    "PG Rooms",
+    "Flats",
+    "Properties",
+    "Plots",
+    "Student Accessories",
+    "Libraries",
+];
 
 export function TypewriterAnimation() {
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
@@ -17,7 +25,7 @@ export function TypewriterAnimation() {
             if (displayedText.length < currentWord.length) {
                 timeout = setTimeout(() => {
                     setDisplayedText(currentWord.slice(0, displayedText.length + 1));
-                }, 120);
+                }, 100);
             } else {
                 timeout = setTimeout(() => setIsDeleting(true), 2000);
             }
@@ -25,10 +33,12 @@ export function TypewriterAnimation() {
             if (displayedText.length > 0) {
                 timeout = setTimeout(() => {
                     setDisplayedText(displayedText.slice(0, -1));
-                }, 60);
+                }, 45);
             } else {
-                setIsDeleting(false);
-                setCurrentWordIndex((prev) => (prev + 1) % typingWords.length);
+                timeout = setTimeout(() => {
+                    setIsDeleting(false);
+                    setCurrentWordIndex((prev) => (prev + 1) % typingWords.length);
+                }, 200);
             }
         }
 
@@ -36,9 +46,9 @@ export function TypewriterAnimation() {
     }, [displayedText, isDeleting, currentWordIndex]);
 
     return (
-        <span className="text-[#E83A30] inline-block min-w-[280px] md:min-w-[450px]">
+        <span className="text-[#E83A30] inline-block min-w-[200px] sm:min-w-[340px] md:min-w-[480px]">
             {displayedText}
-            <span className="animate-blink text-[#E83A30]">|</span>
+            <span className="animate-blink text-[#E83A30] font-sans font-light ml-0.5">|</span>
         </span>
     );
 }

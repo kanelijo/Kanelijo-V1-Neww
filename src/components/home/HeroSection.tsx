@@ -5,6 +5,19 @@ import { TypewriterAnimation } from "./Typewriter";
 import { DetectedCityText, DetailedCityFooter } from "./DetectedCity";
 
 export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
+    const focusItems = [
+        { icon: "fa-bed", label: "Rooms" },
+        { icon: "fa-door-open", label: "PG Rooms" },
+        { icon: "fa-building", label: "Flats" },
+        { icon: "fa-house", label: "Properties" },
+        { icon: "fa-map-location-dot", label: "Plots" },
+        { icon: "fa-bag-shopping", label: "Student Accessories" },
+        { icon: "fa-book-open", label: "Libraries" },
+    ];
+
+    // Tripled for seamless infinite marquee loop
+    const tickerItems = [...focusItems, ...focusItems, ...focusItems];
+
     return (
         <div className="pt-4 pb-10 sm:pt-6 sm:pb-16">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
@@ -24,7 +37,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     STUDENT LIVING & ZERO BROKERAGE
                 </p>
 
-                {/* Editorial Serif Heading matching SecureBox */}
+                {/* Editorial Serif Heading matching SecureBox with dynamic Typewriter */}
                 <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif tracking-tight text-[#111111] leading-[1.12] mb-6 font-normal">
                     Find the perfect <br className="hidden sm:inline" />
                     <TypewriterAnimation />
@@ -33,9 +46,22 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl mx-auto mb-10">
-                    Kanelijo helps students discover verified rooms, top libraries, and everyday student amenities &mdash; directly from owners with zero brokerage.
+                <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl mx-auto mb-8">
+                    Kanelijo helps you discover verified rooms, PG rooms, flats, properties, plots, and student accessories &mdash; directly from owners with zero brokerage.
                 </p>
+
+                {/* Animated Continuous Category Ribbon */}
+                <div className="w-full overflow-hidden py-3 mb-10 border-y border-stone-200/70 bg-white/70 backdrop-blur-xs rounded-2xl shadow-2xs">
+                    <div className="flex space-x-6 animate-marquee whitespace-nowrap text-xs font-bold uppercase tracking-wider text-stone-700">
+                        {tickerItems.map((item, i) => (
+                            <span key={i} className="inline-flex items-center gap-2">
+                                <i className={`fa-solid ${item.icon} text-[#E05A38] text-xs`} />
+                                <span className="text-stone-800">{item.label}</span>
+                                <span className="text-stone-300 ml-4">•</span>
+                            </span>
+                        ))}
+                    </div>
+                </div>
 
                 {/* Action Card — clean rounded-3xl white surface */}
                 <div className="max-w-2xl mx-auto mb-12 p-8 sm:p-10 rounded-[36px] bg-white border border-stone-200/80 shadow-xs">
@@ -46,7 +72,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         Start exploring verified places
                     </h2>
                     <p className="text-stone-500 text-xs sm:text-sm mb-6 max-w-md mx-auto">
-                        No broker fees, direct owner contacts, and genuine in-person verified rooms.
+                        No broker fees, direct owner contacts, and genuine in-person verified rooms, flats, properties &amp; student essentials.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                         <Link
@@ -54,14 +80,14 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-black transition-transform active:scale-95 shadow-md"
                         >
                             <i className="fa-solid fa-magnifying-glass text-xs" />
-                            <span>Explore Rooms</span>
+                            <span>Explore Rooms &amp; PGs</span>
                         </Link>
                         <Link
                             href={isLoggedIn ? "/list-room" : "/signup"}
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-900 font-bold text-sm shadow-xs transition-transform active:scale-95"
                         >
                             <i className="fa-solid fa-plus text-xs" />
-                            <span>List Your Room</span>
+                            <span>List Your Property</span>
                         </Link>
                     </div>
                     <p className="text-[11px] text-stone-400 mt-4 font-medium">
@@ -89,22 +115,36 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </div>
                 </div>
 
-                {/* Popular Pill Badges */}
+                {/* Popular Pill Badges covering core offerings */}
                 <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold mb-14">
                     <span className="text-stone-400 uppercase tracking-wider text-[11px] mr-1">Popular:</span>
                     <Link
-                        href="/rooms?q=college"
+                        href="/rooms"
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <i className="fa-solid fa-building text-xs text-[#E05A38]" />
-                        <span>Near Colleges</span>
+                        <i className="fa-solid fa-bed text-xs text-[#E05A38]" />
+                        <span>Rooms &amp; PGs</span>
                     </Link>
                     <Link
                         href="/properties"
                         className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <i className="fa-solid fa-house text-xs text-[#E05A38]" />
-                        <span>Properties</span>
+                        <i className="fa-solid fa-building text-xs text-[#E05A38]" />
+                        <span>Flats &amp; Properties</span>
+                    </Link>
+                    <Link
+                        href="/properties"
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
+                    >
+                        <i className="fa-solid fa-map-location-dot text-xs text-[#E05A38]" />
+                        <span>Plots</span>
+                    </Link>
+                    <Link
+                        href="/shops"
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
+                    >
+                        <i className="fa-solid fa-bag-shopping text-xs text-[#E05A38]" />
+                        <span>Student Accessories</span>
                     </Link>
                     <Link
                         href="/education"
@@ -113,13 +153,6 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         <i className="fa-solid fa-book-open text-xs text-[#E05A38]" />
                         <span>Libraries</span>
                     </Link>
-                    <Link
-                        href="/shops"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
-                    >
-                        <i className="fa-solid fa-mug-hot text-xs text-[#E05A38]" />
-                        <span>Study Cafes</span>
-                    </Link>
                 </div>
 
                 {/* Hero Banner Card */}
@@ -127,7 +160,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     <div className="relative w-full h-64 sm:h-80 md:h-96">
                         <Image
                             src="/hero-banner.webp"
-                            alt="Kanelijo — Verified Student Housing"
+                            alt="Kanelijo — Verified Rooms, PGs, Flats, Properties & Student Living"
                             fill
                             className="object-cover object-center"
                             priority

@@ -36,7 +36,7 @@ export const metadata: Metadata = {
         default: "Kanelijo â€” Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
         template: "%s | Kanelijo"
     },
-    description: "Kanelijo is India's student-first platform to find verified rooms, PGs, hostels, libraries, coaching centres, and shops. Zero brokerage, direct owner contact.",
+    description: "Kanelijo is India's direct platform for verified Rooms, PG Rooms, Flats, Properties, Plots, and Student Accessories. Zero brokerage, direct owner contact.",
     keywords: [
         "kanelijo", "Team43", "team 43", "Cataverse", "Nilesh Kuntal", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
         "student rooms india", "pg accommodation", "verified rooms",
