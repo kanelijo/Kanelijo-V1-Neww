@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -148,6 +148,8 @@ export default function Footer() {
                         <span className="font-serif font-normal text-stone-900 text-sm">Team43</span>
                         <span>•</span>
                         <span>A Cataverse Collective</span>
+                        <span>•</span>
+                        <span className="text-stone-400">Born in Sehore, Built for India 🇮🇳</span>
                     </div>
 
                     <div className="flex items-center gap-4 font-medium text-stone-600">

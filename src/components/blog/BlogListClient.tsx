@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
@@ -239,9 +239,9 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="space-y-1 text-center sm:text-left">
                         <span className="text-[10px] font-black uppercase tracking-wider text-[#D95338]">Direct Owner Contacts</span>
-                        <h3 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">Looking for verified student rooms in Sehore?</h3>
+                        <h3 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">Looking for verified student rooms & PGs?</h3>
                         <p className="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
-                            Zero brokerage, 100% physically inspected rooms, hostels, and quiet AC reading libraries across Sehore.
+                            Zero brokerage, verified rooms, hostels, and quiet AC reading libraries directly from owners across India.
                         </p>
                     </div>
                     <Link

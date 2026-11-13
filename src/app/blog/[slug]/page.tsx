@@ -1,4 +1,4 @@
-import React from 'react'
+﻿import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
@@ -433,7 +433,7 @@ export default async function BlogDetailPage({ params }: Props) {
                         Direct Owner Contact • 0% Brokerage
                     </span>
                     <h3 className="text-xl font-serif text-[#111111] font-normal">
-                        Looking for verified rooms, PGs, or properties in Sehore &amp; Bhopal?
+                        Looking for verified rooms, PGs, or properties across India?
                     </h3>
                     <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-xl">
                         Kanelijo connects students, families, and tenants directly with verified owners with zero broker fees.

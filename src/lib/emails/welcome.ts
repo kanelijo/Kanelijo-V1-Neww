@@ -1,4 +1,4 @@
-// Welcome email for new Kanelijo users
+﻿// Welcome email for new Kanelijo users
 export function welcomeEmailHtml({
     fullName,
     role,
@@ -46,7 +46,7 @@ export function welcomeEmailHtml({
                 <tr>
                   <td style="padding:16px;background:#fff5f5;border-radius:10px;border:1px solid #fecaca;margin-bottom:12px;">
                     <p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#111827;">🏠 List your first room</p>
-                    <p style="margin:0;font-size:14px;color:#6b7280;">Get discovered by hundreds of students in Sehore. Listing is completely FREE!</p>
+                    <p style="margin:0;font-size:14px;color:#6b7280;">Get discovered by thousands of students across India. Listing is completely FREE!</p>
                   </td>
                 </tr>
               </table>
@@ -59,7 +59,7 @@ export function welcomeEmailHtml({
                 <tr>
                   <td style="padding:16px;background:#fff5f5;border-radius:10px;border:1px solid #fecaca;">
                     <p style="margin:0 0 4px;font-size:16px;font-weight:700;color:#111827;">🔍 Find your perfect room</p>
-                    <p style="margin:0;font-size:14px;color:#6b7280;">Browse verified rooms, libraries, and essentials near your college in Sehore.</p>
+                    <p style="margin:0;font-size:14px;color:#6b7280;">Browse verified rooms, libraries, and essentials near your college or city.</p>
                   </td>
                 </tr>
               </table>

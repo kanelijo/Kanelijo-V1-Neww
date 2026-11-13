@@ -14,7 +14,7 @@ export const revalidate = 60
 
 export const metadata: Metadata = {
     title: 'The Kanelijo Gazette — Student Living, Verified Rooms & Real Estate Guides',
-    description: 'Read the latest guides on zero-brokerage housing in Sehore, student tips, earning through the Kanelijo Referral Program, and technology updates.',
+    description: 'Read the latest guides on zero-brokerage student housing, PG selection tips, earning through the Kanelijo Referral Program, and student living across India.',
     alternates: { canonical: 'https://www.kanelijo.com/blog' },
     openGraph: {
         title: 'The Kanelijo Gazette — Student Living & Zero Brokerage',

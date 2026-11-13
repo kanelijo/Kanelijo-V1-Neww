@@ -1,4 +1,4 @@
-import Link from 'next/link'
+﻿import Link from 'next/link'
 import { Shield, Coins, Search, MapPin, ArrowLeft } from 'lucide-react'
 
 export default function StudentGuidePage() {
@@ -12,7 +12,7 @@ export default function StudentGuidePage() {
 
                 <h1 className="text-4xl font-black text-gray-900 mb-6 font-lobster">Student Guide: Finding Your Perfect Space</h1>
                 <p className="text-xl text-gray-600 mb-12">
-                    Finding a place to stay in Sehore can be challenging. This guide covers everything you need to know to find a safe, affordable, and comfortable home.
+                    Finding a safe, student-friendly place to stay in a new city can be challenging. This guide covers everything you need to know to find a safe, affordable, and comfortable home.
                 </p>
 
                 <div className="space-y-12">
