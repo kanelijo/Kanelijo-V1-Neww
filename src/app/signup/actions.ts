@@ -14,7 +14,7 @@ export async function signUpAction(formData: FormData) {
 
     const email = formData.get('email') as string
     const password = formData.get('password') as string
-    const role = formData.get('role') as string
+    const role = (formData.get('role') as string) || 'student'
     const phone = formData.get('phone') as string
     const full_name = formData.get('full_name') as string
     const claim_code = formData.get('claim_code') as string
