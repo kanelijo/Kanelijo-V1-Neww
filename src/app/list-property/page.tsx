@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import ListPropertyForm from './ListPropertyForm';
 import BackButton from '@/components/ui/BackButton';
@@ -37,9 +37,12 @@ export default async function ListPropertyPage() {
             <BackButton />
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="mb-8 text-center">
-                    <h1 className="text-3xl font-black text-gray-900 tracking-tight">List Your Property</h1>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-black uppercase tracking-wider mb-2 border border-emerald-200">
+                        <span>✨ 100% Free Listing - Direct Buyers & Tenants</span>
+                    </div>
+                    <h1 className="text-3xl font-black text-gray-900 tracking-tight">List Your Property Free</h1>
                     <p className="text-gray-500 mt-2">
-                        Sell or rent your Home, Plot, or Commercial Hall.
+                        Sell or rent your Home, Plot, or Commercial Hall with zero brokerage across India.
                     </p>
                 </div>
                 <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">

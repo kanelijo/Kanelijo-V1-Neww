@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import ListRoomForm from './ListRoomForm';
 
@@ -45,9 +45,12 @@ export default async function ListRoomPage() {
         <div className="min-h-screen bg-gray-50 pt-3 sm:pt-6 pb-12 relative">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="mb-3 text-center">
-                    <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">List Your Room</h1>
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-black uppercase tracking-wider mb-2 border border-emerald-200">
+                        <span>✨ 100% Free Listing - Zero Brokerage</span>
+                    </div>
+                    <h1 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">List Your Room Free</h1>
                     <p className="text-gray-500 text-xs sm:text-sm mt-1">
-                        Fill out the details to get your property seen by students.
+                        Zero fees, unlimited rooms forever. Connect directly with students across India.
                     </p>
                 </div>
                 <div className="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-gray-100">

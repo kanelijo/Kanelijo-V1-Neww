@@ -1,10 +1,10 @@
-'use client'
+﻿'use client'
 
 import { useState, useRef, useEffect } from 'react'
 import { MapPin, Home, CheckCircle2, ChevronRight, ChevronLeft, Building2, Camera, Upload, X, ImageIcon, Loader2, Sparkles, PlusCircle, ArrowRight, ShieldCheck, User, Search } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import imageCompression from 'browser-image-compression'
-import { submitRoomListing, fetchNearbyEcosystem, checkRoomListingEligibility } from './actions'
+import { submitRoomListing, fetchNearbyEcosystem } from './actions'
 import { submitGuestRoomListing } from '@/app/quick-list/actions'
 import { createClient } from '@/utils/supabase/client'
 import dynamic from 'next/dynamic'
@@ -114,12 +114,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
     const fileInputRef = useRef<HTMLInputElement>(null)
     const cameraInputRef = useRef<HTMLInputElement>(null)
 
-    // Payment state
-    const [paymentRequired, setPaymentRequired] = useState(false)
-    const [paymentCompleted, setPaymentCompleted] = useState(false)
-    const [paymentId, setPaymentId] = useState<string | null>(null)
-    const [listingCount, setListingCount] = useState(0)
-    const [checkingEligibility, setCheckingEligibility] = useState(false)
+    // 100% Free listing — no payment required
 
     // Celebration state
     const [showCelebration, setShowCelebration] = useState(false)
@@ -479,72 +474,6 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
         setNearbyPlaces(prev => prev.filter((_, i) => i !== index))
     }
 
-    // ---- RAZORPAY PAYMENT FLOW ----
-    const initiateRazorpay = (): Promise<string> => {
-        return new Promise(async (resolve, reject) => {
-            try {
-                const orderRes = await fetch('/api/razorpay/create-order', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ amount: 49, paymentFor: 'room_listing_pack' }),
-                })
-                const orderData = await orderRes.json()
-                if (!orderRes.ok || !orderData.orderId) {
-                    reject(new Error(orderData.error || 'Failed to create payment order'))
-                    return
-                }
-
-                // Load Razorpay script if not already loaded
-                if (!(window as any).Razorpay) {
-                    const script = document.createElement('script')
-                    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
-                    script.async = true
-                    document.head.appendChild(script)
-                    await new Promise(r => script.onload = r)
-                }
-
-                const options = {
-                    key: orderData.keyId,
-                    amount: orderData.amount,
-                    currency: orderData.currency,
-                    name: 'Kanelijo',
-                    description: 'Room Listing Pack — List more rooms',
-                    order_id: orderData.orderId,
-                    handler: async function (response: any) {
-                        // Verify payment
-                        const verifyRes = await fetch('/api/razorpay/verify-payment', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                razorpay_order_id: response.razorpay_order_id,
-                                razorpay_payment_id: response.razorpay_payment_id,
-                                razorpay_signature: response.razorpay_signature,
-                                paymentFor: 'room_listing_pack',
-                            }),
-                        })
-                        if (verifyRes.ok) {
-                            resolve(response.razorpay_payment_id)
-                        } else {
-                            reject(new Error('Payment verification failed'))
-                        }
-                    },
-                    modal: {
-                        ondismiss: function () {
-                            reject(new Error('Payment was cancelled'))
-                        },
-                    },
-                    prefill: {},
-                    theme: { color: '#E83A30' },
-                }
-
-                const razorpay = new (window as any).Razorpay(options)
-                razorpay.open()
-            } catch (err: any) {
-                reject(err)
-            }
-        })
-    }
-
     // ---- FORM SUBMISSION ----
     const handleSubmit = async () => {
         // Final validation for the current step (Step 4)
@@ -568,30 +497,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             console.error("Error computing image hashes:", hashErr)
         }
 
-        // ---- PAYMENT CHECK (only for logged-in users, not guests) ----
-        if (!isGuestMode) {
-            setCheckingEligibility(true)
-            try {
-                const eligibility = await checkRoomListingEligibility()
-                setListingCount(eligibility.currentCount)
-
-                if (eligibility.needsPayment && !paymentCompleted) {
-                    setCheckingEligibility(false)
-                    // Show payment modal
-                    try {
-                        const pId = await initiateRazorpay()
-                        setPaymentCompleted(true)
-                        setPaymentId(pId)
-                    } catch (payErr: any) {
-                        setErrors([payErr.message || 'Payment failed. Please try again.'])
-                        return
-                    }
-                }
-            } catch (err) {
-                console.error('Eligibility check failed:', err)
-            }
-            setCheckingEligibility(false)
-        }
+        // Kanelijo is 100% free for all listings forever — no payment required
 
         setIsSubmitting(true)
 

@@ -17,59 +17,12 @@ import { sendAdminListingAlert } from '@/lib/emails/admin-notifications'
 export async function checkRoomListingEligibility() {
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
-
-    if (!user) {
-        return { error: 'Not authenticated', needsPayment: false, currentCount: 0 }
-    }
-
-    const { count, error } = await supabase
-        .from('rooms')
-        .select('id', { count: 'exact', head: true })
-        .eq('owner_id', user.id)
-
-    if (error) {
-        return { error: error.message, needsPayment: false, currentCount: 0 }
-    }
-
-    // Check if user is a referrer (referrers get free listings)
-    const { data: refProfile } = await supabase
-        .from('referrer_profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .maybeSingle()
-
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('role')
-        .eq('id', user.id)
-        .single()
-        
-    if (profile?.role === 'referrer' || !!refProfile) {
-        return { needsPayment: false, currentCount: count || 0, nextPackStart: (count || 0) + 1 }
-    }
-
-    const currentCount = count || 0
-
-    // 1st & 2nd rooms = free (count 0, 1)
-    // Rooms 3-5 = pack 1 (count 2, 3, 4 → need payment at count 2)
-    // Rooms 6-9 = pack 2 (count 5, 6, 7, 8 → need payment at count 5)
-    // Rooms 10-13 = pack 3 (count 9 → need payment at count 9)
-    // Pattern: payment needed when count >= 2 and (count - 2) % 4 === 0
-    let needsPayment = false
-    if (currentCount < 2) {
-        needsPayment = false // first 2 rooms are free
-    } else if (currentCount === 2) {
-        needsPayment = true // entering pack 1 (rooms 3-5)
-    } else {
-        // After the first paid pack (rooms 3-5), every 4 rooms triggers a new pack
-        // Pack boundaries: 2, 6, 10, 14, ... → (count - 2) % 4 === 0
-        needsPayment = (currentCount - 2) % 4 === 0
-    }
-
+    if (!user) return { error: "Not authenticated", needsPayment: false, currentCount: 0 }
+    const { count } = await supabase.from("rooms").select("id", { count: "exact", head: true }).eq("owner_id", user.id)
     return {
-        needsPayment,
-        currentCount,
-        nextPackStart: currentCount + 1,
+        needsPayment: false,
+        currentCount: count || 0,
+        nextPackStart: (count || 0) + 1,
     }
 }
 
