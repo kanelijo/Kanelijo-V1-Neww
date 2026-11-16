@@ -33,7 +33,7 @@ export const viewport = {
 
 export const metadata: Metadata = {
     title: {
-        default: "Kanelijo â€” Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
+        default: "Kanelijo — Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
         template: "%s | Kanelijo"
     },
     description: "Kanelijo is India's direct platform for verified Rooms, PG Rooms, Flats, Properties, Plots, and Student Accessories. Zero brokerage, direct owner contact.",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
         ],
     },
     openGraph: {
-        title: "Kanelijo â€” Best Rooms, PGs, Libraries & Student Living in India",
+        title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India",
         description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students across India.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
@@ -75,12 +75,12 @@ export const metadata: Metadata = {
             url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
             width: 512,
             height: 512,
-            alt: 'Kanelijo â€” Student Living Platform',
+            alt: 'Kanelijo — Student Living Platform',
         }],
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Kanelijo â€” Rooms, PGs & Libraries in India",
+        title: "Kanelijo — Rooms, PGs & Libraries in India",
         description: "Zero brokerage student housing & services. Find rooms, libraries, coaching across India.",
     },
     appleWebApp: {

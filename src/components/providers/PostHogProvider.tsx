@@ -29,21 +29,21 @@ export default function PostHogProvider({ children }: { children: React.ReactNod
         const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
         const posthogHost = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com'
 
-        if (posthogKey && !posthog.__loaded) {
+        if (!posthogKey || posthog.__loaded) return
+
+        // Delay analytics initialization so it never blocks first paint or mobile CPU
+        const timer = setTimeout(() => {
             posthog.init(posthogKey, {
                 api_host: posthogHost,
                 person_profiles: 'identified_only',
-                capture_pageview: false, // Handled manually by PostHogPageView for accurate SPA transitions
+                capture_pageview: false,
                 capture_pageleave: true,
-                autocapture: true, // Automatically captures clicks on buttons, forms, links
-                session_recording: {
-                    maskAllInputs: false,
-                    maskInputOptions: {
-                        password: true,
-                    },
-                },
+                autocapture: false,
+                disable_session_recording: true,
             })
-        }
+        }, 2500)
+
+        return () => clearTimeout(timer)
     }, [])
 
     return (

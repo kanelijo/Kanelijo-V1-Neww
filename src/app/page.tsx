@@ -6,8 +6,9 @@ const FeaturesHighlight = dynamic(() => import('@/components/home/FeaturesHighli
 const ExpansionPlan = dynamic(() => import('@/components/home/ExpansionPlan'));
 const SupportSection = dynamic(() => import('@/components/home/SupportSection'));
 import ReferralPromo from '@/components/home/ReferralPromo';
-import { createClient } from "@/utils/supabase/server";
 import Footer from "@/components/layout/Footer";
+
+export const revalidate = 300;
 import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
@@ -18,8 +19,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-    const supabase = createClient();
-    const { data: { user } } = await supabase.auth.getUser();
 
     const localBusinessJsonLd = {
         '@context': 'https://schema.org',
@@ -73,7 +72,7 @@ export default async function Home() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(referralProgramJsonLd) }} />
 
             <main className="flex-1">
-                <HeroSection isLoggedIn={!!user} />
+                <HeroSection />
 
                 <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-16 pb-24">
                     <FeaturedSlideshow />

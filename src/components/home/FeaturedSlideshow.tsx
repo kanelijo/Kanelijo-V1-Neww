@@ -1,19 +1,27 @@
-import { createClient } from "@/utils/supabase/server";
+import { unstable_cache } from 'next/cache'
+import { createClient as createPublicClient } from '@supabase/supabase-js'
 import FeaturedRoomCarousel from "./FeaturedRoomCarousel";
 
-export default async function FeaturedSlideshow() {
-    const supabase = createClient();
-    
-    // Fetch real rooms — prioritize those with images and ordered by newest
-    // Include latitude and longitude for distance calculation
-    const { data: dbRooms } = await supabase
+const getFeatured = unstable_cache(async () => {
+    const supabase = createPublicClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    )
+    const { data, error } = await supabase
         .from('rooms_with_ratings')
         .select('id, title, address, landmark, rent_monthly, images, room_type, average_rating, total_ratings, latitude, longitude')
         .eq('status', 'Available')
         .not('images', 'is', null)
         .order('average_rating', { ascending: false })
         .order('total_ratings', { ascending: false })
-        .limit(12); // Fetch a few more so sorting by distance has variety
+        .limit(12);
+    if (error) throw error
+    return data || []
+}, ['home-featured'], { revalidate: 120 })
+
+export default async function FeaturedSlideshow() {
+    const dbRooms = await getFeatured().catch(() => [])
 
     const displayRooms = (dbRooms || [])
         .map(r => ({
@@ -22,7 +30,7 @@ export default async function FeaturedSlideshow() {
             location: r.landmark || r.address?.split(',')[0] || 'India',
             price: r.rent_monthly,
             type: r.room_type,
-            img: r.images[0],
+            img: r.images && r.images.length > 0 ? r.images[0] : '/images/default_room.png',
             rating: typeof r.average_rating === 'number' ? Number((r.average_rating || 0).toFixed(1)) : 0,
             reviews: r.total_ratings || 0,
             latitude: r.latitude,
@@ -33,4 +41,3 @@ export default async function FeaturedSlideshow() {
 
     return <FeaturedRoomCarousel initialRooms={displayRooms} />;
 }
-

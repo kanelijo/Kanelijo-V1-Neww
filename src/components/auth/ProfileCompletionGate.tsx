@@ -10,6 +10,15 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
     const isCheckingRef = useRef(false)
 
     useEffect(() => {
+        // Only run check on action routes to avoid hitting Supabase on every public page navigation
+        const isActionRoute = 
+            pathname.startsWith('/dashboard') || 
+            pathname.startsWith('/list-') || 
+            pathname.startsWith('/become-a-host') ||
+            pathname.startsWith('/booking')
+
+        if (!isActionRoute) return
+
         // Skip check on the completion page itself and auth routes
         if (
             pathname === '/complete-profile' ||

@@ -1,10 +1,20 @@
 import { createClient } from '@/utils/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { cache } from 'react'
 // Icons powered by Font Awesome Kit
 
-// Force dynamic rendering so room details are always fresh
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
+
+// Memoized per-request room fetch shared by generateMetadata and page
+const getRoom = cache(async (id: string) => {
+    const supabase = createClient()
+    return await supabase
+        .from('rooms')
+        .select('*, profiles(full_name, phone, profile_image)')
+        .eq('id', id)
+        .single()
+})
 import LikeButton from '@/components/rooms/LikeButton'
 import PropertyImageSlider from '@/components/properties/PropertyImageSlider'
 import ContactOwnerButton from '@/components/rooms/ContactOwnerButton'
@@ -19,12 +29,7 @@ export async function generateMetadata(
     { params }: { params: { id: string } },
     parent: ResolvingMetadata
 ): Promise<Metadata> {
-    const supabase = createClient()
-    const { data: room } = await supabase
-        .from('rooms')
-        .select('title, landmark, address, room_type, rent_monthly, images, amenities')
-        .eq('id', params.id)
-        .single()
+    const { data: room } = await getRoom(params.id)
 
     if (!room) return { title: 'Room Not Found | Kanelijo' }
 
@@ -63,46 +68,40 @@ export async function generateMetadata(
 
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
-    
-    // 1. Fetch Room Data with Owner Profile
-    const { data: room, error } = await supabase
-        .from('rooms')
-        .select('*, profiles(full_name, phone, profile_image)')
-        .eq('id', params.id)
-        .single()
 
+    // Run independent queries in parallel
+    const [roomRes, userRes, ratingsRes] = await Promise.all([
+        getRoom(params.id),
+        supabase.auth.getUser(),
+        supabase.from('room_ratings').select('rating, user_id').eq('room_id', params.id),
+    ])
+
+    const { data: room, error } = roomRes
     if (error || !room) {
         notFound()
     }
 
-    // 2. Fetch User Save State
-    const { data: { user } } = await supabase.auth.getUser()
-    
+    const user = userRes.data.user
+    const ratingsData = ratingsRes.data
+
     let initialIsSaved = false
-    
     if (user) {
         const { data: saveState } = await supabase
             .from('saved_rooms')
             .select('id')
             .eq('user_id', user.id)
             .eq('room_id', room.id)
-            .single()
+            .maybeSingle()
         if (saveState) initialIsSaved = true
     }
 
-    // 2b. Log room view for owner analytics (fire-and-forget, non-blocking)
+    // Log room view for owner analytics (fire-and-forget, non-blocking)
     if (!user || user.id !== room.owner_id) {
         supabase
             .from('room_views')
             .insert({ room_id: room.id, viewer_id: user?.id || null })
             .then(() => {}, () => {})
     }
-
-    // 3. Fetch Room Ratings
-    const { data: ratingsData } = await supabase
-        .from('room_ratings')
-        .select('rating, user_id')
-        .eq('room_id', room.id)
 
     let averageRating = 0
     let totalRatings = 0

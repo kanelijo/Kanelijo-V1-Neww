@@ -24,12 +24,13 @@ function getPublicSupabase() {
 const getCachedFeaturedRooms = unstable_cache(
     async () => {
         const supabase = getPublicSupabase()
-        const { data } = await supabase
+        const { data, error } = await supabase
             .from('rooms_with_ratings')
             .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
             .eq('is_featured', true)
             .order('created_at', { ascending: false })
             .limit(10)
+        if (error) throw error
         return data || []
     },
     ['rooms-featured'],
@@ -40,19 +41,29 @@ const getCachedFeaturedRooms = unstable_cache(
 const getCachedRooms = unstable_cache(
     async (q: string, type: string, tenant: string, maxPrice: number | null, area: string, city: string) => {
         const supabase = getPublicSupabase()
-        let query = supabase
-            .from('rooms_with_ratings')
-            .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
-            .order('created_at', { ascending: false })
-        if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
-        if (type) query = query.eq('room_type', type)
-        if (tenant) query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
-        if (maxPrice) query = query.lte('rent_monthly', maxPrice)
-        if (area) query = query.eq('landmark', area)
-        if (city) query = query.ilike('address', `%${city}%`)
-        const { data, error } = await query
-        if (error) console.error('getCachedRooms error:', error)
-        return data || []
+
+        const run = async () => {
+            let query = supabase
+                .from('rooms_with_ratings')
+                .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
+                .order('created_at', { ascending: false })
+                .limit(60)
+            if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)
+            if (type) query = query.eq('room_type', type)
+            if (tenant) query = query.in('tenant_type', [tenant, 'Anyone (Co-ed)'])
+            if (maxPrice) query = query.lte('rent_monthly', maxPrice)
+            if (area) query = query.eq('landmark', area)
+            if (city) query = query.ilike('address', `%${city}%`)
+            const { data, error } = await query
+            if (error) throw error
+            return data || []
+        }
+
+        try {
+            return await run()
+        } catch {
+            return await run() // retry once on transient network/socket disconnect
+        }
     },
     ['rooms-list'],
     { revalidate: 60, tags: ['rooms'] }
@@ -89,8 +100,8 @@ export default async function RoomsPage({
     // Both queries run from cache — only the FIRST request per unique param
     // combination hits Supabase. All subsequent requests are instant.
     const [rooms, featuredRoomsRaw] = await Promise.all([
-        getCachedRooms(q, type, tenant, maxPrice, area, city),
-        getCachedFeaturedRooms(),
+        getCachedRooms(q, type, tenant, maxPrice, area, city).catch(() => []),
+        getCachedFeaturedRooms().catch(() => []),
     ])
 
     const formattedRooms = rooms.map((room: any) => ({
@@ -102,7 +113,7 @@ export default async function RoomsPage({
         rent_monthly: room.rent_monthly,
         rating: typeof room.average_rating === 'number' ? Number((room.average_rating || 0).toFixed(1)) : 0,
         imageUrl: room.images && room.images.length > 0 ? room.images[0] : '/images/default_room.png',
-        images: room.images || [],
+        images: (room.images || []).slice(0, 3),
         amenities: room.amenities || [],
         initialIsSaved: false,
         latitude: room.latitude || null,

@@ -83,7 +83,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             <span>Explore Rooms &amp; PGs</span>
                         </Link>
                         <Link
-                            href={isLoggedIn ? "/list-room" : "/signup"}
+                            href="/list-room"
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-900 font-bold text-sm shadow-xs transition-transform active:scale-95"
                         >
                             <i className="fa-solid fa-plus text-xs" />
