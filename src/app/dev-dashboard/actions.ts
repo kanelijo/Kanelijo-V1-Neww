@@ -1,7 +1,6 @@
 'use server'
 
 import { createAdminClient } from '@/utils/supabase/admin'
-import { createClient } from '@/utils/supabase/server'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 
@@ -28,43 +27,81 @@ export async function logoutDevAction() {
     return { success: true }
 }
 
-export async function fetchAllDevRoomsAction() {
+export async function fetchAllDevListingsAction() {
     const admin = createAdminClient()
 
-    const { data: rooms, error } = await admin
-        .from('rooms')
-        .select(`
-            id,
-            title,
-            description,
-            rent_monthly,
-            security_deposit,
-            room_type,
-            tenant_type,
-            status,
-            address,
-            landmark,
-            amenities,
-            images,
-            is_featured,
-            owner_name,
-            owner_phone,
-            owner_id,
-            created_at,
-            profiles!owner_id (
-                full_name,
-                phone,
-                email
-            )
-        `)
-        .order('created_at', { ascending: false })
+    try {
+        const [
+            { data: rooms, error: roomsErr },
+            { data: properties, error: propsErr },
+            { data: libraries, error: libsErr },
+            { data: shops, error: shopsErr }
+        ] = await Promise.all([
+            admin
+                .from('rooms')
+                .select(`
+                    id,
+                    title,
+                    description,
+                    rent_monthly,
+                    security_deposit,
+                    room_type,
+                    tenant_type,
+                    status,
+                    address,
+                    landmark,
+                    amenities,
+                    images,
+                    is_featured,
+                    owner_name,
+                    owner_phone,
+                    owner_id,
+                    created_at,
+                    profiles!owner_id (
+                        full_name,
+                        phone,
+                        email
+                    )
+                `)
+                .order('created_at', { ascending: false }),
 
-    if (error) {
-        console.error('[fetchAllDevRoomsAction] Error:', error)
-        return { error: error.message, rooms: [] }
+            admin
+                .from('properties')
+                .select('*')
+                .order('created_at', { ascending: false }),
+
+            admin
+                .from('libraries')
+                .select('*')
+                .order('created_at', { ascending: false }),
+
+            admin
+                .from('shops')
+                .select('*')
+                .order('created_at', { ascending: false })
+        ])
+
+        if (roomsErr) console.warn('[fetchAllDevListingsAction] rooms error:', roomsErr)
+        if (propsErr) console.warn('[fetchAllDevListingsAction] properties error:', propsErr)
+        if (libsErr) console.warn('[fetchAllDevListingsAction] libraries error:', libsErr)
+        if (shopsErr) console.warn('[fetchAllDevListingsAction] shops error:', shopsErr)
+
+        return {
+            rooms: rooms || [],
+            properties: properties || [],
+            libraries: libraries || [],
+            shops: shops || []
+        }
+    } catch (err: any) {
+        console.error('[fetchAllDevListingsAction] Global catch error:', err)
+        return {
+            rooms: [],
+            properties: [],
+            libraries: [],
+            shops: [],
+            error: err.message
+        }
     }
-
-    return { rooms: rooms || [] }
 }
 
 export async function updateDevRoomAction(roomId: string, data: {
@@ -125,40 +162,180 @@ export async function updateDevRoomAction(roomId: string, data: {
     return { success: true, room: updatedRoom }
 }
 
-export async function deleteDevRoomAction(roomId: string) {
-    if (!roomId) return { error: 'Room ID is required.' }
+export async function updateDevPropertyAction(propertyId: string, data: {
+    title?: string
+    price?: number
+    description?: string
+    status?: string
+    property_type?: string
+    listing_type?: string
+    address?: string
+    city?: string
+    contact_name?: string
+    contact_phone?: string
+    contact_whatsapp?: string
+    images?: string[]
+}) {
+    if (!propertyId) return { error: 'Property ID is required.' }
+
+    const admin = createAdminClient()
+
+    const payload: any = {}
+    if (data.title !== undefined) payload.title = data.title.trim()
+    if (data.price !== undefined) payload.price = Number(data.price)
+    if (data.description !== undefined) payload.description = data.description
+    if (data.status !== undefined) payload.status = data.status
+    if (data.property_type !== undefined) payload.property_type = data.property_type
+    if (data.listing_type !== undefined) payload.listing_type = data.listing_type
+    if (data.address !== undefined) payload.address = data.address.trim()
+    if (data.city !== undefined) payload.city = data.city.trim()
+    if (data.contact_name !== undefined) payload.contact_name = data.contact_name.trim()
+    if (data.contact_phone !== undefined) payload.contact_phone = data.contact_phone.trim()
+    if (data.contact_whatsapp !== undefined) payload.contact_whatsapp = data.contact_whatsapp.trim()
+    if (data.images !== undefined) payload.images = data.images
+
+    const { data: updatedProp, error } = await admin
+        .from('properties')
+        .update(payload)
+        .eq('id', propertyId)
+        .select()
+        .single()
+
+    if (error) {
+        console.error('[updateDevPropertyAction] Error:', error)
+        return { error: error.message }
+    }
+
+    revalidatePath('/dev-dashboard')
+    revalidatePath('/properties')
+    revalidatePath(`/properties/${propertyId}`)
+    revalidatePath('/dashboard')
+    revalidatePath('/admin')
+    revalidatePath('/')
+
+    return { success: true, property: updatedProp }
+}
+
+export async function updateDevLibraryAction(libraryId: string, data: {
+    title?: string
+    description?: string
+    monthly_fee?: number
+    seating_capacity?: number
+    address?: string
+    landmark?: string
+    images?: string[]
+}) {
+    if (!libraryId) return { error: 'Library ID is required.' }
+
+    const admin = createAdminClient()
+
+    const payload: any = {}
+    if (data.title !== undefined) payload.title = data.title.trim()
+    if (data.description !== undefined) payload.description = data.description
+    if (data.monthly_fee !== undefined) payload.monthly_fee = Number(data.monthly_fee)
+    if (data.seating_capacity !== undefined) payload.seating_capacity = Number(data.seating_capacity)
+    if (data.address !== undefined) payload.address = data.address.trim()
+    if (data.landmark !== undefined) payload.landmark = data.landmark.trim()
+    if (data.images !== undefined) payload.images = data.images
+
+    const { data: updatedLib, error } = await admin
+        .from('libraries')
+        .update(payload)
+        .eq('id', libraryId)
+        .select()
+        .single()
+
+    if (error) {
+        console.error('[updateDevLibraryAction] Error:', error)
+        return { error: error.message }
+    }
+
+    revalidatePath('/dev-dashboard')
+    revalidatePath('/education')
+    revalidatePath('/libraries')
+    revalidatePath('/admin')
+    revalidatePath('/')
+
+    return { success: true, library: updatedLib }
+}
+
+export async function updateDevShopAction(shopId: string, data: {
+    title?: string
+    description?: string
+    shop_type?: string
+    price_range?: string
+    address?: string
+    landmark?: string
+}) {
+    if (!shopId) return { error: 'Shop ID is required.' }
+
+    const admin = createAdminClient()
+
+    const payload: any = {}
+    if (data.title !== undefined) payload.title = data.title.trim()
+    if (data.description !== undefined) payload.description = data.description
+    if (data.shop_type !== undefined) payload.shop_type = data.shop_type
+    if (data.price_range !== undefined) payload.price_range = data.price_range
+    if (data.address !== undefined) payload.address = data.address.trim()
+    if (data.landmark !== undefined) payload.landmark = data.landmark.trim()
+
+    const { data: updatedShop, error } = await admin
+        .from('shops')
+        .update(payload)
+        .eq('id', shopId)
+        .select()
+        .single()
+
+    if (error) {
+        console.error('[updateDevShopAction] Error:', error)
+        return { error: error.message }
+    }
+
+    revalidatePath('/dev-dashboard')
+    revalidatePath('/shops')
+    revalidatePath('/admin')
+    revalidatePath('/')
+
+    return { success: true, shop: updatedShop }
+}
+
+export async function deleteDevListingAction(id: string, category: 'room' | 'property' | 'library' | 'shop') {
+    if (!id) return { error: 'Listing ID is required.' }
 
     const admin = createAdminClient()
 
     try {
-        // 1. Clean up potential child relationships that might not have ON DELETE CASCADE
-        await admin.from('saved_rooms').delete().eq('room_id', roomId)
-        await admin.from('room_views').delete().eq('room_id', roomId)
-        await admin.from('room_ratings').delete().eq('room_id', roomId)
-        await admin.from('room_image_hashes').delete().eq('room_id', roomId)
-
-        // 2. Delete the room record itself using service role key (bypasses RLS)
-        const { error } = await admin
-            .from('rooms')
-            .delete()
-            .eq('id', roomId)
-
-        if (error) {
-            console.error('[deleteDevRoomAction] Error:', error)
-            return { error: error.message }
+        if (category === 'room') {
+            await admin.from('saved_rooms').delete().eq('room_id', id)
+            await admin.from('room_views').delete().eq('room_id', id)
+            await admin.from('room_ratings').delete().eq('room_id', id)
+            await admin.from('room_image_hashes').delete().eq('room_id', id)
+            const { error } = await admin.from('rooms').delete().eq('id', id)
+            if (error) return { error: error.message }
+        } else if (category === 'property') {
+            const { error } = await admin.from('properties').delete().eq('id', id)
+            if (error) return { error: error.message }
+        } else if (category === 'library') {
+            const { error } = await admin.from('libraries').delete().eq('id', id)
+            if (error) return { error: error.message }
+        } else if (category === 'shop') {
+            const { error } = await admin.from('shops').delete().eq('id', id)
+            if (error) return { error: error.message }
         }
 
         revalidatePath('/dev-dashboard')
         revalidatePath('/rooms')
-        revalidatePath(`/rooms/${roomId}`)
+        revalidatePath('/properties')
+        revalidatePath('/education')
+        revalidatePath('/shops')
         revalidatePath('/dashboard')
         revalidatePath('/admin')
         revalidatePath('/')
 
         return { success: true }
     } catch (err: any) {
-        console.error('[deleteDevRoomAction] Catch error:', err)
-        return { error: err.message || 'Failed to delete room.' }
+        console.error('[deleteDevListingAction] Error:', err)
+        return { error: err.message || 'Failed to delete listing.' }
     }
 }
 
@@ -179,19 +356,25 @@ export async function quickToggleFeaturedAction(roomId: string, isFeatured: bool
     return { success: true }
 }
 
-export async function quickSetStatusAction(roomId: string, status: string) {
-    if (!roomId) return { error: 'Room ID is required.' }
+export async function quickSetListingStatusAction(
+    id: string, 
+    category: 'room' | 'property' | 'library' | 'shop', 
+    status: string
+) {
+    if (!id) return { error: 'ID is required.' }
 
     const admin = createAdminClient()
+    const table = category === 'room' ? 'rooms' : category === 'property' ? 'properties' : category === 'library' ? 'libraries' : 'shops'
+
     const { error } = await admin
-        .from('rooms')
+        .from(table)
         .update({ status: status })
-        .eq('id', roomId)
+        .eq('id', id)
 
     if (error) return { error: error.message }
 
     revalidatePath('/dev-dashboard')
     revalidatePath('/rooms')
-    revalidatePath(`/rooms/${roomId}`)
+    revalidatePath('/properties')
     return { success: true }
 }

@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic'
 export const revalidate = 0
 
 export const metadata: Metadata = {
-    title: 'Developer Room Management Dashboard — Kanelijo',
-    description: 'Internal developer dashboard to edit, manage, and delete room listings.',
+    title: 'Developer Master Control — All Listings & Properties | Kanelijo',
+    description: 'Internal developer dashboard to view, edit, and delete all rooms, properties, plots, libraries, and shops.',
     robots: {
         index: false,
         follow: false,
@@ -45,43 +45,70 @@ export default async function DevDashboardPage() {
         )
     }
 
-    // Authorized: Fetch all rooms via Admin Client (bypasses RLS)
+    // Authorized: Fetch ALL listings from all 4 tables via Admin Client in parallel
     const admin = createAdminClient()
-    const { data: rooms, error } = await admin
-        .from('rooms')
-        .select(`
-            id,
-            title,
-            description,
-            rent_monthly,
-            security_deposit,
-            room_type,
-            tenant_type,
-            status,
-            address,
-            landmark,
-            amenities,
-            images,
-            is_featured,
-            owner_name,
-            owner_phone,
-            owner_id,
-            created_at,
-            profiles!owner_id (
-                full_name,
-                phone,
-                email
-            )
-        `)
-        .order('created_at', { ascending: false })
 
-    if (error) {
-        console.error('[DevDashboardPage] Fetch rooms error:', error)
-    }
+    const [
+        { data: rooms, error: roomsErr },
+        { data: properties, error: propsErr },
+        { data: libraries, error: libsErr },
+        { data: shops, error: shopsErr }
+    ] = await Promise.all([
+        admin
+            .from('rooms')
+            .select(`
+                id,
+                title,
+                description,
+                rent_monthly,
+                security_deposit,
+                room_type,
+                tenant_type,
+                status,
+                address,
+                landmark,
+                amenities,
+                images,
+                is_featured,
+                owner_name,
+                owner_phone,
+                owner_id,
+                created_at,
+                profiles!owner_id (
+                    full_name,
+                    phone,
+                    email
+                )
+            `)
+            .order('created_at', { ascending: false }),
+
+        admin
+            .from('properties')
+            .select('*')
+            .order('created_at', { ascending: false }),
+
+        admin
+            .from('libraries')
+            .select('*')
+            .order('created_at', { ascending: false }),
+
+        admin
+            .from('shops')
+            .select('*')
+            .order('created_at', { ascending: false })
+    ])
+
+    if (roomsErr) console.warn('[DevDashboardPage] Fetch rooms error:', roomsErr)
+    if (propsErr) console.warn('[DevDashboardPage] Fetch properties error:', propsErr)
+    if (libsErr) console.warn('[DevDashboardPage] Fetch libraries error:', libsErr)
+    if (shopsErr) console.warn('[DevDashboardPage] Fetch shops error:', shopsErr)
 
     return (
         <DevDashboardClient
             initialRooms={rooms || []}
+            initialProperties={properties || []}
+            initialLibraries={libraries || []}
+            initialShops={shops || []}
             userEmail={user?.email}
         />
     )

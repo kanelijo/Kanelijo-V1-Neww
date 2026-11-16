@@ -23,31 +23,74 @@ import {
     Plus,
     Tag,
     Copy,
-    Check
+    Check,
+    Home,
+    Layers,
+    BookOpen,
+    ShoppingBag
 } from 'lucide-react'
 import DevEditRoomModal from './DevEditRoomModal'
+import DevEditPropertyModal from './DevEditPropertyModal'
+import DevEditEntityModal from './DevEditEntityModal'
 import { 
-    deleteDevRoomAction, 
+    deleteDevListingAction, 
     quickToggleFeaturedAction, 
-    quickSetStatusAction, 
+    quickSetListingStatusAction, 
     logoutDevAction 
 } from './actions'
 
+type ListingCategory = 'room' | 'property' | 'library' | 'shop'
+
+interface UnifiedListing {
+    id: string
+    category: ListingCategory
+    title: string
+    typeLabel: string
+    price: number
+    priceLabel: string
+    status: string
+    location: string
+    hostName: string
+    hostPhone: string
+    images: string[]
+    primaryImage: string
+    isFeatured: boolean
+    liveUrl: string
+    createdAt?: string
+    raw: any
+}
+
 interface DevDashboardClientProps {
     initialRooms: any[]
+    initialProperties: any[]
+    initialLibraries: any[]
+    initialShops: any[]
     userEmail?: string
 }
 
-export default function DevDashboardClient({ initialRooms, userEmail }: DevDashboardClientProps) {
-    const [rooms, setRooms] = useState<any[]>(initialRooms)
+export default function DevDashboardClient({ 
+    initialRooms, 
+    initialProperties, 
+    initialLibraries, 
+    initialShops, 
+    userEmail 
+}: DevDashboardClientProps) {
+    const [rooms, setRooms] = useState<any[]>(initialRooms || [])
+    const [properties, setProperties] = useState<any[]>(initialProperties || [])
+    const [libraries, setLibraries] = useState<any[]>(initialLibraries || [])
+    const [shops, setShops] = useState<any[]>(initialShops || [])
+
+    // Filters & Tabs
+    const [activeCategory, setActiveCategory] = useState<'ALL' | ListingCategory>('ALL')
     const [searchQuery, setSearchQuery] = useState('')
     const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
-    const [selectedType, setSelectedType] = useState<string>('ALL')
-    const [sortBy, setSortBy] = useState<'newest' | 'rent_asc' | 'rent_desc'>('newest')
+    const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest')
 
     // Modals
     const [editingRoom, setEditingRoom] = useState<any | null>(null)
-    const [deletingRoom, setDeletingRoom] = useState<any | null>(null)
+    const [editingProperty, setEditingProperty] = useState<any | null>(null)
+    const [editingEntity, setEditingEntity] = useState<{ entity: any; category: 'library' | 'shop' } | null>(null)
+    const [deletingListing, setDeletingListing] = useState<UnifiedListing | null>(null)
     const [isDeleting, setIsDeleting] = useState(false)
     const [copiedId, setCopiedId] = useState<string | null>(null)
     const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null)
@@ -59,35 +102,171 @@ export default function DevDashboardClient({ initialRooms, userEmail }: DevDashb
         setTimeout(() => setCopiedId(null), 1500)
     }
 
-    // Toggle Featured
-    const handleToggleFeatured = async (room: any) => {
-        const nextState = !room.is_featured
+    // Normalization helper
+    const unifiedListings: UnifiedListing[] = useMemo(() => {
+        const list: UnifiedListing[] = []
+
+        // 1. Rooms
+        rooms.forEach(r => {
+            const rawImgs = Array.isArray(r.images) ? r.images : []
+            const primaryImg = rawImgs[0] || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&auto=format&fit=crop&q=80'
+            list.push({
+                id: r.id,
+                category: 'room',
+                title: r.title || 'Untitled Room',
+                typeLabel: r.room_type || 'Room / PG',
+                price: Number(r.rent_monthly) || 0,
+                priceLabel: `₹${(Number(r.rent_monthly) || 0).toLocaleString('en-IN')}/mo`,
+                status: r.status || 'AVAILABLE',
+                location: [r.landmark, r.address].filter(Boolean).join(', ') || 'No location set',
+                hostName: r.owner_name || r.profiles?.full_name || 'Room Host',
+                hostPhone: r.owner_phone || r.profiles?.phone || '',
+                images: rawImgs,
+                primaryImage: primaryImg,
+                isFeatured: !!r.is_featured,
+                liveUrl: `/rooms/${r.id}`,
+                createdAt: r.created_at,
+                raw: r
+            })
+        })
+
+        // 2. Properties & Plots
+        properties.forEach(p => {
+            const rawImgs = Array.isArray(p.images) ? p.images : []
+            const primaryImg = rawImgs[0] || 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=600&auto=format&fit=crop&q=80'
+            const typeLabel = p.property_type === 'plot' 
+                ? 'Plot / Land' 
+                : p.property_type === 'hall' 
+                    ? 'Commercial Hall' 
+                    : 'Home / Flat'
+            const priceLabel = p.listing_type === 'rent'
+                ? `₹${(Number(p.price) || 0).toLocaleString('en-IN')}/mo`
+                : `₹${(Number(p.price) || 0).toLocaleString('en-IN')}`
+            list.push({
+                id: p.id,
+                category: 'property',
+                title: p.title || 'Untitled Property',
+                typeLabel: `${typeLabel} (${p.listing_type === 'rent' ? 'For Rent' : 'For Sale'})`,
+                price: Number(p.price) || 0,
+                priceLabel,
+                status: p.status || 'active',
+                location: [p.city, p.address].filter(Boolean).join(', ') || 'No location set',
+                hostName: p.contact_name || 'Property Owner',
+                hostPhone: p.contact_phone || '',
+                images: rawImgs,
+                primaryImage: primaryImg,
+                isFeatured: false,
+                liveUrl: `/properties/${p.id}`,
+                createdAt: p.created_at,
+                raw: p
+            })
+        })
+
+        // 3. Libraries
+        libraries.forEach(lib => {
+            const rawImgs = Array.isArray(lib.images) ? lib.images : []
+            const primaryImg = rawImgs[0] || 'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600&auto=format&fit=crop&q=80'
+            list.push({
+                id: lib.id,
+                category: 'library',
+                title: lib.title || 'Untitled Library',
+                typeLabel: `Study Library (${lib.seating_capacity || 0} seats)`,
+                price: Number(lib.monthly_fee) || 0,
+                priceLabel: lib.monthly_fee ? `₹${Number(lib.monthly_fee).toLocaleString('en-IN')}/mo` : 'Price on request',
+                status: 'active',
+                location: [lib.landmark, lib.address].filter(Boolean).join(', ') || 'No location set',
+                hostName: 'Library Desk',
+                hostPhone: '',
+                images: rawImgs,
+                primaryImage: primaryImg,
+                isFeatured: !!lib.is_featured,
+                liveUrl: `/libraries`,
+                createdAt: lib.created_at,
+                raw: lib
+            })
+        })
+
+        // 4. Shops
+        shops.forEach(s => {
+            const primaryImg = 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=600&auto=format&fit=crop&q=80'
+            list.push({
+                id: s.id,
+                category: 'shop',
+                title: s.title || 'Untitled Shop',
+                typeLabel: `${s.shop_type || 'Student'} Shop`,
+                price: 0,
+                priceLabel: s.price_range || 'Affordable',
+                status: 'active',
+                location: [s.landmark, s.address].filter(Boolean).join(', ') || 'No location set',
+                hostName: 'Store Owner',
+                hostPhone: '',
+                images: [],
+                primaryImage: primaryImg,
+                isFeatured: false,
+                liveUrl: `/shops`,
+                createdAt: s.created_at,
+                raw: s
+            })
+        })
+
+        return list
+    }, [rooms, properties, libraries, shops])
+
+    // Toggle Featured (for rooms)
+    const handleToggleFeatured = async (listing: UnifiedListing) => {
+        if (listing.category !== 'room') return
+        const nextState = !listing.isFeatured
         // Optimistic update
-        setRooms(prev => prev.map(r => r.id === room.id ? { ...r, is_featured: nextState } : r))
-        await quickToggleFeaturedAction(room.id, nextState)
+        setRooms(prev => prev.map(r => r.id === listing.id ? { ...r, is_featured: nextState } : r))
+        await quickToggleFeaturedAction(listing.id, nextState)
     }
 
     // Quick Status Update
-    const handleQuickStatus = async (room: any, newStatus: string) => {
-        setStatusUpdatingId(room.id)
-        setRooms(prev => prev.map(r => r.id === room.id ? { ...r, status: newStatus } : r))
-        await quickSetStatusAction(room.id, newStatus)
+    const handleQuickStatus = async (listing: UnifiedListing, newStatus: string) => {
+        setStatusUpdatingId(listing.id)
+        if (listing.category === 'room') {
+            setRooms(prev => prev.map(r => r.id === listing.id ? { ...r, status: newStatus } : r))
+        } else if (listing.category === 'property') {
+            setProperties(prev => prev.map(p => p.id === listing.id ? { ...p, status: newStatus } : p))
+        }
+        await quickSetListingStatusAction(listing.id, listing.category, newStatus)
         setStatusUpdatingId(null)
     }
 
     // Confirm Delete
     const handleConfirmDelete = async () => {
-        if (!deletingRoom) return
+        if (!deletingListing) return
         setIsDeleting(true)
 
-        const result = await deleteDevRoomAction(deletingRoom.id)
+        const result = await deleteDevListingAction(deletingListing.id, deletingListing.category)
         if (result.success) {
-            setRooms(prev => prev.filter(r => r.id !== deletingRoom.id))
-            setDeletingRoom(null)
+            if (deletingListing.category === 'room') {
+                setRooms(prev => prev.filter(r => r.id !== deletingListing.id))
+            } else if (deletingListing.category === 'property') {
+                setProperties(prev => prev.filter(p => p.id !== deletingListing.id))
+            } else if (deletingListing.category === 'library') {
+                setLibraries(prev => prev.filter(l => l.id !== deletingListing.id))
+            } else if (deletingListing.category === 'shop') {
+                setShops(prev => prev.filter(s => s.id !== deletingListing.id))
+            }
+            setDeletingListing(null)
         } else {
-            alert(result.error || 'Failed to delete room.')
+            alert(result.error || 'Failed to delete listing.')
         }
         setIsDeleting(false)
+    }
+
+    // Open Edit Modal depending on category
+    const handleOpenEdit = (listing: UnifiedListing) => {
+        if (listing.category === 'room') {
+            setEditingRoom(listing.raw)
+        } else if (listing.category === 'property') {
+            setEditingProperty(listing.raw)
+        } else if (listing.category === 'library') {
+            setEditingEntity({ entity: listing.raw, category: 'library' })
+        } else if (listing.category === 'shop') {
+            setEditingEntity({ entity: listing.raw, category: 'shop' })
+        }
     }
 
     // Handle logout from dev mode
@@ -96,561 +275,551 @@ export default function DevDashboardClient({ initialRooms, userEmail }: DevDashb
         window.location.reload()
     }
 
-    // Stats
-    const stats = useMemo(() => {
+    // Counts for Category Tabs
+    const categoryCounts = useMemo(() => {
         return {
-            total: rooms.length,
-            available: rooms.filter(r => (r.status || '').toLowerCase() === 'available').length,
-            occupied: rooms.filter(r => (r.status || '').toLowerCase() === 'occupied').length,
-            pending: rooms.filter(r => (r.status || '').toLowerCase().includes('pending')).length,
-            featured: rooms.filter(r => r.is_featured).length,
+            ALL: unifiedListings.length,
+            room: rooms.length,
+            property: properties.length,
+            library: libraries.length,
+            shop: shops.length
         }
-    }, [rooms])
+    }, [unifiedListings, rooms, properties, libraries, shops])
 
-    // Filtered and Sorted Rooms
-    const filteredRooms = useMemo(() => {
-        return rooms
-            .filter(room => {
-                // Status Filter
-                if (selectedStatus !== 'ALL') {
-                    if (selectedStatus === 'PENDING') {
-                        if (!(room.status || '').toLowerCase().includes('pending')) return false
-                    } else if ((room.status || '').toUpperCase() !== selectedStatus) {
-                        return false
-                    }
+    // Filtered and Sorted Listings
+    const filteredListings = useMemo(() => {
+        return unifiedListings
+            .filter(item => {
+                // Category Filter
+                if (activeCategory !== 'ALL' && item.category !== activeCategory) {
+                    return false
                 }
 
-                // Type Filter
-                if (selectedType !== 'ALL' && room.room_type !== selectedType) {
-                    return false
+                // Status Filter
+                if (selectedStatus !== 'ALL') {
+                    const st = (item.status || '').toLowerCase()
+                    if (selectedStatus === 'available' && !st.includes('avail') && !st.includes('active')) return false
+                    if (selectedStatus === 'occupied' && !st.includes('occup') && !st.includes('sold')) return false
                 }
 
                 // Search Query
                 if (searchQuery.trim()) {
                     const q = searchQuery.toLowerCase().trim()
-                    const titleMatch = (room.title || '').toLowerCase().includes(q)
-                    const landmarkMatch = (room.landmark || '').toLowerCase().includes(q)
-                    const addressMatch = (room.address || '').toLowerCase().includes(q)
-                    const ownerNameMatch = (room.owner_name || room.profiles?.full_name || '').toLowerCase().includes(q)
-                    const ownerPhoneMatch = (room.owner_phone || room.profiles?.phone || '').includes(q)
-                    const idMatch = (room.id || '').toLowerCase().includes(q)
-                    return titleMatch || landmarkMatch || addressMatch || ownerNameMatch || ownerPhoneMatch || idMatch
+                    const titleMatch = (item.title || '').toLowerCase().includes(q)
+                    const locMatch = (item.location || '').toLowerCase().includes(q)
+                    const hostMatch = (item.hostName || '').toLowerCase().includes(q)
+                    const phoneMatch = (item.hostPhone || '').includes(q)
+                    const idMatch = (item.id || '').toLowerCase().includes(q)
+                    const typeMatch = (item.typeLabel || '').toLowerCase().includes(q)
+                    return titleMatch || locMatch || hostMatch || phoneMatch || idMatch || typeMatch
                 }
 
                 return true
             })
             .sort((a, b) => {
-                if (sortBy === 'newest') {
-                    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-                }
-                if (sortBy === 'rent_asc') {
-                    return (a.rent_monthly || 0) - (b.rent_monthly || 0)
-                }
-                if (sortBy === 'rent_desc') {
-                    return (b.rent_monthly || 0) - (a.rent_monthly || 0)
-                }
-                return 0
+                if (sortBy === 'price_asc') return a.price - b.price
+                if (sortBy === 'price_desc') return b.price - a.price
+                // Newest first
+                const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0
+                const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0
+                return timeB - timeA
             })
-    }, [rooms, searchQuery, selectedStatus, selectedType, sortBy])
-
-    // Available room types for filter
-    const roomTypes = useMemo(() => {
-        const types = new Set<string>()
-        rooms.forEach(r => {
-            if (r.room_type) types.add(r.room_type)
-        })
-        return Array.from(types)
-    }, [rooms])
+    }, [unifiedListings, activeCategory, selectedStatus, searchQuery, sortBy])
 
     return (
-        <div className="min-h-screen bg-[#FAF9F6] text-stone-900 font-sans pb-24">
-            
-            {/* Top Navigation Bar */}
-            <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/90 shadow-2xs px-4 sm:px-8 py-3.5">
-                <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-                    
-                    {/* Brand & Dev Badge */}
+        <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 pb-28">
+            {/* Top Developer Bar */}
+            <header className="sticky top-0 z-30 bg-neutral-900 text-white border-b border-neutral-800 shadow-md">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                        <Link href="/" className="flex items-center gap-2 group">
-                            <div className="relative w-8 h-8 rounded-xl overflow-hidden shadow-2xs border border-stone-200">
-                                <Image src="/main-logo.jpeg" alt="Kanelijo Logo" fill className="object-cover" />
+                        <div className="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center font-black text-white text-base shadow-inner">
+                            ⚡
+                        </div>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <span className="font-extrabold text-base tracking-tight text-white">Kanelijo Dev Control</span>
+                                <span className="text-[10px] uppercase font-bold tracking-wider bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-full">
+                                    Master Bypass
+                                </span>
                             </div>
-                            <span className="font-extrabold text-stone-900 tracking-tight text-sm sm:text-base">
-                                Kaneli<span className="text-[#E05A38]">jo</span>
-                            </span>
-                        </Link>
-
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#111111] text-white text-[10px] font-black uppercase tracking-wider">
-                            Dev Dashboard
-                        </span>
-                        
-                        <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                            Live Rooms Master Control
-                        </span>
+                            <p className="text-xs text-neutral-400 truncate max-w-xs sm:max-w-md">
+                                Full CRUD across Rooms, Properties, Plots, Libraries & Shops
+                            </p>
+                        </div>
                     </div>
 
-                    {/* Quick Links & Actions */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 sm:gap-3">
                         <Link
-                            href="/rooms"
+                            href="/list-room"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                        >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Add Room</span>
+                        </Link>
+                        <Link
+                            href="/list-property"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                        >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Add Property/Plot</span>
+                        </Link>
+                        <Link
+                            href="/"
                             target="_blank"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 text-xs font-bold transition-all shadow-2xs"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
                         >
-                            <Eye className="w-3.5 h-3.5 text-stone-400" />
-                            <span>Public Rooms</span>
+                            <Eye className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Live Site</span>
                         </Link>
-
-                        <Link
-                            href="/admin"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition-all"
-                        >
-                            <ShieldCheck className="w-3.5 h-3.5 text-stone-500" />
-                            <span>System Admin</span>
-                        </Link>
-
                         <button
-                            type="button"
-                            onClick={() => window.location.reload()}
-                            className="p-1.5 rounded-full hover:bg-stone-100 text-stone-500 hover:text-stone-900 transition-colors"
-                            title="Reload live database"
-                        >
-                            <RefreshCw className="w-4 h-4" />
-                        </button>
-
-                        <button
-                            type="button"
                             onClick={handleLogout}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition-colors"
-                            title="Log out of dev mode"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 transition-colors"
+                            title="Exit Dev Mode"
                         >
                             <LogOut className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">Exit Dev</span>
+                            <span className="hidden sm:inline">Lock</span>
                         </button>
                     </div>
-
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+            {/* Main Container */}
+            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
                 
-                {/* Metrics Stats Banner */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                    <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-stone-400">Total Rooms</p>
-                        <p className="text-2xl font-serif font-bold text-stone-900 mt-1">{stats.total}</p>
-                    </div>
+                {/* Metric Summary Cards */}
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+                    <button 
+                        onClick={() => setActiveCategory('ALL')}
+                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                            activeCategory === 'ALL'
+                                ? 'bg-white border-neutral-900 shadow-md ring-2 ring-neutral-900'
+                                : 'bg-white border-neutral-200 hover:border-neutral-300'
+                        }`}
+                    >
+                        <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider block">Total Listings</span>
+                        <div className="flex items-baseline justify-between mt-1">
+                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.ALL}</span>
+                            <Layers className="w-4 h-4 text-neutral-400" />
+                        </div>
+                    </button>
 
-                    <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-emerald-600">Available</p>
-                        <p className="text-2xl font-serif font-bold text-emerald-700 mt-1">{stats.available}</p>
-                    </div>
+                    <button 
+                        onClick={() => setActiveCategory('room')}
+                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                            activeCategory === 'room'
+                                ? 'bg-orange-50 border-orange-500 shadow-md ring-2 ring-orange-500'
+                                : 'bg-white border-neutral-200 hover:border-orange-200'
+                        }`}
+                    >
+                        <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">Rooms & PGs</span>
+                        <div className="flex items-baseline justify-between mt-1">
+                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.room}</span>
+                            <Home className="w-4 h-4 text-orange-500" />
+                        </div>
+                    </button>
 
-                    <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-amber-600">Occupied</p>
-                        <p className="text-2xl font-serif font-bold text-amber-700 mt-1">{stats.occupied}</p>
-                    </div>
+                    <button 
+                        onClick={() => setActiveCategory('property')}
+                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                            activeCategory === 'property'
+                                ? 'bg-blue-50 border-blue-500 shadow-md ring-2 ring-blue-500'
+                                : 'bg-white border-neutral-200 hover:border-blue-200'
+                        }`}
+                    >
+                        <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block">Properties & Plots</span>
+                        <div className="flex items-baseline justify-between mt-1">
+                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.property}</span>
+                            <Building2 className="w-4 h-4 text-blue-500" />
+                        </div>
+                    </button>
 
-                    <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-orange-600">Pending Review</p>
-                        <p className="text-2xl font-serif font-bold text-orange-700 mt-1">{stats.pending}</p>
-                    </div>
+                    <button 
+                        onClick={() => setActiveCategory('library')}
+                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                            activeCategory === 'library'
+                                ? 'bg-emerald-50 border-emerald-500 shadow-md ring-2 ring-emerald-500'
+                                : 'bg-white border-neutral-200 hover:border-emerald-200'
+                        }`}
+                    >
+                        <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block">Libraries</span>
+                        <div className="flex items-baseline justify-between mt-1">
+                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.library}</span>
+                            <BookOpen className="w-4 h-4 text-emerald-500" />
+                        </div>
+                    </button>
 
-                    <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-2xs col-span-2 sm:col-span-1">
-                        <p className="text-[10px] font-black uppercase tracking-wider text-yellow-600 flex items-center gap-1">
-                            <Star className="w-3 h-3 fill-yellow-500 text-yellow-500" /> Featured
-                        </p>
-                        <p className="text-2xl font-serif font-bold text-yellow-700 mt-1">{stats.featured}</p>
-                    </div>
+                    <button 
+                        onClick={() => setActiveCategory('shop')}
+                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                            activeCategory === 'shop'
+                                ? 'bg-purple-50 border-purple-500 shadow-md ring-2 ring-purple-500'
+                                : 'bg-white border-neutral-200 hover:border-purple-200'
+                        }`}
+                    >
+                        <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">Student Shops</span>
+                        <div className="flex items-baseline justify-between mt-1">
+                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.shop}</span>
+                            <ShoppingBag className="w-4 h-4 text-purple-500" />
+                        </div>
+                    </button>
                 </div>
 
-                {/* Filter and Search Bar */}
-                <div className="bg-white p-4 sm:p-5 rounded-3xl border border-stone-200/90 shadow-2xs space-y-4">
-                    
-                    {/* Search Input */}
-                    <div className="relative">
-                        <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Instant search by title, landmark, address, owner name, phone, or Room ID..."
-                            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-stone-50 border border-stone-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E83A30]/30 focus:border-[#E83A30] text-xs font-semibold transition-all text-stone-900"
-                        />
+                {/* Search & Filter Toolbar */}
+                <div className="bg-white rounded-2xl border border-neutral-200 p-4 shadow-sm mb-6">
+                    <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+                        {/* Search Input */}
+                        <div className="relative flex-1">
+                            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by title, location, owner phone, landmark, ID..."
+                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50/50 text-sm font-medium placeholder:text-neutral-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                            />
+                            {searchQuery && (
+                                <button
+                                    onClick={() => setSearchQuery('')}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400 hover:text-neutral-700 bg-neutral-200 hover:bg-neutral-300 w-5 h-5 rounded-full flex items-center justify-center"
+                                >
+                                    ✕
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Status Filter & Sort Dropdowns */}
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <div className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-1.5">
+                                <span className="text-xs font-semibold text-neutral-500">Status:</span>
+                                <select
+                                    value={selectedStatus}
+                                    onChange={(e) => setSelectedStatus(e.target.value)}
+                                    className="bg-transparent text-xs font-bold text-neutral-800 outline-none cursor-pointer"
+                                >
+                                    <option value="ALL">All Status</option>
+                                    <option value="available">Available / Active</option>
+                                    <option value="occupied">Occupied / Sold</option>
+                                </select>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-1.5">
+                                <span className="text-xs font-semibold text-neutral-500">Sort:</span>
+                                <select
+                                    value={sortBy}
+                                    onChange={(e) => setSortBy(e.target.value as any)}
+                                    className="bg-transparent text-xs font-bold text-neutral-800 outline-none cursor-pointer"
+                                >
+                                    <option value="newest">Newest First</option>
+                                    <option value="price_asc">Price: Low to High</option>
+                                    <option value="price_desc">Price: High to Low</option>
+                                </select>
+                            </div>
+
+                            {(searchQuery || selectedStatus !== 'ALL' || activeCategory !== 'ALL') && (
+                                <button
+                                    onClick={() => {
+                                        setSearchQuery('')
+                                        setSelectedStatus('ALL')
+                                        setActiveCategory('ALL')
+                                    }}
+                                    className="px-3 py-1.5 text-xs font-bold text-neutral-600 hover:text-neutral-900 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors"
+                                >
+                                    Reset Filters
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Results count label */}
+                    <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+                        <span>
+                            Showing <strong className="text-neutral-800">{filteredListings.length}</strong> of {unifiedListings.length} total listings
+                        </span>
                         {searchQuery && (
-                            <button
-                                type="button"
-                                onClick={() => setSearchQuery('')}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold"
-                            >
-                                Clear
-                            </button>
+                            <span className="truncate max-w-xs italic">Filtered by: &ldquo;{searchQuery}&rdquo;</span>
                         )}
                     </div>
+                </div>
 
-                    {/* Filter Pills & Selectors */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
-                        
-                        {/* Status Pills */}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-stone-400 font-bold uppercase text-[10px] mr-1">Status:</span>
-                            {[
-                                { key: 'ALL', label: 'All' },
-                                { key: 'AVAILABLE', label: 'Available' },
-                                { key: 'OCCUPIED', label: 'Occupied' },
-                                { key: 'PENDING', label: 'Pending' },
-                                { key: 'REJECTED', label: 'Rejected' },
-                                { key: 'MAINTENANCE', label: 'Maintenance' },
-                            ].map(item => (
-                                <button
-                                    key={item.key}
-                                    type="button"
-                                    onClick={() => setSelectedStatus(item.key)}
-                                    className={`px-3 py-1.5 rounded-full font-bold text-[11px] transition-all ${
-                                        selectedStatus === item.key
-                                            ? 'bg-[#111111] text-white shadow-2xs'
-                                            : 'bg-stone-50 hover:bg-stone-100 text-stone-600 border border-stone-200'
-                                    }`}
-                                >
-                                    {item.label}
-                                </button>
-                            ))}
+                {/* Listings Grid */}
+                {filteredListings.length === 0 ? (
+                    <div className="bg-white rounded-3xl border border-dashed border-neutral-300 p-12 text-center">
+                        <div className="w-16 h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                            🔍
                         </div>
-
-                        {/* Room Type & Sort Dropdowns */}
-                        <div className="flex items-center gap-2 ml-auto">
-                            <select
-                                value={selectedType}
-                                onChange={(e) => setSelectedType(e.target.value)}
-                                className="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-xs text-stone-800 focus:bg-white"
-                            >
-                                <option value="ALL">All Property Types</option>
-                                {roomTypes.map(t => (
-                                    <option key={t} value={t}>{t}</option>
-                                ))}
-                            </select>
-
-                            <select
-                                value={sortBy}
-                                onChange={(e: any) => setSortBy(e.target.value)}
-                                className="px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 font-semibold text-xs text-stone-800 focus:bg-white"
-                            >
-                                <option value="newest">Newest Listed</option>
-                                <option value="rent_asc">Rent: Low to High</option>
-                                <option value="rent_desc">Rent: High to Low</option>
-                            </select>
-                        </div>
-
+                        <h3 className="text-lg font-bold text-neutral-800">No listings found</h3>
+                        <p className="text-sm text-neutral-500 mt-1 max-w-sm mx-auto">
+                            No listings match your search criteria. Try clearing search or resetting filters.
+                        </p>
                     </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        {filteredListings.map(listing => {
+                            const isAvailable = ['available', 'active'].includes((listing.status || '').toLowerCase())
+                            const categoryBadgeColor = 
+                                listing.category === 'room' ? 'bg-orange-100 text-orange-800 border-orange-200' :
+                                listing.category === 'property' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                                listing.category === 'library' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
+                                'bg-purple-100 text-purple-800 border-purple-200'
 
-                </div>
-
-                {/* Counter & Action Heading */}
-                <div className="flex items-center justify-between px-1">
-                    <p className="text-xs font-bold uppercase tracking-wider text-stone-500">
-                        Showing <span className="text-stone-900 font-black">{filteredRooms.length}</span> of {rooms.length} listings
-                    </p>
-
-                    <Link
-                        href="/list-room"
-                        target="_blank"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-bold uppercase tracking-wider transition-transform active:scale-95 shadow-sm"
-                    >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Add New Room</span>
-                    </Link>
-                </div>
-
-                {/* Rooms Grid / Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredRooms.map((room) => {
-                        const ownerDisplay = room.owner_name || room.profiles?.full_name || 'Anonymous Host'
-                        const phoneDisplay = room.owner_phone || room.profiles?.phone || ''
-                        const imagesList: string[] = Array.isArray(room.images) ? room.images : []
-                        const primaryImage = imagesList[0] || '/hero-banner.webp'
-                        const isPending = (room.status || '').toLowerCase().includes('pending')
-                        const isAvailable = (room.status || '').toLowerCase() === 'available'
-                        const isOccupied = (room.status || '').toLowerCase() === 'occupied'
-
-                        return (
-                            <div 
-                                key={room.id}
-                                className="bg-white rounded-3xl border border-stone-200/90 shadow-2xs overflow-hidden flex flex-col justify-between hover:border-stone-300 transition-all hover:shadow-sm"
-                            >
-                                <div>
-                                    {/* Thumbnail + Overlays */}
-                                    <div className="relative aspect-video w-full bg-stone-100 overflow-hidden">
+                            return (
+                                <div
+                                    key={`${listing.category}-${listing.id}`}
+                                    className="bg-white rounded-3xl border border-neutral-200/90 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group relative"
+                                >
+                                    {/* Card Header / Image */}
+                                    <div className="relative aspect-[16/10] bg-neutral-100 overflow-hidden">
                                         <Image
-                                            src={primaryImage}
-                                            alt={room.title || 'Room thumbnail'}
+                                            src={listing.primaryImage}
+                                            alt={listing.title}
                                             fill
-                                            className="object-cover"
-                                            sizes="(max-width: 768px) 100vw, 360px"
+                                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                         />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
 
-                                        {/* Status Tag */}
-                                        <div className="absolute top-3 left-3 flex items-center gap-1 z-10">
-                                            <select
-                                                value={room.status || 'Available'}
-                                                onChange={(e) => handleQuickStatus(room, e.target.value)}
-                                                disabled={statusUpdatingId === room.id}
-                                                className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider shadow-2xs cursor-pointer border ${
-                                                    isAvailable 
-                                                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                                                        : isOccupied 
-                                                            ? 'bg-amber-50 text-amber-800 border-amber-300'
-                                                            : isPending 
-                                                                ? 'bg-orange-50 text-orange-800 border-orange-300'
-                                                                : 'bg-stone-50 text-stone-800 border-stone-300'
-                                                }`}
-                                            >
-                                                <option value="Available">Available</option>
-                                                <option value="Occupied">Occupied</option>
-                                                <option value="Pending">Pending</option>
-                                                <option value="Maintenance">Maintenance</option>
-                                                <option value="Rejected">Rejected</option>
-                                            </select>
+                                        {/* Category Badge & Live Link */}
+                                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                                            <span className={`text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm ${categoryBadgeColor}`}>
+                                                {listing.category === 'room' ? 'Room / PG' :
+                                                 listing.category === 'property' ? 'Property / Plot' :
+                                                 listing.category === 'library' ? 'Library' : 'Student Shop'}
+                                            </span>
+
+                                            <div className="flex items-center gap-1.5">
+                                                {listing.category === 'room' && (
+                                                    <button
+                                                        onClick={() => handleToggleFeatured(listing)}
+                                                        className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
+                                                            listing.isFeatured
+                                                                ? 'bg-amber-400 text-neutral-900 shadow-md'
+                                                                : 'bg-black/40 text-white/80 hover:bg-black/60'
+                                                        }`}
+                                                        title={listing.isFeatured ? 'Featured on Kanelijo' : 'Mark as Featured'}
+                                                    >
+                                                        <Star className={`w-3.5 h-3.5 ${listing.isFeatured ? 'fill-neutral-900' : ''}`} />
+                                                    </button>
+                                                )}
+                                                <Link
+                                                    href={listing.liveUrl}
+                                                    target="_blank"
+                                                    className="p-1.5 rounded-full bg-black/40 text-white hover:bg-black/70 backdrop-blur-md transition-colors"
+                                                    title="View Live Listing"
+                                                >
+                                                    <ExternalLink className="w-3.5 h-3.5" />
+                                                </Link>
+                                            </div>
                                         </div>
 
-                                        {/* Featured Star Button */}
-                                        <button
-                                            type="button"
-                                            onClick={() => handleToggleFeatured(room)}
-                                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 backdrop-blur-md shadow-2xs border border-stone-200 flex items-center justify-center transition-transform active:scale-90 z-10"
-                                            title={room.is_featured ? 'Featured on Homepage (Click to unfeature)' : 'Click to feature on homepage'}
-                                        >
-                                            <Star 
-                                                className={`w-4 h-4 ${
-                                                    room.is_featured 
-                                                        ? 'fill-amber-400 text-amber-500' 
-                                                        : 'text-stone-400 hover:text-amber-500'
-                                                }`} 
-                                            />
-                                        </button>
+                                        {/* Bottom Overlay Info (Price & Type) */}
+                                        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
+                                            <div>
+                                                <span className="text-xl font-black drop-shadow-md block">
+                                                    {listing.priceLabel}
+                                                </span>
+                                                <span className="text-[11px] font-semibold text-white/85 line-clamp-1">
+                                                    {listing.typeLabel}
+                                                </span>
+                                            </div>
 
-                                        {/* Photos Count Badge */}
-                                        <div className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-white text-[10px] font-mono font-bold">
-                                            📷 {imagesList.length} photos
+                                            {/* Quick Status Dropdown (for rooms and properties) */}
+                                            {['room', 'property'].includes(listing.category) && (
+                                                <select
+                                                    value={listing.status}
+                                                    onChange={(e) => handleQuickStatus(listing, e.target.value)}
+                                                    disabled={statusUpdatingId === listing.id}
+                                                    className={`text-[11px] font-bold px-2 py-1 rounded-lg backdrop-blur-md border shadow-sm cursor-pointer outline-none ${
+                                                        isAvailable
+                                                            ? 'bg-emerald-500/90 text-white border-emerald-400'
+                                                            : 'bg-red-500/90 text-white border-red-400'
+                                                    }`}
+                                                >
+                                                    {listing.category === 'room' ? (
+                                                        <>
+                                                            <option value="AVAILABLE" className="text-neutral-900 bg-white">AVAILABLE</option>
+                                                            <option value="OCCUPIED" className="text-neutral-900 bg-white">OCCUPIED</option>
+                                                            <option value="UNDER_MAINTENANCE" className="text-neutral-900 bg-white">MAINTENANCE</option>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <option value="active" className="text-neutral-900 bg-white">ACTIVE</option>
+                                                            <option value="sold" className="text-neutral-900 bg-white">SOLD / RENTED</option>
+                                                            <option value="inactive" className="text-neutral-900 bg-white">INACTIVE</option>
+                                                        </>
+                                                    )}
+                                                </select>
+                                            )}
                                         </div>
                                     </div>
 
                                     {/* Card Content */}
-                                    <div className="p-4 sm:p-5 space-y-3">
-                                        
-                                        {/* Pricing & Type Pills */}
-                                        <div className="flex items-center justify-between gap-2">
-                                            <div>
-                                                <span className="text-xl font-serif font-black text-stone-900">
-                                                    ₹{room.rent_monthly?.toLocaleString('en-IN') || 0}
-                                                </span>
-                                                <span className="text-[11px] text-stone-500 font-medium ml-1">/month</span>
+                                    <div className="p-4 flex-1 flex flex-col justify-between">
+                                        <div>
+                                            <h4 className="font-extrabold text-neutral-900 text-base leading-snug line-clamp-2">
+                                                {listing.title}
+                                            </h4>
+
+                                            <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-2 line-clamp-1">
+                                                <MapPin className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
+                                                <span>{listing.location}</span>
                                             </div>
 
-                                            <div className="flex items-center gap-1.5">
-                                                <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700 font-bold text-[10px]">
-                                                    {room.room_type || 'Room'}
-                                                </span>
-                                                {room.tenant_type && (
-                                                    <span className="px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 font-bold text-[10px]">
-                                                        {room.tenant_type}
-                                                    </span>
+                                            {/* Host / Owner Info */}
+                                            <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
+                                                <div className="truncate mr-2">
+                                                    <span className="text-[10px] uppercase font-bold text-neutral-400 block">Host / Owner</span>
+                                                    <span className="font-bold text-neutral-700 truncate">{listing.hostName}</span>
+                                                </div>
+
+                                                {listing.hostPhone ? (
+                                                    <a
+                                                        href={`tel:${listing.hostPhone}`}
+                                                        className="inline-flex items-center gap-1 font-semibold text-neutral-600 hover:text-orange-600 bg-neutral-100 hover:bg-orange-50 px-2 py-1 rounded-lg transition-colors flex-shrink-0"
+                                                    >
+                                                        <Phone className="w-3 h-3 text-orange-500" />
+                                                        <span>{listing.hostPhone}</span>
+                                                    </a>
+                                                ) : (
+                                                    <span className="text-[11px] text-neutral-400 italic">No phone set</span>
                                                 )}
                                             </div>
                                         </div>
 
-                                        {/* Title */}
-                                        <h3 className="font-bold text-stone-900 text-sm line-clamp-1" title={room.title}>
-                                            {room.title || 'Untitled Room'}
-                                        </h3>
-
-                                        {/* Location */}
-                                        <div className="flex items-start gap-1.5 text-stone-600 text-xs">
-                                            <MapPin className="w-3.5 h-3.5 shrink-0 text-[#E05A38] mt-0.5" />
-                                            <span className="line-clamp-1" title={`${room.landmark || ''} ${room.address || ''}`}>
-                                                {room.landmark || room.address || 'Address not specified'}
-                                            </span>
-                                        </div>
-
-                                        {/* Owner Info & Direct Contact */}
-                                        <div className="p-2.5 rounded-2xl bg-stone-50 border border-stone-100 flex items-center justify-between text-xs">
-                                            <div className="min-w-0">
-                                                <p className="font-bold text-stone-800 text-[11px] truncate">
-                                                    Host: {ownerDisplay}
-                                                </p>
-                                                <p className="text-[10px] text-stone-500 font-mono truncate">
-                                                    {phoneDisplay || 'No phone set'}
-                                                </p>
-                                            </div>
-
-                                            {phoneDisplay && (
-                                                <div className="flex items-center gap-1 shrink-0">
-                                                    <a 
-                                                        href={`https://wa.me/91${phoneDisplay.replace(/\D/g, '')}`} 
-                                                        target="_blank" 
-                                                        rel="noopener noreferrer"
-                                                        className="w-7 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center transition-colors shadow-2xs"
-                                                        title="WhatsApp Host"
-                                                    >
-                                                        <MessageSquare className="w-3.5 h-3.5" />
-                                                    </a>
-                                                    <a 
-                                                        href={`tel:${phoneDisplay}`} 
-                                                        className="w-7 h-7 rounded-lg bg-stone-800 hover:bg-black text-white flex items-center justify-center transition-colors shadow-2xs"
-                                                        title="Call Host"
-                                                    >
-                                                        <Phone className="w-3.5 h-3.5" />
-                                                    </a>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Room ID with Click-to-copy */}
-                                        <div className="flex items-center justify-between text-[10px] text-stone-400 font-mono pt-1">
+                                        {/* Card Actions (ID Copy, Edit, Delete) */}
+                                        <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
+                                            {/* ID Copy Chip */}
                                             <button
-                                                type="button"
-                                                onClick={() => handleCopyId(room.id)}
-                                                className="inline-flex items-center gap-1 text-stone-500 hover:text-stone-900 transition-colors"
-                                                title="Click to copy Room ID"
+                                                onClick={() => handleCopyId(listing.id)}
+                                                className="text-[11px] font-mono text-neutral-400 hover:text-neutral-700 flex items-center gap-1 bg-neutral-100 hover:bg-neutral-200 px-2 py-1 rounded-md transition-colors"
+                                                title="Click to copy ID"
                                             >
-                                                {copiedId === room.id ? (
-                                                    <span className="text-emerald-600 font-bold flex items-center gap-1">
-                                                        <Check className="w-3 h-3" /> Copied ID
-                                                    </span>
+                                                {copiedId === listing.id ? (
+                                                    <>
+                                                        <Check className="w-3 h-3 text-emerald-600" />
+                                                        <span className="text-emerald-700 font-bold">Copied</span>
+                                                    </>
                                                 ) : (
                                                     <>
                                                         <Copy className="w-3 h-3" />
-                                                        <span>{room.id.slice(0, 14)}...</span>
+                                                        <span>{listing.id.substring(0, 8)}...</span>
                                                     </>
                                                 )}
                                             </button>
 
-                                            <span>
-                                                {new Date(room.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
-                                            </span>
+                                            {/* Action Buttons */}
+                                            <div className="flex items-center gap-1.5">
+                                                <button
+                                                    onClick={() => handleOpenEdit(listing)}
+                                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 transition-colors shadow-sm"
+                                                >
+                                                    <Edit3 className="w-3 h-3" />
+                                                    <span>Edit</span>
+                                                </button>
+
+                                                <button
+                                                    onClick={() => setDeletingListing(listing)}
+                                                    className="p-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors"
+                                                    title="Delete Listing Permanently"
+                                                >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
                                         </div>
-
                                     </div>
                                 </div>
-
-                                {/* Action Buttons Footer */}
-                                <div className="p-3 bg-stone-50/70 border-t border-stone-100 flex items-center justify-between gap-2">
-                                    <a
-                                        href={`/rooms/${room.id}`}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 font-bold text-xs transition-all shadow-2xs"
-                                    >
-                                        <span>View</span>
-                                        <ExternalLink className="w-3 h-3 text-stone-400" />
-                                    </a>
-
-                                    <div className="flex items-center gap-1.5">
-                                        <button
-                                            type="button"
-                                            onClick={() => setEditingRoom(room)}
-                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111111] hover:bg-black text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-2xs"
-                                        >
-                                            <Edit3 className="w-3.5 h-3.5" />
-                                            <span>Edit</span>
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            onClick={() => setDeletingRoom(room)}
-                                            className="w-7 h-7 rounded-full bg-red-50 hover:bg-red-600 hover:text-white text-red-600 flex items-center justify-center transition-colors"
-                                            title="Delete Room Permanently"
-                                        >
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </div>
-                        )
-                    })}
-                </div>
-
-                {filteredRooms.length === 0 && (
-                    <div className="py-16 text-center bg-white rounded-3xl border border-stone-200 p-8 space-y-3">
-                        <AlertTriangle className="w-10 h-10 text-stone-300 mx-auto" />
-                        <h3 className="text-base font-bold text-stone-800">No rooms match your filter</h3>
-                        <p className="text-xs text-stone-500 max-w-sm mx-auto">
-                            Try adjusting your search query, or clear your filters to view all listings.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => { setSearchQuery(''); setSelectedStatus('ALL'); setSelectedType('ALL') }}
-                            className="px-4 py-2 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold"
-                        >
-                            Reset All Filters
-                        </button>
+                            )
+                        })}
                     </div>
                 )}
-
             </main>
 
-            {/* Edit Room Modal */}
+            {/* MODAL 1: Edit Room */}
             {editingRoom && (
                 <DevEditRoomModal
                     room={editingRoom}
                     onClose={() => setEditingRoom(null)}
                     onUpdated={(updated) => {
-                        setRooms(prev => prev.map(r => r.id === updated.id ? { ...r, ...updated } : r))
+                        setRooms(prev => prev.map(r => r.id === updated.id ? updated : r))
+                        setEditingRoom(null)
                     }}
                 />
             )}
 
-            {/* Delete Confirmation Modal */}
-            {deletingRoom && (
-                <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-                    <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-stone-200 animate-in fade-in zoom-in-95 duration-200">
-                        <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto">
-                            <Trash2 className="w-6 h-6" />
-                        </div>
+            {/* MODAL 2: Edit Property / Plot */}
+            {editingProperty && (
+                <DevEditPropertyModal
+                    property={editingProperty}
+                    onClose={() => setEditingProperty(null)}
+                    onUpdated={(updated) => {
+                        setProperties(prev => prev.map(p => p.id === updated.id ? updated : p))
+                        setEditingProperty(null)
+                    }}
+                />
+            )}
 
-                        <div className="text-center space-y-1">
-                            <h3 className="text-lg font-bold text-stone-900">
-                                Permanently Delete Room?
-                            </h3>
-                            <p className="text-xs text-stone-500 leading-relaxed">
-                                This will remove the listing, clean up any associated bookmarks and views, and completely erase it from the platform. This action cannot be undone.
-                            </p>
-                        </div>
+            {/* MODAL 3: Edit Library or Shop */}
+            {editingEntity && (
+                <DevEditEntityModal
+                    entity={editingEntity.entity}
+                    category={editingEntity.category}
+                    onClose={() => setEditingEntity(null)}
+                    onUpdated={(updated) => {
+                        if (editingEntity.category === 'library') {
+                            setLibraries(prev => prev.map(l => l.id === updated.id ? updated : l))
+                        } else {
+                            setShops(prev => prev.map(s => s.id === updated.id ? updated : s))
+                        }
+                        setEditingEntity(null)
+                    }}
+                />
+            )}
 
-                        <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-xs space-y-1 text-left">
-                            <p className="font-bold text-stone-900 truncate">
-                                &ldquo;{deletingRoom.title || 'Untitled'}&rdquo;
-                            </p>
-                            <p className="text-[11px] text-stone-500 font-mono">
-                                ID: {deletingRoom.id}
-                            </p>
-                            <p className="text-[11px] text-stone-600">
-                                Rent: ₹{deletingRoom.rent_monthly} • {deletingRoom.landmark || 'No landmark'}
-                            </p>
+            {/* MODAL 4: Confirm Delete Dialog */}
+            {deletingListing && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
+                    <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-neutral-200">
+                        <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mb-4">
+                            <AlertTriangle className="w-6 h-6" />
                         </div>
+                        <h3 className="text-lg font-black text-neutral-900">
+                            Delete {deletingListing.category === 'room' ? 'Room' : deletingListing.category === 'property' ? 'Property / Plot' : deletingListing.category === 'library' ? 'Library' : 'Shop'}?
+                        </h3>
+                        <p className="text-sm text-neutral-600 mt-2">
+                            Are you sure you want to permanently delete <strong className="text-neutral-900">&ldquo;{deletingListing.title}&rdquo;</strong>?
+                        </p>
+                        <p className="text-xs text-red-600 font-semibold mt-2 bg-red-50 p-2.5 rounded-xl border border-red-200">
+                            ⚠️ This action bypasses RLS as admin, cascades to child views/ratings, and cannot be undone.
+                        </p>
 
-                        <div className="flex items-center gap-2 pt-2">
+                        <div className="mt-6 flex items-center justify-end gap-3">
                             <button
-                                type="button"
-                                onClick={() => setDeletingRoom(null)}
+                                onClick={() => setDeletingListing(null)}
                                 disabled={isDeleting}
-                                className="w-1/2 py-2.5 rounded-full border border-stone-200 text-stone-700 hover:bg-stone-50 text-xs font-bold uppercase tracking-wider transition-colors"
+                                className="px-4 py-2 text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
-                                type="button"
                                 onClick={handleConfirmDelete}
                                 disabled={isDeleting}
-                                className="w-1/2 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold uppercase tracking-wider transition-all shadow-sm disabled:bg-stone-400"
+                                className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm"
                             >
-                                {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                                {isDeleting ? (
+                                    <>
+                                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                        <span>Deleting...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <span>Permanently Delete</span>
+                                    </>
+                                )}
                             </button>
                         </div>
                     </div>
                 </div>
             )}
-
         </div>
     )
 }
