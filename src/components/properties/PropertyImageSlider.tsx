@@ -74,6 +74,8 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     <img
                         src={getOptimizedUrl(images[currentIndex], 1200)}
                         alt={`${title} - Image ${currentIndex + 1}`}
+                        fetchPriority="high"
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-500"
                     />
 
@@ -125,6 +127,8 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                                 <img
                                     src={getOptimizedUrl(img, 200)}
                                     alt={`Thumbnail ${idx + 1}`}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="w-full h-full object-cover"
                                 />
                             </button>

@@ -151,6 +151,7 @@ export default async function PropertiesPage({
           {/* Row 1 — Intent toggle */}
           <div className="flex gap-2">
             <Link
+              prefetch={true}
               href={buildUrl({ intent: 'sale', type, city, sort })}
               className={`px-6 py-2 rounded-full text-sm font-black uppercase tracking-wider transition-all duration-200 ${
                 intent === 'sale'
@@ -166,6 +167,7 @@ export default async function PropertiesPage({
               Buy
             </Link>
             <Link
+              prefetch={true}
               href={buildUrl({ intent: 'rent', type, city, sort })}
               className={`px-6 py-2 rounded-full text-sm font-black uppercase tracking-wider transition-all duration-200 ${
                 intent === 'rent'
@@ -182,6 +184,7 @@ export default async function PropertiesPage({
             </Link>
             {intent && (
               <Link
+                prefetch={true}
                 href={buildUrl({ intent: undefined, type, city, sort })}
                 className="px-4 py-2 rounded-full text-sm font-semibold text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-all duration-200"
               >
@@ -200,6 +203,7 @@ export default async function PropertiesPage({
             ].map((chip) => (
               <Link
                 key={chip.label}
+                prefetch={true}
                 href={buildUrl({ type: chip.value, intent, city, sort })}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
                   type === chip.value || (chip.value === undefined && !type)
@@ -337,6 +341,7 @@ function PropertyCard({ property }: { property: any }) {
 
   return (
     <Link
+      prefetch={true}
       href={`/properties/${property.id}`}
       className="group bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-md hover:border-stone-300 transition-all duration-300 flex flex-col"
     >
@@ -347,6 +352,8 @@ function PropertyCard({ property }: { property: any }) {
           <img
             src={property.images[0]}
             alt={property.title}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
