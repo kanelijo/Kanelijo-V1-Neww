@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
-import { createClient } from '@/utils/supabase/server'
+import { unstable_cache } from 'next/cache'
+import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -55,9 +56,63 @@ function getTypeLabel(type: string): string {
     }
 }
 
+
+function getPublicSupabase() {
+    return createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    )
+}
+
+const getCachedProperty = unstable_cache(
+    async (id: string) => {
+        const supabase = getPublicSupabase()
+        const { data, error } = await supabase
+            .from('properties')
+            .select('*')
+            .eq('id', id)
+            .single()
+        if (error || !data) return null
+        return data
+    },
+    ['property-detail-by-id'],
+    { revalidate: 60, tags: ['properties'] }
+)
+
+const getCachedSimilarProperties = unstable_cache(
+    async (propertyType: string, currentId: string) => {
+        const supabase = getPublicSupabase()
+        const { data } = await supabase
+            .from('properties')
+            .select('*')
+            .eq('status', 'active')
+            .eq('property_type', propertyType)
+            .neq('id', currentId)
+            .limit(3)
+        return data || []
+    },
+    ['property-similar-by-type'],
+    { revalidate: 60, tags: ['properties'] }
+)
+
+export async function generateStaticParams() {
+    try {
+        const supabase = getPublicSupabase()
+        const { data: properties } = await supabase
+            .from('properties')
+            .select('id')
+            .eq('status', 'active')
+            .order('created_at', { ascending: false })
+            .limit(30)
+        return (properties || []).map((p) => ({ id: p.id }))
+    } catch {
+        return []
+    }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const supabase = createClient()
-    const { data: property } = await supabase.from('properties').select('*').eq('id', params.id).single()
+    const property = await getCachedProperty(params.id)
 
     if (!property) return { title: 'Property Not Found — Kanelijo' }
 
@@ -76,14 +131,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
-    const supabase = createClient()
-
-    // Fetch property
-    const { data: property, error } = await supabase.from('properties').select('*').eq('id', params.id).single()
-    if (!property || error) notFound()
+    const property = await getCachedProperty(params.id)
+    if (!property) notFound()
 
     // Safe view count increment (catches error silently so viewer isn't blocked by RLS)
-    void supabase.from('properties').update({ views: (property.views || 0) + 1 }).eq('id', property.id).then(() => {}, () => {})
+    Promise.resolve().then(() => { const sb = getPublicSupabase(); void sb.from('properties').update({ views: (property.views || 0) + 1 }).eq('id', property.id).then(() => {}, () => {}); })
 
     // Extract area & unit based on property type
     let areaVal: number | null = null
@@ -105,14 +157,7 @@ export default async function PropertyDetailPage({ params }: Props) {
         ? Math.round(property.price / areaVal)
         : null
 
-    // Fetch 3 similar properties
-    const { data: similarProps } = await supabase
-        .from('properties')
-        .select('*')
-        .eq('status', 'active')
-        .eq('property_type', property.property_type)
-        .neq('id', property.id)
-        .limit(3)
+    const similarProps = await getCachedSimilarProperties(property.property_type, property.id)
 
     // JSON-LD Structured Data
     const schemaOrgJSONLD = {
@@ -138,6 +183,7 @@ export default async function PropertyDetailPage({ params }: Props) {
             <div className="bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
                     <Link
+                        prefetch={true}
                         href="/properties"
                         className="flex items-center gap-1.5 text-stone-600 hover:text-black font-bold text-xs uppercase tracking-wider transition-colors"
                     >
@@ -386,7 +432,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                                     <h3 className="text-base font-black uppercase tracking-wider text-stone-900">
                                         Similar {getTypeLabel(property.property_type)}s
                                     </h3>
-                                    <Link href={`/properties?type=${property.property_type}`} className="text-xs font-bold text-[#E83A30] hover:underline">
+                                    <Link prefetch={true} href={`/properties?type=${property.property_type}`} className="text-xs font-bold text-[#E83A30] hover:underline">
                                         View all →
                                     </Link>
                                 </div>
@@ -395,6 +441,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                                     {similarProps.map((sim) => (
                                         <Link
                                             key={sim.id}
+                                            prefetch={true}
                                             href={`/properties/${sim.id}`}
                                             className="group bg-white rounded-2xl overflow-hidden border border-stone-200/80 shadow-2xs hover:shadow-sm transition-all flex flex-col"
                                         >
