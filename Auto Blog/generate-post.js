@@ -397,6 +397,7 @@ async function run() {
         execSync(`git commit -m "content(blog): auto-publish ${finalSlug} [skip ci]"`, { stdio: 'inherit' });
 
         try {
+            execSync('git pull --rebase origin main', { stdio: 'inherit' });
             execSync('git push origin main', { stdio: 'inherit' });
             console.log(`🚀 Successfully committed and pushed new article to GitHub repository!`);
         } catch (gitErr) {
