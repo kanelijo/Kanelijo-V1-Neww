@@ -1,13 +1,14 @@
 'use client'
 
 import React, { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/utils/supabase/client'
 import {
     LayoutDashboard, Users, Home, ShoppingBag, BookOpen, 
     CreditCard, ShieldAlert, Activity, Database, Flame,
     IndianRupee, Globe, LogOut, ChevronRight, Star,
     CheckCircle2, XCircle, Trash2, Zap, BarChart3,
-    Clock, TrendingUp, Package, Menu, X, Sun, Moon
+    Clock, TrendingUp, Package, Menu, X, Sun, Moon, Edit3
 } from 'lucide-react'
 import DeleteUserButton from './DeleteUserButton'
 import DeleteEntityButton from './DeleteEntityButton'
@@ -287,6 +288,13 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
                     <div className="border-t border-gray-100 my-2" />
 
+                    <Link href="/dev-dashboard"
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-orange-600 bg-orange-50/70 hover:bg-orange-100 transition-all text-left">
+                        <Edit3 className="w-4 h-4 flex-shrink-0 text-[#E05A38]" />
+                        <span className="text-sm font-bold">Dev Room Control</span>
+                        <ChevronRight className="w-3 h-3 ml-auto opacity-60" />
+                    </Link>
+
                     <a href="https://vercel.com/kanelijo" target="_blank" rel="noopener noreferrer"
                        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
                         <Globe className="w-4 h-4 flex-shrink-0" />
@@ -397,6 +405,13 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
                     {/* Divider */}
                     <div className="border-t border-gray-100 my-2" />
+
+                    <Link href="/dev-dashboard"
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-orange-600 bg-orange-50/70 hover:bg-orange-100 transition-all text-left">
+                        <Edit3 className="w-4 h-4 flex-shrink-0 text-[#E05A38]" />
+                        <span className="text-sm font-bold">Dev Room Control</span>
+                        <ChevronRight className="w-3 h-3 ml-auto opacity-60" />
+                    </Link>
 
                     {/* External Links */}
                     {!sidebarCollapsed && (

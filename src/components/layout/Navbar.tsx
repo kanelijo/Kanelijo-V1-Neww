@@ -28,7 +28,8 @@ export default function Navbar() {
         pathname === '/securebox' ||
         pathname === '/team43' ||
         pathname === '/blog' ||
-        pathname.startsWith('/blog/')
+        pathname.startsWith('/blog/') ||
+        pathname.startsWith('/dev')
     ) {
         return null;
     }

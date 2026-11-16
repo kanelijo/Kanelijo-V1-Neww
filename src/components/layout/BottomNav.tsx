@@ -21,7 +21,7 @@ export default function BottomNav() {
     }, [pathname])
 
     // Hide on auth/listing form pages, SecureBox, and Team43 for clean standalone UX
-    const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp', '/securebox', '/team43']
+    const hiddenPaths = ['/login', '/signup', '/complete-profile', '/verify-otp', '/securebox', '/team43', '/dev-dashboard', '/dev']
     if (hiddenPaths.includes(pathname)) return null
 
     // Resolve dynamic hrefs based on auth state

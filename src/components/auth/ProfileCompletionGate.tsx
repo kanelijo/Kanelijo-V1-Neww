@@ -16,6 +16,7 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
             pathname === '/login' ||
             pathname === '/signup' ||
             pathname === '/verify-otp' ||
+            pathname.startsWith('/dev') ||
             pathname.startsWith('/auth/')
         ) {
             return

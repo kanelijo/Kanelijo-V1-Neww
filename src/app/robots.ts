@@ -13,6 +13,8 @@ export default function robots(): MetadataRoute.Robots {
                 '/api/',
                 '/verify-otp',
                 '/admin',
+                '/dev-dashboard',
+                '/dev',
                 '/complete-profile',
                 '/network/',
             ],
