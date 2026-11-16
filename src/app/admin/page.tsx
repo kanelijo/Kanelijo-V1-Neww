@@ -63,7 +63,7 @@ export default async function AdminDashboard() {
         supabase.from('libraries').select('*', { count: 'exact', head: true }),
         supabase.from('shops').select('*', { count: 'exact', head: true }),
         supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false }),
-        supabase.from('unlocked_contacts').select('*, profiles!student_id(full_name)', { count: 'exact' }).order('created_at', { ascending: false }),
+        supabase.from('unlocked_contacts').select('*', { count: 'exact' }).order('created_at', { ascending: false }),
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
         supabase.from('rooms').select('id, title, landmark, created_at, is_featured, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(30),
         supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
@@ -93,7 +93,7 @@ export default async function AdminDashboard() {
             amount: u.amount_paid || 9,
             type: 'Contact Unlock',
             user_id: u.student_id,
-            user_name: (u.profiles as any)?.full_name || 'Student',
+            user_name: (recentUsers as any[])?.find(p => p.id === u.student_id)?.full_name || (u.profiles as any)?.full_name || 'Student',
             created_at: u.created_at,
             status: 'success',
             color: 'bg-green-500/20 text-green-300'

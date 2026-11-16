@@ -24,13 +24,31 @@ function getPublicSupabase() {
 const getCachedFeaturedRooms = unstable_cache(
     async () => {
         const supabase = getPublicSupabase()
-        const { data, error } = await supabase
-            .from('rooms_with_ratings')
-            .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
+        // Query rooms table for is_featured IDs first (since rooms_with_ratings view lacks is_featured)
+        const { data: feat, error: featErr } = await supabase
+            .from('rooms')
+            .select('id')
             .eq('is_featured', true)
             .order('created_at', { ascending: false })
             .limit(10)
-        if (error) throw error
+
+        if (featErr) {
+            console.warn('[getCachedFeaturedRooms] featErr:', featErr)
+            return []
+        }
+
+        const ids = (feat || []).map((r: any) => r.id)
+        if (ids.length === 0) return []
+
+        const { data, error } = await supabase
+            .from('rooms_with_ratings')
+            .select('id, title, landmark, address, rent_monthly, room_type, images, average_rating')
+            .in('id', ids)
+
+        if (error) {
+            console.warn('[getCachedFeaturedRooms] viewErr:', error)
+            return []
+        }
         return data || []
     },
     ['rooms-featured'],

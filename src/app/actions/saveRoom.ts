@@ -11,13 +11,13 @@ export async function toggleSaveRoom(roomId: string) {
         return { error: 'You must be logged in to save rooms.' }
     }
 
-    // Check if already saved
+    // Check if already saved (maybeSingle avoids 406 error when not found)
     const { data: existingSave } = await supabase
         .from('saved_rooms')
         .select('*')
         .eq('user_id', user.id)
         .eq('room_id', roomId)
-        .single()
+        .maybeSingle()
 
     if (existingSave) {
         // Unsave it
@@ -54,7 +54,7 @@ export async function checkIsSaved(roomId: string) {
         .select('id')
         .eq('user_id', user.id)
         .eq('room_id', roomId)
-        .single()
+        .maybeSingle()
 
     return !!data
 }

@@ -3,6 +3,23 @@
 import { createClient } from '@/utils/supabase/client'
 import { useState, useEffect, useMemo } from 'react'
 
+// Global in-memory cache to deduplicate simultaneous role queries across components (e.g. Navbar + BottomNav)
+const roleRequests = new Map<string, Promise<string | undefined>>()
+
+function fetchRole(supabase: any, id: string): Promise<string | undefined> {
+    if (!roleRequests.has(id)) {
+        const promise = supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', id)
+            .maybeSingle()
+            .then(({ data }: any) => data?.role)
+            .catch(() => undefined)
+        roleRequests.set(id, promise)
+    }
+    return roleRequests.get(id)!
+}
+
 export function useAuth() {
     const [user, setUser] = useState<any>(null)
     const [loading, setLoading] = useState(true)
@@ -12,27 +29,19 @@ export function useAuth() {
         let mounted = true
 
         // 1. Immediately try getSession for a fast initial load
-        //    This is fine to read from localStorage/cookie synchronously
         supabase.auth.getSession().then(({ data }) => {
             if (!mounted) return
             const authUser = data?.session?.user ?? null
             if (authUser) {
                 setUser(authUser)
-                // Fetch role in background
-                supabase
-                    .from('profiles')
-                    .select('role')
-                    .eq('id', authUser.id)
-                    .maybeSingle()
-                    .then(({ data: profile }) => {
-                        if (mounted) setUser({ ...authUser, role: profile?.role })
-                    })
+                // Fetch deduplicated role in background
+                fetchRole(supabase, authUser.id).then((role) => {
+                    if (mounted) setUser({ ...authUser, role })
+                })
             }
-            // Don't setLoading(false) here — let onAuthStateChange handle it
-            // because getSession can return stale data before the token is refreshed
         })
 
-        // 2. Subscribe to real auth state changes — this is the authoritative source
+        // 2. Subscribe to real auth state changes — authoritative source
         const { data: { subscription } } = supabase.auth.onAuthStateChange(
             async (event, session) => {
                 if (!mounted) return
@@ -40,25 +49,19 @@ export function useAuth() {
                 const authUser = session?.user ?? null
                 if (authUser) {
                     setUser(authUser)
-                    // Fetch role in background
-                    supabase
-                        .from('profiles')
-                        .select('role')
-                        .eq('id', authUser.id)
-                        .maybeSingle()
-                        .then(({ data: profile }) => {
-                            if (mounted) setUser({ ...authUser, role: profile?.role })
-                        })
+                    // Fetch deduplicated role in background
+                    fetchRole(supabase, authUser.id).then((role) => {
+                        if (mounted) setUser({ ...authUser, role })
+                    })
                 } else {
+                    roleRequests.clear() // Clear cache on logout
                     setUser(null)
                 }
-                // Auth state is now fully resolved
                 if (mounted) setLoading(false)
             }
         )
 
-        // Safety fallback: if onAuthStateChange never fires (network issue), 
-        // unblock UI after 800ms — Supabase auth state resolves in <200ms from local storage
+        // Safety fallback: unblock UI after 800ms
         const fallback = setTimeout(() => {
             if (mounted) setLoading(false)
         }, 800)

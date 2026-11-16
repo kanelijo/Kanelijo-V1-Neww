@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import { unstable_cache } from 'next/cache'
+import { cache } from 'react'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -80,6 +81,11 @@ const getCachedProperty = unstable_cache(
     { revalidate: 60, tags: ['properties'] }
 )
 
+// In-memory per-request memoization shared across generateMetadata and PropertyDetailPage
+const getMemoizedProperty = cache(async (id: string) => {
+    return await getCachedProperty(id)
+})
+
 const getCachedSimilarProperties = unstable_cache(
     async (propertyType: string, currentId: string) => {
         const supabase = getPublicSupabase()
@@ -112,7 +118,7 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const property = await getCachedProperty(params.id)
+    const property = await getMemoizedProperty(params.id)
 
     if (!property) return { title: 'Property Not Found — Kanelijo' }
 
@@ -131,7 +137,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
-    const property = await getCachedProperty(params.id)
+    const property = await getMemoizedProperty(params.id)
     if (!property) notFound()
 
     // Safe view count increment (catches error silently so viewer isn't blocked by RLS)
