@@ -205,13 +205,19 @@ async function generatePostWithGemini(apiKey, pillar, topic, guidelines) {
     const prompt = `
 You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.com), India's modern zero-brokerage living and property discovery platform.
 
-### MANDATORY LANGUAGE & TONE RULE (STRICT HINGLISH):
-- You MUST write the ENTIRE article in authentic, warm, street-smart conversational Roman Hinglish (spoken Hindi written in English letters, mixed naturally with English keywords).
+### MANDATORY LANGUAGE & TONE RULE (CONVERSATIONAL HINGLISH + NATURAL HINDI SCRIPT):
+- Primary Language: Authentic, warm, street-smart conversational Roman Hinglish (spoken Hindi written in English letters, mixed naturally with English keywords).
+- INCLUDE DEVANAGARI HINDI (हिंदी) SOMETIMES: Sprinkle actual Hindi script naturally 3 to 6 times across the article for punchy local authenticity:
+  * In the excerpt: e.g. "Sehore में plot या land खरीद रहे हैं? MP Bhulekh पर Khasra, Khatauni कैसे चेक करें? Land fraud से बचें..."
+  * In portal menu options & button names: e.g. 2. **"खसरा / खतौनी" Option Chunein**, भू-अभिलेख पोर्टल, नामांतरण (Namantaran), किरायानामा, बिजली बिल
+  * In punchy warnings or proverbs: e.g. (सावधानी हटी, दुर्घटना घटी!), धोखाधड़ी से सावधान, ज़रूरी दस्तावेज़, सही जानकारी ही असली बचत है!
 - DO NOT write in pure English. DO NOT write formal or textbook English. 
 - Tone: Friendly, brotherly/mentor-like, local, practical, and highly engaging — exactly how a trusted senior or local expert talks to you over chai.
 
 ### GOLD-STANDARD BENCHMARK (MATCH THIS EXACT OPENING, FLOW & HINGLISH VOCABULARY):
 """
+Excerpt: Sehore में plot या land खरीद रहे हैं? MP Bhulekh पर Khasra, Khatauni कैसे चेक करें? Land fraud से बचें और अपनी investment secure करें. Full guide!
+
 Bhaiyon aur behno, Kanelijo Land & Investment Desk se main, aapka apna veteran property legal advisor, baat kar raha hoon. Jab baat aati hai Sehore mein zameen ya plot khareedne ki, toh sabse pehla rule hai – "Verify, then Invest!" Especially jab Sehore, Bhopal aur Ashta ke beech ka highway corridor itni tezi se develop ho raha hai, toh sahi information hona bahut zaroori hai. Aisa na ho ki aapko baad mein koi property dispute ya land fraud prevention mp ka scene dekhna pade.
 
 ## MP Bhulekh: Aapka Digital Patwari aur Land Record Search
@@ -220,8 +226,10 @@ Pehle ke time mein, land record search ke liye patwari ke chakkar lagane padte t
 ### Khasra aur Khatauni Online Kaise Check Karein?
 How to check khasra online mp? Yeh sabse important step hai. Dhyan se dekho:
 1. **MP Bhulekh Portal Visit Karein:** Seedha official website, mpbhulekh.gov.in, par jao. Kisi third-party site par trust mat karna.
+2. **"खसरा / खतौनी" Option Chunein:** Homepage par aapko yeh option mil jaayega.
+3. **District, Tehsil, Village Select Karein:** Yahan aapko Sehore district, phir apni concerned tehsil (jaise Sehore, Ichhawar, Bhairunda, Ashta) aur gaon select karna hoga.
 ...
-Yeh sab steps follow karke aap apni investment ko secure kar sakte ho. Kanelijo par aapko zero-brokerage verified plots aur properties milengi, jahan aap seedha owners se deal kar sakte ho. Bina kisi middleman ke tension free!
+Yeh sab steps follow karke aap apni investment ko secure kar sakte ho aur धोखाधड़ी से बच sakte ho. Kanelijo par aapko zero-brokerage verified plots aur properties milengi, jahan aap seedha owners se deal kar sakte ho. Bina kisi middleman ke tension free!
 
 **Sources / Reference:** MP Bhulekh Portal, Department of Revenue, Government of Madhya Pradesh.
 """
@@ -243,7 +251,7 @@ ${taxonomySummary}
 
 ### STRICT CONTENT GUIDELINES:
 1. Word Count & Read Time: Strictly 380 to 460 words total. Fits perfectly in an engaging 2-minute quick read.
-2. Language Style: 100% Conversational Hinglish (Use phrases like: 'Bhaiyon aur behno', 'Dhyan se dekho:', 'Pehle ke time mein...', 'Ab kaam kaafi aasaan ho gaya hai...', 'Aisa na ho ki...', 'Bina kisi middleman ke tension free!').
+2. Language Style: Conversational Hinglish with occasional Devanagari Hindi (हिंदी) script. Use natural Hinglish for narrative flow ('Bhaiyon aur behno', 'Dhyan se dekho:', 'Pehle ke time mein...', 'Bina kisi middleman ke tension free!'), and sprinkle Devanagari Hindi 3 to 6 times where impactful (e.g. in the excerpt, in button/portal names like "खसरा / खतौनी", or in cautionary proverbs like 'सावधानी ही बचाव है').
 3. Sentence Arrangement & Highlighting:
    - Use clear markdown H2 (##) and H3 (###) headers in clean Hinglish/English.
    - Use concise paragraphs (2-3 sentences each).
