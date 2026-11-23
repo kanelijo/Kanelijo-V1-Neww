@@ -16,7 +16,7 @@ async function runTests() {
     // 2. Test Resend Architecture
     console.log("\n[TEST 2] Triggering React Email 'sendListingPublishedEmail'...");
     try {
-        const mailRes = await sendListingPublishedEmail('nileshverma4293@gmail.com', 'TestName', 'Room', 'Test Room 101', 'https://team.kanelijo.com');
+        const mailRes = await sendListingPublishedEmail('support@kanelijo.com', 'TestName', 'Room', 'Test Room 101', 'https://team.kanelijo.com');
         console.log("Resend Execution Result:", mailRes);
     } catch (e) {
         console.error("Resend Fatal Crash:", e);

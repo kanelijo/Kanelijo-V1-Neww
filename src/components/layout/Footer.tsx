@@ -160,7 +160,7 @@ export default function Footer() {
                     </div>
 
                     <p className="text-stone-400">
-                        © {new Date().getFullYear()} Kanelijo. Built with purpose by <Link href="/team43" className="text-stone-800 font-semibold underline underline-offset-2">Team43</Link> (Nilesh Kuntal).
+                        © {new Date().getFullYear()} Kanelijo. Built with purpose by <Link href="/team43" className="text-stone-800 font-semibold underline underline-offset-2">Team43</Link>.
                     </p>
                 </div>
 

@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     },
     description: "Kanelijo is India's direct platform for verified Rooms, PG Rooms, Flats, Properties, Plots, and Student Accessories. Zero brokerage, direct owner contact.",
     keywords: [
-        "kanelijo", "Team43", "team 43", "Cataverse", "Nilesh Kuntal", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
+        "kanelijo", "Team43", "team 43", "Cataverse", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
         "student rooms india", "pg accommodation", "verified rooms",
         "library near me", "study library", "reading room near me",
         "coaching near me", "coaching classes", "JEE coaching", "NEET coaching",
@@ -139,9 +139,8 @@ export default function RootLayout({
                                     description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built by Team43 under Cataverse.',
                                     foundingDate: '2024',
                                     founder: {
-                                        '@type': 'Person',
-                                        name: 'Nilesh Kuntal',
-                                        jobTitle: 'Founder & Lead Architect',
+                                        '@type': 'Organization',
+                                        name: 'Team43',
                                         url: 'https://kanelijo.com/team43',
                                     },
                                     department: {

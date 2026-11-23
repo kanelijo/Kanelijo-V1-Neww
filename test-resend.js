@@ -12,7 +12,7 @@ async function test() {
     try {
         const { data, error } = await resend.emails.send({
             from: 'Kanelijo <hello@team.kanelijo.com>',
-            to: ['nileshkuntal@gmail.com'], // The user's email based on git/Supabase probably, or test email
+            to: ['support@kanelijo.com'],
             subject: 'Test from CLI',
             html: '<p>Testing domain verification.</p>'
         });
