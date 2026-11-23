@@ -205,10 +205,32 @@ async function generatePostWithGemini(apiKey, pillar, topic, guidelines) {
     const prompt = `
 You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.com), India's modern zero-brokerage living and property discovery platform.
 
+### MANDATORY LANGUAGE & TONE RULE (STRICT HINGLISH):
+- You MUST write the ENTIRE article in authentic, warm, street-smart conversational Roman Hinglish (spoken Hindi written in English letters, mixed naturally with English keywords).
+- DO NOT write in pure English. DO NOT write formal or textbook English. 
+- Tone: Friendly, brotherly/mentor-like, local, practical, and highly engaging — exactly how a trusted senior or local expert talks to you over chai.
+
+### GOLD-STANDARD BENCHMARK (MATCH THIS EXACT OPENING, FLOW & HINGLISH VOCABULARY):
+"""
+Bhaiyon aur behno, Kanelijo Land & Investment Desk se main, aapka apna veteran property legal advisor, baat kar raha hoon. Jab baat aati hai Sehore mein zameen ya plot khareedne ki, toh sabse pehla rule hai – "Verify, then Invest!" Especially jab Sehore, Bhopal aur Ashta ke beech ka highway corridor itni tezi se develop ho raha hai, toh sahi information hona bahut zaroori hai. Aisa na ho ki aapko baad mein koi property dispute ya land fraud prevention mp ka scene dekhna pade.
+
+## MP Bhulekh: Aapka Digital Patwari aur Land Record Search
+Pehle ke time mein, land record search ke liye patwari ke chakkar lagane padte the. Ab Madhya Pradesh sarkar ne kaam kaafi aasaan kar diya hai MP Bhulekh portal se. Yeh ek online platform hai jahan aapko apni zameen ki poori jaankari mil jaati hai. Yeh aapka digital patwari hai, jo aapko property ki ownership, area, type, aur dusre details ke baare mein transparent information deta hai...
+
+### Khasra aur Khatauni Online Kaise Check Karein?
+How to check khasra online mp? Yeh sabse important step hai. Dhyan se dekho:
+1. **MP Bhulekh Portal Visit Karein:** Seedha official website, mpbhulekh.gov.in, par jao. Kisi third-party site par trust mat karna.
+...
+Yeh sab steps follow karke aap apni investment ko secure kar sakte ho. Kanelijo par aapko zero-brokerage verified plots aur properties milengi, jahan aap seedha owners se deal kar sakte ho. Bina kisi middleman ke tension free!
+
+**Sources / Reference:** MP Bhulekh Portal, Department of Revenue, Government of Madhya Pradesh.
+"""
+
 ### AUTHOR PERSONA TO ADOPT:
 - Author Name: ${pillar.author}
 - Author Role / Byline: ${pillar.authorRole}
-- Voice & Stance: Write from the authentic first-person perspective of this exact professional (e.g. "Main, aapka apna veteran legal property advisor...", "Students, let's talk about the ground reality..."). Share practical ground reality, actionable advice, and clear steps.
+- Voice Hook (REQUIRED OPENING): Always open the article with this exact warm persona greeting:
+  "Bhaiyon aur behno, ${pillar.author} se main, aapka apna ${pillar.authorRole.toLowerCase()}, baat kar raha hoon. Jab baat aati hai [Topic] ki, toh sabse pehla rule hai – [Punchy advice]!..."
 
 ### TOPIC & PILLAR CONTEXT:
 - Category / Pillar: ${pillar.category} (${pillar.name})
@@ -221,17 +243,16 @@ ${taxonomySummary}
 
 ### STRICT CONTENT GUIDELINES:
 1. Word Count & Read Time: Strictly 380 to 460 words total. Fits perfectly in an engaging 2-minute quick read.
-2. Tone & Language: Conversational Hinglish (Friendly, practical, relatable Indian English blended naturally with terms like 'jugaad', 'chai tapri', 'deposit scene', 'broker-free', 'tiffin mess').
+2. Language Style: 100% Conversational Hinglish (Use phrases like: 'Bhaiyon aur behno', 'Dhyan se dekho:', 'Pehle ke time mein...', 'Ab kaam kaafi aasaan ho gaya hai...', 'Aisa na ho ki...', 'Bina kisi middleman ke tension free!').
 3. Sentence Arrangement & Highlighting:
-   - Use clear markdown H2 (##) and H3 (###) headers.
-   - Use concise, well-spaced paragraphs (2-3 sentences each).
-   - Use clear bullet points or numbered steps with bold lead-ins for effortless scanning.
-   - Mark key takeaways, essential numbers, deadlines, or warnings in **bold**. In our reading view, bold text is styled with a subtle yellow highlighter accent. Keep bold phrases focused and punchy (2 to 5 words).
+   - Use clear markdown H2 (##) and H3 (###) headers in clean Hinglish/English.
+   - Use concise paragraphs (2-3 sentences each).
+   - Use numbered steps (1., 2., 3.) and bullet points with bold lead-ins.
+   - Mark key takeaways, numbers, portal names, and crucial rules in **bold**. (In our reader, bold words are accented with a yellow highlighter).
 4. Authentic Citations & Footnote:
-   - Do NOT invent fake circulars, imaginary court dates, or hallucinated fees.
-   - End the article with a clean 1-line source attribution: "**Sources / Reference:** [Mention official source name, e.g. MP Bhulekh / DTE MP / RERA MP / Dainik Bhaskar / Area Survey]".
+   - End with: "**Sources / Reference:** [Official source name, e.g. MP Bhulekh / DTE MP / RERA MP / BU Bhopal / RGPV Official / Area Survey]".
 5. Contextual Kanelijo CTA:
-   - Naturally integrate Kanelijo's zero-brokerage verified rooms, direct WhatsApp listing for landlords, or cash earnings via the Kanelijo Referral Program (KRP).
+   - End with a smooth plug for Kanelijo's zero-brokerage verified rooms, flats, plots, or referral earnings ("Kanelijo par zero-brokerage... Bina kisi middleman ke tension free!").
 
 ### STRICT NEGATIVE CONSTRAINTS:
 ${negativeRules}
@@ -241,7 +262,7 @@ Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block)
 {
   "title": "${topic.title}",
   "slug": "${slugify(topic.title)}",
-  "excerpt": "A punchy 1-2 sentence meta description (120-150 chars) in Hinglish.",
+  "excerpt": "A punchy 1-2 sentence meta description (120-150 chars) in authentic Hinglish.",
   "category": "${pillar.category}",
   "authorName": "${pillar.author}",
   "authorRole": "${pillar.authorRole}",

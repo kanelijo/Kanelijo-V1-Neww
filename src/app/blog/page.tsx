@@ -59,14 +59,14 @@ export default async function BlogIndexPage() {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white -mt-14">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionJsonLd) }}
             />
 
             {/* Header with Home-Page Typography & Decreased Curveness */}
-            <header className="pt-3 sm:pt-6">
+            <header className="pt-6 sm:pt-10">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-4">
                     
                     {/* Page Heading matching Homepage typography */}

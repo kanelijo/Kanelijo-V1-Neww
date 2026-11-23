@@ -315,7 +315,7 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-20 -mt-14">
+        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-20">
             {/* View Count Incrementer (Real, Unique Session Tracking) */}
             <BlogViewTracker slug={post.slug} />
 
@@ -326,7 +326,7 @@ export default async function BlogDetailPage({ params }: Props) {
             />
 
             {/* Top Navigation Bar with Newspaper Feel */}
-            <nav className="sticky top-0 z-40 bg-[#FAF9F6]/90 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-2.5">
+            <nav className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-3">
                 <div className="max-w-4xl mx-auto flex items-center justify-between text-xs font-medium text-stone-600">
                     <div className="flex items-center gap-1.5 truncate">
                         <Link href="/" className="font-brand font-extrabold tracking-tight text-stone-900 hover:text-[#E05A38] transition-colors text-sm">
@@ -353,10 +353,10 @@ export default async function BlogDetailPage({ params }: Props) {
             </nav>
 
             {/* Main Article Container */}
-            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-3 sm:pt-5">
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
                 
                 {/* 1. Article Headline (H1 on top - Homepage Font & Text Style) */}
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif text-[#111111] font-normal leading-[1.18] tracking-tight mb-3">
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif text-[#111111] font-normal leading-[1.25] tracking-tight mb-4">
                     {post.title}
                 </h1>
 
