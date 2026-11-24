@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Kanelijo</string>
+    <string name="loading">Loading Kanelijo...</string>
+    <string name="offline_msg">No Internet Connection. Tap to retry.</string>
+</resources>

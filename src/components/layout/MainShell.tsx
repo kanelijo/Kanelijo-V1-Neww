@@ -22,7 +22,7 @@ export default function MainShell({ children }: { children: React.ReactNode }) {
         pathname.startsWith('/dev-dashboard')
 
     return (
-        <main className={isIsolated ? 'flex-grow' : 'flex-grow pt-16 pb-20 md:pb-0'}>
+        <main className={isIsolated ? 'flex-grow min-h-screen pt-[env(safe-area-inset-top,0px)]' : 'flex-grow min-h-screen pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-20 md:pb-0'}>
             {children}
         </main>
     )

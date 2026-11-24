@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Kanelijo" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- Status Bar color matches brand warm background -->
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- Navigation Bar color -->
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <!-- Background -->
+        <item name="android:windowBackground">@color/background</item>
+    </style>
+</resources>

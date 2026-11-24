@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins, Lobster } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
@@ -8,6 +8,7 @@ import ProfileCompletionGate from "@/components/auth/ProfileCompletionGate";
 import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import PwaRegister from "@/components/pwa/PwaRegister";
 
 const poppins = Poppins({
     subsets: ["latin"],
@@ -23,12 +24,14 @@ const lobster = Lobster({
     display: "swap",
 });
 
-export const viewport = {
+export const viewport: Viewport = {
     width: "device-width",
     initialScale: 1,
+    minimumScale: 1,
     maximumScale: 1,
     userScalable: false,
     viewportFit: "cover",
+    themeColor: "#FAF9F6",
 };
 
 export const metadata: Metadata = {
@@ -57,6 +60,8 @@ export const metadata: Metadata = {
             { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
             { url: '/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
             { url: '/favicon-192x192.png', sizes: '192x192', type: 'image/png' },
+            { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+            { url: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
             { url: '/favicon-round.png', sizes: '512x512', type: 'image/png' },
         ],
         shortcut: '/favicon.ico',
@@ -87,6 +92,9 @@ export const metadata: Metadata = {
         capable: true,
         title: "Kanelijo",
         statusBarStyle: "default",
+    },
+    formatDetection: {
+        telephone: false,
     },
     manifest: "/manifest.json",
     verification: {
@@ -217,6 +225,7 @@ export default function RootLayout({
                         }) }}
                     />
                     <NextTopLoader color="#E83A30" showSpinner={false} />
+                    <PwaRegister />
                     <PostHogProvider>
                         <ProfileCompletionGate>
                         <Navbar />

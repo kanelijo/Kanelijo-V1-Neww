@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#E05A38</color>
+    <color name="primary_dark">#D95338</color>
+    <color name="accent">#F0994E</color>
+    <color name="background">#FAF9F6</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="text_primary">#1A1A1A</color>
+    <color name="text_muted">#78716C</color>
+</resources>
