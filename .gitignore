@@ -3,3 +3,9 @@ node_modules/
 .env.local
 build_log*.txt
 
+# Android build artifacts
+.gradle/
+**/build/
+*.apk
+*.aab
+local.properties
