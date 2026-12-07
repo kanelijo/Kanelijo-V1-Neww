@@ -3,24 +3,24 @@
 export default function FeaturesHighlight() {
     const features = [
         {
-            icon: <i className="fa-solid fa-indian-rupee-sign text-lg" />,
-            title: "100% Free Listings for Owners",
-            desc: "Property owner? List your rooms, PGs, flats, and properties 100% free — no hidden charges, zero broker commissions. Direct calls from seekers.",
+            icon: <i className="fa-solid fa-building text-lg" />,
+            title: "Real Estate & Properties",
+            desc: "Buy, sell, or rent verified homes, flats, plots, and commercial halls with zero brokerage and direct owner contact.",
         },
         {
-            icon: <i className="fa-solid fa-shield-halved text-lg" />,
-            title: "100% In-Person Verified",
-            desc: "We personally verify every owner and property in person. Move in with complete peace of mind knowing the listing is real.",
+            icon: <i className="fa-solid fa-bed text-lg" />,
+            title: "Verified Stay (Initial Stage)",
+            desc: "Room finding is where Kanelijo started — discover verified rooms, PGs, and hostels completely free with direct calls to owners.",
         },
         {
-            icon: <i className="fa-solid fa-circle-check text-lg" />,
-            title: "Direct Owner Connect",
-            desc: "No middlemen, no hidden fees. Call or WhatsApp the landlord directly, arrange visits, and finalize on your terms.",
+            icon: <i className="fa-solid fa-wallet text-lg" />,
+            title: "Personal Financing",
+            desc: "Expanding wide into accessible personal financing solutions built to support students, property buyers, and everyday milestones.",
         },
         {
-            icon: <i className="fa-solid fa-handshake text-lg" />,
-            title: "Student-First Mission",
-            desc: "Built by students who experienced the struggle of finding a trustworthy room in a new town firsthand.",
+            icon: <i className="fa-solid fa-users text-lg" />,
+            title: "Students & #kanelijocommuniti",
+            desc: "An India-wide student ecosystem linking libraries, coachings, essentials, and peer rewards inside #kanelijocommuniti.",
         },
     ];
 
@@ -28,17 +28,17 @@ export default function FeaturesHighlight() {
         <section className="text-left">
             <div className="mb-8">
                 <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-2">
-                    TRANSPARENT & DIRECT
+                    BEYOND ROOM FINDING
                 </p>
                 <h2 className="text-3xl sm:text-4xl font-serif text-[#111111] font-normal mb-2">
-                    Why choose Kanelijo
+                    The expanded Kanelijo vision
                 </h2>
-                <p className="text-sm sm:text-base text-stone-600 max-w-xl leading-relaxed">
-                    Transparent, verified, and free of broker fees. Everything you need to settle into your college city with ease.
+                <p className="text-sm sm:text-base text-stone-600 max-w-2xl leading-relaxed">
+                    Room finding services were just stage one. Today, Kanelijo is built around four core pillars: Properties, Stay, Personal Financing, and #kanelijocommuniti.
                 </p>
             </div>
 
-            {/* Feature Cards matching SecureBox "What's inside" */}
+            {/* Feature Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {features.map((f, i) => (
                     <div

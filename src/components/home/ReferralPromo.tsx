@@ -11,15 +11,15 @@ export default function ReferralPromo() {
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-5 gap-8 items-center">
                 <div className="lg:col-span-3 space-y-5">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E05A38]/15 border border-[#E05A38]/30 text-[#E86043] text-xs font-black uppercase tracking-wider">
-                        <span>🤝 Kanelijo Referral Program</span>
+                        <span>🤝 #kanelijocommuniti · Referral Program</span>
                     </div>
 
                     <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-normal tracking-tight text-white leading-tight">
-                        Earn real cash payouts by helping fellow students.
+                        Power #kanelijocommuniti and earn real cash payouts.
                     </h2>
 
                     <p className="text-stone-300 text-sm md:text-base leading-relaxed max-w-xl">
-                        Know a room or landlord looking for verified student tenants? Add properties on Kanelijo, complete our verification milestones, and earn cash payouts directly to your UPI or PhonePe wallet!
+                        Part of #kanelijocommuniti? Help students and owners list verified stays and properties on Kanelijo, complete verification milestones, and earn cash payouts directly to your UPI or PhonePe wallet!
                     </p>
 
                     <div className="flex flex-wrap gap-3 pt-2">

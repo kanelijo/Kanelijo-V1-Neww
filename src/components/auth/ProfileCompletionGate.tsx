@@ -66,7 +66,7 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
                 if (hasPhone) return
 
                 // If phone is missing, only redirect on protected/action routes
-                // (Never interrupt casual browsing on public pages like /, /rooms, /blog, /team43)
+                // (Never interrupt casual browsing on public pages like /, /rooms, /properties, /blog)
                 const isActionRoute = 
                     pathname.startsWith('/dashboard') || 
                     pathname.startsWith('/list-') || 

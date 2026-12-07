@@ -54,6 +54,16 @@ const nextConfig = {
                 destination: '/',
                 permanent: true,
             },
+            {
+                source: '/team43',
+                destination: '/',
+                permanent: true,
+            },
+            {
+                source: '/securebox',
+                destination: '/',
+                permanent: true,
+            },
         ];
     },
 };

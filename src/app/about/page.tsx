@@ -1,102 +1,132 @@
 "use client";
 
-import Link from 'next/link'
-import { MapPin, Users, Shield, Target } from 'lucide-react'
-import { useAuth } from '@/hooks/useAuth'
+import Link from "next/link";
+import { Building2, BedDouble, Wallet, Users, ShieldCheck, ArrowRight } from "lucide-react";
 
 export default function AboutPage() {
-    const { user } = useAuth();
-    
-    return (
-        <div className="bg-gray-50 min-h-screen pb-24 pt-32">
-            {/* ... rest of the JSX ... */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    const pillars = [
+        {
+            icon: BedDouble,
+            tag: "Initial Stage",
+            title: "Verified Stay & Room Finding",
+            desc: "Kanelijo started at the ground level with zero-brokerage room finding services — helping students and relocating seekers connect directly with verified room, PG, and flat owners.",
+        },
+        {
+            icon: Building2,
+            tag: "Expanded Wide",
+            title: "Real Estate & Properties",
+            desc: "Today we are open wide across Real Estate — enabling buyers, sellers, and tenants to discover residential homes, residential & highway plots, and commercial halls directly.",
+        },
+        {
+            icon: Wallet,
+            tag: "Financial Empowerment",
+            title: "Personal Financing",
+            desc: "We are expanding into Personal Financing solutions designed for everyday real-life goals — supporting students, renters, families, and property seekers.",
+        },
+        {
+            icon: Users,
+            tag: "#kanelijocommuniti",
+            title: "Students & #kanelijocommuniti",
+            desc: "At our heart, Kanelijo is oriented around students and student communities across India — united under #kanelijocommuniti with study libraries, coachings, gigs, and referral rewards.",
+        },
+    ];
 
-                {/* Header */}
-                <div className="text-center max-w-3xl mx-auto mb-16">
-                    <h1 className="text-4xl md:text-5xl font-black text-gray-900 tracking-tight mb-6">
-                        About <span className="text-blue-600">Kanelijo</span>
+    return (
+        <div className="bg-[#FAF9F6] text-[#1A1A1A] min-h-screen pb-24 pt-12 sm:pt-16 selection:bg-[#E86043] selection:text-white">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                {/* Editorial Header */}
+                <div className="text-center max-w-3xl mx-auto mb-14">
+                    <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-xs font-black uppercase tracking-wider mb-4">
+                        #kanelijocommuniti · About Kanelijo
+                    </span>
+                    <h1 className="text-4xl md:text-6xl font-serif font-normal text-[#111111] tracking-tight leading-[1.12] mb-5">
+                        Beyond room finding &mdash; built for <span className="text-[#E05A38]">Real Estate, Stay &amp; Personal Financing</span>.
                     </h1>
-                    <p className="text-xl text-gray-600">
-                        We are on a mission to simplify student and professional housing across India. Finding a room shouldn't be harder than passing your exams.
+                    <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
+                        Kanelijo began with room finding services at its initial stage. Today, we have opened wide into Real Estate, Personal Financing, Verified Stay, Students, and our growing student network — <strong className="text-[#D95338]">#kanelijocommuniti</strong>.
                     </p>
                 </div>
 
-                {/* Main Image / Graphic Area Placeholder */}
-                <div className="w-full h-80 md:h-[400px] bg-blue-100 rounded-3xl mb-20 overflow-hidden relative">
+                {/* Vision Banner */}
+                <div className="w-full h-72 md:h-96 rounded-[36px] mb-16 overflow-hidden relative border border-stone-200/80 shadow-xs">
                     <div
                         className="absolute inset-0 bg-cover bg-center"
                         style={{ backgroundImage: `url(https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop)` }}
                     />
-                    <div className="absolute inset-0 bg-blue-900/20 mix-blend-multiply" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
+                    <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-10 text-white">
+                        <p className="text-xs font-black uppercase tracking-widest text-orange-300 mb-2">OUR VISION</p>
+                        <p className="text-xl sm:text-3xl font-serif max-w-2xl leading-snug">
+                            Properties, Stay, Personal Financing, and Student Communities — connected directly with zero middlemen.
+                        </p>
+                    </div>
                 </div>
 
-                {/* Core Values Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-20">
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6">
-                            <MapPin className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-xl font-bold text-gray-900 mb-3">Local Focus</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Hyper-local in every city. We understand the local colleges, libraries, and the best neighborhoods for students wherever you are.
-                        </p>
-                    </div>
+                {/* 4 Pillars Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                    {pillars.map((p) => {
+                        const Icon = p.icon;
+                        return (
+                            <div key={p.title} className="bg-white p-7 rounded-3xl shadow-xs border border-stone-200/80 flex flex-col">
+                                <div className="flex items-center justify-between mb-5">
+                                    <div className="w-11 h-11 bg-[#FDECE7] text-[#D95338] rounded-2xl flex items-center justify-center">
+                                        <Icon className="w-5 h-5" />
+                                    </div>
+                                    <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-stone-100 text-stone-600">
+                                        {p.tag}
+                                    </span>
+                                </div>
+                                <h2 className="text-lg font-bold text-[#111111] mb-2">{p.title}</h2>
+                                <p className="text-stone-600 text-sm leading-relaxed">{p.desc}</p>
+                            </div>
+                        );
+                    })}
+                </div>
 
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-green-100 text-green-600 rounded-2xl flex items-center justify-center mb-6">
-                            <Shield className="w-6 h-6" />
+                {/* Trust Bar */}
+                <div className="bg-white border border-stone-200/80 rounded-3xl p-6 sm:p-8 mb-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                    <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                            <ShieldCheck className="w-6 h-6" />
                         </div>
-                        <h3 className="text-xl font-bold text-gray-900 mb-3">Verified Listings</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            No scams, no fake photos. Owners are verified so you can book with absolute confidence and safety.
-                        </p>
-                    </div>
-
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center mb-6">
-                            <Users className="w-6 h-6" />
+                        <div>
+                            <h3 className="text-lg font-bold text-[#111111]">Zero Brokerage · 100% Free Listings</h3>
+                            <p className="text-stone-600 text-sm mt-1">
+                                Whether you are listing a property, offering student accommodation, or exploring #kanelijocommuniti, Kanelijo keeps direct owner discovery 100% free.
+                            </p>
                         </div>
-                        <h3 className="text-xl font-bold text-gray-900 mb-3">Community First</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Built by students, for students. We understand the struggles of finding a roommate and a decent PG.
-                        </p>
                     </div>
-
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
-                        <div className="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center mb-6">
-                            <Target className="w-6 h-6" />
-                        </div>
-                        <h3 className="text-xl font-bold text-gray-900 mb-3">Straightforward</h3>
-                        <p className="text-gray-600 text-sm leading-relaxed">
-                            Direct owner contact. No hidden middle-man fees, just transparent renting prices and direct communication.
-                        </p>
-                    </div>
+                    <Link
+                        href="/trust-and-safety"
+                        className="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-900 font-bold text-xs transition-colors"
+                    >
+                        <span>Trust &amp; Verification</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
                 </div>
 
                 {/* Call to Action */}
-                <div className="bg-gray-900 rounded-3xl p-10 md:p-16 text-center text-white shadow-xl">
-                    <h2 className="text-3xl font-black mb-4">Ready to find your space?</h2>
-                    <p className="text-gray-400 max-w-2xl mx-auto mb-8">
-                        Join hundreds of other students who have already found their perfect PG or independent flat using Kanelijo.
+                <div className="bg-[#141518] rounded-[40px] p-10 md:p-16 text-center text-white shadow-xl border border-white/10">
+                    <p className="text-xs font-black uppercase tracking-widest text-[#E86043] mb-3">#KANELIJOCOMMUNITI</p>
+                    <h2 className="text-3xl sm:text-4xl font-serif font-normal mb-4">Explore what Kanelijo offers today</h2>
+                    <p className="text-stone-300 max-w-2xl mx-auto mb-8 text-sm sm:text-base">
+                        Discover verified Properties, Stays, Study Libraries, Personal Financing support, or join #kanelijocommuniti across India.
                     </p>
-                    <div className="flex flex-col sm:flex-row justify-center gap-4">
-                        <Link href="/rooms" className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-500 transition-colors">
-                            Explore Rooms
+                    <div className="flex flex-col sm:flex-row justify-center gap-3">
+                        <Link href="/properties" className="px-7 py-3.5 bg-[#E05A38] text-white font-bold text-sm rounded-full hover:bg-[#d04a28] transition-colors">
+                            Explore Properties
                         </Link>
-                        {user?.role === 'owner' ? (
-                            <Link href="/list-room" className="px-8 py-4 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors">
-                                List a Property
-                            </Link>
-                        ) : (
-                            <Link href="/contact" className="px-8 py-4 bg-white/10 text-white font-bold rounded-xl hover:bg-white/20 transition-colors">
-                                Contact Us
-                            </Link>
-                        )}
+                        <Link href="/rooms" className="px-7 py-3.5 bg-white text-stone-900 font-bold text-sm rounded-full hover:bg-stone-100 transition-colors">
+                            Explore Stay &amp; Rooms
+                        </Link>
+                        <Link href="/referral" className="px-7 py-3.5 bg-white/10 text-white font-bold text-sm rounded-full hover:bg-white/15 border border-white/20 transition-colors">
+                            Join #kanelijocommuniti
+                        </Link>
                     </div>
                 </div>
 
             </div>
         </div>
-    )
+    );
 }

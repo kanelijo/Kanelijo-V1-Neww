@@ -23,15 +23,15 @@ export default function ExpansionPlan() {
                 </div>
 
                 <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-2">
-                    NATIONWIDE NETWORK
+                    #KANELIJOCOMMUNITI · NATIONWIDE
                 </p>
 
                 <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#111111] font-normal mb-4 tracking-tight">
-                    Active across India
+                    Properties, Stay &amp; Financing across India
                 </h2>
 
                 <p className="text-base sm:text-lg text-stone-600 font-normal leading-relaxed mb-6">
-                    Kanelijo is open to everyone &mdash; list your room or find your next home from any university town, city, or district in India.
+                    From our initial room-finding foundation to nationwide Real Estate, Personal Financing, and #kanelijocommuniti &mdash; Kanelijo connects every city, campus, and neighborhood in India.
                 </p>
 
                 <div className="inline-flex items-center gap-2 bg-[#FAF9F6] border border-stone-200 px-5 py-2 rounded-full text-stone-700 font-bold text-xs tracking-wider uppercase shadow-2xs">

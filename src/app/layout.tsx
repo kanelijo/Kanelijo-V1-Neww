@@ -36,19 +36,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
     title: {
-        default: "Kanelijo — Rooms, PGs, Libraries & Student Living in India | Zero Brokerage",
+        default: "Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti",
         template: "%s | Kanelijo"
     },
-    description: "Kanelijo is India's direct platform for verified Rooms, PG Rooms, Flats, Properties, Plots, and Student Accessories. Zero brokerage, direct owner contact.",
+    description: "Starting with zero-brokerage room finding, Kanelijo is now a complete platform for Real Estate & Properties, Stay, Personal Financing, Students, and #kanelijocommuniti across India.",
     keywords: [
-        "kanelijo", "Team43", "team 43", "Cataverse", "rooms for rent", "pg near me", "hostel near me", "rooms near me",
-        "student rooms india", "pg accommodation", "verified rooms",
-        "library near me", "study library", "reading room near me",
-        "coaching near me", "coaching classes", "JEE coaching", "NEET coaching",
-        "stationery shop", "student supplies",
-        "premium pg", "zero brokerage rooms",
-        "best rooms", "cheap pg", "boys hostel", "girls hostel",
-        "single room", "flat for rent", "1bhk",
+        "kanelijo", "kanelijocommuniti", "real estate india", "properties for sale", "plots near me",
+        "personal financing", "student financing", "stay rooms india", "rooms for rent", "pg near me",
+        "hostel near me", "verified rooms", "zero brokerage rooms", "library near me",
+        "study library", "coaching classes", "student communities", "single room", "flat for rent", "1bhk",
     ],
     metadataBase: new URL('https://www.kanelijo.com'),
     alternates: {
@@ -70,8 +66,8 @@ export const metadata: Metadata = {
         ],
     },
     openGraph: {
-        title: "Kanelijo — Best Rooms, PGs, Libraries & Student Living in India",
-        description: "Find verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built for students across India.",
+        title: "Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti",
+        description: "More than room finding: Kanelijo connects India across Real Estate & Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
         locale: 'en_IN',
@@ -80,13 +76,13 @@ export const metadata: Metadata = {
             url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
             width: 512,
             height: 512,
-            alt: 'Kanelijo — Student Living Platform',
+            alt: 'Kanelijo — Properties, Stay, Personal Financing & #kanelijocommuniti',
         }],
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Kanelijo — Rooms, PGs & Libraries in India",
-        description: "Zero brokerage student housing & services. Find rooms, libraries, coaching across India.",
+        title: "Kanelijo — Real Estate, Stay & Personal Financing in India",
+        description: "Properties, Verified Stay, Personal Financing, Student Essentials & #kanelijocommuniti across India.",
     },
     appleWebApp: {
         capable: true,
@@ -141,26 +137,11 @@ export default function RootLayout({
                                     '@type': 'Organization',
                                     '@id': 'https://kanelijo.com/#organization',
                                     name: 'Kanelijo',
-                                    alternateName: ['Team43', 'Kanelijo Student Platform'],
+                                    alternateName: ['#kanelijocommuniti', 'Kanelijo Real Estate & Stay'],
                                     url: 'https://kanelijo.com',
                                     logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-                                    description: 'India\'s student-first platform for verified rooms, PGs, hostels, libraries, coaching, and shops. Zero brokerage, direct owner contact. Built by Team43 under Cataverse.',
-                                    foundingDate: '2024',
-                                    founder: {
-                                        '@type': 'Organization',
-                                        name: 'Team43',
-                                        url: 'https://kanelijo.com/team43',
-                                    },
-                                    department: {
-                                        '@type': 'Organization',
-                                        name: 'Team43',
-                                        url: 'https://kanelijo.com/team43',
-                                        description: 'Product engineering collective crafting student platforms under Cataverse.'
-                                    },
-                                    parentOrganization: {
-                                        '@type': 'Organization',
-                                        name: 'Cataverse'
-                                    },
+                                    description: 'Beginning with zero-brokerage room finding services, Kanelijo has expanded into Real Estate & Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti across India.',
+                                    foundingDate: '2026',
                                     areaServed: [
                                         { '@type': 'Country', name: 'India' },
                                     ],
@@ -173,7 +154,7 @@ export default function RootLayout({
                                     '@id': 'https://kanelijo.com/#website',
                                     url: 'https://kanelijo.com',
                                     name: 'Kanelijo',
-                                    alternateName: ['Team43', 'Kanelijo Student Platform'],
+                                    alternateName: ['#kanelijocommuniti', 'Kanelijo Real Estate & Stay'],
                                     publisher: { '@id': 'https://kanelijo.com/#organization' },
                                     potentialAction: {
                                         '@type': 'SearchAction',
@@ -191,33 +172,33 @@ export default function RootLayout({
                                     hasPart: [
                                         {
                                             '@type': 'WebPage',
-                                            name: 'Team43 Collective & Builds',
-                                            url: 'https://kanelijo.com/team43',
-                                            description: 'Software and product engineering collective behind Kanelijo and next-gen builds.'
+                                            name: 'Real Estate & Properties',
+                                            url: 'https://kanelijo.com/properties',
+                                            description: 'Buy, sell, or rent homes, plots, and commercial properties with zero brokerage.'
                                         },
                                         {
                                             '@type': 'WebPage',
-                                            name: 'Find Student Rooms & PGs',
+                                            name: 'Stay — Verified Rooms & PGs',
                                             url: 'https://kanelijo.com/rooms',
-                                            description: 'Verified rooms, hostels, and PGs with zero brokerage across India.'
+                                            description: 'Verified rooms, hostels, flats, and PGs with direct owner contact across India.'
                                         },
                                         {
                                             '@type': 'WebPage',
                                             name: 'Libraries & Study Spaces',
                                             url: 'https://kanelijo.com/libraries',
-                                            description: 'Quiet, air-conditioned study libraries for exam preparation.'
+                                            description: 'Quiet, air-conditioned study libraries for students and exam preparation.'
                                         },
                                         {
                                             '@type': 'WebPage',
                                             name: 'Coaching & Education Hub',
                                             url: 'https://kanelijo.com/education',
-                                            description: 'Top coaching institutes and classes for competitive exams.'
+                                            description: 'Top coaching institutes, schools, and student essentials.'
                                         },
                                         {
                                             '@type': 'WebPage',
-                                            name: 'Join Team43',
-                                            url: 'https://kanelijo.com/join',
-                                            description: 'Join the product collective crafting next-gen apps and tools.'
+                                            name: '#kanelijocommuniti & Referrals',
+                                            url: 'https://kanelijo.com/referral',
+                                            description: 'Student community rewards and #kanelijocommuniti network across India.'
                                         }
                                     ]
                                 }

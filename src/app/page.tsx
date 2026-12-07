@@ -13,8 +13,8 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Kanelijo — Rooms, PG Rooms, Flats, Properties, Plots & Student Accessories | Zero Brokerage",
-    description: "Discover verified rooms, PG rooms, flats, properties, plots, study libraries, and student accessories across India. Zero brokerage, direct owner contact.",
+    title: "Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti",
+    description: "Starting with room finding services, Kanelijo has opened wide into Real Estate & Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti across India.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 
@@ -25,11 +25,11 @@ export default async function Home() {
         '@type': 'LocalBusiness',
         '@id': 'https://kanelijo.com/#localbusiness',
         name: 'Kanelijo',
-        description: 'Discover verified rooms, PG rooms, flats, properties, plots, study libraries, and student accessories across India. Zero brokerage, direct owner contact.',
+        description: 'More than room finding — Kanelijo spans Real Estate & Properties, Verified Stay, Personal Financing, Student Essentials, and #kanelijocommuniti across India.',
         url: 'https://kanelijo.com',
         logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
         image: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-        priceRange: '₹500 - ₹50000',
+        priceRange: '₹500 - ₹50000000',
         address: {
             '@type': 'PostalAddress',
             addressLocality: 'Sehore',
@@ -43,7 +43,7 @@ export default async function Home() {
             longitude: 77.0835,
         },
         areaServed: ['India'],
-        serviceType: ['Rooms', 'PG Rooms', 'Flats', 'Properties', 'Plots', 'Student Accessories', 'Libraries', 'Hostels'],
+        serviceType: ['Real Estate', 'Properties', 'Plots', 'Personal Financing', 'Stay', 'Rooms', 'PG Rooms', 'Flats', 'Student Communities', 'Libraries'],
         openingHoursSpecification: {
             '@type': 'OpeningHoursSpecification',
             dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -56,8 +56,8 @@ export default async function Home() {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         '@id': 'https://kanelijo.com/referral#webpage',
-        name: 'Kanelijo Referral Program (KRP) - Earn Payouts',
-        description: 'Earn real cash rewards and direct wallet payouts by listing verified student accommodations in Sehore, Indore, and across India on Kanelijo.',
+        name: '#kanelijocommuniti & Kanelijo Referral Program (KRP)',
+        description: 'Join #kanelijocommuniti across India to connect students, earn direct UPI rewards, and power zero-brokerage stays & real estate.',
         url: 'https://kanelijo.com/referral',
         isPartOf: {
             '@type': 'WebSite',

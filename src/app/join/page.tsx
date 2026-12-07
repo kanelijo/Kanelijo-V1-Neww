@@ -6,33 +6,33 @@ import { MapPin, Briefcase, GraduationCap, Users, Megaphone, CheckCircle2 } from
 
 const roles = [
     {
-        title: "Campus & Community Ambassador",
-        desc: "Connect with students, creators, and hosts. Help expand Kanelijo and SecureBox. You are the face of Team43 in your region. No tech skills needed — just energy and drive.",
-        tags: ["Community work", "Team43", "No experience needed"],
+        title: "Campus & #kanelijocommuniti Lead",
+        desc: "Connect with students, property owners, and local hubs to expand Kanelijo and #kanelijocommuniti across campuses. No tech skills needed — just energy and drive.",
+        tags: ["#kanelijocommuniti", "Student Outreach", "Leadership"],
         icon: Users,
         accent: "#3b82f6",
         accentLight: "#eff6ff",
     },
     {
-        title: "Frontend Developer",
-        desc: "Help us build new features across Kanelijo, SecureBox, and Mocks. We use Next.js, TypeScript, and Tailwind CSS. You should be comfortable building clean, responsive UI components.",
+        title: "Frontend & Full-Stack Engineer",
+        desc: "Help us build scalable features across Kanelijo Real Estate, Stay Discovery, Personal Financing tools, and community workflows using Next.js, TypeScript, and Tailwind CSS.",
         tags: ["Next.js", "TypeScript", "Tailwind", "Remote"],
         icon: Briefcase,
         accent: "#E05A38",
         accentLight: "#FDECE7",
     },
     {
-        title: "Social Media & Content",
-        desc: "Create authentic content that speaks to students — reels, posts, product launch updates. You understand genuine student culture and digital storytelling.",
-        tags: ["Instagram", "WhatsApp", "Content", "Reels"],
+        title: "Real Estate & Finance Growth Associate",
+        desc: "Onboard property owners, coordinate verified real estate listings, and help expand Kanelijo's Personal Financing and student ecosystem across cities.",
+        tags: ["Real Estate", "Personal Finance", "Partnerships"],
         icon: Megaphone,
         accent: "#ec4899",
         accentLight: "#fdf2f8",
     },
     {
         title: "Student Advisor",
-        desc: "You test new features across Kanelijo and SecureBox, give honest feedback, and tell us what students actually need. Your name goes directly on the platform.",
-        tags: ["Student Advisor", "Product Testing", "Team43"],
+        desc: "Test new Kanelijo features, verify local stays and libraries, and shape #kanelijocommuniti around what students truly need.",
+        tags: ["Student Advisor", "#kanelijocommuniti", "Product Testing"],
         icon: GraduationCap,
         accent: "#10b981",
         accentLight: "#f0fdf4",
@@ -76,16 +76,16 @@ export default function JoinTeamPage() {
             {/* Header — Tight top padding to eliminate empty gaps */}
             <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center pt-2 sm:pt-4 mb-10 sm:mb-14">
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-xs font-black tracking-widest uppercase mb-3 shadow-2xs">
-                    Join Team43
+                    Join Kanelijo &amp; #kanelijocommuniti
                 </div>
                 <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif text-[#111111] mb-4 tracking-tight leading-tight font-normal">
-                    Build something <br />
+                    Build the future of <br />
                     <span className="text-[#E05A38]">
-                        Team43 will remember.
+                        Real Estate, Stay &amp; Finance.
                     </span>
                 </h1>
                 <p className="text-sm sm:text-lg text-stone-600 max-w-2xl mx-auto font-normal leading-relaxed mb-4">
-                    Team43 is a focused builder team with an ambitious mission. Scroll down the roadmap &mdash; pick up your role.
+                    Starting from student room finding, Kanelijo is scaling into Properties, Stay, Personal Financing, and #kanelijocommuniti. Scroll down the roadmap &mdash; pick your role.
                 </p>
                 <div className="flex justify-center items-center gap-2 text-stone-400 text-xs sm:text-sm animate-bounce mt-3">
                     <span>Scroll to walk the road</span>
@@ -250,11 +250,11 @@ export default function JoinTeamPage() {
                                     </div>
 
                                     <a
-                                        href={`mailto:onlyteam43@gmail.com?subject=Team43 Application: ${encodeURIComponent(role.title)}`}
+                                        href={`mailto:kannelijo@gmail.com?subject=Kanelijo Application: ${encodeURIComponent(role.title)}`}
                                         className="inline-flex items-center gap-1.5 text-xs font-bold py-2.5 px-5 rounded-full text-white transition-all shadow-sm hover:opacity-90 active:scale-95"
                                         style={{ background: role.accent }}
                                     >
-                                        Apply to Team43 ↗
+                                        Apply to Kanelijo ↗
                                     </a>
                                 </motion.div>
                             </div>
@@ -263,24 +263,24 @@ export default function JoinTeamPage() {
                 </div>
             </div>
 
-            {/* Perks Section (Dark Card matching SecureBox) */}
+            {/* Perks Section */}
             <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
                 <div className="bg-[#141518] text-white rounded-[40px] p-8 md:p-14 text-center overflow-hidden relative border border-white/10 shadow-xl">
                     <div className="absolute top-0 right-0 w-72 h-72 bg-[#E05A38] opacity-10 blur-3xl rounded-full pointer-events-none" />
 
                     <h2 className="text-2xl sm:text-3xl font-serif font-normal text-white mb-2 relative z-10">
-                        Why build with Team43
+                        Why build with Kanelijo
                     </h2>
                     <p className="text-stone-400 text-sm mb-10 relative z-10 max-w-md mx-auto">
-                        No corporate fluff. Pure autonomy, real products, and code that serves real people.
+                        No corporate fluff. High ownership across Real Estate, Stay, Personal Financing, and #kanelijocommuniti.
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
                         {[
-                            { title: "Real experience", body: "Work on live products like Kanelijo and SecureBox used by real students. Goes straight on your resume." },
-                            { title: "Name on platform", body: "Contributors are credited publicly on the Team43 and Kanelijo platforms." },
-                            { title: "Flexible hours", body: "No fixed schedule. Work when inspiration strikes. Outcomes matter, not clock hours." },
-                            { title: "First in line", body: "When Team43 projects generate revenue, early contributors get priority for paid roles." }
+                            { title: "Real experience", body: "Work on live products across Real Estate, Verified Stays, and Personal Financing used across India." },
+                            { title: "#kanelijocommuniti", body: "Lead student initiatives and build meaningful networks across colleges and local communities." },
+                            { title: "Flexible hours", body: "No fixed schedule. Outcomes and impact matter far more than clock hours." },
+                            { title: "Growth with Kanelijo", body: "Early builders and campus leaders get priority as Kanelijo scales into Real Estate and Finance." }
                         ].map((perk, i) => (
                             <div key={i} className="bg-white/5 border border-white/10 rounded-3xl p-5 text-left hover:bg-white/10 transition-colors">
                                 <CheckCircle2 className="w-4 h-4 text-[#E05A38] mb-2.5" />
@@ -293,13 +293,13 @@ export default function JoinTeamPage() {
                     <div className="mt-12 pt-8 border-t border-white/10 relative z-10">
                         <h3 className="text-lg font-bold text-white mb-1.5">Don&apos;t see your role?</h3>
                         <p className="text-stone-400 text-xs sm:text-sm mb-6 max-w-sm mx-auto">
-                            If you have a skill and believe you can help Team43 build and scale &mdash; just write to us.
+                            If you have a skill and believe you can help Kanelijo build and scale &mdash; just write to us.
                         </p>
                         <a
-                            href="mailto:onlyteam43@gmail.com"
+                            href="mailto:kannelijo@gmail.com"
                             className="inline-flex items-center gap-1.5 bg-white text-stone-900 font-bold px-7 py-3 rounded-full hover:bg-stone-100 transition-colors shadow-md text-xs sm:text-sm"
                         >
-                            Write to Team43 ↗
+                            Write to Kanelijo ↗
                         </a>
                     </div>
                 </div>

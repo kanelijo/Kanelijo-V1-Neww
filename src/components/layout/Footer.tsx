@@ -2,17 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
-// Icons replaced with Font Awesome
-import { usePathname } from "next/navigation";
 
 export default function Footer() {
-    const pathname = usePathname();
-
-    // Standalone apps and Team43 have their own independent editorial footers
-    if (pathname === '/securebox' || pathname === '/team43') {
-        return null;
-    }
-
     return (
         <footer className="bg-[#FAF9F6] text-[#1A1A1A] mt-auto pt-14 pb-12 border-t border-stone-200/80">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -36,8 +27,8 @@ export default function Footer() {
                                     Kane<span className="text-[#E83A30]">lijo</span>
                                 </span>
                             </Link>
-                            <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-sm">
-                                India’s premier student accommodation and lifestyle platform. Verified rooms, student libraries, and everyday student amenities with zero brokerage.
+                            <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-md">
+                                Starting with zero-brokerage room finding, Kanelijo has expanded into Real Estate &amp; Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti across India.
                             </p>
                         </div>
 
@@ -73,34 +64,111 @@ export default function Footer() {
                         </div>
                     </div>
 
-                    {/* 3 Link Columns */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8">
+                    {/* 4 Link Blocks */}
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-8">
 
-                        {/* Explore & Build (Ordered as requested) */}
+                        {/* Block 1: Properties & Stay */}
                         <div>
                             <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
-                                Explore &amp; Build
+                                Properties &amp; Stay
                             </h3>
                             <ul className="space-y-3">
-                                <li>
-                                    <Link href="/rooms" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Find Rooms
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/education" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Coachings &amp; Libraries
-                                    </Link>
-                                </li>
                                 <li>
                                     <Link href="/properties" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
                                         Properties &amp; Plots
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/team43" className="text-stone-900 hover:text-[#D95338] transition-colors text-xs sm:text-sm font-bold flex items-center gap-1.5">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38]" />
-                                        <span>Team43</span>
+                                    <Link href="/properties?intent=sale" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Buy &amp; Sell Real Estate
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/rooms" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Find Stay &amp; Rooms
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/list-property" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        List Property Free
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/list-room" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        List Stay / Room Free
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Block 2: Students (#kanelijocommuniti) */}
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
+                                Students
+                            </h3>
+                            <ul className="space-y-3">
+                                <li>
+                                    <Link href="/referral" className="text-stone-900 hover:text-[#D95338] transition-colors text-xs sm:text-sm font-bold">
+                                        #kanelijocommuniti
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/help/student-guide" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Student Guide
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/libraries" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Study Libraries
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/education" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Coachings &amp; Education
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/shops" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Student Shops &amp; Mess
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/jobs" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Student Gigs &amp; Jobs
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Block 3: Financing & Partners */}
+                        <div>
+                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
+                                Financing &amp; Partners
+                            </h3>
+                            <ul className="space-y-3">
+                                <li>
+                                    <Link href="/contact?subject=Personal+Financing" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Personal Financing
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/referral" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Referral Program (KRP)
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/help/owner-handbook" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Owner Handbook
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/about" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        About Kanelijo
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/join" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Join Us
                                     </Link>
                                 </li>
                                 <li>
@@ -111,56 +179,61 @@ export default function Footer() {
                             </ul>
                         </div>
 
-                        {/* Partners & Referrals */}
-                        <div>
-                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
-                                Partners &amp; Referrals
-                            </h3>
-                            <ul className="space-y-3">
-                                <li><Link href="/list-room" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">List a Room Free</Link></li>
-                                <li><Link href="/referral" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Referral Program (KRP)</Link></li>
-                                <li><Link href="/trust-and-safety" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Trust &amp; Verification</Link></li>
-                                <li><Link href="/join" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Join Team43</Link></li>
-                            </ul>
-                        </div>
-
-                        {/* Contact & Legal */}
+                        {/* Block 4: Contact & Legal (Unified Single Block) */}
                         <div>
                             <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
                                 Contact &amp; Legal
                             </h3>
                             <ul className="space-y-3">
-                                <li><Link href="/contact" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Contact Support</Link></li>
-                                <li><Link href="/privacy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Privacy Policy</Link></li>
-                                <li><Link href="/zenza-privacy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Zenza Privacy &amp; Safety</Link></li>
-                                <li><Link href="/terms" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Terms of Service</Link></li>
-                                <li><Link href="/refund-policy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Refund Policy</Link></li>
-                                <li><Link href="/shipping-policy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">Shipping &amp; Service Policy</Link></li>
+                                <li>
+                                    <Link href="/contact" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Contact Support
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/help" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Help &amp; FAQs
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/trust-and-safety" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Trust &amp; Verification
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/privacy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Privacy Policy
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/terms" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Terms of Service
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/refund-policy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Refund Policy
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/shipping-policy" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Shipping &amp; Service Policy
+                                    </Link>
+                                </li>
                             </ul>
                         </div>
 
                     </div>
                 </div>
 
-                {/* Bottom Bar — Impressive Minimal Style matching Screenshot 2 */}
+                {/* Bottom Bar */}
                 <div className="border-t border-stone-200/80 pt-8 mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-500">
-                    <div className="flex items-center gap-2">
-                        <span className="font-serif font-normal text-stone-900 text-sm">Team43</span>
-                        <span>•</span>
-                        <span>A Cataverse Collective</span>
-                        <span>•</span>
-                        <span className="text-stone-400">Born in Sehore, Built for India 🇮🇳</span>
-                    </div>
+                    <p className="text-stone-500 font-medium">
+                        © {new Date().getFullYear()} Kanelijo. All rights reserved.
+                    </p>
 
-                    <div className="flex items-center gap-4 font-medium text-stone-600">
-                        <Link href="/rooms" className="hover:text-black transition-colors">Kanelijo</Link>
-                        <Link href="/team43" className="hover:text-black transition-colors">Team43</Link>
-                        <Link href="/join" className="hover:text-black transition-colors">Join Us</Link>
-                        <Link href="/contact" className="hover:text-black transition-colors">Contact</Link>
-                    </div>
-
-                    <p className="text-stone-400">
-                        © {new Date().getFullYear()} Kanelijo. Built with purpose by <Link href="/team43" className="text-stone-800 font-semibold underline underline-offset-2">Team43</Link>.
+                    <p className="text-stone-400 font-medium">
+                        Real Estate · Stay · Personal Financing · <span className="text-[#D95338] font-bold">#kanelijocommuniti</span>
                     </p>
                 </div>
 

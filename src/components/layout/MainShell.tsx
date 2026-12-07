@@ -7,8 +7,6 @@ const ISOLATED_ROUTES = [
     '/login',
     '/signup',
     '/complete-profile',
-    '/securebox',
-    '/team43',
     '/blog',
     '/dev-dashboard',
     '/dev',

@@ -169,7 +169,7 @@ export default async function Dashboard({
             </div>
 
             <div className="pb-12 text-center text-gray-400 font-medium text-sm flex items-center justify-center gap-1">
-                Made with 💖 Team43 | Kanelijo
+                Kanelijo · #kanelijocommuniti
             </div>
             <FeedbackWidget />
         </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Mail, Phone, MapPin, Send, MessageCircle, CheckCircle2 } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 
@@ -13,6 +13,14 @@ export default function ContactPage() {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [isSuccess, setIsSuccess] = useState(false)
     const [error, setError] = useState('')
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const params = new URLSearchParams(window.location.search)
+            const sub = params.get('subject')
+            if (sub) setSubject(sub)
+        }
+    }, [])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -84,21 +92,9 @@ export default function ContactPage() {
                                         <Mail className="w-5 h-5 stroke-[2.2]" />
                                     </div>
                                     <div>
-                                        <p className="font-bold text-xs uppercase tracking-wider text-stone-500">Main Email</p>
+                                        <p className="font-bold text-xs uppercase tracking-wider text-stone-500">Main &amp; Support Email</p>
                                         <a href="mailto:kannelijo@gmail.com" className="text-stone-900 font-medium text-sm hover:text-[#D95338] transition-colors">
                                             kannelijo@gmail.com
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-10 h-10 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center flex-shrink-0">
-                                        <Mail className="w-5 h-5 stroke-[2.2]" />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-xs uppercase tracking-wider text-stone-500">Team Support</p>
-                                        <a href="mailto:onlyteam43@gmail.com" className="text-stone-900 font-medium text-sm hover:text-[#D95338] transition-colors">
-                                            onlyteam43@gmail.com
                                         </a>
                                     </div>
                                 </div>
@@ -227,8 +223,11 @@ export default function ContactPage() {
                                             className="w-full bg-stone-50 border border-stone-200 text-stone-900 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-stone-900 transition-colors"
                                         >
                                             <option>General Inquiry</option>
+                                            <option>Real Estate &amp; Property Inquiry</option>
+                                            <option>Personal Financing</option>
+                                            <option>Stay &amp; Room Listing Help</option>
+                                            <option>#kanelijocommuniti &amp; Student Hub</option>
                                             <option>Report a Property or User</option>
-                                            <option>Listing Help</option>
                                             <option>Join the Team</option>
                                             <option>Feature Request</option>
                                         </select>

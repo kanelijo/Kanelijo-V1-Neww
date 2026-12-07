@@ -203,7 +203,7 @@ async function generatePostWithGemini(apiKey, pillar, topic, guidelines) {
     ]).join('\n');
 
     const prompt = `
-You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.com), India's modern zero-brokerage living and property discovery platform.
+You are writing a top-ranking SEO blog post for Kanelijo (https://www.kanelijo.com) — starting with zero-brokerage room finding, now expanded into Real Estate, Personal Financing, Verified Stay, Students, and #kanelijocommuniti across India.
 
 ### MANDATORY LANGUAGE & TONE RULE (CONVERSATIONAL HINGLISH + NATURAL HINDI SCRIPT):
 - Primary Language: Authentic, warm, street-smart conversational Roman Hinglish (spoken Hindi written in English letters, mixed naturally with English keywords).
@@ -260,7 +260,7 @@ ${taxonomySummary}
 4. Authentic Citations & Footnote:
    - End with: "**Sources / Reference:** [Official source name, e.g. MP Bhulekh / DTE MP / RERA MP / BU Bhopal / RGPV Official / Area Survey]".
 5. Contextual Kanelijo CTA:
-   - End with a smooth plug for Kanelijo's zero-brokerage verified rooms, flats, plots, or referral earnings ("Kanelijo par zero-brokerage... Bina kisi middleman ke tension free!").
+   - End with a smooth plug for Kanelijo's Properties, Stays, Personal Financing guidance, or #kanelijocommuniti referral earnings ("Kanelijo par zero-brokerage... #kanelijocommuniti ke saath bina kisi middleman ke tension free!").
 
 ### STRICT NEGATIVE CONSTRAINTS:
 ${negativeRules}

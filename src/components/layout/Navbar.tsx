@@ -20,13 +20,11 @@ export default function Navbar() {
         setIsMobileMenuOpen(false);
     }, [pathname]);
 
-    // Isolated pages: Login, Signup, Complete Profile, standalone apps/Team43, and Blog have no global header
+    // Isolated pages: Login, Signup, Complete Profile, and Blog have no global header
     if (
         pathname === '/login' ||
         pathname === '/signup' ||
         pathname === '/complete-profile' ||
-        pathname === '/securebox' ||
-        pathname === '/team43' ||
         pathname === '/blog' ||
         pathname.startsWith('/blog/') ||
         pathname.startsWith('/dev')
@@ -89,30 +87,6 @@ export default function Navbar() {
                             }`}
                         >
                             Education
-                        </Link>
-
-                        <Link
-                            href="/team43"
-                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
-                                pathname === '/team43'
-                                    ? 'text-[#D95338] bg-[#FDECE7]'
-                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
-                            }`}
-                        >
-                            Team43
-                        </Link>
-
-                        <Link
-                            prefetch={true}
-                            href="/blog"
-                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full flex items-center gap-1.5 ${
-                                pathname === '/blog' || pathname.startsWith('/blog/')
-                                    ? 'text-[#D95338] bg-[#FDECE7]'
-                                    : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
-                            }`}
-                        >
-                            <span>Gazette</span>
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-pulse" title="Latest Stories" />
                         </Link>
 
                         <Link
@@ -233,23 +207,28 @@ export default function Navbar() {
                     )}
 
                     <Link
-                        href="/blog"
+                        href="/properties"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 hover:border-stone-400 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                        className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
                     >
-                        <span>Blog</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-pulse" />
+                        Properties
                     </Link>
 
-                    <div className="pt-1 text-center">
-                        <Link
-                            href="/team43"
-                            onClick={() => setIsMobileMenuOpen(false)}
-                            className="inline-block text-xs text-stone-600 hover:text-black underline underline-offset-4 font-semibold tracking-wide transition-colors"
-                        >
-                            Team43
-                        </Link>
-                    </div>
+                    <Link
+                        href="/rooms"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                    >
+                        Stay &amp; Rooms
+                    </Link>
+
+                    <Link
+                        href="/contact"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                    >
+                        Contact
+                    </Link>
                 </div>
             )}
         </nav>
