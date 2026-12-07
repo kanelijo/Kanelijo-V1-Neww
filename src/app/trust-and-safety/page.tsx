@@ -56,8 +56,8 @@ export default function TrustAndSafetyPage() {
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex gap-4 items-start hover:border-orange-200 transition-colors">
                             <div className="w-3 h-3 bg-[#E83A30] rounded-sm mt-1.5 flex-shrink-0" />
                             <div>
-                                <h3 className="text-lg font-bold text-gray-900 mb-1">Free Starter Listings</h3>
-                                <p className="text-gray-500 font-medium">We empower local property owners by allowing them to list their first 2 rooms absolutely freely. You deal with them directly.</p>
+                                <h3 className="text-lg font-bold text-gray-900 mb-1">100% Free Listings</h3>
+                                <p className="text-gray-500 font-medium">We empower property owners across India by making room, PG, and property listings 100% free forever with zero brokerage. You deal directly with seekers.</p>
                             </div>
                         </div>
 

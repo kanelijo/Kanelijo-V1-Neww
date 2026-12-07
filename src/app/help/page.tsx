@@ -43,7 +43,7 @@ export default function HelpPage() {
         },
         {
             q: "Is Kanelijo free to use?",
-            a: "Yes! Kanelijo is completely free for students to browse and contact owners. For owners, you can list your first 2 properties directly on the platform for free."
+            a: "Yes! Kanelijo is 100% free for students and seekers to browse and contact owners, and 100% free for property owners to list rooms, PGs, flats, and properties with zero brokerage."
         },
         {
             q: "How do I contact an owner?",

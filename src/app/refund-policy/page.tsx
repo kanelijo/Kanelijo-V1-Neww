@@ -4,31 +4,31 @@ import Link from 'next/link'
 import { MapPin, RefreshCcw } from 'lucide-react'
 
 export default function RefundPolicyPage() {
-    const lastUpdated = 'March 29, 2026'
+    const lastUpdated = 'December 7, 2026'
 
     const sections = [
         {
-            title: '1. Overview of Digital Services',
+            title: '1. Overview of Free Listings & Digital Services',
             content: [
-                'Kanelijo operates strictly as a digital facilitation platform.',
-                'Our primary transactions involve micro-payments (such as unlocking an owner\'s direct contact number) or premium listing packages for property owners.',
-                'Because our services grant immediate access to digital information, all completed transactions are final.',
+                'Kanelijo operates as a zero-brokerage digital discovery platform where browsing, contacting owners, and listing rooms or properties are 100% free.',
+                'Optional paid services on Kanelijo are limited to voluntary Sponsored Listing upgrades (such as pinning a Library or Shop listing) and optional community support contributions.',
+                'Because digital visibility and sponsored placements are activated immediately upon confirmation, completed digital transactions are generally final.',
             ]
         },
         {
-            title: '2. Non-Refundable Transactions',
+            title: '2. Non-Refundable Digital Upgrades & Contributions',
             content: [
-                'Once a student pays to unlock a room owner\'s direct contact information, the transaction is non-refundable. The service is considered "delivered" the moment the phone number is revealed on the screen.',
-                'Premium packages or listing fees purchased by property owners are non-refundable once the property listing is actively published on our public web servers.',
-                'Kanelijo is not responsible for any direct financial arrangements, rent payments, or security deposits made between Students and Property Owners outside of our platform. We cannot refund rent.',
+                'Optional Sponsored Placement packages purchased for Libraries or Shops are non-refundable once the sponsorship badge and priority ranking are activated on our servers.',
+                'Voluntary community support contributions made to help keep Kanelijo free are final and non-refundable.',
+                'Kanelijo is not responsible for any direct financial arrangements, rent payments, or security deposits made between Seekers and Property Owners outside of our platform. We cannot refund rent or deposits.',
             ]
         },
         {
             title: '3. Exceptions & Technical Failures',
             content: [
-                'If you successfully complete a payment but a technical error prevents the platform from fulfilling the service (e.g., your bank is charged but the owner contact remains locked), you are fully eligible for a refund.',
+                'If you complete a payment for an optional Sponsored Placement upgrade and a technical error prevents your upgrade from activating (e.g., your bank is charged but the sponsored status does not apply), you are fully eligible for a refund.',
                 'To claim a refund for a technical failure, you must contact our support team at kannelijo@gmail.com within 7 days of the transaction.',
-                'You must provide your Kanelijo account email, the Room ID you were attempting to access, and your UPI transaction reference number.',
+                'You must provide your Kanelijo account email, the listing ID, and your UPI / Razorpay transaction reference number.',
             ]
         },
         {
@@ -42,7 +42,7 @@ export default function RefundPolicyPage() {
             title: '5. Cancellations',
             content: [
                 'You may cancel or delete your Kanelijo account at any time seamlessly from your dashboard.',
-                'Deleting your account does not retroactively refund previous micro-transactions.',
+                'Deleting your account does not retroactively refund completed optional upgrade purchases.',
                 'Kanelijo reserves the right to cancel or ban accounts engaged in spam or fraudulent property listings with zero refund provided.',
             ]
         },

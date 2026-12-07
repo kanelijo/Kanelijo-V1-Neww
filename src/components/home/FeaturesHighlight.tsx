@@ -4,8 +4,8 @@ export default function FeaturesHighlight() {
     const features = [
         {
             icon: <i className="fa-solid fa-indian-rupee-sign text-lg" />,
-            title: "Free Listings for Owners",
-            desc: "Property owner? List up to 2 rooms completely free — no hidden charges, zero broker commissions. Direct calls from students.",
+            title: "100% Free Listings for Owners",
+            desc: "Property owner? List your rooms, PGs, flats, and properties 100% free — no hidden charges, zero broker commissions. Direct calls from seekers.",
         },
         {
             icon: <i className="fa-solid fa-shield-halved text-lg" />,
