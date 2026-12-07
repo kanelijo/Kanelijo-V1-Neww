@@ -67,74 +67,54 @@ export default function Footer() {
                     {/* 4 Link Blocks */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pt-8">
 
-                        {/* Block 1: Properties & Stay */}
+                        {/* Block 1: Properties & Stays */}
                         <div>
                             <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
-                                Properties &amp; Stay
+                                Properties &amp; Stays
                             </h3>
                             <ul className="space-y-3">
                                 <li>
-                                    <Link href="/properties" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Properties &amp; Plots
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/properties?intent=sale" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Buy &amp; Sell Real Estate
-                                    </Link>
-                                </li>
-                                <li>
                                     <Link href="/rooms" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Find Stay &amp; Rooms
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/list-property" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        List Property Free
+                                        Find Rooms
                                     </Link>
                                 </li>
                                 <li>
                                     <Link href="/list-room" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        List Stay / Room Free
+                                        List Room Free
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/properties" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Properties
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link href="/list-property" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        List Properties
                                     </Link>
                                 </li>
                             </ul>
                         </div>
 
-                        {/* Block 2: Students (#kanelijocommuniti) */}
+                        {/* Block 2: Students */}
                         <div>
                             <h3 className="text-xs font-black uppercase tracking-widest text-stone-500 mb-4">
                                 Students
                             </h3>
                             <ul className="space-y-3">
                                 <li>
-                                    <Link href="/referral" className="text-stone-900 hover:text-[#D95338] transition-colors text-xs sm:text-sm font-bold">
-                                        #kanelijocommuniti
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/help/student-guide" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Student Guide
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/libraries" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Study Libraries
-                                    </Link>
-                                </li>
-                                <li>
                                     <Link href="/education" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Coachings &amp; Education
+                                        Education
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/shops" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Student Shops &amp; Mess
+                                    <Link href="/referral" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Referral Program
                                     </Link>
                                 </li>
                                 <li>
-                                    <Link href="/jobs" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Student Gigs &amp; Jobs
+                                    <Link href="/coming-soon" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
+                                        Kanelijo Learns
                                     </Link>
                                 </li>
                             </ul>
@@ -147,21 +127,6 @@ export default function Footer() {
                             </h3>
                             <ul className="space-y-3">
                                 <li>
-                                    <Link href="/contact?subject=Personal+Financing" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Personal Financing
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/referral" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Referral Program (KRP)
-                                    </Link>
-                                </li>
-                                <li>
-                                    <Link href="/help/owner-handbook" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Owner Handbook
-                                    </Link>
-                                </li>
-                                <li>
                                     <Link href="/about" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
                                         About Kanelijo
                                     </Link>
@@ -173,7 +138,7 @@ export default function Footer() {
                                 </li>
                                 <li>
                                     <Link href="/blog" className="text-stone-600 hover:text-black transition-colors text-xs sm:text-sm font-medium">
-                                        Blog &amp; Insights
+                                        Blogs
                                     </Link>
                                 </li>
                             </ul>
