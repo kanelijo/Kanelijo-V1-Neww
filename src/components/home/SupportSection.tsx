@@ -49,7 +49,7 @@ export default function SupportSection() {
     }
 
     return (
-        <section className="rounded-[40px] bg-[#141518] text-white p-8 sm:p-12 border border-white/10 relative overflow-hidden shadow-xl">
+        <section className="rounded-2xl bg-[#141518] text-white p-8 sm:p-12 border border-white/10 relative overflow-hidden shadow-xl">
             <div className="flex flex-col md:flex-row items-center justify-between gap-8">
                 <div className="flex-1 text-center md:text-left">
                     <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-[#E86043] mb-3">
@@ -95,11 +95,11 @@ export default function SupportSection() {
 
                 {/* Right stats */}
                 <div className="flex-shrink-0 grid grid-cols-2 gap-3 w-full sm:w-auto">
-                    <div className="bg-white/5 border border-white/10 rounded-3xl p-5 text-center min-w-[130px]">
+                    <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-center min-w-[130px]">
                         <div className="text-2xl font-serif text-white mb-1">0%</div>
                         <div className="text-[11px] font-medium text-stone-400">broker fees</div>
                     </div>
-                    <div className="bg-white/5 border border-white/10 rounded-3xl p-5 text-center min-w-[130px]">
+                    <div className="bg-white/5 border border-white/10 rounded-xl p-5 text-center min-w-[130px]">
                         <div className="text-2xl font-serif text-white mb-1">100%</div>
                         <div className="text-[11px] font-medium text-stone-400">student direct</div>
                     </div>

@@ -88,7 +88,7 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                         <Link 
                             href={`/rooms/${room.id}`} 
                             key={`${room.id}-${idx}`}
-                            className="relative block w-72 rounded-3xl overflow-hidden bg-white border border-stone-200/80 shadow-xs flex-shrink-0 group/card hover:border-stone-300 hover:shadow-md transition-all duration-300"
+                            className="relative block w-72 rounded-xl overflow-hidden bg-white border border-stone-200/80 shadow-xs flex-shrink-0 group/card hover:border-stone-300 hover:shadow-md transition-all duration-300"
                         >
                             <div className="relative w-full h-52 overflow-hidden bg-stone-100">
                                 <Image 

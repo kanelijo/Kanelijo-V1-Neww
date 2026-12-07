@@ -3,13 +3,13 @@
 import { useState, useEffect } from "react";
 
 const typingWords = [
-    "Properties & Plots",
-    "Real Estate",
-    "Verified Stays",
-    "Personal Financing",
-    "Rooms & PGs",
-    "Study Libraries",
-    "#kanelijocommuniti",
+    "Rooms",
+    "PG Rooms",
+    "Flats",
+    "Properties",
+    "Plots",
+    "Student Accessories",
+    "Libraries",
 ];
 
 export function TypewriterAnimation() {

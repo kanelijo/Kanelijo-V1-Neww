@@ -25,9 +25,9 @@ export default function AboutPage() {
         },
         {
             icon: Users,
-            tag: "#kanelijocommuniti",
-            title: "Students & #kanelijocommuniti",
-            desc: "At our heart, Kanelijo is oriented around students and student communities across India — united under #kanelijocommuniti with study libraries, coachings, gigs, and referral rewards.",
+            tag: "Community",
+            title: "Students & #kanelijocommunity",
+            desc: "At our heart, Kanelijo is oriented around students and student communities across India — connecting study libraries, coachings, gigs, and referral rewards.",
         },
     ];
 
@@ -38,13 +38,13 @@ export default function AboutPage() {
                 {/* Editorial Header */}
                 <div className="text-center max-w-3xl mx-auto mb-14">
                     <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-xs font-black uppercase tracking-wider mb-4">
-                        #kanelijocommuniti · About Kanelijo
+                        About Kanelijo
                     </span>
                     <h1 className="text-4xl md:text-6xl font-serif font-normal text-[#111111] tracking-tight leading-[1.12] mb-5">
                         Beyond room finding &mdash; built for <span className="text-[#E05A38]">Real Estate, Stay &amp; Personal Financing</span>.
                     </h1>
                     <p className="text-base sm:text-lg text-stone-600 leading-relaxed">
-                        Kanelijo began with room finding services at its initial stage. Today, we have opened wide into Real Estate, Personal Financing, Verified Stay, Students, and our growing student network — <strong className="text-[#D95338]">#kanelijocommuniti</strong>.
+                        Kanelijo began with room finding services at its initial stage. Today, we have opened wide into Real Estate, Personal Financing, Verified Stay, and our growing student community.
                     </p>
                 </div>
 
@@ -93,7 +93,7 @@ export default function AboutPage() {
                         <div>
                             <h3 className="text-lg font-bold text-[#111111]">Zero Brokerage · 100% Free Listings</h3>
                             <p className="text-stone-600 text-sm mt-1">
-                                Whether you are listing a property, offering student accommodation, or exploring #kanelijocommuniti, Kanelijo keeps direct owner discovery 100% free.
+                                Whether you are listing a property, offering student accommodation, or browsing verified study libraries, Kanelijo keeps direct owner discovery 100% free.
                             </p>
                         </div>
                     </div>
@@ -108,10 +108,10 @@ export default function AboutPage() {
 
                 {/* Call to Action */}
                 <div className="bg-[#141518] rounded-[40px] p-10 md:p-16 text-center text-white shadow-xl border border-white/10">
-                    <p className="text-xs font-black uppercase tracking-widest text-[#E86043] mb-3">#KANELIJOCOMMUNITI</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-[#E86043] mb-3">GET STARTED</p>
                     <h2 className="text-3xl sm:text-4xl font-serif font-normal mb-4">Explore what Kanelijo offers today</h2>
                     <p className="text-stone-300 max-w-2xl mx-auto mb-8 text-sm sm:text-base">
-                        Discover verified Properties, Stays, Study Libraries, Personal Financing support, or join #kanelijocommuniti across India.
+                        Discover verified Properties, Stays, Study Libraries, and Personal Financing support across India.
                     </p>
                     <div className="flex flex-col sm:flex-row justify-center gap-3">
                         <Link href="/properties" className="px-7 py-3.5 bg-[#E05A38] text-white font-bold text-sm rounded-full hover:bg-[#d04a28] transition-colors">
@@ -121,7 +121,7 @@ export default function AboutPage() {
                             Explore Stay &amp; Rooms
                         </Link>
                         <Link href="/referral" className="px-7 py-3.5 bg-white/10 text-white font-bold text-sm rounded-full hover:bg-white/15 border border-white/20 transition-colors">
-                            Join #kanelijocommuniti
+                            Join Student Community
                         </Link>
                     </div>
                 </div>

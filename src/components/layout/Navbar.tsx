@@ -56,7 +56,7 @@ export default function Navbar() {
                         <Link
                             prefetch={true}
                             href="/rooms"
-                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`font-brand whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold tracking-tight transition-all rounded-full ${
                                 pathname === '/rooms'
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -68,7 +68,7 @@ export default function Navbar() {
                         <Link
                             prefetch={true}
                             href="/properties"
-                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`font-brand whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold tracking-tight transition-all rounded-full ${
                                 pathname === '/properties' || pathname.startsWith('/properties/')
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -80,7 +80,7 @@ export default function Navbar() {
                         <Link
                             prefetch={true}
                             href="/education"
-                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`font-brand whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold tracking-tight transition-all rounded-full ${
                                 pathname === '/education' || pathname.startsWith('/education/')
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -91,7 +91,7 @@ export default function Navbar() {
 
                         <Link
                             href="/contact"
-                            className={`whitespace-nowrap px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition-all rounded-full ${
+                            className={`font-brand whitespace-nowrap px-3.5 py-1.5 text-[13px] font-semibold tracking-tight transition-all rounded-full ${
                                 pathname === '/contact'
                                     ? 'text-[#D95338] bg-[#FDECE7]'
                                     : 'text-stone-600 hover:text-black hover:bg-stone-200/60'
@@ -108,14 +108,14 @@ export default function Navbar() {
                                 <NotificationBell userId={user.id} />
                                 <Link
                                     href="/dashboard"
-                                    className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
+                                    className="font-brand whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-semibold tracking-tight text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                                 >
                                     <i className="fa-solid fa-table-columns text-xs" />
                                     Dashboard
                                 </Link>
                                 <Link
                                     href="/referral"
-                                    className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
+                                    className="font-brand whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-semibold tracking-tight text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                                 >
                                     🤝 Referral
                                 </Link>
@@ -123,7 +123,7 @@ export default function Navbar() {
                         ) : (
                             <Link
                                 href="/login"
-                                className="whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
+                                className="font-brand whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-semibold tracking-tight text-stone-600 hover:text-black hover:bg-stone-200/60 rounded-full transition-all"
                             >
                                 <i className="fa-solid fa-user text-xs" />
                                 Log in
@@ -133,7 +133,7 @@ export default function Navbar() {
                         {!user && (
                             <Link
                                 href="/quick-list"
-                                className="whitespace-nowrap px-4 py-2 text-xs font-bold text-stone-800 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-all shadow-2xs"
+                                className="font-brand whitespace-nowrap px-4 py-2 text-[13px] font-semibold tracking-tight text-stone-800 bg-white border border-stone-200 hover:bg-stone-50 rounded-full transition-all shadow-2xs"
                             >
                                 Quick List
                             </Link>
@@ -141,7 +141,7 @@ export default function Navbar() {
 
                         <Link
                             href={!user ? '/signup' : (user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'}
-                            className="whitespace-nowrap px-5 py-2 text-xs font-bold text-white bg-[#111111] hover:bg-black rounded-full transition-all shadow-sm active:scale-95"
+                            className="font-brand whitespace-nowrap px-5 py-2 text-[13px] font-semibold tracking-tight text-white bg-[#111111] hover:bg-black rounded-full transition-all shadow-sm active:scale-95"
                         >
                             {!user ? 'Sign up free' : 'List Room'}
                         </Link>
@@ -175,14 +175,14 @@ export default function Navbar() {
                             <Link
                                 href="/dashboard"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                                className="font-brand block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-sm font-semibold tracking-tight text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
                             >
                                 Dashboard
                             </Link>
                             <Link
                                 href={(user.role === 'owner' || user.role === 'referrer') ? '/list-room' : '/become-a-host'}
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="block w-full py-2.5 px-4 rounded-full bg-[#111111] text-white text-center text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors shadow-sm"
+                                className="font-brand block w-full py-2.5 px-4 rounded-full bg-[#111111] text-white text-center text-sm font-semibold tracking-tight hover:bg-black transition-colors shadow-sm"
                             >
                                 List Room
                             </Link>
@@ -192,14 +192,14 @@ export default function Navbar() {
                             <Link
                                 href="/login"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                                className="font-brand block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-sm font-semibold tracking-tight text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
                             >
                                 Log in
                             </Link>
                             <Link
                                 href="/signup"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="block w-full py-2.5 px-4 rounded-full bg-[#111111] text-white text-center text-xs font-bold uppercase tracking-wider hover:bg-black transition-colors shadow-sm"
+                                className="font-brand block w-full py-2.5 px-4 rounded-full bg-[#111111] text-white text-center text-sm font-semibold tracking-tight hover:bg-black transition-colors shadow-sm"
                             >
                                 Sign up
                             </Link>
@@ -209,7 +209,7 @@ export default function Navbar() {
                     <Link
                         href="/properties"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                        className="font-brand block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-sm font-semibold tracking-tight text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
                     >
                         Properties
                     </Link>
@@ -217,7 +217,7 @@ export default function Navbar() {
                     <Link
                         href="/rooms"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                        className="font-brand block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-sm font-semibold tracking-tight text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
                     >
                         Stay &amp; Rooms
                     </Link>
@@ -225,7 +225,7 @@ export default function Navbar() {
                     <Link
                         href="/contact"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
+                        className="font-brand block w-full py-2.5 px-4 rounded-full bg-white border border-stone-200 text-center text-sm font-semibold tracking-tight text-stone-800 hover:bg-stone-50 transition-colors shadow-2xs"
                     >
                         Contact
                     </Link>

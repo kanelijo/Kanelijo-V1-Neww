@@ -6,12 +6,12 @@ import { DetectedCityText, DetailedCityFooter } from "./DetectedCity";
 
 export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     const focusItems = [
-        { icon: "fa-house", label: "Real Estate" },
-        { icon: "fa-building", label: "Properties & Plots" },
-        { icon: "fa-bed", label: "Stay & Rooms" },
-        { icon: "fa-wallet", label: "Personal Financing" },
-        { icon: "fa-graduation-cap", label: "Students" },
-        { icon: "fa-users", label: "#kanelijocommuniti" },
+        { icon: "fa-bed", label: "Rooms" },
+        { icon: "fa-door-open", label: "PG Rooms" },
+        { icon: "fa-building", label: "Flats" },
+        { icon: "fa-house", label: "Properties" },
+        { icon: "fa-map-location-dot", label: "Plots" },
+        { icon: "fa-bag-shopping", label: "Student Accessories" },
         { icon: "fa-book-open", label: "Libraries" },
     ];
 
@@ -22,13 +22,13 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
         <div className="pt-4 pb-10 sm:pt-6 sm:pb-16">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
 
-                {/* Eyebrow and Community Pill */}
+                {/* Eyebrow and Referral Pill */}
                 <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
                     <Link
                         href="/referral"
                         className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider hover:brightness-95 transition-all shadow-2xs"
                     >
-                        <span>🤝 #kanelijocommuniti · Earn via KRP</span>
+                        <span>✨ Earn ₹100+ via Referral Program (KRP)</span>
                         <span>➜</span>
                     </Link>
                 </div>
@@ -39,7 +39,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
 
                 {/* Editorial Serif Heading with dynamic Typewriter */}
                 <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif tracking-tight text-[#111111] leading-[1.12] mb-6 font-normal">
-                    One home for <br className="hidden sm:inline" />
+                    Find the perfect <br className="hidden sm:inline" />
                     <TypewriterAnimation />
                     <span className="block mt-1 text-[#E05A38]">
                         in <DetectedCityText />
@@ -47,11 +47,11 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                 </h1>
 
                 <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl mx-auto mb-8">
-                    Beyond room finding services &mdash; Kanelijo has opened wide into <strong className="text-stone-900 font-semibold">Real Estate</strong>, <strong className="text-stone-900 font-semibold">Personal Financing</strong>, <strong className="text-stone-900 font-semibold">Verified Stay</strong>, <strong className="text-stone-900 font-semibold">Students</strong>, and <strong className="text-[#D95338] font-semibold">#kanelijocommuniti</strong>.
+                    Beyond room finding services &mdash; Kanelijo has opened wide into <strong className="text-stone-900 font-semibold">Real Estate</strong>, <strong className="text-stone-900 font-semibold">Personal Financing</strong>, <strong className="text-stone-900 font-semibold">Verified Stay</strong>, and <strong className="text-stone-900 font-semibold">Student Services</strong> across India.
                 </p>
 
                 {/* Animated Continuous Category Ribbon */}
-                <div className="w-full overflow-hidden py-3 mb-10 border-y border-stone-200/70 bg-white/70 backdrop-blur-xs rounded-2xl shadow-2xs">
+                <div className="w-full overflow-hidden py-3 mb-10 border-y border-stone-200/70 bg-white/70 backdrop-blur-xs rounded-xl shadow-2xs">
                     <div className="flex space-x-6 animate-marquee whitespace-nowrap text-xs font-bold uppercase tracking-wider text-stone-700">
                         {tickerItems.map((item, i) => (
                             <span key={i} className="inline-flex items-center gap-2">
@@ -63,16 +63,16 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </div>
                 </div>
 
-                {/* Action Card — clean rounded-3xl white surface */}
-                <div className="max-w-2xl mx-auto mb-12 p-8 sm:p-10 rounded-[36px] bg-white border border-stone-200/80 shadow-xs">
-                    <div className="w-12 h-12 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mx-auto mb-4">
+                {/* Action Card */}
+                <div className="max-w-2xl mx-auto mb-12 p-8 sm:p-10 rounded-2xl bg-white border border-stone-200/80 shadow-xs">
+                    <div className="w-12 h-12 rounded-xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mx-auto mb-4">
                         <i className="fa-solid fa-compass text-xl" />
                     </div>
                     <h2 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal mb-2">
                         Explore Properties, Stay &amp; Personal Financing
                     </h2>
                     <p className="text-stone-500 text-xs sm:text-sm mb-6 max-w-md mx-auto">
-                        Starting with zero-brokerage room finding, discover direct-owner properties, student stays, financing guidance, and #kanelijocommuniti across India.
+                        Starting with zero-brokerage room finding, discover direct-owner properties, student stays, financing guidance, and study libraries across India.
                     </p>
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                         <Link
@@ -98,25 +98,25 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         </Link>
                     </div>
                     <p className="text-[11px] text-stone-400 mt-4 font-medium">
-                        Properties &amp; Stays 100% Free · Zero Brokerage · Powered by #kanelijocommuniti
+                        Properties &amp; Stays 100% Free · Zero Brokerage · Direct Owner Contact
                     </p>
                 </div>
 
                 {/* 4 Stat Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 max-w-3xl mx-auto mb-12">
-                    <div className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs text-center">
+                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
                         <div className="text-3xl font-serif text-[#111111] mb-1">0%</div>
                         <div className="text-xs font-medium text-stone-500">brokerage fee</div>
                     </div>
-                    <div className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs text-center">
+                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
                         <div className="text-3xl font-serif text-[#111111] mb-1">200+</div>
                         <div className="text-xs font-medium text-stone-500">stays &amp; properties</div>
                     </div>
-                    <div className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs text-center">
+                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
                         <div className="text-3xl font-serif text-[#111111] mb-1">100%</div>
                         <div className="text-xs font-medium text-stone-500">free listings</div>
                     </div>
-                    <div className="p-5 rounded-3xl bg-white border border-stone-200/80 shadow-xs text-center">
+                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
                         <div className="text-3xl font-serif text-[#111111] mb-1">4</div>
                         <div className="text-xs font-medium text-stone-500">core pillars</div>
                     </div>
@@ -154,20 +154,20 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                         <span>Students</span>
                     </Link>
                     <Link
-                        href="/referral"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#FDECE7] border border-[#E05A38]/20 text-[#D95338] hover:brightness-95 transition-all shadow-2xs"
+                        href="/libraries"
+                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
                     >
-                        <i className="fa-solid fa-users text-xs text-[#D95338]" />
-                        <span>#kanelijocommuniti</span>
+                        <i className="fa-solid fa-book-open text-xs text-[#E05A38]" />
+                        <span>Libraries</span>
                     </Link>
                 </div>
 
                 {/* Hero Banner Card */}
-                <div className="rounded-[36px] overflow-hidden border border-stone-200/80 shadow-xs bg-white text-left">
+                <div className="rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs bg-white text-left">
                     <div className="relative w-full h-64 sm:h-80 md:h-96">
                         <Image
                             src="/hero-banner.webp"
-                            alt="Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti"
+                            alt="Kanelijo — Real Estate, Stay, Personal Financing & Student Services"
                             fill
                             className="object-cover object-center"
                             priority
@@ -177,7 +177,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                     </div>
                     <div className="bg-white px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-100">
                         <p className="text-stone-500 text-xs sm:text-sm font-medium">
-                            <span className="font-bold text-stone-900">Kane<span className="text-[#E83A30]">lijo</span></span> &mdash; Properties, Stay, Personal Financing &amp; <span className="text-[#D95338] font-bold">#kanelijocommuniti</span>
+                            <span className="font-bold text-stone-900">Kane<span className="text-[#E83A30]">lijo</span></span> &mdash; Properties, Stay, Personal Financing &amp; Student Services
                         </p>
                         <DetailedCityFooter />
                     </div>

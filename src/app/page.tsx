@@ -13,8 +13,8 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-    title: "Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti",
-    description: "Starting with room finding services, Kanelijo has opened wide into Real Estate & Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti across India.",
+    title: "Kanelijo — Real Estate, Stay, Personal Financing & Student Services",
+    description: "Starting with room finding services, Kanelijo has opened wide into Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities across India.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 
@@ -25,7 +25,7 @@ export default async function Home() {
         '@type': 'LocalBusiness',
         '@id': 'https://kanelijo.com/#localbusiness',
         name: 'Kanelijo',
-        description: 'More than room finding — Kanelijo spans Real Estate & Properties, Verified Stay, Personal Financing, Student Essentials, and #kanelijocommuniti across India.',
+        description: 'More than room finding — Kanelijo spans Real Estate & Properties, Verified Stay, Personal Financing, and Student Essentials across India.',
         url: 'https://kanelijo.com',
         logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
         image: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
@@ -56,8 +56,8 @@ export default async function Home() {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
         '@id': 'https://kanelijo.com/referral#webpage',
-        name: '#kanelijocommuniti & Kanelijo Referral Program (KRP)',
-        description: 'Join #kanelijocommuniti across India to connect students, earn direct UPI rewards, and power zero-brokerage stays & real estate.',
+        name: '#kanelijocommunity & Kanelijo Referral Program (KRP)',
+        description: 'Join #kanelijocommunity across India to connect students, earn direct UPI rewards, and power zero-brokerage stays & real estate.',
         url: 'https://kanelijo.com/referral',
         isPartOf: {
             '@type': 'WebSite',

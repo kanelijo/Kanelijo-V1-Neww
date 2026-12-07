@@ -36,12 +36,12 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
     title: {
-        default: "Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti",
+        default: "Kanelijo — Real Estate, Verified Stay, Personal Financing & Student Services",
         template: "%s | Kanelijo"
     },
-    description: "Starting with zero-brokerage room finding, Kanelijo is now a complete platform for Real Estate & Properties, Stay, Personal Financing, Students, and #kanelijocommuniti across India.",
+    description: "Starting with zero-brokerage room finding, Kanelijo is now a complete platform for Real Estate & Properties, Stay, Personal Financing, and Student Communities across India.",
     keywords: [
-        "kanelijo", "kanelijocommuniti", "real estate india", "properties for sale", "plots near me",
+        "kanelijo", "kanelijocommunity", "real estate india", "properties for sale", "plots near me",
         "personal financing", "student financing", "stay rooms india", "rooms for rent", "pg near me",
         "hostel near me", "verified rooms", "zero brokerage rooms", "library near me",
         "study library", "coaching classes", "student communities", "single room", "flat for rent", "1bhk",
@@ -66,8 +66,8 @@ export const metadata: Metadata = {
         ],
     },
     openGraph: {
-        title: "Kanelijo — Real Estate, Stay, Personal Financing & #kanelijocommuniti",
-        description: "More than room finding: Kanelijo connects India across Real Estate & Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti.",
+        title: "Kanelijo — Real Estate, Stay, Personal Financing & Student Services",
+        description: "More than room finding: Kanelijo connects India across Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
         locale: 'en_IN',
@@ -76,13 +76,13 @@ export const metadata: Metadata = {
             url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
             width: 512,
             height: 512,
-            alt: 'Kanelijo — Properties, Stay, Personal Financing & #kanelijocommuniti',
+            alt: 'Kanelijo — Properties, Stay, Personal Financing & Student Services',
         }],
     },
     twitter: {
         card: 'summary_large_image',
         title: "Kanelijo — Real Estate, Stay & Personal Financing in India",
-        description: "Properties, Verified Stay, Personal Financing, Student Essentials & #kanelijocommuniti across India.",
+        description: "Properties, Verified Stay, Personal Financing, and Student Essentials across India.",
     },
     appleWebApp: {
         capable: true,
@@ -137,10 +137,10 @@ export default function RootLayout({
                                     '@type': 'Organization',
                                     '@id': 'https://kanelijo.com/#organization',
                                     name: 'Kanelijo',
-                                    alternateName: ['#kanelijocommuniti', 'Kanelijo Real Estate & Stay'],
+                                    alternateName: ['Kanelijo Real Estate & Stay', '#kanelijocommunity'],
                                     url: 'https://kanelijo.com',
                                     logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-                                    description: 'Beginning with zero-brokerage room finding services, Kanelijo has expanded into Real Estate & Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti across India.',
+                                    description: 'Beginning with zero-brokerage room finding services, Kanelijo has expanded into Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities across India.',
                                     foundingDate: '2026',
                                     areaServed: [
                                         { '@type': 'Country', name: 'India' },
@@ -154,7 +154,7 @@ export default function RootLayout({
                                     '@id': 'https://kanelijo.com/#website',
                                     url: 'https://kanelijo.com',
                                     name: 'Kanelijo',
-                                    alternateName: ['#kanelijocommuniti', 'Kanelijo Real Estate & Stay'],
+                                    alternateName: ['Kanelijo Real Estate & Stay'],
                                     publisher: { '@id': 'https://kanelijo.com/#organization' },
                                     potentialAction: {
                                         '@type': 'SearchAction',
@@ -196,9 +196,9 @@ export default function RootLayout({
                                         },
                                         {
                                             '@type': 'WebPage',
-                                            name: '#kanelijocommuniti & Referrals',
+                                            name: '#kanelijocommunity & Referrals',
                                             url: 'https://kanelijo.com/referral',
-                                            description: 'Student community rewards and #kanelijocommuniti network across India.'
+                                            description: 'Student community rewards and referral network across India.'
                                         }
                                     ]
                                 }

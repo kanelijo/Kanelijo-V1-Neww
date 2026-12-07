@@ -19,8 +19,8 @@ export default function FeaturesHighlight() {
         },
         {
             icon: <i className="fa-solid fa-users text-lg" />,
-            title: "Students & #kanelijocommuniti",
-            desc: "An India-wide student ecosystem linking libraries, coachings, essentials, and peer rewards inside #kanelijocommuniti.",
+            title: "Students & Communities",
+            desc: "An India-wide student ecosystem linking libraries, coachings, study essentials, and peer rewards.",
         },
     ];
 
@@ -34,7 +34,7 @@ export default function FeaturesHighlight() {
                     The expanded Kanelijo vision
                 </h2>
                 <p className="text-sm sm:text-base text-stone-600 max-w-2xl leading-relaxed">
-                    Room finding services were just stage one. Today, Kanelijo is built around four core pillars: Properties, Stay, Personal Financing, and #kanelijocommuniti.
+                    Room finding services were just stage one. Today, Kanelijo is built around four core pillars: Properties, Stay, Personal Financing, and Student Services.
                 </p>
             </div>
 
@@ -43,10 +43,10 @@ export default function FeaturesHighlight() {
                 {features.map((f, i) => (
                     <div
                         key={i}
-                        className="p-6 rounded-3xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+                        className="p-6 rounded-xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md transition-all duration-300 flex flex-col justify-between"
                     >
                         <div>
-                            <div className="w-10 h-10 rounded-2xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mb-4">
+                            <div className="w-10 h-10 rounded-lg bg-[#FDECE7] text-[#D95338] flex items-center justify-center mb-4">
                                 {f.icon}
                             </div>
                             <h3 className="text-base font-bold text-[#111111] mb-2">

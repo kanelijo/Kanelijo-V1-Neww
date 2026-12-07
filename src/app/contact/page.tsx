@@ -226,7 +226,7 @@ export default function ContactPage() {
                                             <option>Real Estate &amp; Property Inquiry</option>
                                             <option>Personal Financing</option>
                                             <option>Stay &amp; Room Listing Help</option>
-                                            <option>#kanelijocommuniti &amp; Student Hub</option>
+                                            <option>#kanelijocommunity &amp; Student Hub</option>
                                             <option>Report a Property or User</option>
                                             <option>Join the Team</option>
                                             <option>Feature Request</option>

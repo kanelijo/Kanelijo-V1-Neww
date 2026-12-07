@@ -6,9 +6,9 @@ import { MapPin, Briefcase, GraduationCap, Users, Megaphone, CheckCircle2 } from
 
 const roles = [
     {
-        title: "Campus & #kanelijocommuniti Lead",
-        desc: "Connect with students, property owners, and local hubs to expand Kanelijo and #kanelijocommuniti across campuses. No tech skills needed — just energy and drive.",
-        tags: ["#kanelijocommuniti", "Student Outreach", "Leadership"],
+        title: "Campus & Community Lead",
+        desc: "Connect with students, property owners, and local hubs to expand Kanelijo and #kanelijocommunity across campuses. No tech skills needed — just energy and drive.",
+        tags: ["Community", "Student Outreach", "Leadership"],
         icon: Users,
         accent: "#3b82f6",
         accentLight: "#eff6ff",
@@ -31,8 +31,8 @@ const roles = [
     },
     {
         title: "Student Advisor",
-        desc: "Test new Kanelijo features, verify local stays and libraries, and shape #kanelijocommuniti around what students truly need.",
-        tags: ["Student Advisor", "#kanelijocommuniti", "Product Testing"],
+        desc: "Test new Kanelijo features, verify local stays and libraries, and shape student services around what learners truly need.",
+        tags: ["Student Advisor", "Quality", "Product Testing"],
         icon: GraduationCap,
         accent: "#10b981",
         accentLight: "#f0fdf4",
@@ -76,7 +76,7 @@ export default function JoinTeamPage() {
             {/* Header — Tight top padding to eliminate empty gaps */}
             <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center pt-2 sm:pt-4 mb-10 sm:mb-14">
                 <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-xs font-black tracking-widest uppercase mb-3 shadow-2xs">
-                    Join Kanelijo &amp; #kanelijocommuniti
+                    Careers &amp; Campus Community
                 </div>
                 <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif text-[#111111] mb-4 tracking-tight leading-tight font-normal">
                     Build the future of <br />
@@ -85,7 +85,7 @@ export default function JoinTeamPage() {
                     </span>
                 </h1>
                 <p className="text-sm sm:text-lg text-stone-600 max-w-2xl mx-auto font-normal leading-relaxed mb-4">
-                    Starting from student room finding, Kanelijo is scaling into Properties, Stay, Personal Financing, and #kanelijocommuniti. Scroll down the roadmap &mdash; pick your role.
+                    Starting from student room finding, Kanelijo is scaling into Properties, Stay, Personal Financing, and student communities. Scroll down the roadmap &mdash; pick your role.
                 </p>
                 <div className="flex justify-center items-center gap-2 text-stone-400 text-xs sm:text-sm animate-bounce mt-3">
                     <span>Scroll to walk the road</span>
@@ -272,13 +272,13 @@ export default function JoinTeamPage() {
                         Why build with Kanelijo
                     </h2>
                     <p className="text-stone-400 text-sm mb-10 relative z-10 max-w-md mx-auto">
-                        No corporate fluff. High ownership across Real Estate, Stay, Personal Financing, and #kanelijocommuniti.
+                        No corporate fluff. High ownership across Real Estate, Stay, Personal Financing, and Student Services.
                     </p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
                         {[
                             { title: "Real experience", body: "Work on live products across Real Estate, Verified Stays, and Personal Financing used across India." },
-                            { title: "#kanelijocommuniti", body: "Lead student initiatives and build meaningful networks across colleges and local communities." },
+                            { title: "Student Community", body: "Lead student initiatives and build meaningful networks across colleges and local communities." },
                             { title: "Flexible hours", body: "No fixed schedule. Outcomes and impact matter far more than clock hours." },
                             { title: "Growth with Kanelijo", body: "Early builders and campus leaders get priority as Kanelijo scales into Real Estate and Finance." }
                         ].map((perk, i) => (

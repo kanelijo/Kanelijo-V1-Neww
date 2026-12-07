@@ -28,7 +28,7 @@ export default function Footer() {
                                 </span>
                             </Link>
                             <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-md">
-                                Starting with zero-brokerage room finding, Kanelijo has expanded into Real Estate &amp; Properties, Verified Stay, Personal Financing, Students, and #kanelijocommuniti across India.
+                                Starting with zero-brokerage room finding, Kanelijo has expanded into Real Estate &amp; Properties, Verified Stay, Personal Financing, and Student Services across India.
                             </p>
                         </div>
 
@@ -198,7 +198,7 @@ export default function Footer() {
                     </p>
 
                     <p className="text-stone-400 font-medium">
-                        Real Estate · Stay · Personal Financing · <span className="text-[#D95338] font-bold">#kanelijocommuniti</span>
+                        Real Estate · Stay · Personal Financing · <span className="text-[#D95338] font-bold">#kanelijocommunity</span>
                     </p>
                 </div>
 
