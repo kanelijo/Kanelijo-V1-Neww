@@ -1,13 +1,14 @@
 import React from 'react'
 import Link from 'next/link'
 import { Metadata } from 'next'
-import { formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import { getBlogPosts } from '@/lib/blogs-server'
 import BlogListClient from '@/components/blog/BlogListClient'
 import BlogSlideshow from '@/components/blog/BlogSlideshow'
 import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 import Footer from '@/components/layout/Footer'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
+import ThemeToggle from '@/components/layout/ThemeToggle'
+import { ArrowRight } from 'lucide-react'
 
 // Revalidate every 60s for fresh content & view updates
 export const revalidate = 60
@@ -59,45 +60,81 @@ export default async function BlogIndexPage() {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white">
+        <div className="bg-[var(--bg-canvas)] min-h-screen text-[var(--text-primary)] selection:bg-[#FF6B4A] selection:text-white relative">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(blogCollectionJsonLd) }}
             />
 
-            {/* Header with Home-Page Typography & Decreased Curveness */}
-            <header className="pt-6 sm:pt-10">
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-4">
-                    
-                    {/* Page Heading matching Homepage typography */}
-                    <div className="space-y-1 text-center">
-                        <h1 className="text-3xl sm:text-5xl font-serif text-[#111111] font-normal leading-[1.15]">
-                            The Kanelijo <span className="text-[#E05A38]">Gazette</span>
+            {/* Isolated Clean Frosted Top Bar */}
+            <nav className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-2xl supports-[backdrop-filter]:bg-[var(--bg-glass)]">
+                <div className="max-w-6xl mx-auto flex h-14 sm:h-16 items-center justify-between gap-3 px-4 sm:px-6">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <Link href="/" className="shrink-0 hover:opacity-85 transition-opacity" aria-label="Kanelijo Home">
+                            <KanelijoLogo size="sm" />
+                        </Link>
+                        <span className="h-4 w-px bg-[var(--border-subtle)] hidden sm:inline-block" />
+                        <span className="hidden sm:inline-block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                            Gazette
+                        </span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <Link
+                            href="/rooms"
+                            className="hidden sm:inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors"
+                        >
+                            Find Rooms
+                        </Link>
+                        <ThemeToggle variant="compact" />
+                    </div>
+                </div>
+            </nav>
+
+            {/* Header */}
+            <header className="relative pt-8 sm:pt-12 overflow-hidden">
+                {/* Subtle Mango ambient radial aura */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-1/2 h-[280px] w-[700px] -translate-x-1/2 rounded-full opacity-20 blur-[100px] dark:opacity-15"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(255,159,10,0.42) 0%, rgba(255,107,74,0.24) 55%, transparent 100%)',
+                    }}
+                />
+
+                <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 space-y-5 sm:space-y-6">
+                    {/* Page Heading */}
+                    <div className="space-y-2 text-center">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-[#FF9F0A]">
+                            Editorial &amp; Student Guides
+                        </p>
+                        <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-[1.08]">
+                            The Kanelijo <span className="mango-text-gradient">Gazette</span>
                         </h1>
-                        <p className="text-xs sm:text-sm text-stone-600 max-w-lg leading-relaxed pt-0.5 mx-auto">
+                        <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-lg leading-relaxed mx-auto">
                             Verified rental checklists, student living guides, and zero-brokerage updates.
                         </p>
                     </div>
 
-                    {/* Latest Story Notification Bar with Live Accurate Timestamp */}
+                    {/* Latest Story Notification Bar */}
                     {latestPost && (
                         <aside 
                             aria-label="Latest Article Notification"
-                            className="bg-white rounded-xl p-2.5 sm:px-4 sm:py-2.5 border border-stone-200/90 shadow-2xs flex flex-wrap items-center justify-between gap-2.5 group hover:border-[#E05A38]/40 transition-colors"
+                            className="bg-[var(--bg-surface)] rounded-2xl p-3 sm:px-4 sm:py-3 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] flex flex-wrap items-center justify-between gap-2.5 group hover:border-[rgba(255,159,10,0.34)] transition-colors"
                         >
                             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E05A38] text-white text-[10px] font-black uppercase tracking-wider shrink-0 shadow-2xs">
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white text-[10px] font-semibold uppercase tracking-wider shrink-0">
                                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
                                     Latest Post
                                 </span>
                                 <BlogTimeAgo 
                                     dateString={latestPost.publishedAt}
-                                    className="text-[11px] font-bold text-stone-600 shrink-0"
+                                    className="text-[11px] font-semibold text-[var(--text-secondary)] shrink-0 tabular-nums"
                                 />
-                                <span className="hidden sm:inline text-stone-300">•</span>
+                                <span className="hidden sm:inline text-[var(--border-strong)]">•</span>
                                 <Link
                                     href={`/blog/${latestPost.slug}`}
-                                    className="font-serif text-xs sm:text-sm text-[#111111] hover:text-[#E05A38] transition-colors truncate font-normal group-hover:underline"
+                                    className="text-xs sm:text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)] hover:text-[#FF9F0A] transition-colors truncate"
                                     title={latestPost.title}
                                 >
                                     &ldquo;{latestPost.title}&rdquo;
@@ -106,22 +143,21 @@ export default async function BlogIndexPage() {
 
                             <Link
                                 href={`/blog/${latestPost.slug}`}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#E05A38] hover:text-black transition-colors shrink-0"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF9F0A] hover:text-[#FF6B4A] transition-colors shrink-0"
                             >
                                 <span>Read Story</span>
-                                <ArrowRight className="w-3.5 h-3.5" />
+                                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                             </Link>
                         </aside>
                     )}
 
                     {/* Most Read & Most Visited Slideshow Carousel */}
                     <BlogSlideshow posts={posts} />
-
                 </div>
             </header>
 
             {/* Main Editorial Feed */}
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
                 <BlogListClient posts={posts} />
             </main>
 

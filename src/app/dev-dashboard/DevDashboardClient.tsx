@@ -32,6 +32,8 @@ import {
 import DevEditRoomModal from './DevEditRoomModal'
 import DevEditPropertyModal from './DevEditPropertyModal'
 import DevEditEntityModal from './DevEditEntityModal'
+import ThemeToggle from '@/components/layout/ThemeToggle'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
 import { 
     deleteDevListingAction, 
     quickToggleFeaturedAction, 
@@ -327,53 +329,52 @@ export default function DevDashboardClient({
     }, [unifiedListings, activeCategory, selectedStatus, searchQuery, sortBy])
 
     return (
-        <div className="min-h-screen bg-[#FAF9F6] text-neutral-900 pb-28">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-28">
             {/* Top Developer Bar */}
-            <header className="sticky top-0 z-30 bg-neutral-900 text-white border-b border-neutral-800 shadow-md">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center font-black text-white text-base shadow-inner">
-                            ⚡
-                        </div>
-                        <div>
+            <header className="sticky top-0 z-30 bg-[var(--bg-surface-elevated)] backdrop-blur-2xl border-b border-[var(--border-subtle)]">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <KanelijoLogo size="sm" showWordmark={false} />
+                        <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <span className="font-extrabold text-base tracking-tight text-white">Kanelijo Dev Control</span>
-                                <span className="text-[10px] uppercase font-bold tracking-wider bg-orange-500/20 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-full">
+                                <span className="font-semibold text-sm sm:text-base tracking-[-0.02em] text-[var(--text-primary)] truncate">Kanelijo Dev Control</span>
+                                <span className="text-[10px] uppercase font-semibold tracking-wider bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25 px-2 py-0.5 rounded-full flex-shrink-0">
                                     Master Bypass
                                 </span>
                             </div>
-                            <p className="text-xs text-neutral-400 truncate max-w-xs sm:max-w-md">
-                                Full CRUD across Rooms, Properties, Plots, Libraries & Shops
+                            <p className="text-[11px] text-[var(--text-secondary)] truncate max-w-xs sm:max-w-md">
+                                Full CRUD across Rooms, Properties, Plots, Libraries &amp; Shops
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-3">
+                    <div className="flex items-center gap-2 flex-shrink-0">
+                        <ThemeToggle variant="compact" />
                         <Link
                             href="/list-room"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-colors"
                         >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5 text-[#FF9F0A]" />
                             <span className="hidden sm:inline">Add Room</span>
                         </Link>
                         <Link
                             href="/list-property"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-colors"
                         >
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5 text-[#FF9F0A]" />
                             <span className="hidden sm:inline">Add Property/Plot</span>
                         </Link>
                         <Link
                             href="/"
                             target="_blank"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+                            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-colors"
                         >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                             <span className="hidden sm:inline">Live Site</span>
                         </Link>
                         <button
                             onClick={handleLogout}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 transition-colors"
+                            className="inline-flex items-center gap-1.5 h-9 px-3 text-xs font-semibold rounded-lg bg-[#FF375F]/12 hover:bg-[#FF375F]/20 text-[#FF375F] border border-[#FF375F]/25 transition-colors"
                             title="Exit Dev Mode"
                         >
                             <LogOut className="w-3.5 h-3.5" />
@@ -387,100 +388,100 @@ export default function DevDashboardClient({
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
                 
                 {/* Metric Summary Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
                     <button 
                         onClick={() => setActiveCategory('ALL')}
-                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        className={`p-3.5 rounded-xl border text-left transition-all ${
                             activeCategory === 'ALL'
-                                ? 'bg-white border-neutral-900 shadow-md ring-2 ring-neutral-900'
-                                : 'bg-white border-neutral-200 hover:border-neutral-300'
+                                ? 'bg-[#FF9F0A]/8 border-[#FF9F0A] ring-1 ring-[#FF9F0A]/30'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                         }`}
                     >
-                        <span className="text-xs font-bold text-neutral-500 uppercase tracking-wider block">Total Listings</span>
+                        <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">Total Listings</span>
                         <div className="flex items-baseline justify-between mt-1">
-                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.ALL}</span>
-                            <Layers className="w-4 h-4 text-neutral-400" />
+                            <span className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{categoryCounts.ALL}</span>
+                            <Layers className="w-4 h-4 text-[var(--text-secondary)]" />
                         </div>
                     </button>
 
                     <button 
                         onClick={() => setActiveCategory('room')}
-                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        className={`p-3.5 rounded-xl border text-left transition-all ${
                             activeCategory === 'room'
-                                ? 'bg-orange-50 border-orange-500 shadow-md ring-2 ring-orange-500'
-                                : 'bg-white border-neutral-200 hover:border-orange-200'
+                                ? 'bg-[#FF9F0A]/10 border-[#FF9F0A] ring-1 ring-[#FF9F0A]/30'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.34)]'
                         }`}
                     >
-                        <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">Rooms & PGs</span>
+                        <span className="text-[11px] font-semibold text-[#FF9F0A] uppercase tracking-wider block">Rooms &amp; PGs</span>
                         <div className="flex items-baseline justify-between mt-1">
-                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.room}</span>
-                            <Home className="w-4 h-4 text-orange-500" />
+                            <span className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{categoryCounts.room}</span>
+                            <Home className="w-4 h-4 text-[#FF9F0A]" />
                         </div>
                     </button>
 
                     <button 
                         onClick={() => setActiveCategory('property')}
-                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        className={`p-3.5 rounded-xl border text-left transition-all ${
                             activeCategory === 'property'
-                                ? 'bg-blue-50 border-blue-500 shadow-md ring-2 ring-blue-500'
-                                : 'bg-white border-neutral-200 hover:border-blue-200'
+                                ? 'bg-[#FF6B4A]/10 border-[#FF6B4A] ring-1 ring-[#FF6B4A]/30'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[rgba(255,107,74,0.34)]'
                         }`}
                     >
-                        <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block">Properties & Plots</span>
+                        <span className="text-[11px] font-semibold text-[#FF6B4A] uppercase tracking-wider block">Properties &amp; Plots</span>
                         <div className="flex items-baseline justify-between mt-1">
-                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.property}</span>
-                            <Building2 className="w-4 h-4 text-blue-500" />
+                            <span className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{categoryCounts.property}</span>
+                            <Building2 className="w-4 h-4 text-[#FF6B4A]" />
                         </div>
                     </button>
 
                     <button 
                         onClick={() => setActiveCategory('library')}
-                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        className={`p-3.5 rounded-xl border text-left transition-all ${
                             activeCategory === 'library'
-                                ? 'bg-emerald-50 border-emerald-500 shadow-md ring-2 ring-emerald-500'
-                                : 'bg-white border-neutral-200 hover:border-emerald-200'
+                                ? 'bg-[#30D158]/10 border-[#30D158] ring-1 ring-[#30D158]/30'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[rgba(48,209,88,0.34)]'
                         }`}
                     >
-                        <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block">Libraries</span>
+                        <span className="text-[11px] font-semibold text-[#30D158] uppercase tracking-wider block">Libraries</span>
                         <div className="flex items-baseline justify-between mt-1">
-                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.library}</span>
-                            <BookOpen className="w-4 h-4 text-emerald-500" />
+                            <span className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{categoryCounts.library}</span>
+                            <BookOpen className="w-4 h-4 text-[#30D158]" />
                         </div>
                     </button>
 
                     <button 
                         onClick={() => setActiveCategory('shop')}
-                        className={`p-3.5 rounded-2xl border text-left transition-all ${
+                        className={`p-3.5 rounded-xl border text-left transition-all ${
                             activeCategory === 'shop'
-                                ? 'bg-purple-50 border-purple-500 shadow-md ring-2 ring-purple-500'
-                                : 'bg-white border-neutral-200 hover:border-purple-200'
+                                ? 'bg-[#AF52DE]/10 border-[#AF52DE] ring-1 ring-[#AF52DE]/30'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[rgba(175,82,222,0.34)]'
                         }`}
                     >
-                        <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">Student Shops</span>
+                        <span className="text-[11px] font-semibold text-[#AF52DE] uppercase tracking-wider block">Student Shops</span>
                         <div className="flex items-baseline justify-between mt-1">
-                            <span className="text-2xl font-black text-neutral-900">{categoryCounts.shop}</span>
-                            <ShoppingBag className="w-4 h-4 text-purple-500" />
+                            <span className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{categoryCounts.shop}</span>
+                            <ShoppingBag className="w-4 h-4 text-[#AF52DE]" />
                         </div>
                     </button>
                 </div>
 
                 {/* Search & Filter Toolbar */}
-                <div className="bg-white rounded-2xl border border-neutral-200 p-4 shadow-sm mb-6">
+                <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 mb-6">
                     <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                         {/* Search Input */}
                         <div className="relative flex-1">
-                            <Search className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                            <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
                                 type="text"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 placeholder="Search by title, location, owner phone, landmark, ID..."
-                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50/50 text-sm font-medium placeholder:text-neutral-400 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+                                className="w-full h-9 pl-9 pr-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[#FF9F0A] outline-none transition-all"
                             />
                             {searchQuery && (
                                 <button
                                     onClick={() => setSearchQuery('')}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400 hover:text-neutral-700 bg-neutral-200 hover:bg-neutral-300 w-5 h-5 rounded-full flex items-center justify-center"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-subtle)] w-5 h-5 rounded-full flex items-center justify-center"
                                 >
                                     ✕
                                 </button>
@@ -488,13 +489,13 @@ export default function DevDashboardClient({
                         </div>
 
                         {/* Status Filter & Sort Dropdowns */}
-                        <div className="flex flex-wrap items-center gap-2.5">
-                            <div className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-1.5">
-                                <span className="text-xs font-semibold text-neutral-500">Status:</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex items-center gap-1.5 h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus-within:border-[#FF9F0A] rounded-lg px-3">
+                                <span className="text-xs font-medium text-[var(--text-secondary)]">Status:</span>
                                 <select
                                     value={selectedStatus}
                                     onChange={(e) => setSelectedStatus(e.target.value)}
-                                    className="bg-transparent text-xs font-bold text-neutral-800 outline-none cursor-pointer"
+                                    className="bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none cursor-pointer"
                                 >
                                     <option value="ALL">All Status</option>
                                     <option value="available">Available / Active</option>
@@ -502,12 +503,12 @@ export default function DevDashboardClient({
                                 </select>
                             </div>
 
-                            <div className="flex items-center gap-1.5 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-1.5">
-                                <span className="text-xs font-semibold text-neutral-500">Sort:</span>
+                            <div className="flex items-center gap-1.5 h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus-within:border-[#FF9F0A] rounded-lg px-3">
+                                <span className="text-xs font-medium text-[var(--text-secondary)]">Sort:</span>
                                 <select
                                     value={sortBy}
                                     onChange={(e) => setSortBy(e.target.value as any)}
-                                    className="bg-transparent text-xs font-bold text-neutral-800 outline-none cursor-pointer"
+                                    className="bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none cursor-pointer"
                                 >
                                     <option value="newest">Newest First</option>
                                     <option value="price_asc">Price: Low to High</option>
@@ -522,7 +523,7 @@ export default function DevDashboardClient({
                                         setSelectedStatus('ALL')
                                         setActiveCategory('ALL')
                                     }}
-                                    className="px-3 py-1.5 text-xs font-bold text-neutral-600 hover:text-neutral-900 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors"
+                                    className="h-9 px-3 text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg transition-colors"
                                 >
                                     Reset Filters
                                 </button>
@@ -531,9 +532,9 @@ export default function DevDashboardClient({
                     </div>
 
                     {/* Results count label */}
-                    <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+                    <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs text-[var(--text-secondary)] tabular-nums">
                         <span>
-                            Showing <strong className="text-neutral-800">{filteredListings.length}</strong> of {unifiedListings.length} total listings
+                            Showing <strong className="text-[var(--text-primary)]">{filteredListings.length}</strong> of {unifiedListings.length} total listings
                         </span>
                         {searchQuery && (
                             <span className="truncate max-w-xs italic">Filtered by: &ldquo;{searchQuery}&rdquo;</span>
@@ -543,32 +544,32 @@ export default function DevDashboardClient({
 
                 {/* Listings Grid */}
                 {filteredListings.length === 0 ? (
-                    <div className="bg-white rounded-3xl border border-dashed border-neutral-300 p-12 text-center">
-                        <div className="w-16 h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <div className="bg-[var(--bg-surface)] rounded-xl border border-dashed border-[var(--border-strong)] p-12 text-center">
+                        <div className="w-12 h-12 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
                             🔍
                         </div>
-                        <h3 className="text-lg font-bold text-neutral-800">No listings found</h3>
-                        <p className="text-sm text-neutral-500 mt-1 max-w-sm mx-auto">
+                        <h3 className="text-base font-semibold text-[var(--text-primary)]">No listings found</h3>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1 max-w-sm mx-auto">
                             No listings match your search criteria. Try clearing search or resetting filters.
                         </p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {filteredListings.map(listing => {
                             const isAvailable = ['available', 'active'].includes((listing.status || '').toLowerCase())
                             const categoryBadgeColor = 
-                                listing.category === 'room' ? 'bg-orange-100 text-orange-800 border-orange-200' :
-                                listing.category === 'property' ? 'bg-blue-100 text-blue-800 border-blue-200' :
-                                listing.category === 'library' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' :
-                                'bg-purple-100 text-purple-800 border-purple-200'
+                                listing.category === 'room' ? 'bg-[#FF9F0A]/90 text-white border-[#FF9F0A]' :
+                                listing.category === 'property' ? 'bg-[#FF6B4A]/90 text-white border-[#FF6B4A]' :
+                                listing.category === 'library' ? 'bg-[#30D158]/90 text-white border-[#30D158]' :
+                                'bg-[#AF52DE]/90 text-white border-[#AF52DE]'
 
                             return (
                                 <div
                                     key={`${listing.category}-${listing.id}`}
-                                    className="bg-white rounded-3xl border border-neutral-200/90 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group relative"
+                                    className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.34)] transition-all overflow-hidden flex flex-col group relative"
                                 >
                                     {/* Card Header / Image */}
-                                    <div className="relative aspect-[16/10] bg-neutral-100 overflow-hidden">
+                                    <div className="relative aspect-[16/10] bg-[var(--bg-canvas)] overflow-hidden">
                                         <Image
                                             src={listing.primaryImage}
                                             alt={listing.title}
@@ -576,11 +577,11 @@ export default function DevDashboardClient({
                                             className="object-cover group-hover:scale-105 transition-transform duration-300"
                                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                         />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
 
                                         {/* Category Badge & Live Link */}
                                         <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                                            <span className={`text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full border shadow-sm ${categoryBadgeColor}`}>
+                                            <span className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full border backdrop-blur-md ${categoryBadgeColor}`}>
                                                 {listing.category === 'room' ? 'Room / PG' :
                                                  listing.category === 'property' ? 'Property / Plot' :
                                                  listing.category === 'library' ? 'Library' : 'Student Shop'}
@@ -592,18 +593,18 @@ export default function DevDashboardClient({
                                                         onClick={() => handleToggleFeatured(listing)}
                                                         className={`p-1.5 rounded-full backdrop-blur-md transition-colors ${
                                                             listing.isFeatured
-                                                                ? 'bg-amber-400 text-neutral-900 shadow-md'
-                                                                : 'bg-black/40 text-white/80 hover:bg-black/60'
+                                                                ? 'bg-[#FF9F0A] text-white'
+                                                                : 'bg-black/45 text-white/85 hover:bg-black/65'
                                                         }`}
                                                         title={listing.isFeatured ? 'Featured on Kanelijo' : 'Mark as Featured'}
                                                     >
-                                                        <Star className={`w-3.5 h-3.5 ${listing.isFeatured ? 'fill-neutral-900' : ''}`} />
+                                                        <Star className={`w-3.5 h-3.5 ${listing.isFeatured ? 'fill-white' : ''}`} />
                                                     </button>
                                                 )}
                                                 <Link
                                                     href={listing.liveUrl}
                                                     target="_blank"
-                                                    className="p-1.5 rounded-full bg-black/40 text-white hover:bg-black/70 backdrop-blur-md transition-colors"
+                                                    className="p-1.5 rounded-full bg-black/45 text-white hover:bg-black/70 backdrop-blur-md transition-colors"
                                                     title="View Live Listing"
                                                 >
                                                     <ExternalLink className="w-3.5 h-3.5" />
@@ -614,10 +615,10 @@ export default function DevDashboardClient({
                                         {/* Bottom Overlay Info (Price & Type) */}
                                         <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
                                             <div>
-                                                <span className="text-xl font-black drop-shadow-md block">
+                                                <span className="text-lg font-semibold tabular-nums block">
                                                     {listing.priceLabel}
                                                 </span>
-                                                <span className="text-[11px] font-semibold text-white/85 line-clamp-1">
+                                                <span className="text-[11px] font-medium text-white/85 line-clamp-1">
                                                     {listing.typeLabel}
                                                 </span>
                                             </div>
@@ -628,23 +629,23 @@ export default function DevDashboardClient({
                                                     value={listing.status}
                                                     onChange={(e) => handleQuickStatus(listing, e.target.value)}
                                                     disabled={statusUpdatingId === listing.id}
-                                                    className={`text-[11px] font-bold px-2 py-1 rounded-lg backdrop-blur-md border shadow-sm cursor-pointer outline-none ${
+                                                    className={`text-[10px] font-semibold px-2 py-1 rounded-lg backdrop-blur-md border cursor-pointer outline-none ${
                                                         isAvailable
-                                                            ? 'bg-emerald-500/90 text-white border-emerald-400'
-                                                            : 'bg-red-500/90 text-white border-red-400'
+                                                            ? 'bg-[#30D158]/90 text-white border-[#30D158]'
+                                                            : 'bg-[#FF375F]/90 text-white border-[#FF375F]'
                                                     }`}
                                                 >
                                                     {listing.category === 'room' ? (
                                                         <>
-                                                            <option value="AVAILABLE" className="text-neutral-900 bg-white">AVAILABLE</option>
-                                                            <option value="OCCUPIED" className="text-neutral-900 bg-white">OCCUPIED</option>
-                                                            <option value="UNDER_MAINTENANCE" className="text-neutral-900 bg-white">MAINTENANCE</option>
+                                                            <option value="AVAILABLE" className="text-[var(--text-primary)] bg-[var(--bg-surface)]">AVAILABLE</option>
+                                                            <option value="OCCUPIED" className="text-[var(--text-primary)] bg-[var(--bg-surface)]">OCCUPIED</option>
+                                                            <option value="UNDER_MAINTENANCE" className="text-[var(--text-primary)] bg-[var(--bg-surface)]">MAINTENANCE</option>
                                                         </>
                                                     ) : (
                                                         <>
-                                                            <option value="active" className="text-neutral-900 bg-white">ACTIVE</option>
-                                                            <option value="sold" className="text-neutral-900 bg-white">SOLD / RENTED</option>
-                                                            <option value="inactive" className="text-neutral-900 bg-white">INACTIVE</option>
+                                                            <option value="active" className="text-[var(--text-primary)] bg-[var(--bg-surface)]">ACTIVE</option>
+                                                            <option value="sold" className="text-[var(--text-primary)] bg-[var(--bg-surface)]">SOLD / RENTED</option>
+                                                            <option value="inactive" className="text-[var(--text-primary)] bg-[var(--bg-surface)]">INACTIVE</option>
                                                         </>
                                                     )}
                                                 </select>
@@ -655,48 +656,48 @@ export default function DevDashboardClient({
                                     {/* Card Content */}
                                     <div className="p-4 flex-1 flex flex-col justify-between">
                                         <div>
-                                            <h4 className="font-extrabold text-neutral-900 text-base leading-snug line-clamp-2">
+                                            <h4 className="font-semibold text-[var(--text-primary)] text-sm tracking-[-0.01em] leading-snug line-clamp-2">
                                                 {listing.title}
                                             </h4>
 
-                                            <div className="flex items-center gap-1.5 text-xs text-neutral-500 mt-2 line-clamp-1">
-                                                <MapPin className="w-3.5 h-3.5 text-orange-500 flex-shrink-0" />
+                                            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] mt-2 line-clamp-1">
+                                                <MapPin className="w-3.5 h-3.5 text-[#FF9F0A] flex-shrink-0" />
                                                 <span>{listing.location}</span>
                                             </div>
 
                                             {/* Host / Owner Info */}
-                                            <div className="mt-3 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs">
+                                            <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
                                                 <div className="truncate mr-2">
-                                                    <span className="text-[10px] uppercase font-bold text-neutral-400 block">Host / Owner</span>
-                                                    <span className="font-bold text-neutral-700 truncate">{listing.hostName}</span>
+                                                    <span className="text-[10px] uppercase font-semibold tracking-wider text-[var(--text-secondary)] block">Host / Owner</span>
+                                                    <span className="font-semibold text-[var(--text-primary)] truncate">{listing.hostName}</span>
                                                 </div>
 
                                                 {listing.hostPhone ? (
                                                     <a
                                                         href={`tel:${listing.hostPhone}`}
-                                                        className="inline-flex items-center gap-1 font-semibold text-neutral-600 hover:text-orange-600 bg-neutral-100 hover:bg-orange-50 px-2 py-1 rounded-lg transition-colors flex-shrink-0"
+                                                        className="inline-flex items-center gap-1 font-semibold text-[var(--text-primary)] hover:text-[#FF9F0A] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[#FF9F0A]/40 px-2 py-1 rounded-lg transition-colors flex-shrink-0 tabular-nums"
                                                     >
-                                                        <Phone className="w-3 h-3 text-orange-500" />
+                                                        <Phone className="w-3 h-3 text-[#FF9F0A]" />
                                                         <span>{listing.hostPhone}</span>
                                                     </a>
                                                 ) : (
-                                                    <span className="text-[11px] text-neutral-400 italic">No phone set</span>
+                                                    <span className="text-[11px] text-[var(--text-secondary)] italic">No phone set</span>
                                                 )}
                                             </div>
                                         </div>
 
                                         {/* Card Actions (ID Copy, Edit, Delete) */}
-                                        <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between gap-2">
+                                        <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                                             {/* ID Copy Chip */}
                                             <button
                                                 onClick={() => handleCopyId(listing.id)}
-                                                className="text-[11px] font-mono text-neutral-400 hover:text-neutral-700 flex items-center gap-1 bg-neutral-100 hover:bg-neutral-200 px-2 py-1 rounded-md transition-colors"
+                                                className="text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-2 py-1 rounded-md transition-colors"
                                                 title="Click to copy ID"
                                             >
                                                 {copiedId === listing.id ? (
                                                     <>
-                                                        <Check className="w-3 h-3 text-emerald-600" />
-                                                        <span className="text-emerald-700 font-bold">Copied</span>
+                                                        <Check className="w-3 h-3 text-[#30D158]" />
+                                                        <span className="text-[#30D158] font-semibold">Copied</span>
                                                     </>
                                                 ) : (
                                                     <>
@@ -710,7 +711,7 @@ export default function DevDashboardClient({
                                             <div className="flex items-center gap-1.5">
                                                 <button
                                                     onClick={() => handleOpenEdit(listing)}
-                                                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-xl bg-neutral-900 text-white hover:bg-neutral-800 transition-colors shadow-sm"
+                                                    className="inline-flex items-center gap-1 h-8 px-3 text-xs font-semibold rounded-lg bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] hover:opacity-90 transition-opacity"
                                                 >
                                                     <Edit3 className="w-3 h-3" />
                                                     <span>Edit</span>
@@ -718,7 +719,7 @@ export default function DevDashboardClient({
 
                                                 <button
                                                     onClick={() => setDeletingListing(listing)}
-                                                    className="p-1.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 transition-colors"
+                                                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg bg-[#FF375F]/12 text-[#FF375F] hover:bg-[#FF375F]/20 border border-[#FF375F]/25 transition-colors"
                                                     title="Delete Listing Permanently"
                                                 >
                                                     <Trash2 className="w-3.5 h-3.5" />
@@ -776,33 +777,33 @@ export default function DevDashboardClient({
 
             {/* MODAL 4: Confirm Delete Dialog */}
             {deletingListing && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-                    <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-neutral-200">
-                        <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mb-4">
-                            <AlertTriangle className="w-6 h-6" />
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-in fade-in">
+                    <div className="bg-[var(--bg-surface)] rounded-2xl max-w-md w-full p-6 shadow-[var(--shadow-glass)] border border-[var(--border-subtle)]">
+                        <div className="w-11 h-11 rounded-xl bg-[#FF375F]/12 border border-[#FF375F]/25 text-[#FF375F] flex items-center justify-center mb-4">
+                            <AlertTriangle className="w-5 h-5" />
                         </div>
-                        <h3 className="text-lg font-black text-neutral-900">
+                        <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
                             Delete {deletingListing.category === 'room' ? 'Room' : deletingListing.category === 'property' ? 'Property / Plot' : deletingListing.category === 'library' ? 'Library' : 'Shop'}?
                         </h3>
-                        <p className="text-sm text-neutral-600 mt-2">
-                            Are you sure you want to permanently delete <strong className="text-neutral-900">&ldquo;{deletingListing.title}&rdquo;</strong>?
+                        <p className="text-xs text-[var(--text-secondary)] mt-2">
+                            Are you sure you want to permanently delete <strong className="text-[var(--text-primary)]">&ldquo;{deletingListing.title}&rdquo;</strong>?
                         </p>
-                        <p className="text-xs text-red-600 font-semibold mt-2 bg-red-50 p-2.5 rounded-xl border border-red-200">
+                        <p className="text-xs text-[#FF375F] font-semibold mt-3 bg-[#FF375F]/10 p-3 rounded-xl border border-[#FF375F]/25">
                             ⚠️ This action bypasses RLS as admin, cascades to child views/ratings, and cannot be undone.
                         </p>
 
-                        <div className="mt-6 flex items-center justify-end gap-3">
+                        <div className="mt-5 flex items-center justify-end gap-2.5">
                             <button
                                 onClick={() => setDeletingListing(null)}
                                 disabled={isDeleting}
-                                className="px-4 py-2 text-xs font-bold text-neutral-700 bg-neutral-100 hover:bg-neutral-200 rounded-xl transition-colors"
+                                className="h-9 px-4 text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg transition-colors"
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleConfirmDelete}
                                 disabled={isDeleting}
-                                className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-sm"
+                                className="h-9 px-4 text-xs font-semibold text-white bg-[#FF375F] hover:brightness-110 rounded-lg transition-all inline-flex items-center gap-1.5"
                             >
                                 {isDeleting ? (
                                     <>

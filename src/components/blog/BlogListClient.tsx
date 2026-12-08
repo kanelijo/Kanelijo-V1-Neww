@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { Search, Clock, Sparkles } from 'lucide-react'
-import { BlogPost, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
+import { Search, Clock } from 'lucide-react'
+import { BlogPost, isRecentPost } from '@/lib/blogs'
 import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 
 interface Props {
@@ -46,7 +46,7 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
             
             {/* Filter and Search Bar */}
             <div className="space-y-3.5">
-                {/* Category Pill Filters with Reduced Curveness */}
+                {/* Category Pill Filters */}
                 <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
                     {CATEGORIES.map(cat => {
                         const isSelected = selectedCategory === cat
@@ -54,10 +54,10 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                             <button
                                 key={cat}
                                 onClick={() => setSelectedCategory(cat)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all uppercase tracking-wider ${
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all uppercase tracking-wider ${
                                     isSelected
-                                        ? 'bg-[#E05A38] text-white shadow-2xs'
-                                        : 'bg-white text-stone-600 hover:text-stone-900 border border-stone-200/80 hover:border-stone-300'
+                                        ? 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white shadow-sm'
+                                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                                 }`}
                             >
                                 {cat}
@@ -66,20 +66,20 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                     })}
                 </div>
 
-                {/* Minimal Search Input */}
+                {/* Search Input */}
                 <div className="relative">
-                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)]" aria-hidden="true" />
                     <input
                         type="text"
                         placeholder="Search stories, rental guides, checklists..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-white border border-stone-200/80 rounded-xl text-xs sm:text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#E05A38]/20 focus:border-[#E05A38] transition-all shadow-2xs"
+                        className="w-full pl-10 pr-16 py-2.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A] transition-colors shadow-[var(--shadow-bento)]"
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery('')}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400 hover:text-stone-700"
+                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         >
                             Clear
                         </button>
@@ -87,12 +87,12 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                 </div>
 
                 {/* Results count indicator */}
-                <div className="flex items-center justify-between text-xs text-stone-500 font-medium px-1">
+                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium px-1 tabular-nums">
                     <span>
                         Showing {filteredPosts.length} {filteredPosts.length === 1 ? 'article' : 'articles'}
                         {selectedCategory !== 'All' ? ` in ${selectedCategory}` : ''}
                     </span>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-stone-400">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                         {selectedCategory === 'All' ? 'Latest Publications' : selectedCategory}
                     </span>
                 </div>
@@ -102,45 +102,45 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
             {filteredPosts.length > 0 ? (
                 <div className="space-y-4">
                     
-                    {/* Mobile View: High-Density Card Row Feed (The Hindu Mobile Layout) */}
+                    {/* Mobile View: High-Density Card Row Feed */}
                     <div className="block sm:hidden space-y-3">
                         {filteredPosts.map((post, index) => {
                             const isLatest = index === 0 || isRecentPost(post.publishedAt, 24)
                             return (
                                 <article
                                     key={post.slug}
-                                    className="bg-white rounded-xl p-3 border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-3 group relative"
+                                    className="bg-[var(--bg-surface)] rounded-xl p-3 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all flex items-center justify-between gap-3 group relative"
                                 >
                                     <div className="flex-1 space-y-1 min-w-0">
                                         <div className="flex items-center gap-2">
-                                            <span className="text-[9px] font-black tracking-wider uppercase text-stone-400">
+                                            <span className="text-[10px] font-semibold tracking-wider uppercase text-[var(--text-secondary)]">
                                                 {post.category || 'Guides'}
                                             </span>
                                             {isLatest && (
-                                                <span className="inline-flex items-center gap-1 text-[8px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-1.5 py-0.5 rounded-full">
-                                                    <span className="w-1 h-1 rounded-full bg-[#E05A38] animate-ping" />
+                                                <span className="inline-flex items-center gap-1 text-[9px] font-semibold tracking-wider uppercase bg-[#FF9F0A]/10 text-[#FF9F0A] px-1.5 py-0.5 rounded-full">
+                                                    <span className="w-1 h-1 rounded-full bg-[#FF9F0A] animate-ping" />
                                                     Latest
                                                 </span>
                                             )}
                                         </div>
 
-                                        <h3 className="font-serif text-[15px] text-[#111111] font-normal leading-snug line-clamp-2 group-hover:text-[#E05A38] transition-colors">
+                                        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#FF9F0A] transition-colors">
                                             <Link href={`/blog/${post.slug}`}>
                                                 {post.title}
                                             </Link>
                                         </h3>
 
-                                        <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium pt-0.5">
-                                            <span className="font-semibold text-stone-700">{post.authorName || 'Editorial'}</span>
+                                        <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)] font-medium pt-0.5 tabular-nums">
+                                            <span className="font-semibold text-[var(--text-primary)]">{post.authorName || 'Editorial'}</span>
                                             <span>•</span>
                                             <BlogTimeAgo 
                                                 dateString={post.publishedAt}
-                                                className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-500"}
+                                                className={isLatest ? "text-[#FF9F0A] font-semibold" : "text-[var(--text-secondary)]"}
                                             />
                                         </div>
                                     </div>
 
-                                    <Link href={`/blog/${post.slug}`} className="shrink-0 w-24 h-20 bg-stone-100 rounded-lg overflow-hidden relative shadow-2xs">
+                                    <Link href={`/blog/${post.slug}`} className="shrink-0 w-24 h-20 bg-[var(--bg-canvas)] rounded-lg overflow-hidden relative border border-[var(--border-subtle)]">
                                         <img
                                             src={post.coverImage}
                                             alt={post.title}
@@ -152,39 +152,39 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                         })}
                     </div>
 
-                    {/* Desktop View: Clean 3-Column Broadsheet Grid */}
+                    {/* Desktop View: Clean 3-Column Bento Grid */}
                     <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filteredPosts.map((post, index) => {
                             const isLatest = index === 0 || isRecentPost(post.publishedAt, 24)
                             return (
                                 <article
                                     key={post.slug}
-                                    className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-2xs hover:shadow-md transition-all duration-300 flex flex-col justify-between group relative"
+                                    className="bg-[var(--bg-surface)] rounded-[20px] p-5 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all duration-300 flex flex-col justify-between group relative"
                                 >
                                     <div>
-                                        {/* 1. Category & Headline on Top */}
-                                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                                            <span className="text-[10px] font-black tracking-widest uppercase text-stone-400">
+                                        {/* 1. Category & Headline */}
+                                        <div className="flex items-center justify-between gap-2 mb-2">
+                                            <span className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)]">
                                                 {post.category || 'Guides'}
                                             </span>
                                             {isLatest && (
                                                 <span 
-                                                    className="inline-flex items-center gap-1 text-[9px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-2 py-0.5 rounded-full"
+                                                    className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider uppercase bg-[#FF9F0A]/10 text-[#FF9F0A] border border-[#FF9F0A]/20 px-2 py-0.5 rounded-full"
                                                 >
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-ping" />
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF9F0A] animate-ping" />
                                                     <BlogTimeAgo dateString={post.publishedAt} prefix="Latest • " />
                                                 </span>
                                             )}
                                         </div>
 
-                                        <h3 className="text-lg font-serif text-[#111111] font-normal leading-[1.3] group-hover:text-[#E05A38] transition-colors mb-3 line-clamp-2">
+                                        <h3 className="text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)] leading-[1.3] group-hover:text-[#FF9F0A] transition-colors mb-3 line-clamp-2">
                                             <Link href={`/blog/${post.slug}`}>
                                                 {post.title}
                                             </Link>
                                         </h3>
 
                                         {/* 2. Image Below Headline */}
-                                        <Link href={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-stone-100 rounded-xl mb-3 shadow-2xs">
+                                        <Link href={`/blog/${post.slug}`} className="block relative aspect-[16/10] overflow-hidden bg-[var(--bg-canvas)] rounded-xl mb-3 border border-[var(--border-subtle)]">
                                             <img
                                                 src={post.coverImage}
                                                 alt={post.title}
@@ -193,22 +193,24 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
                                         </Link>
 
                                         {/* 3. Excerpt Below Image */}
-                                        <p className="text-stone-500 text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4">
+                                        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed line-clamp-2 mb-4">
                                             {post.excerpt}
                                         </p>
                                     </div>
 
                                     {/* 4. Byline at Bottom with Live Timestamp */}
-                                    <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500 font-medium">
-                                        <span className="truncate max-w-[120px] text-stone-700">By {post.authorName || 'Kanelijo'}</span>
+                                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-secondary)] font-medium tabular-nums">
+                                        <span className="truncate max-w-[120px] text-[var(--text-primary)] font-semibold">
+                                            By {post.authorName || 'Kanelijo'}
+                                        </span>
                                         <div className="flex items-center gap-2">
                                             <BlogTimeAgo 
                                                 dateString={post.publishedAt}
-                                                className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-400"}
+                                                className={isLatest ? "text-[#FF9F0A] font-semibold" : "text-[var(--text-secondary)]"}
                                             />
                                             <span>•</span>
-                                            <span className="flex items-center gap-1 text-stone-400">
-                                                <Clock className="w-3 h-3" />
+                                            <span className="flex items-center gap-1 text-[var(--text-secondary)]">
+                                                <Clock className="w-3 h-3" aria-hidden="true" />
                                                 {post.readTime || '2 min read'}
                                             </span>
                                         </div>
@@ -220,33 +222,47 @@ export default function BlogListClient({ posts, initialPosts }: Props) {
 
                 </div>
             ) : (
-                <div className="py-16 text-center bg-white rounded-2xl border border-stone-200/80 shadow-2xs space-y-3">
-                    <h3 className="text-lg font-serif text-stone-900 font-normal">No matching stories found</h3>
-                    <p className="text-stone-500 text-xs">
+                <div className="py-16 text-center bg-[var(--bg-surface)] rounded-[24px] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] space-y-3">
+                    <h3 className="text-lg font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+                        No matching stories found
+                    </h3>
+                    <p className="text-[var(--text-secondary)] text-xs">
                         Try resetting your search query or picking another section.
                     </p>
                     <button
                         onClick={() => { setSearchQuery(''); setSelectedCategory('All'); }}
-                        className="px-4 py-2 bg-[#111111] text-white text-xs font-bold rounded-full hover:bg-stone-800 transition-colors"
+                        className="px-5 py-2 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] text-xs font-semibold rounded-full hover:opacity-90 transition-opacity"
                     >
                         Reset Sections
                     </button>
                 </div>
             )}
 
-            {/* Bottom Platform CTA - Matching Home Page Block Style */}
-            <div className="rounded-2xl bg-white border border-stone-200/80 p-6 sm:p-8 shadow-xs text-stone-900 space-y-3">
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            {/* Bottom Obsidian Platform CTA */}
+            <div className="rounded-[24px] bg-[#0B0B0F] text-[#F5F5F7] border border-white/10 p-6 sm:p-8 shadow-[0_24px_60px_-16px_rgba(0,0,0,0.72)] relative overflow-hidden">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full opacity-35 blur-[80px]"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(255,159,10,0.5) 0%, rgba(255,55,95,0.25) 60%, transparent 100%)',
+                    }}
+                />
+                <div className="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4">
                     <div className="space-y-1 text-center sm:text-left">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-[#D95338]">Direct Owner Contacts</span>
-                        <h3 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal">Looking for verified student rooms & PGs?</h3>
-                        <p className="text-stone-600 text-xs sm:text-sm max-w-xl leading-relaxed">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FFB340]">
+                            Direct Owner Contacts
+                        </span>
+                        <h3 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-white">
+                            Looking for verified student rooms &amp; PGs?
+                        </h3>
+                        <p className="text-[#A1A1A6] text-xs sm:text-sm max-w-xl leading-relaxed">
                             Zero brokerage, verified rooms, hostels, and quiet AC reading libraries directly from owners across India.
                         </p>
                     </div>
                     <Link
                         href="/rooms"
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] hover:bg-[#E05A38] text-white text-xs font-bold transition-all shadow-sm whitespace-nowrap"
+                        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white text-xs font-semibold transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] whitespace-nowrap"
                     >
                         <span>Explore Rooms</span>
                     </Link>

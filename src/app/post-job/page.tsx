@@ -38,30 +38,37 @@ export default async function PostJobPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-20 pb-20">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pt-6 pb-24">
             <div className="max-w-3xl mx-auto px-4">
                 <div className="mb-6">
-                    <BackButton label="Back to Jobs" />
+                    <BackButton label="Back to Jobs" className="!static !bg-[var(--bg-surface)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[#FF9F0A]/50 hover:!text-[#FF6B4A] shadow-none rounded-full" />
                 </div>
                 
-                <h1 className="text-3xl font-black text-gray-900 mb-6">Post a Student Gig</h1>
+                <div className="mb-6">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF6B4A] mb-1.5">
+                        Employer Workspace
+                    </p>
+                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+                        Post a Student Gig
+                    </h1>
+                </div>
                 
-                <form action={submitJob} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-5">
+                <form action={submitJob} className="bg-[var(--bg-surface)] p-6 sm:p-8 rounded-xl shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] flex flex-col gap-5">
                     
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1.5">Job Title</label>
-                        <input name="title" required placeholder="e.g. Graphic Designer Needed" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none" />
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Job Title</label>
+                        <input name="title" required placeholder="e.g. Graphic Designer Needed" className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors" />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1.5">Job Description</label>
-                        <textarea name="description" required rows={4} placeholder="Describe the responsibilities and requirements..." className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none" />
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Job Description</label>
+                        <textarea name="description" required rows={4} placeholder="Describe the responsibilities and requirements..." className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors" />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Job Type</label>
-                            <select name="job_type" required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none">
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Job Type</label>
+                            <select name="job_type" required className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors">
                                 <option value="part-time">Part Time</option>
                                 <option value="internship">Internship</option>
                                 <option value="freelance">Freelance / Gig</option>
@@ -69,17 +76,17 @@ export default async function PostJobPage() {
                             </select>
                         </div>
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-1.5">Compensation</label>
-                            <input name="salary_info" required placeholder="e.g. ₹500/day" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none" />
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Compensation</label>
+                            <input name="salary_info" required placeholder="e.g. ₹500/day" className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors tabular-nums" />
                         </div>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-bold text-gray-700 mb-1.5">Contact WhatsApp / Phone</label>
-                        <input name="contact_phone" required placeholder="+91..." className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none" />
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Contact WhatsApp / Phone</label>
+                        <input name="contact_phone" required placeholder="+91..." className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors tabular-nums" />
                     </div>
 
-                    <button type="submit" className="mt-4 bg-gray-900 text-white font-bold py-4 rounded-xl hover:bg-gray-800 transition-colors w-full">
+                    <button type="submit" className="mt-2 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] py-3.5 rounded-full shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all w-full">
                         Post Job Immediately
                     </button>
                 </form>

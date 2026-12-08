@@ -223,20 +223,20 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
     }
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-stone-200 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+            <div className="bg-[var(--bg-surface)] rounded-2xl shadow-[var(--shadow-glass)] w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-[var(--border-subtle)] animate-in fade-in zoom-in-95 duration-200">
                 
                 {/* Header */}
-                <div className="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50/80 sticky top-0 z-20">
+                <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between bg-[var(--bg-surface)] sticky top-0 z-20">
                     <div className="flex items-center gap-3 min-w-0">
-                        <span className="px-2.5 py-1 rounded-lg bg-orange-100 text-[#D95338] text-[11px] font-black uppercase tracking-wider">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] text-[10px] font-semibold uppercase tracking-wider">
                             Dev Edit
                         </span>
                         <div className="truncate">
-                            <h2 className="text-base sm:text-lg font-bold text-stone-900 truncate">
+                            <h2 className="text-base sm:text-lg font-semibold text-[var(--text-primary)] truncate">
                                 {title || 'Untitled Room'}
                             </h2>
-                            <p className="text-[11px] text-stone-500 font-mono truncate">
+                            <p className="text-[11px] text-[var(--text-secondary)] font-mono truncate">
                                 ID: {room.id}
                             </p>
                         </div>
@@ -247,15 +247,15 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                             href={`/rooms/${room.id}`} 
                             target="_blank" 
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 text-xs font-bold transition-all shadow-2xs"
+                            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)] text-xs font-semibold transition-all"
                         >
                             <span>Live Page</span>
-                            <ExternalLink className="w-3.5 h-3.5 text-stone-400" />
+                            <ExternalLink className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                         </a>
                         <button
                             type="button"
                             onClick={onClose}
-                            className="w-8 h-8 rounded-full bg-stone-200/60 hover:bg-stone-300 flex items-center justify-center text-stone-600 transition-colors"
+                            className="w-8 h-8 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                         >
                             <X className="w-4 h-4" />
                         </button>
@@ -263,51 +263,51 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                 </div>
 
                 {/* Form Body */}
-                <form onSubmit={handleSave} className="overflow-y-auto p-6 space-y-6 flex-1 text-stone-800 text-xs">
+                <form onSubmit={handleSave} className="overflow-y-auto p-6 space-y-6 flex-1 text-[var(--text-primary)] text-xs">
                     
                     {error && (
-                        <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-center gap-2 font-medium">
-                            <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                        <div className="p-3 bg-[#FF375F]/12 border border-[#FF375F]/25 text-[#FF375F] rounded-xl flex items-center gap-2 font-medium">
+                            <AlertCircle className="w-4 h-4 shrink-0" />
                             <span>{error}</span>
                         </div>
                     )}
 
                     {successMessage && (
-                        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl flex items-center gap-2 font-medium">
-                            <Check className="w-4 h-4 shrink-0 text-emerald-600" />
+                        <div className="p-3 bg-[#30D158]/12 border border-[#30D158]/25 text-[#30D158] rounded-xl flex items-center gap-2 font-medium">
+                            <Check className="w-4 h-4 shrink-0" />
                             <span>{successMessage}</span>
                         </div>
                     )}
 
                     {/* Section 1: Title, Status, Featured */}
                     <div className="space-y-4">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-stone-400">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                             1. Core Identifiers
                         </h3>
 
                         <div className="space-y-1.5">
-                            <label className="font-bold text-stone-700 uppercase tracking-wide block">
-                                Room Title <span className="text-red-500">*</span>
+                            <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
+                                Room Title <span className="text-[#FF375F]">*</span>
                             </label>
                             <input 
                                 type="text"
                                 required
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E83A30]/30 focus:border-[#E83A30] font-semibold text-sm transition-all text-stone-900"
+                                className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-semibold text-sm transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                                 placeholder="e.g. Spacious Single Room near Oxford College"
                             />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Status
                                 </label>
                                 <select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
-                                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-semibold text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-semibold text-xs transition-all text-[var(--text-primary)]"
                                 >
                                     {STATUS_OPTIONS.map(s => (
                                         <option key={s} value={s}>{s}</option>
@@ -316,13 +316,13 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                             </div>
 
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Room Type
                                 </label>
                                 <select
                                     value={roomType}
                                     onChange={(e) => setRoomType(e.target.value)}
-                                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-semibold text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-semibold text-xs transition-all text-[var(--text-primary)]"
                                 >
                                     {ROOM_TYPES.map(t => (
                                         <option key={t} value={t}>{t}</option>
@@ -331,13 +331,13 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                             </div>
 
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Tenant Type
                                 </label>
                                 <select
                                     value={tenantType}
                                     onChange={(e) => setTenantType(e.target.value)}
-                                    className="w-full px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-semibold text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-semibold text-xs transition-all text-[var(--text-primary)]"
                                 >
                                     {TENANT_TYPES.map(t => (
                                         <option key={t} value={t}>{t}</option>
@@ -352,28 +352,28 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                     type="checkbox"
                                     checked={isFeatured}
                                     onChange={(e) => setIsFeatured(e.target.checked)}
-                                    className="w-4 h-4 rounded border-stone-300 text-[#E83A30] focus:ring-[#E83A30]"
+                                    className="w-4 h-4 rounded border-[var(--border-strong)] accent-[#FF9F0A]"
                                 />
-                                <span className="font-bold text-stone-700 flex items-center gap-1">
-                                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                                <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                                    <Sparkles className="w-3.5 h-3.5 text-[#FF9F0A]" />
                                     <span>Feature on Homepage &amp; Top of Search</span>
                                 </span>
                             </label>
                         </div>
                     </div>
 
-                    <div className="border-t border-stone-100" />
+                    <div className="border-t border-[var(--border-subtle)]" />
 
                     {/* Section 2: Pricing & Location */}
                     <div className="space-y-4">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-stone-400">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                             2. Pricing &amp; Location
                         </h3>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
-                                    Monthly Rent (₹) <span className="text-red-500">*</span>
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
+                                    Monthly Rent (₹) <span className="text-[#FF375F]">*</span>
                                 </label>
                                 <input 
                                     type="number"
@@ -381,12 +381,12 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                     min={0}
                                     value={rentMonthly}
                                     onChange={(e) => setRentMonthly(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-semibold text-sm transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-semibold text-sm tabular-nums transition-all text-[var(--text-primary)]"
                                 />
                             </div>
 
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Security Deposit (₹)
                                 </label>
                                 <input 
@@ -394,98 +394,98 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                     min={0}
                                     value={securityDeposit}
                                     onChange={(e) => setSecurityDeposit(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-semibold text-sm transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-semibold text-sm tabular-nums transition-all text-[var(--text-primary)]"
                                 />
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Landmark / City
                                 </label>
                                 <input 
                                     type="text"
                                     value={landmark}
                                     onChange={(e) => setLandmark(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-medium text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-medium text-xs transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                                     placeholder="e.g. Near Bus Stand, Sehore"
                                 />
                             </div>
 
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Full Address
                                 </label>
                                 <input 
                                     type="text"
                                     value={address}
                                     onChange={(e) => setAddress(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-medium text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-medium text-xs transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                                     placeholder="e.g. House #14, Housing Board Colony, Sehore"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <div className="border-t border-stone-100" />
+                    <div className="border-t border-[var(--border-subtle)]" />
 
                     {/* Section 3: Owner Details */}
                     <div className="space-y-4">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-stone-400">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                             3. Owner &amp; Contact Info
                         </h3>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Owner Name
                                 </label>
                                 <input 
                                     type="text"
                                     value={ownerName}
                                     onChange={(e) => setOwnerName(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-medium text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-medium text-xs transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                                     placeholder="Landlord / Owner name"
                                 />
                             </div>
 
                             <div>
-                                <label className="font-bold text-stone-700 uppercase tracking-wide block mb-1">
+                                <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block mb-1.5">
                                     Owner Phone (WhatsApp / Calling)
                                 </label>
                                 <input 
                                     type="text"
                                     value={ownerPhone}
                                     onChange={(e) => setOwnerPhone(e.target.value)}
-                                    className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-medium text-xs transition-all text-stone-900"
+                                    className="w-full h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-medium text-xs tabular-nums transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                                     placeholder="10-digit mobile number"
                                 />
                             </div>
                         </div>
                     </div>
 
-                    <div className="border-t border-stone-100" />
+                    <div className="border-t border-[var(--border-subtle)]" />
 
                     {/* Section 4: Description */}
                     <div className="space-y-2">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-stone-400">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                             4. Room Description
                         </h3>
                         <textarea
                             rows={3}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 focus:bg-white font-normal text-xs leading-relaxed transition-all text-stone-900"
+                            className="w-full px-3 py-2 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:outline-none focus:border-[#FF9F0A] font-normal text-xs leading-relaxed transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
                             placeholder="Write comprehensive room details, rules, deposit refund conditions..."
                         />
                     </div>
 
-                    <div className="border-t border-stone-100" />
+                    <div className="border-t border-[var(--border-subtle)]" />
 
                     {/* Section 5: Amenities */}
                     <div className="space-y-3">
-                        <h3 className="text-xs font-black uppercase tracking-widest text-stone-400">
+                        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] tabular-nums">
                             5. Amenities ({amenities.length} selected)
                         </h3>
 
@@ -497,10 +497,10 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                         type="button"
                                         key={amenity}
                                         onClick={() => toggleAmenity(amenity)}
-                                        className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all border ${
+                                        className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all border ${
                                             selected 
-                                                ? 'bg-[#111111] text-white border-[#111111]' 
-                                                : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-stone-400'
+                                                ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7]' 
+                                                : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                         }`}
                                     >
                                         {amenity} {selected && '✓'}
@@ -522,33 +522,33 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                     }
                                 }}
                                 placeholder="Add custom amenity..."
-                                className="flex-1 max-w-xs px-3 py-1.5 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:bg-white"
+                                className="flex-1 max-w-xs h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A]"
                             />
                             <button
                                 type="button"
                                 onClick={handleAddCustomAmenity}
-                                className="px-3 py-1.5 bg-stone-800 text-white rounded-xl text-xs font-bold hover:bg-black"
+                                className="h-9 px-3.5 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] rounded-lg text-xs font-semibold hover:opacity-90"
                             >
                                 Add
                             </button>
                         </div>
                     </div>
 
-                    <div className="border-t border-stone-100" />
+                    <div className="border-t border-[var(--border-subtle)]" />
 
                     {/* Section 6: Images Management */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                            <h3 className="text-xs font-black uppercase tracking-widest text-stone-400">
+                            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] tabular-nums">
                                 6. Photos ({images.length})
                             </h3>
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={isUploading}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold text-xs transition-colors"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold text-xs transition-colors"
                             >
-                                <Upload className="w-3.5 h-3.5" />
+                                <Upload className="w-3.5 h-3.5 text-[#FF9F0A]" />
                                 <span>{isUploading ? 'Uploading...' : 'Upload Photos'}</span>
                             </button>
                             <input
@@ -564,7 +564,7 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                         {/* Images Grid */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                             {images.map((imgUrl, idx) => (
-                                <div key={idx} className="relative aspect-video rounded-xl overflow-hidden border border-stone-200 bg-stone-100 group">
+                                <div key={idx} className="relative aspect-video rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)] group">
                                     <Image
                                         src={imgUrl}
                                         alt={`Room photo ${idx + 1}`}
@@ -575,20 +575,20 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveImage(idx)}
-                                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity shadow-xs"
+                                        className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#FF375F] text-white flex items-center justify-center opacity-80 group-hover:opacity-100 transition-opacity"
                                         title="Delete photo"
                                     >
                                         <Trash2 className="w-3 h-3" />
                                     </button>
-                                    <div className="absolute bottom-1 left-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded font-mono font-bold">
+                                    <div className="absolute bottom-1 left-1 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded font-mono font-semibold tabular-nums">
                                         #{idx + 1}
                                     </div>
                                 </div>
                             ))}
 
                             {images.length === 0 && (
-                                <div className="col-span-full py-8 text-center bg-stone-50 rounded-2xl border border-dashed border-stone-300 text-stone-400">
-                                    <ImageIcon className="w-8 h-8 mx-auto mb-1 text-stone-300" />
+                                <div className="col-span-full py-8 text-center bg-[var(--bg-canvas)] rounded-xl border border-dashed border-[var(--border-strong)] text-[var(--text-secondary)]">
+                                    <ImageIcon className="w-8 h-8 mx-auto mb-1 opacity-50" />
                                     <p className="text-xs">No photos attached yet.</p>
                                 </div>
                             )}
@@ -601,12 +601,12 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                                 value={imageUrlInput}
                                 onChange={(e) => setImageUrlInput(e.target.value)}
                                 placeholder="Or paste direct image URL (https://...)"
-                                className="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs focus:bg-white"
+                                className="flex-1 h-9 px-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A]"
                             />
                             <button
                                 type="button"
                                 onClick={handleAddImageUrl}
-                                className="px-4 py-2 bg-stone-800 text-white rounded-xl text-xs font-bold hover:bg-black shrink-0"
+                                className="h-9 px-4 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] rounded-lg text-xs font-semibold hover:opacity-90 shrink-0"
                             >
                                 Add URL
                             </button>
@@ -614,21 +614,21 @@ export default function DevEditRoomModal({ room, onClose, onUpdated }: DevEditRo
                     </div>
 
                     {/* Bottom Save Action */}
-                    <div className="pt-4 border-t border-stone-200 flex items-center justify-end gap-3 sticky bottom-0 bg-white py-3 z-10">
+                    <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-end gap-2.5 sticky bottom-0 bg-[var(--bg-surface)] py-3 z-10">
                         <button
                             type="button"
                             onClick={onClose}
                             disabled={isSaving}
-                            className="px-5 py-2.5 rounded-full border border-stone-200 text-stone-700 hover:bg-stone-50 font-bold text-xs uppercase tracking-wider transition-colors"
+                            className="h-9 px-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] font-semibold text-xs transition-colors"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={isSaving}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white font-bold text-xs uppercase tracking-wider transition-transform active:scale-95 shadow-sm disabled:bg-stone-400"
+                            className="inline-flex items-center gap-1.5 h-9 px-5 rounded-lg bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 text-white font-semibold text-xs transition-all active:scale-[0.98] disabled:opacity-50"
                         >
-                            <Save className="w-4 h-4" />
+                            <Save className="w-3.5 h-3.5" />
                             <span>{isSaving ? 'Saving Changes...' : 'Save Room'}</span>
                         </button>
                     </div>

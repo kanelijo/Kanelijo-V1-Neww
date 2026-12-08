@@ -13,13 +13,13 @@ export default async function ListShopPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-20 pb-20">
+        <div className="min-h-screen bg-[var(--bg-canvas)] pt-6 pb-20">
             <div className="max-w-3xl mx-auto px-4">
-                <div className="mb-6">
-                    <BackButton label="Back to Shops" />
+                <div className="mb-4">
+                    <BackButton className="static" label="Back to Shops" />
                 </div>
                 
-                <h1 className="text-3xl font-black text-gray-900 mb-6">List Your Shop</h1>
+                <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-6">List Your Shop</h1>
                 
                 <ListShopForm />
             </div>

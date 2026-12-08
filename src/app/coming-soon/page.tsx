@@ -1,26 +1,39 @@
-import Link from 'next/link'
 import { HardHat } from 'lucide-react'
+import { PillLink } from '@/components/ui/PillButton'
 
 export default function ComingSoonPage() {
     return (
-        <div className="bg-gray-50 min-h-screen pt-32 pb-24 flex flex-col items-center justify-center p-4">
-            <div className="bg-white p-10 md:p-16 rounded-3xl shadow-sm border border-gray-100 text-center max-w-2xl w-full">
-                <div className="w-20 h-20 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <HardHat className="w-10 h-10" />
+        <div className="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-[80vh] py-16 px-4 flex flex-col items-center justify-center relative overflow-hidden">
+            {/* Warm Mango ambient radial aura */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-10 left-1/2 h-[320px] w-[680px] -translate-x-1/2 rounded-full opacity-25 blur-[110px] dark:opacity-20"
+                style={{
+                    background:
+                        'radial-gradient(circle, rgba(255,159,10,0.4) 0%, rgba(255,107,74,0.24) 55%, transparent 100%)',
+                }}
+            />
+
+            <div className="relative z-10 bg-[var(--bg-surface)] p-8 sm:p-14 rounded-[24px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] text-center max-w-2xl w-full">
+                <div className="w-16 h-16 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 text-[#FF9F0A] rounded-2xl flex items-center justify-center mx-auto mb-6">
+                    <HardHat className="w-8 h-8" aria-hidden="true" />
                 </div>
-                <h1 className="text-3xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
-                    Coming Soon!
-                </h1>
-                <p className="text-lg text-gray-600 mb-10 leading-relaxed">
-                    We are working hard in the background to bring you this feature. Check back in a few days to see what we've built!
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#FF9F0A] mb-2">
+                    In Development
                 </p>
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <Link href="/rooms" className="px-8 py-4 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors w-full sm:w-auto">
+                <h1 className="text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] mb-4 tracking-[-0.035em]">
+                    Coming <span className="mango-text-gradient">Soon!</span>
+                </h1>
+                <p className="text-base sm:text-lg text-[var(--text-secondary)] mb-9 leading-relaxed">
+                    We are working hard in the background to bring you this feature. Check back in a few days to see what we&apos;ve built!
+                </p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <PillLink href="/rooms" variant="mango" size="lg" className="w-full sm:w-auto">
                         Explore Rooms
-                    </Link>
-                    <Link href="/" className="px-8 py-4 bg-gray-100 text-gray-900 font-bold rounded-xl hover:bg-gray-200 transition-colors w-full sm:w-auto">
+                    </PillLink>
+                    <PillLink href="/" variant="outline" size="lg" className="w-full sm:w-auto">
                         Back to Home
-                    </Link>
+                    </PillLink>
                 </div>
             </div>
         </div>

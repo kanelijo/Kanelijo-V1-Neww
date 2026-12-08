@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { PartyPopper, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
 
 interface CelebrationScreenProps {
     listingId: string
@@ -26,7 +27,7 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
         delay: Math.random() * 3,
         duration: 2 + Math.random() * 3,
         size: 6 + Math.random() * 10,
-        color: ['#E83A30', '#F0994E', '#FFD700', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899'][Math.floor(Math.random() * 7)],
+        color: ['#FF9F0A', '#FFB340', '#FF6B4A', '#FF375F', '#AF52DE', '#30D158', '#0A84FF'][Math.floor(Math.random() * 7)],
         rotation: Math.random() * 360,
         type: Math.random() > 0.5 ? 'circle' : 'rect',
     }))
@@ -36,14 +37,14 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
         left: Math.random() * 100,
         delay: Math.random() * 2,
         duration: 3 + Math.random() * 4,
-        color: ['#E83A30', '#F0994E', '#FFD700'][Math.floor(Math.random() * 3)],
+        color: ['#FF9F0A', '#FF6B4A', '#FF375F'][Math.floor(Math.random() * 3)],
         width: 8 + Math.random() * 15,
     }))
 
     const viewUrl = listingType === 'room' ? `/rooms/${listingId}` : `/libraries/${listingId}`
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0B0F]/70 backdrop-blur-md">
             {/* Confetti */}
             {confettiPieces.map((piece) => (
                 <div
@@ -83,41 +84,42 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
 
             {/* Main Card */}
             <div
-                className={`relative bg-white rounded-3xl shadow-2xl max-w-md w-full mx-4 overflow-hidden transition-all duration-700 ${showContent ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+                className={`relative bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] shadow-[var(--shadow-glass)] max-w-md w-full mx-4 overflow-hidden transition-all duration-700 ${showContent ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
                     }`}
             >
                 {/* Top gradient bar */}
-                <div className="h-2 bg-gradient-to-r from-[#E83A30] via-[#F0994E] to-[#FFD700]" />
+                <div className="h-1.5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F]" />
 
                 <div className="p-8 text-center">
                     {/* Animated icon */}
                     <div className="relative inline-flex items-center justify-center mb-6">
-                        <div className="absolute w-24 h-24 bg-[#E83A30]/10 rounded-full animate-ping" style={{ animationDuration: '2s' }} />
-                        <div className="absolute w-20 h-20 bg-[#E83A30]/20 rounded-full animate-pulse" />
-                        <div className="relative w-16 h-16 bg-gradient-to-br from-[#E83A30] to-[#F0994E] rounded-full flex items-center justify-center shadow-lg shadow-red-600/30">
+                        <div className="absolute w-24 h-24 bg-[#FF9F0A]/12 rounded-full animate-ping" style={{ animationDuration: '2s' }} />
+                        <div className="absolute w-20 h-20 bg-[#FF6B4A]/20 rounded-full animate-pulse" />
+                        <div className="relative w-16 h-16 bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] rounded-full flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]">
                             <PartyPopper className="w-8 h-8 text-white" />
                         </div>
                     </div>
 
                     {/* Success badge */}
-                    <div className="inline-flex items-center gap-1.5 bg-green-50 border border-green-200 text-green-700 px-3 py-1 rounded-full text-xs font-bold mb-4">
+                    <div className="inline-flex items-center gap-1.5 bg-[#30D158]/12 border border-[#30D158]/25 text-[#30D158] px-3 py-1 rounded-full text-xs font-semibold mb-4">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Successfully Published
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-3xl font-black text-gray-900 mb-2 tracking-tight">
-                        Congratulations! 🎉
+                    <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">
+                        Congratulations!
                     </h1>
-                    <p className="text-gray-500 font-medium mb-6">
-                        Your {listingType === 'room' ? 'room' : 'library'} <span className="font-bold text-gray-900">"{title}"</span> is now live on Kanelijo!
+                    <p className="text-[var(--text-secondary)] text-sm mb-6 leading-relaxed">
+                        Your {listingType === 'room' ? 'room' : 'library'}{' '}
+                        <span className="font-semibold text-[var(--text-primary)]">&ldquo;{title}&rdquo;</span> is now live on Kanelijo!
                     </p>
 
                     {/* Stats */}
-                    <div className="bg-gray-50 rounded-2xl p-4 mb-6 border border-gray-100">
-                        <div className="flex items-center justify-center gap-2 text-sm">
-                            <Sparkles className="w-4 h-4 text-[#F0994E]" />
-                            <span className="font-bold text-gray-700">
+                    <div className="bg-[var(--bg-canvas)] rounded-xl p-4 mb-6 border border-[var(--border-subtle)]">
+                        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm">
+                            <Sparkles className="w-4 h-4 text-[#FF9F0A] shrink-0" />
+                            <span className="font-medium text-[var(--text-primary)]">
                                 Students near you will be notified instantly
                             </span>
                         </div>
@@ -127,23 +129,22 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
                     <div className="flex flex-col gap-3">
                         <Link
                             href={viewUrl}
-                            className="w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl shadow-lg shadow-red-600/20 transition-all active:scale-95 text-sm"
+                            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] rounded-full shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all active:scale-95 text-sm"
                         >
                             View Your Listing <ArrowRight className="w-4 h-4" />
                         </Link>
                         <Link
                             href="/dashboard"
-                            className="w-full px-6 py-3 text-sm font-bold text-gray-600 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors"
+                            className="w-full px-6 py-3 text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-full transition-colors"
                         >
                             Go to Dashboard
                         </Link>
                     </div>
 
                     {/* Kanelijo branding */}
-                    <div className="mt-6 pt-4 border-t border-gray-100">
-                        <p className="text-xs text-gray-400 font-medium">
-                            Powered by <span className="font-black"><span className="text-gray-900">Kane</span><span className="text-[#E83A30]">lijo</span></span>
-                        </p>
+                    <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)]">
+                        <span>Powered by</span>
+                        <KanelijoLogo size="sm" />
                     </div>
                 </div>
             </div>

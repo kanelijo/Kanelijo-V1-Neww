@@ -52,41 +52,44 @@ function unsubscribePageHtml(success: boolean, errorMessage?: string) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${success ? 'Unsubscribed' : 'Error'} — Kanelijo</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: 'Poppins', sans-serif;
-      background: #f0f0f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+      background: #F5F5F7;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      -webkit-font-smoothing: antialiased;
     }
     .card {
-      background: #fff;
-      border-radius: 20px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      border: 1px solid rgba(29, 29, 31, 0.08);
       padding: 48px 40px;
       max-width: 460px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+      box-shadow: 0 20px 50px -16px rgba(29, 29, 31, 0.12);
     }
-    .accent { height: 5px; background: linear-gradient(90deg, #E83A30, #F0994E); border-radius: 20px 20px 0 0; margin: -48px -40px 32px; }
+    .accent { height: 5px; background: linear-gradient(135deg, #FF9F0A, #FFB340, #FF6B4A, #FF375F, #AF52DE); border-radius: 24px 24px 0 0; margin: -48px -40px 32px; }
     .emoji { font-size: 48px; margin-bottom: 16px; }
-    h1 { font-size: 22px; font-weight: 800; color: #111827; margin-bottom: 8px; }
-    p { font-size: 14px; color: #6b7280; line-height: 1.6; }
+    h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #1D1D1F; margin-bottom: 8px; }
+    p { font-size: 14px; color: #86868B; line-height: 1.6; }
     .home-link {
       display: inline-block;
       margin-top: 24px;
-      background: linear-gradient(135deg, #E83A30, #F0994E);
+      background: linear-gradient(135deg, #FF9F0A, #FF6B4A, #FF375F);
       color: #fff;
-      font-weight: 700;
+      font-weight: 600;
       font-size: 14px;
       padding: 12px 32px;
-      border-radius: 10px;
+      border-radius: 9999px;
       text-decoration: none;
+      box-shadow: 0 10px 28px -10px rgba(255, 107, 74, 0.65);
     }
   </style>
 </head>

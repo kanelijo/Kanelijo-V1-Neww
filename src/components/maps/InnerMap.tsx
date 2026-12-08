@@ -259,27 +259,27 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
 
     if (loading) {
         return (
-            <div className={`${className} rounded-xl bg-gray-100 flex flex-col items-center justify-center gap-2`}>
-                <div className="w-8 h-8 border-4 border-[#E83A30] border-t-transparent rounded-full animate-spin" />
-                <p className="text-xs text-gray-500 font-medium">Loading map...</p>
+            <div className={`${className} rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] flex flex-col items-center justify-center gap-2`}>
+                <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] rounded-full animate-spin" />
+                <p className="text-xs text-[var(--text-secondary)] font-medium">Loading map...</p>
             </div>
         )
     }
 
     if (resolvedRooms.length === 0) {
         return (
-            <div className={`${className} rounded-xl bg-gray-100 flex flex-col items-center justify-center gap-2 border border-gray-200`}>
-                <MapPin className="w-8 h-8 text-gray-300" />
-                <p className="text-sm text-gray-400 font-medium text-center px-4 mt-2">Location not available.<br />Wait for the owner to update coordinates.</p>
+            <div className={`${className} rounded-xl bg-[var(--bg-canvas)] flex flex-col items-center justify-center gap-2 border border-[var(--border-subtle)]`}>
+                <MapPin className="w-8 h-8 text-[var(--text-secondary)] opacity-50" />
+                <p className="text-sm text-[var(--text-secondary)] font-medium text-center px-4 mt-2">Location not available.<br />Wait for the owner to update coordinates.</p>
             </div>
         )
     }
 
     if (!MAPBOX_TOKEN) {
         return (
-            <div className={`${className} rounded-xl bg-gray-100 flex flex-col items-center justify-center gap-2 border border-red-200`}>
-                <p className="text-sm text-red-500 font-bold px-4 text-center pb-1">Mapbox Configuration Required</p>
-                <p className="text-xs text-gray-500 font-medium px-4 text-center">Add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file.</p>
+            <div className={`${className} rounded-xl bg-[var(--bg-canvas)] flex flex-col items-center justify-center gap-2 border border-[#FF375F]/30`}>
+                <p className="text-sm text-[#FF375F] font-semibold px-4 text-center pb-1">Mapbox Configuration Required</p>
+                <p className="text-xs text-[var(--text-secondary)] font-medium px-4 text-center">Add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file.</p>
             </div>
         )
     }
@@ -326,7 +326,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                                     }
                                 }}
                             >
-                                <div className={`px-3 py-1.5 rounded-full border-2 cursor-pointer shadow-lg text-xs font-black whitespace-nowrap transition-all duration-300 hover:scale-110 mb-2 ${isPremium ? 'bg-white border-[#E83A30] text-[#E83A30]' : 'bg-gray-900 border-white text-white'}`}>
+                                <div className={`px-3 py-1.5 rounded-full border-2 cursor-pointer shadow-lg text-xs font-semibold tabular-nums whitespace-nowrap transition-all duration-300 hover:scale-110 mb-2 ${isPremium ? 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] border-white text-white' : 'bg-[#1D1D1F] border-white text-[#F5F5F7]'}`}>
                                     ₹{priceText}
                                 </div>
                             </Marker>
@@ -343,19 +343,19 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                                     className="premium-popup z-50 rounded-xl overflow-hidden shadow-2xl"
                                     maxWidth="220px"
                                 >
-                                    <div className="w-52 bg-white rounded-xl border-none p-0 m-0 overflow-hidden">
-                                        <div className="relative h-28 w-full bg-gray-100 overflow-hidden">
+                                    <div className="w-52 bg-[var(--bg-surface)] rounded-xl border-none p-0 m-0 overflow-hidden">
+                                        <div className="relative h-28 w-full bg-[var(--bg-canvas)] overflow-hidden">
                                             <img src={image} alt={room.title} className="absolute inset-0 w-full h-full object-cover" width={208} height={112} />
-                                            <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold text-white shadow-sm uppercase tracking-wider">
+                                            <div className="absolute top-2 left-2 bg-[#0B0B0F]/75 backdrop-blur-sm px-2 py-0.5 rounded-full text-[10px] font-semibold text-white shadow-sm uppercase tracking-wider">
                                                 {room.room_type || room.type || "Room"}
                                             </div>
                                         </div>
                                         <div className="p-3">
-                                            <h4 className="font-bold text-gray-900 text-sm line-clamp-1 mb-1">{room.title}</h4>
-                                            <p className="text-gray-500 text-xs mb-3 line-clamp-1">{room.landmark ? `${room.landmark}, ${room.address}` : room.address || room.location}</p>
-                                            <div className="flex justify-between items-center border-t border-gray-100 pt-2 mt-1">
-                                                <span className="font-black text-[#E83A30] text-[15px]">₹{(room.rent_monthly || room.price || 0).toLocaleString('en-IN')}</span>
-                                                <Link href={`/rooms/${room.id}`} className="text-[11px] px-3 py-1.5 bg-gray-900 text-white rounded-lg font-bold hover:bg-[#E83A30] transition-colors">View</Link>
+                                            <h4 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-sm line-clamp-1 mb-1">{room.title}</h4>
+                                            <p className="text-[var(--text-secondary)] text-xs mb-3 line-clamp-1">{room.landmark ? `${room.landmark}, ${room.address}` : room.address || room.location}</p>
+                                            <div className="flex justify-between items-center border-t border-[var(--border-subtle)] pt-2 mt-1">
+                                                <span className="font-semibold text-[#FF9F0A] text-[15px] tabular-nums">₹{(room.rent_monthly || room.price || 0).toLocaleString('en-IN')}</span>
+                                                <Link href={`/rooms/${room.id}`} className="text-[11px] px-3 py-1 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] rounded-full font-medium hover:bg-[#FF9F0A] hover:text-white transition-colors">View</Link>
                                             </div>
                                         </div>
                                     </div>
@@ -385,7 +385,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                                                 setActiveRoom(null)
                                             }}
                                         >
-                                            <div className="bg-[#E83A30] p-2 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-110 hover:bg-orange-500 transition-all flex items-center justify-center w-8 h-8 opacity-90">
+                                            <div className="bg-gradient-to-br from-[#FF9F0A] to-[#FF6B4A] p-2 rounded-full border-2 border-white shadow-lg cursor-pointer hover:scale-110 transition-all flex items-center justify-center w-8 h-8 opacity-95">
                                                 {getCategoryIcon(place.category)}
                                             </div>
                                         </Marker>
@@ -400,10 +400,10 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                                                 closeButton={false}
                                                 className="z-40"
                                             >
-                                                <div className="p-2 w-40 text-left bg-white rounded-lg shadow-xl border border-gray-100">
-                                                    <p className="font-bold text-gray-900 text-sm leading-tight mb-0.5">{place.name}</p>
-                                                    <p className="text-[11px] text-gray-500 font-medium capitalize flex items-center gap-1">
-                                                        {place.category} <span className="w-1 h-1 rounded-full bg-gray-300 inline-block"></span> {place.distance}
+                                                <div className="p-2.5 w-44 text-left bg-[var(--bg-surface)] rounded-xl shadow-[var(--shadow-glass)] border border-[var(--border-subtle)]">
+                                                    <p className="font-semibold text-[var(--text-primary)] text-sm leading-tight mb-0.5">{place.name}</p>
+                                                    <p className="text-[11px] text-[var(--text-secondary)] font-medium capitalize flex items-center gap-1 tabular-nums">
+                                                        {place.category} <span className="w-1 h-1 rounded-full bg-[var(--border-strong)] inline-block"></span> {place.distance}
                                                     </p>
                                                 </div>
                                             </Popup>
@@ -419,8 +419,8 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                 {userLocation && isNavigating && (
                     <Marker longitude={userLocation[1]} latitude={userLocation[0]} anchor="center">
                         <div className="relative">
-                            <div className="w-5 h-5 bg-blue-500 rounded-full border-3 border-white shadow-lg shadow-blue-500/40" />
-                            <div className="absolute inset-0 w-5 h-5 bg-blue-400 rounded-full animate-ping opacity-50" />
+                            <div className="w-5 h-5 bg-[#0A84FF] rounded-full border-3 border-white shadow-lg shadow-[#0A84FF]/40" />
+                            <div className="absolute inset-0 w-5 h-5 bg-[#0A84FF] rounded-full animate-ping opacity-50" />
                         </div>
                     </Marker>
                 )}
@@ -429,9 +429,9 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
 
             {/* Navigation error */}
             {navError && (
-                <div className="absolute top-4 left-4 right-4 z-20 bg-red-50 border border-red-200 rounded-xl px-4 py-3 shadow-lg">
-                    <p className="text-sm text-red-600 font-medium">{navError}</p>
-                    <button onClick={() => setNavError('')} className="text-xs text-red-500 font-bold mt-1 underline">Dismiss</button>
+                <div className="absolute top-4 left-4 right-4 z-20 bg-[#FF375F]/15 backdrop-blur-xl border border-[#FF375F]/30 rounded-xl px-4 py-3 shadow-lg">
+                    <p className="text-sm text-[#FF375F] font-medium">{navError}</p>
+                    <button onClick={() => setNavError('')} className="text-xs text-[#FF375F] font-semibold mt-1 underline">Dismiss</button>
                 </div>
             )}
         </div>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight, Eye, Clock, Flame } from 'lucide-react'
-import { BlogPost, formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
+import { BlogPost, isRecentPost } from '@/lib/blogs'
 import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
 
 interface Props {
@@ -64,41 +64,41 @@ export default function BlogSlideshow({ posts }: Props) {
 
     return (
         <section
-            className="relative bg-white rounded-2xl border border-stone-200/80 shadow-xs overflow-hidden"
+            className="relative bg-[var(--bg-surface)] rounded-[24px] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] overflow-hidden"
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
         >
             {/* Top Bar with Section Header & Slide Controls */}
-            <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-stone-100">
-                <div className="flex items-center gap-2">
-                    <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase tracking-wider">
-                        <Flame className="w-3 h-3 fill-current" />
-                        Most Read &amp; Visited
+            <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-[var(--border-subtle)]">
+                <div className="flex items-center gap-2.5">
+                    <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 text-[#FF9F0A] text-[10px] font-semibold uppercase tracking-wider">
+                        <Flame className="w-3 h-3 fill-current" aria-hidden="true" />
+                        <span>Most Read &amp; Visited</span>
                     </span>
-                    <span className="hidden sm:inline text-stone-400 text-xs">
+                    <span className="hidden sm:inline text-[var(--text-secondary)] text-xs tabular-nums">
                         Slide {currentIndex + 1} of {trendingPosts.length}
                     </span>
                 </div>
 
                 {/* Left/Right Arrow Navigation */}
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                     <button
                         onClick={handlePrev}
-                        className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-colors active:scale-95"
+                        className="w-7 h-7 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center transition-colors active:scale-95"
                         title="Previous story"
                         aria-label="Previous story"
                     >
-                        <ChevronLeft className="w-4 h-4" />
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                         onClick={handleNext}
-                        className="w-7 h-7 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-colors active:scale-95"
+                        className="w-7 h-7 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center transition-colors active:scale-95"
                         title="Next story"
                         aria-label="Next story"
                     >
-                        <ChevronRight className="w-4 h-4" />
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                 </div>
             </div>
@@ -106,68 +106,70 @@ export default function BlogSlideshow({ posts }: Props) {
             {/* Slide Content: Headline First -> Image -> Excerpt */}
             <div className="p-4 sm:p-6">
                 
-                {/* 1. Headline on Top (Home page font-serif font-normal style) */}
-                <div className="mb-3 space-y-1">
+                {/* 1. Headline on Top */}
+                <div className="mb-3 space-y-1.5">
                     <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black tracking-widest uppercase text-stone-500">
+                        <span className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)]">
                             {currentPost.category || 'GUIDES'}
                         </span>
                         {isLatest && (
                             <span 
-                                className="inline-flex items-center gap-1 text-[9px] font-black tracking-wider uppercase bg-[#FDECE7] text-[#D95338] px-2 py-0.5 rounded-full"
+                                className="inline-flex items-center gap-1 text-[10px] font-semibold tracking-wider uppercase bg-[#FF9F0A]/10 text-[#FF9F0A] px-2 py-0.5 rounded-full"
                             >
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#E05A38] animate-ping" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#FF9F0A] animate-ping" />
                                 <BlogTimeAgo dateString={currentPost.publishedAt} prefix="Latest • " />
                             </span>
                         )}
                     </div>
 
-                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-serif text-[#111111] font-normal leading-snug hover:text-[#E05A38] transition-colors">
+                    <h2 className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] leading-snug hover:text-[#FF9F0A] transition-colors">
                         <Link href={`/blog/${currentPost.slug}`}>
                             {currentPost.title}
                         </Link>
                     </h2>
                 </div>
 
-                {/* 2. Cover Image with Reduced Curveness */}
+                {/* 2. Cover Image */}
                 <Link
                     href={`/blog/${currentPost.slug}`}
-                    className="block relative aspect-[16/9] sm:aspect-[21/9] overflow-hidden rounded-xl bg-stone-100 mb-3 shadow-2xs group"
+                    className="block relative aspect-[16/9] sm:aspect-[21/9] overflow-hidden rounded-xl bg-[var(--bg-canvas)] mb-3 border border-[var(--border-subtle)] group"
                 >
                     <img
                         src={currentPost.coverImage}
                         alt={currentPost.title}
                         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                     />
-                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white">
+                    <div className="absolute top-3 left-3 bg-[#0B0B0F]/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider text-white tabular-nums border border-white/10">
                         {currentPost.viewsCount > 0 ? `${currentPost.viewsCount.toLocaleString()} reads` : 'Trending'}
                     </div>
                 </Link>
 
                 {/* 3. Excerpt Directly Below Image */}
-                <p className="text-stone-600 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3 mb-3">
+                <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3 mb-3">
                     {currentPost.excerpt}
                 </p>
 
-                {/* 4. Byline & Slide Dots Indicator with Timestamp */}
-                <div className="pt-2.5 border-t border-stone-100 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-stone-500 text-[11px]">
-                        <span className="font-bold text-stone-800">By {currentPost.authorName || 'Kanelijo Editorial'}</span>
+                {/* 4. Byline & Slide Dots Indicator */}
+                <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between flex-wrap gap-2">
+                    <div className="flex items-center flex-wrap gap-2 text-[var(--text-secondary)] text-[11px] tabular-nums">
+                        <span className="font-semibold text-[var(--text-primary)]">
+                            By {currentPost.authorName || 'Kanelijo Editorial'}
+                        </span>
                         <span>•</span>
                         <BlogTimeAgo 
                             dateString={currentPost.publishedAt}
-                            className={isLatest ? "text-[#E05A38] font-bold" : "text-stone-500"}
+                            className={isLatest ? "text-[#FF9F0A] font-semibold" : "text-[var(--text-secondary)]"}
                         />
                         <span>•</span>
                         <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3 text-stone-400" />
+                            <Clock className="w-3 h-3" aria-hidden="true" />
                             {currentPost.readTime || '2 min read'}
                         </span>
                         {currentPost.viewsCount > 0 && (
                             <>
                                 <span>•</span>
-                                <span className="flex items-center gap-1 text-stone-600 font-semibold">
-                                    <Eye className="w-3 h-3 text-[#D95338]" />
+                                <span className="flex items-center gap-1 text-[var(--text-primary)] font-semibold">
+                                    <Eye className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                                     {currentPost.viewsCount.toLocaleString()} reads
                                 </span>
                             </>
@@ -182,8 +184,8 @@ export default function BlogSlideshow({ posts }: Props) {
                                 onClick={() => setCurrentIndex(dotIdx)}
                                 className={`h-1.5 rounded-full transition-all ${
                                     dotIdx === currentIndex
-                                        ? 'w-5 bg-[#E05A38]'
-                                        : 'w-1.5 bg-stone-200 hover:bg-stone-400'
+                                        ? 'w-5 bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A]'
+                                        : 'w-1.5 bg-[var(--border-strong)] hover:bg-[var(--text-secondary)]'
                                 }`}
                                 aria-label={`Go to slide ${dotIdx + 1}`}
                             />

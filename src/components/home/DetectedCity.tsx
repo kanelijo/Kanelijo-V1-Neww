@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-// Icons powered by Font Awesome Kit
-import { detectUserCity, getStoredCity, setStoredCity } from "@/utils/userCityDetection";
+import { detectUserCity, getStoredCity } from "@/utils/userCityDetection";
 
 export function DetectedCityText() {
     const [city, setCity] = useState(() => getStoredCity() || "Bhopal");
@@ -26,10 +25,10 @@ export function DetailedCityFooter() {
     }, []);
 
     return (
-        <div className="flex items-center gap-2 text-xs font-semibold text-gray-400 shrink-0">
-            <span className="w-2 h-2 rounded-full bg-green-400 inline-block animate-pulse"></span>
-            <i className="fa-solid fa-location-dot text-xs" />
-            Kanelijo is live in {city}
+        <div className="flex items-center gap-2 text-xs font-medium text-[#A1A1A6] shrink-0">
+            <span className="w-2 h-2 rounded-full bg-[#30D158] inline-block animate-pulse" />
+            <i className="fa-solid fa-location-dot text-[11px] text-[#FF9F0A]" />
+            <span>Kanelijo is live in {city}</span>
         </div>
     );
 }

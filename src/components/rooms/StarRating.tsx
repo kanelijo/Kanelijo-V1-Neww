@@ -80,13 +80,13 @@ export default function StarRating({
                             onMouseLeave={() => interactive && !isSubmitting && setHoverRating(null)}
                             onClick={() => handleRate(starValue)}
                         >
-                            <i className={`${starSize} transition-colors ${isFilled ? "fa-solid fa-star text-amber-400" : "fa-regular fa-star text-gray-300"}`} />
+                            <i className={`${starSize} transition-colors ${isFilled ? "fa-solid fa-star text-[#FF9F0A]" : "fa-regular fa-star text-[var(--border-strong)]"}`} />
                         </button>
                     )
                 })}
             </div>
             {showLabel && (
-                <span className="text-xs font-medium text-gray-500 mt-1">
+                <span className="text-xs font-medium text-[var(--text-secondary)] mt-1 tabular-nums">
                     {rating ? (
                         readOnly ? `${rating.toFixed(1)} out of 5` : 'Your rating'
                     ) : (

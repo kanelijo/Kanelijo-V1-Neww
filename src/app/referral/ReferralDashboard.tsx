@@ -246,36 +246,36 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
 
     if (loading) {
         return (
-            <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-[#F8F9FA] p-4">
+            <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-[var(--bg-canvas)] p-4">
                 <div className="text-center">
-                    <div className="w-8 h-8 rounded-full border-2 border-gray-300 border-t-[#E83A30] animate-spin mx-auto mb-3" />
-                    <p className="text-gray-500 font-medium text-xs">Loading dashboard...</p>
+                    <div className="w-8 h-8 rounded-full border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin mx-auto mb-3" />
+                    <p className="text-[var(--text-secondary)] font-medium text-xs">Loading dashboard...</p>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="min-h-[calc(100vh-3.5rem)] bg-[#F8F9FA] pb-20 pt-3 sm:pt-5">
+        <div className="min-h-[calc(100vh-3.5rem)] bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-20 pt-4 sm:pt-6">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-4">
 
                 {/* ── 1. CLEAN HEADER (MOBILE-FIRST) ── */}
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden bg-gray-100 border border-gray-200/80 flex-shrink-0 flex items-center justify-center">
+                        <div className="w-11 h-11 rounded-full overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex-shrink-0 flex items-center justify-center">
                             {userAvatar ? (
                                 <img src={userAvatar} alt={resolvedName} className="w-full h-full object-cover" />
                             ) : (
-                                <span className="text-base font-bold text-gray-700">
+                                <span className="text-sm font-semibold text-[var(--text-primary)]">
                                     {resolvedName.charAt(0).toUpperCase()}
                                 </span>
                             )}
                         </div>
                         <div className="min-w-0">
-                            <h1 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight truncate">
+                            <h1 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] tracking-[-0.02em] truncate">
                                 Welcome, {resolvedName}
                             </h1>
-                            <p className="text-xs text-gray-500 font-medium">
+                            <p className="text-xs text-[var(--text-secondary)] font-medium">
                                 Referral Partner
                             </p>
                         </div>
@@ -285,41 +285,41 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                         <button
                             onClick={handleRefresh}
                             disabled={isRefreshing}
-                            className="p-2 sm:p-2.5 rounded-xl border border-gray-200 text-gray-500 hover:text-gray-900 hover:bg-white transition-colors"
+                            className="h-9 w-9 inline-flex items-center justify-center rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                             title="Refresh data"
                             aria-label="Refresh"
                         >
-                            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-gray-900' : ''}`} />
+                            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#FF9F0A]' : ''}`} />
                         </button>
 
                         <Link
                             href="/list-room"
-                            className="inline-flex items-center gap-1.5 bg-[#E83A30] hover:bg-[#d63026] text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm transition-all shadow-sm active:scale-95 whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white rounded-lg font-semibold text-xs transition-all active:scale-95 whitespace-nowrap"
                         >
-                            <Plus className="w-4 h-4" />
+                            <Plus className="w-3.5 h-3.5" />
                             <span>List Room</span>
                         </Link>
                     </div>
                 </div>
 
-                {/* ── 2. PURE MILKY WHITE BALANCE CARD ── */}
-                <div className="bg-white rounded-2xl border border-gray-200/80 shadow-sm p-5 sm:p-6 space-y-5">
+                {/* ── 2. CRM BALANCE CARD ── */}
+                <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-5 sm:p-6 space-y-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-medium text-gray-500">Withdrawable Balance</span>
+                            <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Withdrawable Balance</span>
                                 {profile?.upi_id && (
                                     <button
                                         onClick={handleCopyUpi}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-50 hover:bg-gray-100 border border-gray-200 text-[11px] font-mono text-gray-600 transition-colors"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                                         title="Click to copy UPI ID"
                                     >
                                         <span>{profile.upi_id}</span>
-                                        {copiedUpi ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3 text-gray-400" />}
+                                        {copiedUpi ? <Check className="w-3 h-3 text-[#30D158]" /> : <Copy className="w-3 h-3 text-[var(--text-secondary)]" />}
                                     </button>
                                 )}
                             </div>
-                            <div className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight mt-1 font-mono">
+                            <div className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.03em] mt-1 tabular-nums">
                                 ₹{stats.withdrawable}
                             </div>
                         </div>
@@ -329,17 +329,17 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                 <button
                                     onClick={handleWithdrawRequest}
                                     disabled={isWithdrawing}
-                                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition-all disabled:opacity-50"
+                                    className="w-full sm:w-auto h-9 inline-flex items-center justify-center gap-2 bg-[#30D158] hover:brightness-105 text-white font-semibold px-4 rounded-lg text-xs transition-all disabled:opacity-50 tabular-nums"
                                 >
-                                    <ArrowRight className="w-4 h-4" />
+                                    <ArrowRight className="w-3.5 h-3.5" />
                                     <span>{isWithdrawing ? 'Processing...' : `Withdraw ₹${stats.withdrawable}`}</span>
                                 </button>
                             ) : (
-                                <div className="bg-gray-50 border border-gray-200/70 rounded-xl px-3.5 py-2 text-left sm:text-right">
-                                    <span className="text-[11px] text-gray-500 block">
-                                        Min. payout: <strong className="text-gray-800">₹{minWithdraw}</strong>
+                                <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3.5 py-2 text-left sm:text-right">
+                                    <span className="text-[11px] text-[var(--text-secondary)] block tabular-nums">
+                                        Min. payout: <strong className="text-[var(--text-primary)]">₹{minWithdraw}</strong>
                                     </span>
-                                    <span className="text-[10px] text-gray-400 block mt-0.5">
+                                    <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5 tabular-nums">
                                         ₹{Math.max(0, minWithdraw - stats.withdrawable)} needed to unlock
                                     </span>
                                 </div>
@@ -349,57 +349,57 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
 
                     {/* Messages & Notifications */}
                     {withdrawMessage && (
-                        <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 font-medium flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                        <div className="p-3 bg-[#30D158]/12 border border-[#30D158]/25 rounded-lg text-xs text-[#30D158] font-medium flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                             <span>{withdrawMessage}</span>
                         </div>
                     )}
                     {withdrawError && (
-                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 font-medium flex items-center gap-2">
-                            <AlertTriangle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+                        <div className="p-3 bg-[#FF375F]/12 border border-[#FF375F]/25 rounded-lg text-xs text-[#FF375F] font-medium flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                             <span>{withdrawError}</span>
                         </div>
                     )}
                     {stats.pendingPayouts > 0 && (
-                        <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium flex items-center justify-between">
+                        <div className="p-3 bg-[#FFB340]/12 border border-[#FFB340]/25 rounded-lg text-xs text-[#FFB340] font-medium flex items-center justify-between tabular-nums">
                             <span>Payout of ₹{stats.pendingPayouts} is currently being processed.</span>
-                            <span className="text-[10px] uppercase font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded">
+                            <span className="text-[10px] uppercase font-semibold bg-[#FFB340]/20 px-2 py-0.5 rounded">
                                 Processing
                             </span>
                         </div>
                     )}
 
                     {/* 4 Stats Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-gray-100">
-                        <div className="bg-gray-50/70 rounded-xl p-3 border border-gray-100">
-                            <span className="text-[11px] font-medium text-gray-500 block">Total Earned</span>
-                            <span className="text-base sm:text-lg font-bold text-gray-900 mt-0.5 block font-mono">₹{stats.totalEarned}</span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-[var(--border-subtle)]">
+                        <div className="bg-[var(--bg-canvas)] rounded-lg p-3 border border-[var(--border-subtle)]">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Total Earned</span>
+                            <span className="text-base sm:text-lg font-semibold text-[var(--text-primary)] mt-0.5 block tabular-nums">₹{stats.totalEarned}</span>
                         </div>
-                        <div className="bg-gray-50/70 rounded-xl p-3 border border-gray-100">
-                            <span className="text-[11px] font-medium text-gray-500 block">In Review</span>
-                            <span className="text-base sm:text-lg font-bold text-gray-900 mt-0.5 block font-mono">₹{stats.pendingWallet}</span>
+                        <div className="bg-[var(--bg-canvas)] rounded-lg p-3 border border-[var(--border-subtle)]">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">In Review</span>
+                            <span className="text-base sm:text-lg font-semibold text-[#FFB340] mt-0.5 block tabular-nums">₹{stats.pendingWallet}</span>
                         </div>
-                        <div className="bg-gray-50/70 rounded-xl p-3 border border-gray-100">
-                            <span className="text-[11px] font-medium text-gray-500 block">Verified Rooms</span>
-                            <span className="text-base sm:text-lg font-bold text-gray-900 mt-0.5 block font-mono">{stats.verifiedCount}</span>
+                        <div className="bg-[var(--bg-canvas)] rounded-lg p-3 border border-[var(--border-subtle)]">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Verified Rooms</span>
+                            <span className="text-base sm:text-lg font-semibold text-[#30D158] mt-0.5 block tabular-nums">{stats.verifiedCount}</span>
                         </div>
-                        <div className="bg-gray-50/70 rounded-xl p-3 border border-gray-100">
-                            <span className="text-[11px] font-medium text-gray-500 block">Total Submitted</span>
-                            <span className="text-base sm:text-lg font-bold text-gray-900 mt-0.5 block font-mono">{stats.totalListed}</span>
+                        <div className="bg-[var(--bg-canvas)] rounded-lg p-3 border border-[var(--border-subtle)]">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Total Submitted</span>
+                            <span className="text-base sm:text-lg font-semibold text-[var(--text-primary)] mt-0.5 block tabular-nums">{stats.totalListed}</span>
                         </div>
                     </div>
                 </div>
 
-                {/* ── 3. MILESTONE PROGRESS (CLEAN & SUBTLE) ── */}
-                <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-sm space-y-3">
+                {/* ── 3. MILESTONE PROGRESS ── */}
+                <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-5 space-y-3">
                     <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-gray-800">Milestones</span>
-                        <span className="text-gray-500 font-mono">{stats.verifiedCount} / 10 verified</span>
+                        <span className="font-semibold text-[var(--text-primary)]">Milestones</span>
+                        <span className="text-[var(--text-secondary)] tabular-nums font-medium">{stats.verifiedCount} / 10 verified</span>
                     </div>
 
-                    <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+                    <div className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] h-2 rounded-full overflow-hidden">
                         <div 
-                            className="bg-[#E83A30] h-full rounded-full transition-all duration-500"
+                            className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] h-full rounded-full transition-all duration-500"
                             style={{ width: `${milestoneProgressPercent}%` }}
                         />
                     </div>
@@ -412,12 +412,12 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                     key={tier.rooms}
                                     className={`py-2 px-1 rounded-lg border text-center transition-colors ${
                                         isReached
-                                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                                            : 'bg-gray-50/60 border-gray-100 text-gray-400'
+                                            ? 'bg-[#30D158]/12 border-[#30D158]/25 text-[#30D158]'
+                                            : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                                     }`}
                                 >
-                                    <span className="block text-[10px] font-medium truncate">{tier.rooms} {tier.rooms === 1 ? 'room' : 'rooms'}</span>
-                                    <span className={`block text-xs font-bold font-mono mt-0.5 ${isReached ? 'text-emerald-700' : 'text-gray-600'}`}>
+                                    <span className="block text-[10px] font-medium truncate tabular-nums">{tier.rooms} {tier.rooms === 1 ? 'room' : 'rooms'}</span>
+                                    <span className={`block text-xs font-semibold tabular-nums mt-0.5 ${isReached ? 'text-[#30D158]' : 'text-[var(--text-primary)]'}`}>
                                         ₹{tier.totalEarned}
                                     </span>
                                 </div>
@@ -427,45 +427,45 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                 </div>
 
                 {/* ── 4. SEGMENTED TABS (MINIMALIST) ── */}
-                <div className="flex items-center gap-1 p-1 bg-gray-200/60 rounded-xl text-xs font-medium">
+                <div className="flex items-center gap-1 p-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl text-xs font-medium">
                     <button
                         onClick={() => setActiveTab('listings')}
-                        className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                        className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'listings'
-                                ? 'bg-white text-gray-900 font-bold shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
+                                ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                     >
                         <span>Listings</span>
-                        <span className="text-[10px] text-gray-400">({rooms.length})</span>
+                        <span className="text-[10px] opacity-70 tabular-nums">({rooms.length})</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('wallet')}
-                        className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                        className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'wallet'
-                                ? 'bg-white text-gray-900 font-bold shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
+                                ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                     >
                         <span>Transactions</span>
-                        <span className="text-[10px] text-gray-400">({payouts.length})</span>
+                        <span className="text-[10px] opacity-70 tabular-nums">({payouts.length})</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('leaderboard')}
-                        className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                        className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'leaderboard'
-                                ? 'bg-white text-gray-900 font-bold shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
+                                ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                     >
                         <span>Leaderboard</span>
                     </button>
                     <button
                         onClick={() => setActiveTab('rules')}
-                        className={`flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                        className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'rules'
-                                ? 'bg-white text-gray-900 font-bold shadow-sm'
-                                : 'text-gray-600 hover:text-gray-900'
+                                ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
+                                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                         }`}
                     >
                         <span>Rules</span>
@@ -479,43 +479,43 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                     <div className="space-y-3">
                         {/* Filters */}
                         <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                                 <button
                                     onClick={() => setRoomFilter('all')}
-                                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                                    className={`h-8 px-3 rounded-full text-xs font-semibold transition-all tabular-nums ${
                                         roomFilter === 'all'
-                                            ? 'bg-gray-900 text-white'
-                                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F]'
+                                            : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     All ({rooms.length})
                                 </button>
                                 <button
                                     onClick={() => setRoomFilter('verified')}
-                                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                                    className={`h-8 px-3 rounded-full text-xs font-semibold transition-all tabular-nums ${
                                         roomFilter === 'verified'
-                                            ? 'bg-emerald-600 text-white'
-                                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            ? 'bg-[#30D158] text-white'
+                                            : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     Verified ({stats.verifiedCount})
                                 </button>
                                 <button
                                     onClick={() => setRoomFilter('pending')}
-                                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                                    className={`h-8 px-3 rounded-full text-xs font-semibold transition-all tabular-nums ${
                                         roomFilter === 'pending'
-                                            ? 'bg-amber-600 text-white'
-                                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            ? 'bg-[#FF9F0A] text-white'
+                                            : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     In Review ({stats.pendingVerification})
                                 </button>
                                 <button
                                     onClick={() => setRoomFilter('rejected')}
-                                    className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
+                                    className={`h-8 px-3 rounded-full text-xs font-semibold transition-all tabular-nums ${
                                         roomFilter === 'rejected'
-                                            ? 'bg-rose-600 text-white'
-                                            : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                                            ? 'bg-[#FF375F] text-white'
+                                            : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     Rejected ({rooms.filter(r => r.status === 'Rejected').length})
@@ -525,11 +525,11 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
 
                         {/* List */}
                         {filteredRooms.length === 0 ? (
-                            <div className="bg-white rounded-2xl p-8 text-center border border-gray-200/80">
-                                <p className="text-gray-500 font-medium text-xs">No listings found.</p>
+                            <div className="bg-[var(--bg-surface)] rounded-xl p-8 text-center border border-[var(--border-subtle)]">
+                                <p className="text-[var(--text-secondary)] font-medium text-xs">No listings found.</p>
                                 <Link
                                     href="/list-room"
-                                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#E83A30] hover:underline"
+                                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF9F0A] hover:underline"
                                 >
                                     <Plus className="w-3.5 h-3.5" />
                                     <span>List a room</span>
@@ -545,30 +545,30 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                     return (
                                         <div
                                             key={room.id}
-                                            className="bg-white rounded-xl border border-gray-200/80 overflow-hidden transition-all"
+                                            className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] overflow-hidden transition-all"
                                         >
                                             <div
                                                 onClick={() => setExpandedRoomId(isExpanded ? null : room.id)}
-                                                className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-gray-50/50"
+                                                className="p-3.5 sm:p-4 flex items-center justify-between gap-3 cursor-pointer select-none hover:bg-[var(--bg-canvas)]/50"
                                             >
                                                 <div className="flex items-center gap-3 min-w-0">
-                                                    <div className="w-12 h-12 rounded-lg bg-gray-100 overflow-hidden flex-shrink-0 border border-gray-200">
+                                                    <div className="w-12 h-12 rounded-lg bg-[var(--bg-canvas)] overflow-hidden flex-shrink-0 border border-[var(--border-subtle)]">
                                                         {room.images?.[0] ? (
                                                             <img src={room.images[0]} alt={room.title} className="w-full h-full object-cover" />
                                                         ) : (
-                                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">No img</div>
+                                                            <div className="w-full h-full flex items-center justify-center text-[var(--text-secondary)] text-xs">No img</div>
                                                         )}
                                                     </div>
 
                                                     <div className="min-w-0">
-                                                        <h3 className="font-semibold text-gray-900 text-sm truncate">
+                                                        <h3 className="font-semibold text-[var(--text-primary)] text-sm truncate">
                                                             {room.title}
                                                         </h3>
-                                                        <div className="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
-                                                            <span className="font-mono font-bold text-gray-800">₹{room.rent_monthly}/mo</span>
+                                                        <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5">
+                                                            <span className="tabular-nums font-semibold text-[var(--text-primary)]">₹{room.rent_monthly}/mo</span>
                                                             <span>•</span>
                                                             <span className="truncate flex items-center gap-0.5">
-                                                                <MapPin className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                                                                <MapPin className="w-3 h-3 text-[#FF9F0A] flex-shrink-0" />
                                                                 <span>{room.landmark || room.address || 'Address provided'}</span>
                                                             </span>
                                                         </div>
@@ -576,60 +576,60 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                                 </div>
 
                                                 <div className="flex items-center gap-2.5 flex-shrink-0">
-                                                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                                                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                                                         isVerified
-                                                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                                            ? 'bg-[#30D158]/12 text-[#30D158] border-[#30D158]/25'
                                                             : isRejected
-                                                            ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                                                            : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                                            ? 'bg-[#FF375F]/12 text-[#FF375F] border-[#FF375F]/25'
+                                                            : 'bg-[#FFB340]/12 text-[#FFB340] border-[#FFB340]/25'
                                                     }`}>
                                                         {isVerified ? 'Verified' : isRejected ? 'Rejected' : 'In Review'}
                                                     </span>
 
-                                                    <div className="text-gray-400">
+                                                    <div className="text-[var(--text-secondary)]">
                                                         {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                                                     </div>
                                                 </div>
                                             </div>
 
                                             {isExpanded && (
-                                                <div className="p-4 border-t border-gray-100 bg-gray-50/50 space-y-3 text-xs">
+                                                <div className="p-4 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]/50 space-y-3 text-xs">
                                                     {isRejected && (
-                                                        <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-rose-800">
+                                                        <div className="p-3 bg-[#FF375F]/12 border border-[#FF375F]/25 rounded-lg text-[#FF375F]">
                                                             <strong className="block font-semibold mb-0.5">Reason for rejection:</strong>
-                                                            <p className="text-rose-700">{room.denial_reason || 'Listing did not pass manual verification.'}</p>
+                                                            <p>{room.denial_reason || 'Listing did not pass manual verification.'}</p>
                                                         </div>
                                                     )}
 
                                                     <div className="grid grid-cols-2 gap-2 text-xs">
-                                                        <div className="bg-white p-2.5 rounded-lg border border-gray-200/60">
-                                                            <span className="text-[10px] text-gray-400 block">Security Deposit</span>
-                                                            <span className="font-semibold text-gray-800">₹{room.security_deposit || '0'}</span>
+                                                        <div className="bg-[var(--bg-surface)] p-2.5 rounded-lg border border-[var(--border-subtle)]">
+                                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Security Deposit</span>
+                                                            <span className="font-semibold text-[var(--text-primary)] tabular-nums">₹{room.security_deposit || '0'}</span>
                                                         </div>
-                                                        <div className="bg-white p-2.5 rounded-lg border border-gray-200/60">
-                                                            <span className="text-[10px] text-gray-400 block">Property Type</span>
-                                                            <span className="font-semibold text-gray-800 capitalize">{room.room_type || 'Room'}</span>
+                                                        <div className="bg-[var(--bg-surface)] p-2.5 rounded-lg border border-[var(--border-subtle)]">
+                                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Property Type</span>
+                                                            <span className="font-semibold text-[var(--text-primary)] capitalize">{room.room_type || 'Room'}</span>
                                                         </div>
                                                     </div>
 
-                                                    <div className="bg-white p-2.5 rounded-lg border border-gray-200/60">
-                                                        <span className="text-[10px] text-gray-400 block mb-0.5">Address</span>
-                                                        <p className="text-gray-700 leading-relaxed">{room.address}</p>
+                                                    <div className="bg-[var(--bg-surface)] p-2.5 rounded-lg border border-[var(--border-subtle)]">
+                                                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">Address</span>
+                                                        <p className="text-[var(--text-primary)] leading-relaxed">{room.address}</p>
                                                     </div>
 
                                                     {room.description && (
-                                                        <div className="bg-white p-2.5 rounded-lg border border-gray-200/60">
-                                                            <span className="text-[10px] text-gray-400 block mb-0.5">Description</span>
-                                                            <p className="text-gray-600 leading-relaxed">{room.description}</p>
+                                                        <div className="bg-[var(--bg-surface)] p-2.5 rounded-lg border border-[var(--border-subtle)]">
+                                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-0.5">Description</span>
+                                                            <p className="text-[var(--text-secondary)] leading-relaxed">{room.description}</p>
                                                         </div>
                                                     )}
 
                                                     {room.images && room.images.length > 0 && (
                                                         <div>
-                                                            <span className="text-[10px] text-gray-400 block mb-1.5">Photos ({room.images.length})</span>
+                                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block mb-1.5 tabular-nums">Photos ({room.images.length})</span>
                                                             <div className="grid grid-cols-5 gap-1.5">
                                                                 {room.images.map((img: string, idx: number) => (
-                                                                    <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
+                                                                    <div key={idx} className="aspect-square rounded-lg overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
                                                                         <img src={img} alt="" className="w-full h-full object-cover" />
                                                                     </div>
                                                                 ))}
@@ -641,7 +641,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                                         <div className="pt-1 flex justify-end">
                                                             <Link
                                                                 href={`/rooms/${room.id}`}
-                                                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#E83A30] hover:underline"
+                                                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#FF9F0A] hover:underline"
                                                             >
                                                                 <span>View listing page</span>
                                                                 <ExternalLink className="w-3 h-3" />
@@ -661,33 +661,33 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                 {/* TAB 2: TRANSACTIONS */}
                 {activeTab === 'wallet' && (
                     <div className="space-y-4">
-                        <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-sm">
-                            <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500 mb-3">
+                        <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-5">
+                            <h3 className="font-semibold text-[11px] uppercase tracking-wider text-[var(--text-secondary)] mb-3">
                                 Payout Account
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                                <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                    <span className="text-[10px] text-gray-400 block">UPI ID</span>
-                                    <span className="font-mono font-bold text-gray-900 truncate block mt-0.5">{profile.upi_id}</span>
+                                <div className="bg-[var(--bg-canvas)] p-3 rounded-lg border border-[var(--border-subtle)]">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">UPI ID</span>
+                                    <span className="font-mono font-semibold text-[var(--text-primary)] truncate block mt-0.5">{profile.upi_id}</span>
                                 </div>
-                                <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                    <span className="text-[10px] text-gray-400 block">PhonePe Number</span>
-                                    <span className="font-mono font-bold text-gray-900 truncate block mt-0.5">{profile.phonepe_number || 'N/A'}</span>
+                                <div className="bg-[var(--bg-canvas)] p-3 rounded-lg border border-[var(--border-subtle)]">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">PhonePe Number</span>
+                                    <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums truncate block mt-0.5">{profile.phonepe_number || 'N/A'}</span>
                                 </div>
-                                <div className="bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                    <span className="text-[10px] text-gray-400 block">Account Holder</span>
-                                    <span className="font-semibold text-gray-900 truncate block mt-0.5">{profile.bank_account_name}</span>
+                                <div className="bg-[var(--bg-canvas)] p-3 rounded-lg border border-[var(--border-subtle)]">
+                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Account Holder</span>
+                                    <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">{profile.bank_account_name}</span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-sm space-y-3">
-                            <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500">
+                        <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-5 space-y-3">
+                            <h3 className="font-semibold text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                                 Transaction Ledger
                             </h3>
 
                             {payouts.length === 0 ? (
-                                <p className="text-gray-400 text-xs py-6 text-center">No transactions recorded yet.</p>
+                                <p className="text-[var(--text-secondary)] text-xs py-6 text-center">No transactions recorded yet.</p>
                             ) : (
                                 <div className="space-y-2">
                                     {payouts.map((t, idx) => {
@@ -696,12 +696,12 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                         const isRejected = t.status === 'rejected'
 
                                         return (
-                                            <div key={idx} className="p-3 bg-gray-50/70 rounded-xl border border-gray-100 flex items-center justify-between gap-3 text-xs">
+                                            <div key={idx} className="p-3 bg-[var(--bg-canvas)] rounded-lg border border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs">
                                                 <div>
-                                                    <p className="font-semibold text-gray-800">
+                                                    <p className="font-semibold text-[var(--text-primary)]">
                                                         {isWithdrawal ? 'Withdrawal' : 'Milestone Credit'}
                                                     </p>
-                                                    <p className="text-[10px] text-gray-400 mt-0.5">
+                                                    <p className="text-[11px] text-[var(--text-secondary)] tabular-nums mt-0.5">
                                                         {new Date(t.created_at).toLocaleDateString('en-IN', {
                                                             day: 'numeric',
                                                             month: 'short',
@@ -711,11 +711,11 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                                 </div>
 
                                                 <div className="text-right">
-                                                    <span className={`font-mono font-bold ${isWithdrawal ? 'text-gray-900' : 'text-emerald-600'}`}>
+                                                    <span className={`tabular-nums font-semibold ${isWithdrawal ? 'text-[var(--text-primary)]' : 'text-[#30D158]'}`}>
                                                         {isWithdrawal ? `-₹${t.amount}` : `+₹${t.amount}`}
                                                     </span>
                                                     <span className={`block text-[10px] font-semibold mt-0.5 ${
-                                                        isCompleted ? 'text-emerald-700' : isRejected ? 'text-rose-600' : 'text-amber-600'
+                                                        isCompleted ? 'text-[#30D158]' : isRejected ? 'text-[#FF375F]' : 'text-[#FFB340]'
                                                     }`}>
                                                         {isCompleted ? 'Completed' : isRejected ? 'Denied' : 'Pending'}
                                                     </span>
@@ -733,18 +733,18 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                 {activeTab === 'leaderboard' && (
                     <div className="space-y-4">
                         {userRank && (
-                            <div className="bg-white border border-gray-200/80 rounded-xl p-3.5 flex items-center justify-between text-xs shadow-sm">
-                                <span className="font-medium text-gray-600">
-                                    Your Rank: <strong className="text-gray-900 font-bold">#{userRank}</strong>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-3.5 flex items-center justify-between text-xs">
+                                <span className="font-medium text-[var(--text-secondary)]">
+                                    Your Rank: <strong className="text-[#FF9F0A] font-semibold tabular-nums">#{userRank}</strong>
                                 </span>
-                                <span className="font-mono font-bold text-gray-900">
+                                <span className="tabular-nums font-semibold text-[var(--text-primary)]">
                                     {stats.verifiedCount} verified listings • ₹{stats.totalEarned} earned
                                 </span>
                             </div>
                         )}
 
-                        <div className="bg-white rounded-2xl border border-gray-200/80 p-4 sm:p-5 shadow-sm space-y-2">
-                            <h3 className="font-bold text-gray-900 text-xs uppercase tracking-wider text-gray-500 mb-3">
+                        <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-5 space-y-2">
+                            <h3 className="font-semibold text-[11px] uppercase tracking-wider text-[var(--text-secondary)] mb-3">
                                 Top Referrers
                             </h3>
 
@@ -752,17 +752,17 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                 {leaderboard.map((item, idx) => (
                                     <div 
                                         key={item.userId}
-                                        className={`p-2.5 rounded-xl border flex items-center justify-between gap-3 text-xs transition-colors ${
+                                        className={`p-2.5 rounded-lg border flex items-center justify-between gap-3 text-xs transition-colors ${
                                             item.userId === user?.id 
-                                                ? 'bg-orange-50/40 border-orange-200' 
-                                                : 'bg-gray-50/50 border-gray-100'
+                                                ? 'bg-[#FF9F0A]/10 border-[#FF9F0A]/30' 
+                                                : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)]'
                                         }`}
                                     >
                                         <div className="flex items-center gap-2.5 min-w-0">
-                                            <span className="w-5 text-center font-bold text-gray-400 font-mono text-xs">
+                                            <span className="w-6 text-center font-semibold text-[var(--text-secondary)] tabular-nums text-xs">
                                                 #{idx + 1}
                                             </span>
-                                            <div className="w-8 h-8 rounded-full overflow-hidden bg-gray-200 flex-shrink-0 flex items-center justify-center font-semibold text-gray-700 text-xs">
+                                            <div className="w-8 h-8 rounded-full overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex-shrink-0 flex items-center justify-center font-semibold text-[var(--text-primary)] text-xs">
                                                 {item.image ? (
                                                     <img src={item.image} alt="" className="w-full h-full object-cover" />
                                                 ) : (
@@ -770,12 +770,12 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                                 )}
                                             </div>
                                             <div className="min-w-0">
-                                                <p className="font-semibold text-gray-800 truncate">{item.name}</p>
-                                                <p className="text-[10px] text-gray-400">{item.roomsCount} verified listings</p>
+                                                <p className="font-semibold text-[var(--text-primary)] truncate">{item.name}</p>
+                                                <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">{item.roomsCount} verified listings</p>
                                             </div>
                                         </div>
 
-                                        <span className="font-mono font-bold text-gray-900">
+                                        <span className="tabular-nums font-semibold text-[#30D158]">
                                             ₹{item.earned}
                                         </span>
                                     </div>
@@ -787,35 +787,35 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
 
                 {/* TAB 4: RULES */}
                 {activeTab === 'rules' && (
-                    <div className="bg-white rounded-2xl border border-gray-200/80 p-5 shadow-sm space-y-4 text-xs">
-                        <h3 className="font-bold text-gray-900 text-sm">Program Guidelines</h3>
+                    <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-5 space-y-4 text-xs">
+                        <h3 className="font-semibold text-[var(--text-primary)] text-sm">Program Guidelines</h3>
 
-                        <div className="space-y-2.5 text-gray-600 leading-relaxed font-medium">
-                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <strong className="text-gray-900 block font-semibold mb-0.5">1. Quick Verification</strong>
-                                Listings are reviewed by Kanelijo within 1 hour. Make sure the landlord's phone number is working.
+                        <div className="space-y-2.5 text-[var(--text-secondary)] leading-relaxed font-medium">
+                            <div className="p-3 bg-[var(--bg-canvas)] rounded-lg border border-[var(--border-subtle)]">
+                                <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">1. Quick Verification</strong>
+                                Listings are reviewed by Kanelijo within 1 hour. Make sure the landlord&apos;s phone number is working.
                             </div>
-                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <strong className="text-gray-900 block font-semibold mb-0.5">2. Real Photos</strong>
+                            <div className="p-3 bg-[var(--bg-canvas)] rounded-lg border border-[var(--border-subtle)]">
+                                <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">2. Real Photos</strong>
                                 Upload 5 clear photos of the room and amenities. Duplicate or stock photos are rejected.
                             </div>
-                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <strong className="text-gray-900 block font-semibold mb-0.5">3. Genuine Listings</strong>
+                            <div className="p-3 bg-[var(--bg-canvas)] rounded-lg border border-[var(--border-subtle)]">
+                                <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">3. Genuine Listings</strong>
                                 Only submit real properties with genuine owner permission.
                             </div>
-                            <div className="p-3 bg-gray-50 rounded-xl border border-gray-100">
-                                <strong className="text-gray-900 block font-semibold mb-0.5">4. Payouts</strong>
+                            <div className="p-3 bg-[var(--bg-canvas)] rounded-lg border border-[var(--border-subtle)]">
+                                <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">4. Payouts</strong>
                                 Earnings are paid directly to your registered UPI ID once the threshold is met.
                             </div>
                         </div>
 
-                        <div className="pt-2 border-t border-gray-100 flex items-center justify-between">
-                            <span className="text-gray-400 text-xs">Questions or support?</span>
+                        <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
+                            <span className="text-[var(--text-secondary)] text-xs">Questions or support?</span>
                             <a
                                 href="https://wa.me/919340822602"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#30D158] hover:underline"
                             >
                                 <span>WhatsApp Support</span>
                                 <ExternalLink className="w-3 h-3" />

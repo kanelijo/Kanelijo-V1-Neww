@@ -24,10 +24,10 @@ export default function ToggleFeaturedButton({ roomId, initialFeatured }: { room
             onClick={handleToggle}
             disabled={loading}
             title={isFeatured ? 'Remove from Kanelijo Picks' : 'Add to Kanelijo Picks'}
-            className={`p-1.5 rounded-lg transition-all ${
+            className={`h-8 w-8 inline-flex items-center justify-center rounded-lg transition-all ${
                 isFeatured 
-                    ? 'bg-orange-100 text-orange-600 hover:bg-orange-200 ring-2 ring-orange-300' 
-                    : 'text-gray-300 hover:text-orange-500 hover:bg-orange-50'
+                    ? 'bg-[#FF9F0A]/15 text-[#FF9F0A] hover:bg-[#FF9F0A]/25 ring-1 ring-[#FF9F0A]/40' 
+                    : 'text-[var(--text-secondary)] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/10'
             } ${loading ? 'opacity-50 animate-pulse' : ''}`}
         >
             <Flame className="w-4 h-4" />

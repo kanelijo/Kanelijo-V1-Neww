@@ -4,7 +4,10 @@ import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { Phone, ArrowRight, ShieldCheck } from 'lucide-react'
-import Image from 'next/image'
+import Link from 'next/link'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
+import { GlassCard } from '@/components/ui/GlassCard'
+import ThemeToggle from '@/components/layout/ThemeToggle'
 import { saveMobileNumberAction } from './actions'
 
 function CompleteProfileForm() {
@@ -85,40 +88,45 @@ function CompleteProfileForm() {
 
     if (isChecking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-4 font-sans">
+            <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 font-sans">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-3 border-stone-300 border-t-[#E83A30] rounded-full animate-spin" />
-                    <p className="text-xs font-bold text-stone-500 uppercase tracking-wider">Verifying account...</p>
+                    <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] rounded-full animate-spin" />
+                    <p className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Verifying account...</p>
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] px-4 py-12 font-sans selection:bg-[#E83A30] selection:text-white">
-            <div className="max-w-md w-full">
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12 font-sans relative overflow-hidden">
+            {/* Subtle Mango ambient radial glow */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-[380px] w-[620px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,159,10,0.14),rgba(255,107,74,0.06)_50%,transparent_75%)] blur-2xl"
+            />
+
+            <div className="fixed top-4 right-4 z-30">
+                <ThemeToggle variant="compact" />
+            </div>
+
+            <div className="max-w-md w-full relative z-10">
                 {/* Branding */}
                 <div className="flex justify-center mb-6">
-                    <div className="relative w-14 h-14 rounded-2xl overflow-hidden shadow-xs border border-stone-200">
-                        <Image 
-                            src="/main-logo.jpeg" 
-                            alt="Kanelijo Logo" 
-                            fill 
-                            className="object-cover"
-                        />
-                    </div>
+                    <Link href="/" aria-label="Kanelijo home">
+                        <KanelijoLogo size="md" />
+                    </Link>
                 </div>
 
-                <div className="bg-white rounded-[32px] p-7 sm:p-9 shadow-sm border border-stone-200/90 animate-in slide-in-from-bottom-4 duration-300">
+                <GlassCard variant="elevated" radius="lg" padding="md" className="sm:p-9 animate-in slide-in-from-bottom-4 duration-300">
                     <div className="text-center mb-6">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-[#D95338] text-[11px] font-black uppercase tracking-wider mb-2.5 border border-orange-200/60">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF9F0A]/12 text-[#FF9F0A] text-[11px] font-semibold uppercase tracking-wider mb-3 border border-[#FF9F0A]/25">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>One quick detail</span>
                         </div>
-                        <h1 className="text-2xl font-serif text-[#111111] font-normal tracking-tight mb-2">
+                        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">
                             Add your mobile number
                         </h1>
-                        <p className="text-stone-500 text-xs sm:text-sm leading-relaxed max-w-sm mx-auto">
+                        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-sm mx-auto">
                             Strictly for direct inquiries between room owners and students. Zero spam, zero brokerage.
                         </p>
                     </div>
@@ -126,14 +134,14 @@ function CompleteProfileForm() {
                     <form onSubmit={handleSubmit} className="space-y-5">
                         {/* Mobile Number Box */}
                         <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-stone-700 uppercase tracking-wider block">
-                                Mobile Number <span className="text-[#E83A30]">*</span>
+                            <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
+                                Mobile Number <span className="text-[#FF375F]">*</span>
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                                    <Phone className="h-4 w-4 text-stone-400" />
+                                    <Phone className="h-4 w-4 text-[var(--text-secondary)]" />
                                 </div>
-                                <span className="absolute inset-y-0 left-9 flex items-center text-stone-500 font-bold text-sm pl-1">
+                                <span className="absolute inset-y-0 left-9 flex items-center text-[var(--text-secondary)] font-semibold text-sm pl-1 tabular-nums">
                                     +91
                                 </span>
                                 <input
@@ -144,15 +152,15 @@ function CompleteProfileForm() {
                                     pattern="[0-9]{10}"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                    className="block w-full pl-20 pr-4 py-3 bg-stone-50 border border-stone-200 rounded-2xl text-stone-900 font-semibold text-base focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#E83A30]/20 focus:border-[#E83A30] transition-all"
+                                    className="block w-full pl-20 pr-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-base tabular-nums focus:bg-[var(--bg-surface)] focus:outline-none focus:border-[#FF9F0A] transition-all"
                                     placeholder="9876543210"
                                 />
                             </div>
-                            <p className="text-[11px] text-stone-400 font-medium">Enter your 10-digit WhatsApp/calling number.</p>
+                            <p className="text-[11px] text-[var(--text-secondary)] font-medium">Enter your 10-digit WhatsApp/calling number.</p>
                         </div>
 
                         {error && (
-                            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-xs font-semibold text-center animate-in fade-in">
+                            <div className="p-3 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl text-[#FF375F] text-xs font-medium text-center animate-in fade-in">
                                 {error}
                             </div>
                         )}
@@ -160,17 +168,17 @@ function CompleteProfileForm() {
                         <button
                             type="submit"
                             disabled={isLoading || phone.length < 10}
-                            className={`w-full flex items-center justify-center py-3.5 px-5 rounded-full text-white font-bold text-sm uppercase tracking-wider transition-all shadow-sm ${
+                            className={`w-full flex items-center justify-center py-3.5 px-5 rounded-full font-medium tracking-[-0.01em] text-sm transition-all ${
                                 isLoading || phone.length < 10
-                                    ? 'bg-stone-300 text-stone-500 cursor-not-allowed'
-                                    : 'bg-[#111111] hover:bg-black active:scale-[0.98]'
+                                    ? 'bg-[var(--border-subtle)] text-[var(--text-secondary)] cursor-not-allowed'
+                                    : 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white hover:brightness-105 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98]'
                             }`}
                         >
                             {isLoading ? 'Saving mobile number...' : 'Continue to Kanelijo'}
                             {!isLoading && <ArrowRight className="ml-2 w-4 h-4" />}
                         </button>
                     </form>
-                </div>
+                </GlassCard>
             </div>
         </div>
     )
@@ -179,8 +187,8 @@ function CompleteProfileForm() {
 export default function CompleteProfilePage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6]">
-                <div className="w-8 h-8 border-3 border-stone-300 border-t-[#E83A30] rounded-full animate-spin" />
+            <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)]">
+                <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] rounded-full animate-spin" />
             </div>
         }>
             <CompleteProfileForm />

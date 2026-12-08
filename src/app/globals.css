@@ -2,60 +2,72 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  :root {
-    --background: 45 29% 97%; /* #FAF9F6 */
-    --foreground: 0 0% 10%;   /* #1A1A1A */
+:root {
+  --bg-canvas: #F5F5F7;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: rgba(255, 255, 255, 0.76);
+  --bg-glass: rgba(255, 255, 255, 0.68);
+  --text-primary: #1D1D1F;
+  --text-secondary: #86868B;
+  --border-subtle: rgba(29, 29, 31, 0.08);
+  --border-strong: rgba(29, 29, 31, 0.14);
+  --border-glass: rgba(255, 255, 255, 0.72);
+  --shadow-bento: 0 10px 30px -12px rgba(29, 29, 31, 0.08),
+    0 1px 2px rgba(29, 29, 31, 0.04);
+  --shadow-glass: 0 20px 50px -16px rgba(29, 29, 31, 0.12),
+    0 2px 6px rgba(29, 29, 31, 0.04);
 
-    /* Custom spacing variables */
-    --spacing-xs: 0.25rem;
-    --spacing-sm: 0.5rem;
-    --spacing-md: 1rem;
-    --spacing-lg: 1.5rem;
-    --spacing-xl: 2rem;
-    --spacing-2xl: 3rem;
-  }
+  /* Mango Iridescent Palette */
+  --mango-gold: #FF9F0A;
+  --mango-amber: #FFB340;
+  --mango-coral: #FF6B4A;
+  --mango-rose: #FF375F;
+  --mango-plum: #AF52DE;
+  --mango-gradient: linear-gradient(
+    135deg,
+    #FF9F0A 0%,
+    #FFB340 28%,
+    #FF6B4A 58%,
+    #FF375F 84%,
+    #AF52DE 100%
+  );
 }
 
-@layer utilities {
-  .font-brand {
-    font-family: 'Plus Jakarta Sans', var(--font-poppins), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-
-  .font-lobster {
-    font-family: var(--font-lobster);
-  }
-
-  /* Custom spacing utilities */
-  .p-xs { padding: var(--spacing-xs); }
-  .p-sm { padding: var(--spacing-sm); }
-  .p-md { padding: var(--spacing-md); }
-  .p-lg { padding: var(--spacing-lg); }
-  .p-xl { padding: var(--spacing-xl); }
-  .p-2xl { padding: var(--spacing-2xl); }
-
-  .m-xs { margin: var(--spacing-xs); }
-  .m-sm { margin: var(--spacing-sm); }
-  .m-md { margin: var(--spacing-md); }
-  .m-lg { margin: var(--spacing-lg); }
-  .m-xl { margin: var(--spacing-xl); }
-  .m-2xl { margin: var(--spacing-2xl); }
-
-  /* Safe area utility classes for notches and gesture navigation */
-  .safe-area-top {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-  .safe-area-bottom {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
+.dark {
+  --bg-canvas: #0B0B0F;
+  --bg-surface: #15151A;
+  --bg-surface-elevated: rgba(21, 21, 26, 0.78);
+  --bg-glass: rgba(21, 21, 26, 0.72);
+  --text-primary: #F5F5F7;
+  --text-secondary: #98989F;
+  --border-subtle: rgba(245, 245, 247, 0.09);
+  --border-strong: rgba(245, 245, 247, 0.16);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --shadow-bento: 0 18px 44px -18px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-glass: 0 24px 60px -16px rgba(0, 0, 0, 0.72),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
 }
 
-/* ─── PWA & Mobile WebView Touch / Anti-Zoom Optimizations ────────────── */
+html {
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+/* PWA & Mobile WebView Touch / Anti-Zoom Optimizations + Apple Rendering */
 html,
 body {
-  color: #1A1A1A;
-  background-color: #FAF9F6;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont,
+    "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   touch-action: manipulation;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
@@ -72,39 +84,85 @@ body {
   }
 }
 
-/* ─── Warm Organic Canvas (SecureBox Style) ───────────────────────────── */
-
 ::selection {
-  background-color: #E86043;
+  background-color: #FF6B4A;
   color: #FFFFFF;
 }
 
-/* Animated Gradient Background for the main body - Refined Warm Version */
-.animated-gradient-bg {
-  background: linear-gradient(
-    -45deg,
-    #FAF9F6,
-    #FFF6F0,
-    #FDF4EC,
-    #FAF9F6
-  );
-  background-size: 400% 400%;
-  animation: gradientShift 15s ease infinite;
-}
-
-@keyframes gradientShift {
-  0% { background-position: 0% 50%; }
-  25% { background-position: 100% 50%; }
-  50% { background-position: 50% 100%; }
-  75% { background-position: 0% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-/* Marquee animation for featured rooms slideshow */
 @layer utilities {
+  .font-brand {
+    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont,
+      "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  /* Tabular numbers for counters, dates, and workspace metrics */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Safe area utility classes for notches and gesture navigation */
+  .safe-area-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Marquee animation for category ribbon and carousels */
   .animate-marquee {
     animation: marquee 30s linear infinite;
   }
+
+  .animate-blink {
+    animation: blink 0.9s infinite;
+  }
+}
+
+/* Mango gradient text & subtle iridescent surfaces */
+.mango-text-gradient {
+  background: var(--mango-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mango-iridescent-ring {
+  position: relative;
+}
+
+.mango-iridescent-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 159, 10, 0.45),
+    rgba(255, 179, 64, 0.28),
+    rgba(255, 107, 74, 0.36),
+    rgba(255, 55, 95, 0.32),
+    rgba(175, 82, 222, 0.28)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.section-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: var(--shadow-bento);
+}
+
+/* Focus visibility */
+:focus-visible {
+  outline: 2px solid var(--mango-gold);
+  outline-offset: 2px;
 }
 
 @keyframes marquee {
@@ -116,28 +174,14 @@ body {
   }
 }
 
-/* Clean rounded card elevation for homepage sections (SecureBox Style) */
-.section-card {
-  background: #FFFFFF;
-  border: 1px solid rgba(231, 229, 228, 0.8);
-  border-radius: 1rem;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
-}
-
-/* Blinking cursor for typewriter effect */
 @keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.typewriter-cursor {
-  display: inline-block;
-  width: 2px;
-  height: 1.1em;
-  background-color: #D95338;
-  margin-left: 2px;
-  vertical-align: middle;
-  animation: blink 0.8s infinite;
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 /* App Promo Banner spacing helper */
@@ -151,26 +195,26 @@ html.app-banner-visible body {
   }
 }
 
-/* Custom scrollbar for subtle, elegant look */
+/* Clean Apple-style scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAF9F6;
+  background: var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E5E5E0;
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #D4D4CE;
+  background: var(--text-secondary);
 }
 
-/* Font Awesome Kit & Webfont compatibility styles */
+/* Font Awesome compatibility styles */
 i[class*="fa-"] {
   display: inline-flex;
   align-items: center;
@@ -183,4 +227,18 @@ i[class*="fa-"] > svg {
   width: 1em;
   height: 1em;
   fill: currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

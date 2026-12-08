@@ -92,17 +92,18 @@ export default function ShareButton({ title, text, url, className = "", variant 
     return (
         <>
             <button
+                type="button"
                 onClick={handleShare}
                 disabled={isSharing}
                 className={`transition-all hover:scale-105 active:scale-95 ${className}`}
                 aria-label="Share this room"
             >
                 {variant === 'icon' ? (
-                    <div className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-sm border border-gray-100/50 hover:bg-gray-100 text-gray-700">
-                        <i className="fa-solid fa-share-nodes text-base" />
+                    <div className="w-9 h-9 flex items-center justify-center bg-[var(--bg-surface-elevated)] backdrop-blur-xl rounded-full shadow-sm border border-[var(--border-glass)] hover:bg-[var(--bg-surface)] hover:border-[#FF9F0A]/40 text-[var(--text-primary)] transition-colors">
+                        <i className="fa-solid fa-share-nodes text-sm" />
                     </div>
                 ) : (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-700 rounded-xl font-bold text-sm">
+                    <div className="flex items-center gap-2 px-4 py-2 bg-[var(--bg-surface)] hover:bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-full font-medium text-sm transition-colors">
                         <i className="fa-solid fa-share-nodes text-sm" /> Share
                     </div>
                 )}
@@ -110,34 +111,37 @@ export default function ShareButton({ title, text, url, className = "", variant 
 
             {/* Custom Fallback Modal for Desktop */}
             {showFallback && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in" onClick={() => setShowFallback(false)}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0B0F]/60 backdrop-blur-md animate-in fade-in" onClick={() => setShowFallback(false)}>
                     <div 
-                        className="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl animate-in zoom-in-95"
+                        className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] p-6 w-full max-w-sm shadow-[var(--shadow-glass)] animate-in zoom-in-95"
                         onClick={e => e.stopPropagation()}
                     >
-                        <h3 className="text-xl font-black text-gray-900 mb-2">Share this property</h3>
-                        <p className="text-sm text-gray-500 font-medium mb-6">Send this room to a friend</p>
+                        <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1.5">Share this listing</h3>
+                        <p className="text-sm text-[var(--text-secondary)] mb-6">Send this listing link to a friend</p>
                         
                         <div className="space-y-3">
                             <button 
+                                type="button"
                                 onClick={shareToWhatsApp}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#25D366] hover:bg-[#1DA851] text-white font-bold rounded-xl transition-colors"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#30D158] hover:brightness-95 text-white font-semibold rounded-full transition-all"
                             >
                                 <i className="fa-brands fa-whatsapp text-lg" /> WhatsApp
                             </button>
                             
                             <button 
+                                type="button"
                                 onClick={copyToClipboard}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-gray-50 hover:bg-gray-100 text-gray-900 border border-gray-200 font-bold rounded-xl transition-colors"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--bg-canvas)] hover:border-[#FF9F0A]/40 text-[var(--text-primary)] border border-[var(--border-subtle)] font-medium rounded-full transition-colors"
                             >
-                                {copied ? <i className="fa-solid fa-check text-green-600 text-base" /> : <i className="fa-solid fa-copy text-base" />}
+                                {copied ? <i className="fa-solid fa-check text-[#30D158] text-base" /> : <i className="fa-solid fa-copy text-base text-[var(--text-secondary)]" />}
                                 {copied ? 'Copied to Clipboard!' : 'Copy Link'}
                             </button>
                         </div>
                         
                         <button 
+                            type="button"
                             onClick={() => setShowFallback(false)}
-                            className="mt-6 w-full py-2 text-sm font-bold text-gray-500 hover:text-gray-900"
+                            className="mt-5 w-full py-2 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                         >
                             Cancel
                         </button>

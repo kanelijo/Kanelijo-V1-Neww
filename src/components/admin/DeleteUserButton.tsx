@@ -30,18 +30,18 @@ export default function DeleteUserButton({ userId, userName }: { userId: string,
         <button
             onClick={handleDelete}
             disabled={isDeleting}
-            className={`p-2 rounded-xl text-sm font-bold transition-all flex items-center justify-center min-w-[36px] ${
+            className={`h-8 rounded-lg text-xs font-semibold transition-all flex items-center justify-center min-w-[32px] ${
                 confirmPhase 
-                ? 'bg-red-600 text-white shadow-md hover:bg-red-700 w-auto px-4' 
-                : 'bg-red-50 text-red-500 hover:bg-red-100'
+                ? 'bg-[#FF375F] text-white hover:brightness-110 w-auto px-3' 
+                : 'bg-[#FF375F]/12 text-[#FF375F] hover:bg-[#FF375F]/20 border border-[#FF375F]/20 px-2'
             } disabled:opacity-50`}
         >
             {isDeleting ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
             ) : confirmPhase ? (
                 `Confirm Delete`
             ) : (
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-3.5 h-3.5" />
             )}
         </button>
     )

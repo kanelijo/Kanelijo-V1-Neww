@@ -35,18 +35,19 @@ export default function SharePropertyButton({ title }: { title: string }) {
 
     return (
         <button
+            type="button"
             onClick={handleShare}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-bold transition-all shadow-2xs"
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[#FF9F0A]/40 text-[var(--text-primary)] text-xs font-medium transition-all shadow-sm"
             title="Share this listing"
         >
             {copied ? (
                 <>
-                    <Check className="w-3.5 h-3.5 text-green-600" />
-                    <span className="text-green-700">Link Copied!</span>
+                    <Check className="w-3.5 h-3.5 text-[#30D158]" />
+                    <span className="text-[#30D158]">Link Copied!</span>
                 </>
             ) : (
                 <>
-                    <Share2 className="w-3.5 h-3.5 text-stone-500" />
+                    <Share2 className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                     <span>Share</span>
                 </>
             )}

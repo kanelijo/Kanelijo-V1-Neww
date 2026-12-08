@@ -1,23 +1,24 @@
 import ListRoomForm from '@/app/list-room/ListRoomForm';
 import BackButton from '@/components/ui/BackButton';
-import { Sparkles, FileWarning } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 export default function QuickListPage() {
     return (
-        <div className="min-h-screen bg-gray-50 pt-4 sm:pt-6 pb-12 relative">
-            <BackButton />
-            
+        <div className="min-h-screen bg-[var(--bg-canvas)] pt-4 sm:pt-8 pb-16 relative">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="mb-4">
+                    <BackButton className="static" />
+                </div>
                 <div className="mb-8 text-center">
-                    <div className="inline-flex items-center justify-center bg-orange-100 text-orange-700 px-4 py-1.5 rounded-full font-bold text-sm mb-4 gap-2">
-                        <Sparkles className="w-4 h-4" /> Guest Listing Mode
+                    <div className="inline-flex items-center justify-center bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25 px-3.5 py-1 rounded-full font-semibold text-[11px] uppercase tracking-wider mb-3 gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5" /> Guest Listing Mode
                     </div>
-                    <h1 className="text-3xl font-black text-gray-900 tracking-tight">Quick List Without Account</h1>
-                    <p className="text-gray-500 mt-2">
+                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">Quick List Without Account</h1>
+                    <p className="text-[var(--text-secondary)] text-sm mt-2 max-w-xl mx-auto">
                         You are listing a room securely without logging in. You can claim full ownership of this room later by contacting the platform owner.
                     </p>
                 </div>
-                <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                <div className="bg-[var(--bg-surface)] p-5 md:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
                     <ListRoomForm isGuestMode={true} />
                 </div>
             </div>

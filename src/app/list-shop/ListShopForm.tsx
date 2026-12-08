@@ -6,8 +6,8 @@ import dynamic from 'next/dynamic';
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
     loading: () => (
-        <div className="w-full h-[400px] flex items-center justify-center bg-gray-50 text-gray-500 font-bold border border-gray-200 rounded-xl">
-            <div className="w-8 h-8 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+        <div className="w-full h-[400px] flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] text-sm font-medium border border-[var(--border-subtle)] rounded-xl">
+            <div className="w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin mr-3"></div>
             Loading interactive location picker...
         </div>
     )
@@ -79,38 +79,38 @@ export default function ListShopForm() {
     };
 
     return (
-        <form onSubmit={handleSubmit} className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="bg-[var(--bg-surface)] p-5 sm:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] flex flex-col gap-6">
             
             {error && (
-                <div className="p-4 bg-red-50 text-red-600 rounded-xl border border-red-100 font-medium text-sm">
+                <div className="p-4 bg-[#FF375F]/10 text-[#FF375F] rounded-xl border border-[#FF375F]/25 font-medium text-sm">
                     {error}
                 </div>
             )}
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Shop / Business Name</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Shop / Business Name</label>
                 <input 
                     value={title} onChange={(e) => setTitle(e.target.value)} 
                     required placeholder="e.g. Verma Tiffin Center" 
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#E83A30] outline-none" 
+                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-colors" 
                 />
             </div>
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Description</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Description</label>
                 <textarea 
                     value={description} onChange={(e) => setDescription(e.target.value)} 
                     required rows={3} placeholder="Describe what you offer students..." 
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#E83A30] outline-none" 
+                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-colors resize-none" 
                 />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Shop Category</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Shop Category</label>
                     <select 
                         value={shopType} onChange={(e) => setShopType(e.target.value)} 
-                        required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#E83A30] outline-none"
+                        required className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-colors"
                     >
                         <option value="tiffin">Tiffin Center</option>
                         <option value="bookstore">Bookstore</option>
@@ -120,35 +120,35 @@ export default function ListShopForm() {
                     </select>
                 </div>
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Avg Pricing Estimate</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Avg Pricing Estimate</label>
                     <input 
                         value={priceRange} onChange={(e) => setPriceRange(e.target.value)} 
                         required placeholder="e.g. ₹2000 - ₹2500/mo" 
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#E83A30] outline-none" 
+                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-colors tabular-nums" 
                     />
                 </div>
             </div>
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Physical Address</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Physical Address</label>
                 <input 
                     value={address} onChange={(e) => setAddress(e.target.value)} 
-                    required placeholder="Full street address in Sehore..." 
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#E83A30] outline-none mb-4" 
+                    required placeholder="Full street address..." 
+                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-colors mb-4" 
                 />
 
-                <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 mt-2 mb-4">
+                <div className="bg-[var(--bg-canvas)] p-4 rounded-xl border border-[var(--border-subtle)] mt-2 mb-4">
                     <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                        <MapPin className="w-5 h-5 text-[#FF9F0A] mt-0.5 flex-shrink-0" />
                         <div className="w-full">
-                            <h4 className="font-bold text-gray-900 text-sm">Pinpoint on Map</h4>
-                            <p className="text-gray-500 text-xs mt-1 mb-3">
-                                Click the button below to accurately pinpoint your current GPS location, or manually drag the map to your shop's register.
+                            <h4 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-sm">Pinpoint on Map</h4>
+                            <p className="text-[var(--text-secondary)] text-xs mt-1 mb-3">
+                                Click the button below to accurately pinpoint your current GPS location, or manually drag the map to your shop&apos;s location.
                             </p>
                             <button
                                 type="button"
                                 onClick={handleGetLocation}
-                                className="w-full bg-blue-600 text-white font-bold px-4 py-2.5 rounded-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2 text-sm shadow-sm"
+                                className="w-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold px-4 h-9 rounded-lg hover:opacity-90 transition-all flex justify-center items-center gap-2 text-xs shadow-xs"
                             >
                                 {locationStatus === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
                                 {locationStatus === 'loading' ? 'Locating you...' : 'Use Current Location'}
@@ -157,7 +157,7 @@ export default function ListShopForm() {
                     </div>
                 </div>
 
-                <div className="h-[300px] w-full rounded-xl overflow-hidden border border-gray-200 shadow-inner relative">
+                <div className="h-[300px] w-full rounded-xl overflow-hidden border border-[var(--border-subtle)] relative">
                     <LocationPickerMap 
                         latitude={latitude}
                         longitude={longitude}
@@ -168,7 +168,7 @@ export default function ListShopForm() {
                     />
                 </div>
                 {latitude && longitude && (
-                    <p className="text-xs text-green-600 font-bold mt-2 flex items-center gap-1">
+                    <p className="text-xs text-[#30D158] font-semibold mt-2 flex items-center gap-1 tabular-nums">
                         Map coordinates saved successfully.
                     </p>
                 )}
@@ -177,7 +177,7 @@ export default function ListShopForm() {
             <button 
                 type="submit" 
                 disabled={isSubmitting || !latitude || !longitude}
-                className="mt-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3 rounded-lg transition-colors w-full disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 active:scale-[0.97]"
+                className="mt-2 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm py-3.5 rounded-full transition-all w-full shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 active:scale-[0.98]"
             >
                 {isSubmitting ? (
                     <><Loader2 className="w-4 h-4 animate-spin flex-shrink-0" /><span>Publishing<span className="loading-dots" /></span></>

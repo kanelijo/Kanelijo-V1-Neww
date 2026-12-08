@@ -33,20 +33,21 @@ export default async function ListEducationPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-14 md:pt-24 pb-12 relative">
-            <BackButton label="Back to Education Hub" />
-            
+        <div className="min-h-screen bg-[var(--bg-canvas)] pt-4 sm:pt-8 pb-16 relative">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="mb-4 text-center">
-                    <h1 className="text-3xl font-black text-gray-900 tracking-tight flex items-center justify-center gap-3">
-                        <GraduationCap className="w-8 h-8 text-[#E83A30]" />
+                <div className="mb-4">
+                    <BackButton className="static" label="Back to Education Hub" />
+                </div>
+                <div className="mb-6 text-center">
+                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] flex items-center justify-center gap-3">
+                        <GraduationCap className="w-8 h-8 text-[#FF9F0A]" />
                         List Your Education Service
                     </h1>
-                    <p className="text-gray-500 mt-2 font-medium">
+                    <p className="text-[var(--text-secondary)] text-sm mt-2 font-medium">
                         Join the Kanelijo ecosystem and attract thousands of students.
                     </p>
                 </div>
-                <div className="bg-white p-5 md:p-8 rounded-3xl shadow-sm border border-gray-100">
+                <div className="bg-[var(--bg-surface)] p-5 md:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
                     <ListEducationForm />
                 </div>
             </div>

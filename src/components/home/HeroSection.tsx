@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
-// Icons replaced with Font Awesome
 import Image from "next/image";
+import { ArrowRight, Building2, CalendarDays, Compass, Plus, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
 import { TypewriterAnimation } from "./Typewriter";
 import { DetectedCityText, DetailedCityFooter } from "./DetectedCity";
+import { PillLink } from "@/components/ui/PillButton";
 
 export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
     const focusItems = [
@@ -15,175 +19,262 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
         { icon: "fa-book-open", label: "Libraries" },
     ];
 
-    // Tripled for seamless infinite marquee loop
     const tickerItems = [...focusItems, ...focusItems, ...focusItems];
 
     return (
-        <div className="pt-4 pb-10 sm:pt-6 sm:pb-16">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+        <section className="relative overflow-hidden bg-[var(--bg-surface)] pt-10 pb-16 sm:pt-16 sm:pb-24">
+            {/* Warm Mango ambient radial aura */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-1/2 h-[420px] w-[820px] -translate-x-1/2 rounded-full opacity-30 blur-[110px] dark:opacity-25"
+                style={{
+                    background:
+                        "radial-gradient(circle, rgba(255,159,10,0.42) 0%, rgba(255,107,74,0.28) 45%, rgba(255,55,95,0.18) 75%, transparent 100%)",
+                }}
+            />
 
-                {/* Eyebrow and Referral Pill */}
-                <div className="flex items-center justify-center gap-2 mb-4 flex-wrap">
+            <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
+                {/* Eyebrow Badge */}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45 }}
+                    className="flex items-center justify-center mb-4"
+                >
                     <Link
                         href="/referral"
-                        className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FDECE7] text-[#D95338] text-[11px] font-black uppercase tracking-wider hover:brightness-95 transition-all shadow-2xs"
+                        className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em] text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors shadow-2xs"
                     >
-                        <span>✨ Earn ₹100+ via Referral Program (KRP)</span>
-                        <span>➜</span>
+                        <Sparkles className="h-3.5 w-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                        <span>Earn ₹100+ via Referral Program (KRP)</span>
+                        <ArrowRight className="h-3 w-3 text-[var(--text-secondary)]" aria-hidden="true" />
                     </Link>
-                </div>
+                </motion.div>
 
-                <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-4">
-                    REAL ESTATE · STAY · PERSONAL FINANCING · STUDENTS
-                </p>
+                <motion.p
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, delay: 0.04 }}
+                    className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-3"
+                >
+                    Real Estate · Stay · Personal Financing · Students
+                </motion.p>
 
-                {/* Editorial Serif Heading with dynamic Typewriter */}
-                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-serif tracking-tight text-[#111111] leading-[1.12] mb-6 font-normal">
-                    Find the perfect <br className="hidden sm:inline" />
-                    <TypewriterAnimation />
-                    <span className="block mt-1 text-[#E05A38]">
-                        in <DetectedCityText />
+                {/* Apple-scale Editorial Heading */}
+                <motion.h1
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.06 }}
+                    className="text-4xl font-semibold tracking-[-0.035em] leading-[1.04] text-[var(--text-primary)] sm:text-6xl lg:text-[68px]"
+                >
+                    Find the perfect{" "}
+                    <span className="block mt-1">
+                        <TypewriterAnimation />
                     </span>
-                </h1>
+                    <span className="block text-[var(--text-primary)] mt-1">
+                        in <span className="mango-text-gradient"><DetectedCityText /></span>
+                    </span>
+                </motion.h1>
 
-                <p className="text-base sm:text-lg text-stone-600 leading-relaxed max-w-2xl mx-auto mb-8">
-                    Beyond room finding services &mdash; Kanelijo has opened wide into <strong className="text-stone-900 font-semibold">Real Estate</strong>, <strong className="text-stone-900 font-semibold">Personal Financing</strong>, <strong className="text-stone-900 font-semibold">Verified Stay</strong>, and <strong className="text-stone-900 font-semibold">Student Services</strong> across India.
-                </p>
+                <motion.p
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55, delay: 0.12 }}
+                    className="mx-auto mt-5 max-w-2xl text-lg leading-snug font-medium text-[var(--text-secondary)] sm:text-2xl"
+                >
+                    Zero-brokerage stays, verified properties, personal financing, and student essentials in one calm platform.
+                </motion.p>
+
+                {/* Apple Pill CTA Strip */}
+                <motion.div
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.18 }}
+                    className="mt-8 flex flex-wrap items-center justify-center gap-3"
+                >
+                    <PillLink href="/properties" variant="mango" size="lg">
+                        <Building2 className="h-4 w-4" aria-hidden="true" />
+                        <span>Explore Properties</span>
+                    </PillLink>
+
+                    <PillLink href="/rooms" variant="outline" size="lg">
+                        <span>Find Stay &amp; Rooms</span>
+                    </PillLink>
+
+                    <PillLink
+                        href={isLoggedIn ? "/list-property" : "/list-room"}
+                        variant="glass"
+                        size="lg"
+                    >
+                        <Plus className="h-4 w-4 text-[#FF9F0A]" aria-hidden="true" />
+                        <span>List Free</span>
+                    </PillLink>
+                </motion.div>
 
                 {/* Animated Continuous Category Ribbon */}
-                <div className="w-full overflow-hidden py-3 mb-10 border-y border-stone-200/70 bg-white/70 backdrop-blur-xs rounded-xl shadow-2xs">
-                    <div className="flex space-x-6 animate-marquee whitespace-nowrap text-xs font-bold uppercase tracking-wider text-stone-700">
+                <div className="mt-10 w-full overflow-hidden py-2.5 border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-xl rounded-xl shadow-2xs">
+                    <div className="flex space-x-6 animate-marquee whitespace-nowrap text-xs font-medium tracking-wide text-[var(--text-secondary)]">
                         {tickerItems.map((item, i) => (
                             <span key={i} className="inline-flex items-center gap-2">
-                                <i className={`fa-solid ${item.icon} text-[#E05A38] text-xs`} />
-                                <span className="text-stone-800">{item.label}</span>
-                                <span className="text-stone-300 ml-4">•</span>
+                                <i className={`fa-solid ${item.icon} text-[#FF9F0A] text-xs`} />
+                                <span className="text-[var(--text-primary)]">{item.label}</span>
+                                <span className="opacity-30 ml-4">•</span>
                             </span>
                         ))}
                     </div>
                 </div>
-
-                {/* Action Card */}
-                <div className="max-w-2xl mx-auto mb-12 p-8 sm:p-10 rounded-2xl bg-white border border-stone-200/80 shadow-xs">
-                    <div className="w-12 h-12 rounded-xl bg-[#FDECE7] text-[#D95338] flex items-center justify-center mx-auto mb-4">
-                        <i className="fa-solid fa-compass text-xl" />
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-serif text-[#111111] font-normal mb-2">
-                        Explore Properties, Stay &amp; Personal Financing
-                    </h2>
-                    <p className="text-stone-500 text-xs sm:text-sm mb-6 max-w-md mx-auto">
-                        Starting with zero-brokerage room finding, discover direct-owner properties, student stays, financing guidance, and study libraries across India.
-                    </p>
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                        <Link
-                            href="/properties"
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] text-white font-bold text-sm hover:bg-black transition-transform active:scale-95 shadow-md"
-                        >
-                            <i className="fa-solid fa-building text-xs" />
-                            <span>Explore Properties</span>
-                        </Link>
-                        <Link
-                            href="/rooms"
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-stone-50 border border-stone-200 text-stone-900 font-bold text-sm shadow-xs transition-transform active:scale-95"
-                        >
-                            <i className="fa-solid fa-bed text-xs" />
-                            <span>Find Stay &amp; Rooms</span>
-                        </Link>
-                        <Link
-                            href="/list-property"
-                            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#FDECE7] hover:brightness-95 text-[#D95338] font-bold text-sm transition-transform active:scale-95"
-                        >
-                            <i className="fa-solid fa-plus text-xs" />
-                            <span>List Free</span>
-                        </Link>
-                    </div>
-                    <p className="text-[11px] text-stone-400 mt-4 font-medium">
-                        Properties &amp; Stays 100% Free · Zero Brokerage · Direct Owner Contact
-                    </p>
-                </div>
-
-                {/* 4 Stat Cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 max-w-3xl mx-auto mb-12">
-                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
-                        <div className="text-3xl font-serif text-[#111111] mb-1">0%</div>
-                        <div className="text-xs font-medium text-stone-500">brokerage fee</div>
-                    </div>
-                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
-                        <div className="text-3xl font-serif text-[#111111] mb-1">200+</div>
-                        <div className="text-xs font-medium text-stone-500">stays &amp; properties</div>
-                    </div>
-                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
-                        <div className="text-3xl font-serif text-[#111111] mb-1">100%</div>
-                        <div className="text-xs font-medium text-stone-500">free listings</div>
-                    </div>
-                    <div className="p-5 rounded-xl bg-white border border-stone-200/80 shadow-xs text-center">
-                        <div className="text-3xl font-serif text-[#111111] mb-1">4</div>
-                        <div className="text-xs font-medium text-stone-500">core pillars</div>
-                    </div>
-                </div>
-
-                {/* Popular Pill Badges covering core offerings */}
-                <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold mb-14">
-                    <span className="text-stone-400 uppercase tracking-wider text-[11px] mr-1">Focus Areas:</span>
-                    <Link
-                        href="/properties"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
-                    >
-                        <i className="fa-solid fa-building text-xs text-[#E05A38]" />
-                        <span>Real Estate &amp; Plots</span>
-                    </Link>
-                    <Link
-                        href="/rooms"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
-                    >
-                        <i className="fa-solid fa-bed text-xs text-[#E05A38]" />
-                        <span>Stay &amp; Rooms</span>
-                    </Link>
-                    <Link
-                        href="/contact?subject=Personal+Financing"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
-                    >
-                        <i className="fa-solid fa-wallet text-xs text-[#E05A38]" />
-                        <span>Personal Financing</span>
-                    </Link>
-                    <Link
-                        href="/education"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
-                    >
-                        <i className="fa-solid fa-graduation-cap text-xs text-[#E05A38]" />
-                        <span>Students</span>
-                    </Link>
-                    <Link
-                        href="/libraries"
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-700 hover:text-black hover:border-stone-400 transition-all shadow-2xs"
-                    >
-                        <i className="fa-solid fa-book-open text-xs text-[#E05A38]" />
-                        <span>Libraries</span>
-                    </Link>
-                </div>
-
-                {/* Hero Banner Card */}
-                <div className="rounded-2xl overflow-hidden border border-stone-200/80 shadow-xs bg-white text-left">
-                    <div className="relative w-full h-64 sm:h-80 md:h-96">
-                        <Image
-                            src="/hero-banner.webp"
-                            alt="Kanelijo — Real Estate, Stay, Personal Financing & Student Services"
-                            fill
-                            className="object-cover object-center"
-                            priority
-                            sizes="(max-width: 768px) 100vw, 1200px"
-                        />
-                        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white via-white/50 to-transparent" />
-                    </div>
-                    <div className="bg-white px-6 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-stone-100">
-                        <p className="text-stone-500 text-xs sm:text-sm font-medium">
-                            <span className="font-bold text-stone-900">Kane<span className="text-[#E83A30]">lijo</span></span> &mdash; Properties, Stay, Personal Financing &amp; Student Services
-                        </p>
-                        <DetailedCityFooter />
-                    </div>
-                </div>
-
             </div>
-        </div>
+
+            {/* Layered Mango Bento Collage + Central Obsidian Showcase */}
+            <div className="relative mx-auto mt-12 max-w-[1220px] px-4 sm:mt-16 sm:px-6">
+                <div className="relative flex items-center justify-center gap-4 lg:gap-6">
+                    {/* Left flanking Bento cards (hidden on narrow mobile) */}
+                    <motion.div
+                        initial={{ opacity: 0, x: -24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.7, delay: 0.22 }}
+                        className="hidden w-[250px] shrink-0 space-y-4 md:block lg:w-[270px]"
+                    >
+                        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 shadow-[var(--shadow-bento)]">
+                            <div className="flex items-center justify-between">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF9F0A]">
+                                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                                    Zero Brokerage
+                                </span>
+                                <span className="rounded-full bg-[#FF9F0A]/15 px-2 py-0.5 text-[10px] font-semibold text-[#FF9F0A] tabular-nums">
+                                    0% Fee
+                                </span>
+                            </div>
+                            <p className="mt-3 text-sm font-medium text-[var(--text-primary)]">
+                                &ldquo;Direct calls to verified room &amp; property owners.&rdquo;
+                            </p>
+                            <div className="mt-3 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+                                <span className="h-5 w-5 rounded-full bg-gradient-to-br from-[#FF9F0A] to-[#FF375F]" />
+                                <span className="tabular-nums">200+ active spaces</span>
+                            </div>
+                        </div>
+
+                        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-gradient-to-br from-[#FF9F0A]/15 via-[#FF6B4A]/10 to-[#FF375F]/15 p-5 shadow-[var(--shadow-bento)]">
+                            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                                <CalendarDays className="h-4 w-4 text-[#FF6B4A]" aria-hidden="true" />
+                                <span>Built for India</span>
+                            </div>
+                            <p className="mt-2 text-lg font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                                4 Core Pillars
+                            </p>
+                            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                                Real Estate, Stay, Financing &amp; Student Tools
+                            </p>
+                        </div>
+                    </motion.div>
+
+                    {/* Central Hero Showcase Frame */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ type: "spring", stiffness: 260, damping: 28, delay: 0.14 }}
+                        className="mango-iridescent-ring relative w-full max-w-[600px] overflow-hidden rounded-[24px] border border-transparent bg-[#0B0B0F] text-[#F5F5F7] shadow-[0_32px_90px_-24px_rgba(255,107,74,0.35)]"
+                    >
+                        <div className="relative w-full h-56 sm:h-72 md:h-80">
+                            <Image
+                                src="/hero-banner.webp"
+                                alt="Kanelijo — Real Estate, Stay, Personal Financing & Student Services"
+                                fill
+                                className="object-cover object-center"
+                                priority
+                                sizes="(max-width: 768px) 100vw, 700px"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#0B0B0F] via-[#0B0B0F]/35 to-transparent" />
+                        </div>
+
+                        <div className="px-5 pb-5 pt-2 sm:px-6 sm:pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p className="text-sm font-semibold text-white">
+                                    Kane<span className="mango-text-gradient">lijo</span> Ecosystem
+                                </p>
+                                <p className="text-xs text-[#A1A1A6]">
+                                    100% Free Owner Listings · Verified Directly
+                                </p>
+                            </div>
+                            <DetailedCityFooter />
+                        </div>
+                    </motion.div>
+
+                    {/* Right flanking Bento card (hidden on narrow viewports) */}
+                    <motion.div
+                        initial={{ opacity: 0, x: 24 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.7, delay: 0.25 }}
+                        className="hidden w-[250px] shrink-0 space-y-4 lg:block lg:w-[270px]"
+                    >
+                        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 shadow-[var(--shadow-bento)]">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                Quick Categories
+                            </p>
+                            <div className="mt-3 flex flex-wrap gap-1.5">
+                                {[
+                                    { href: "/rooms", label: "Stay & Rooms" },
+                                    { href: "/properties", label: "Real Estate" },
+                                    { href: "/libraries", label: "Libraries" },
+                                    { href: "/education", label: "Students" },
+                                    { href: "/contact?subject=Personal+Financing", label: "Financing" },
+                                ].map((pill) => (
+                                    <Link
+                                        key={pill.label}
+                                        href={pill.href}
+                                        className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors"
+                                    >
+                                        {pill.label}
+                                    </Link>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-5 shadow-[var(--shadow-bento)]">
+                            <div className="grid grid-cols-2 gap-3 text-left">
+                                <div>
+                                    <div className="text-xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
+                                        100%
+                                    </div>
+                                    <div className="text-[11px] text-[var(--text-secondary)]">
+                                        free listing
+                                    </div>
+                                </div>
+                                <div>
+                                    <div className="text-xl font-semibold tracking-tight text-[#30D158] tabular-nums">
+                                        ₹0
+                                    </div>
+                                    <div className="text-[11px] text-[var(--text-secondary)]">
+                                        hidden broker fee
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
+
+                {/* Compact KPI Strip visible across all screens */}
+                <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto">
+                    {[
+                        { value: "0%", label: "brokerage fee" },
+                        { value: "200+", label: "stays & properties" },
+                        { value: "100%", label: "free listings" },
+                        { value: "4", label: "core pillars" },
+                    ].map((stat) => (
+                        <div
+                            key={stat.label}
+                            className="rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-4 text-center shadow-[var(--shadow-bento)]"
+                        >
+                            <div className="text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums mb-0.5">
+                                {stat.value}
+                            </div>
+                            <div className="text-xs font-medium text-[var(--text-secondary)]">
+                                {stat.label}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
     );
 }

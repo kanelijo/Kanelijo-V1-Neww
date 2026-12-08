@@ -9,8 +9,8 @@ import { submitEducationListing } from './actions'
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
     loading: () => (
-        <div className="w-full h-[400px] flex items-center justify-center bg-gray-50 text-gray-500 font-bold border border-gray-200 rounded-xl">
-            <div className="w-8 h-8 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+        <div className="w-full h-[400px] flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] text-sm font-medium border border-[var(--border-subtle)] rounded-xl">
+            <div className="w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin mr-3"></div>
             Loading interactive location picker...
         </div>
     )
@@ -242,20 +242,20 @@ export default function ListEducationForm() {
             
             {/* Step Indicators */}
             <div className="flex items-center justify-between mb-8 relative">
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-100 rounded-full z-0">
-                    <div className="h-full bg-[#E83A30] rounded-full transition-all duration-500 ease-out" style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-[var(--border-subtle)] rounded-full z-0">
+                    <div className="h-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] rounded-full transition-all duration-500 ease-out" style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
                 </div>
                 {[1, 2, 3, 4].map((num) => (
-                    <div key={num} className={`relative z-10 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-500 ${step >= num ? 'bg-[#E83A30] text-white shadow-md shadow-red-500/20' : 'bg-white text-gray-400 border-2 border-gray-200'}`}>
-                        {step > num ? <CheckCircle2 className="w-5 h-5" /> : num}
+                    <div key={num} className={`relative z-10 w-9 h-9 rounded-full flex items-center justify-center font-semibold text-sm tabular-nums transition-colors duration-500 ${step >= num ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] text-white shadow-[0_6px_18px_-6px_rgba(255,107,74,0.6)]' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-strong)]'}`}>
+                        {step > num ? <CheckCircle2 className="w-4 h-4" /> : num}
                     </div>
                 ))}
             </div>
 
             {/* Error Messages */}
             {errors.length > 0 && (
-                <div className="mb-6 p-4 bg-red-50 rounded-xl border border-red-200">
-                    <ul className="list-disc pl-5 text-sm text-red-600 font-medium space-y-1">
+                <div className="mb-6 p-4 bg-[#FF375F]/10 rounded-xl border border-[#FF375F]/25">
+                    <ul className="list-disc pl-5 text-sm text-[#FF375F] font-medium space-y-1">
                         {errors.map((err, i) => <li key={i}>{err}</li>)}
                     </ul>
                 </div>
@@ -266,18 +266,19 @@ export default function ListEducationForm() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {CATEGORIES.map((cat) => {
                         const Icon = cat.icon
+                        const isSelected = category === cat.id
                         return (
                             <div 
                                 key={cat.id}
                                 onClick={() => setCategory(cat.id)}
-                                className={`cursor-pointer border-2 rounded-2xl p-5 flex items-start gap-4 transition-all duration-300 ${category === cat.id ? 'border-[#E83A30] bg-orange-50 shadow-md shadow-red-500/10' : 'border-gray-200 hover:border-gray-300 bg-white hover:bg-gray-50'}`}
+                                className={`cursor-pointer border rounded-xl p-5 flex items-start gap-4 transition-all duration-300 ${isSelected ? 'border-[#FF9F0A] bg-[#FF9F0A]/10 ring-1 ring-[#FF9F0A]/30' : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--bg-canvas)] hover:bg-[var(--bg-surface)]'}`}
                             >
-                                <div className={`p-3 rounded-xl ${category === cat.id ? 'bg-[#E83A30] text-white' : 'bg-gray-100 text-gray-600'}`}>
+                                <div className={`p-3 rounded-xl transition-colors ${isSelected ? 'bg-gradient-to-br from-[#FF9F0A] to-[#FF6B4A] text-white shadow-xs' : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]'}`}>
                                     <Icon className="w-6 h-6" />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-gray-900">{cat.label}</h3>
-                                    <p className="text-xs text-gray-500 mt-1">{cat.desc}</p>
+                                    <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{cat.label}</h3>
+                                    <p className="text-xs text-[var(--text-secondary)] mt-1">{cat.desc}</p>
                                 </div>
                             </div>
                         )
@@ -288,40 +289,40 @@ export default function ListEducationForm() {
             {/* STEP 2: Common Details */}
             <div className={step === 2 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div className="sm:col-span-2">
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Business / Institute Name <span className="text-red-500">*</span></label>
-                        <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g., Saraswati Library" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Business / Institute Name <span className="text-[#FF375F]">*</span></label>
+                        <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="e.g., Saraswati Library" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                     </div>
                     
                     <div className="sm:col-span-2">
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Description</label>
-                        <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Describe your business, facilities, and unique offerings..." className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] resize-none"></textarea>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Description</label>
+                        <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3} placeholder="Describe your business, facilities, and unique offerings..." className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors resize-none"></textarea>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Contact Number <span className="text-red-500">*</span></label>
-                        <input type="tel" value={contact} onChange={e => setContact(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit number" maxLength={10} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Contact Number <span className="text-[#FF375F]">*</span></label>
+                        <input type="tel" value={contact} onChange={e => setContact(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit number" maxLength={10} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">WhatsApp Number <span className="text-gray-400 font-normal">(Optional)</span></label>
-                        <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit number" maxLength={10} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">WhatsApp Number <span className="text-[var(--text-secondary)] font-normal normal-case">(Optional)</span></label>
+                        <input type="tel" value={whatsapp} onChange={e => setWhatsapp(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="10-digit number" maxLength={10} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                     </div>
 
                     <div className="sm:col-span-2">
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Timings</label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Timings</label>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-xs text-gray-500 mb-1">Opens at</label>
-                                <select value={timings.split(' - ')[0] || ''} onChange={e => setTimings(`${e.target.value} - ${timings.split(' - ')[1] || ''}`)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] text-sm">
+                                <label className="block text-xs text-[var(--text-secondary)] mb-1">Opens at</label>
+                                <select value={timings.split(' - ')[0] || ''} onChange={e => setTimings(`${e.target.value} - ${timings.split(' - ')[1] || ''}`)} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-3 py-3 focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] text-sm">
                                     <option value="">Select time</option>
                                     {['5:00 AM','6:00 AM','7:00 AM','8:00 AM','9:00 AM','10:00 AM','11:00 AM','12:00 PM'].map(t => <option key={t} value={t}>{t}</option>)}
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs text-gray-500 mb-1">Closes at</label>
-                                <select value={timings.split(' - ')[1] || ''} onChange={e => setTimings(`${timings.split(' - ')[0] || ''} - ${e.target.value}`)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] text-sm">
+                                <label className="block text-xs text-[var(--text-secondary)] mb-1">Closes at</label>
+                                <select value={timings.split(' - ')[1] || ''} onChange={e => setTimings(`${timings.split(' - ')[0] || ''} - ${e.target.value}`)} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-3 py-3 focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] text-sm">
                                     <option value="">Select time</option>
                                     {['6:00 PM','7:00 PM','8:00 PM','9:00 PM','10:00 PM','11:00 PM','12:00 AM','1:00 AM','2:00 AM'].map(t => <option key={t} value={t}>{t}</option>)}
                                 </select>
@@ -329,27 +330,27 @@ export default function ListEducationForm() {
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 mt-auto">
-                        <input type="checkbox" id="cctv" checked={hasCctv} onChange={e => setHasCctv(e.target.checked)} className="w-5 h-5 accent-[#E83A30]" />
-                        <label htmlFor="cctv" className="text-sm font-bold text-gray-700 cursor-pointer">Security / CCTV Cameras Installed?</label>
+                    <div className="flex items-center gap-3 bg-[var(--bg-canvas)] p-4 rounded-xl border border-[var(--border-subtle)] mt-auto">
+                        <input type="checkbox" id="cctv" checked={hasCctv} onChange={e => setHasCctv(e.target.checked)} className="w-4 h-4 accent-[#FF9F0A] rounded" />
+                        <label htmlFor="cctv" className="text-sm font-medium text-[var(--text-primary)] cursor-pointer">Security / CCTV Cameras Installed?</label>
                     </div>
 
                     <div className="sm:col-span-2">
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Full Address <span className="text-red-500">*</span></label>
-                        <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="Street, Landmark, Area" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Full Address <span className="text-[#FF375F]">*</span></label>
+                        <input type="text" value={address} onChange={e => setAddress(e.target.value)} placeholder="Street, Landmark, Area" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                     </div>
                 </div>
 
                 {/* Map Location */}
                 <div className="pt-2">
                     <div className="flex items-center justify-between mb-2">
-                        <label className="block text-sm font-semibold text-gray-700">Pinpoint Exact Location <span className="text-red-500">*</span></label>
-                        <button type="button" onClick={handleGetLocation} className="text-xs font-bold text-[#E83A30] hover:bg-orange-50 px-3 py-1.5 rounded-full border border-orange-200 transition-colors flex items-center gap-1">
-                            <MapPin className="w-3 h-3" /> Get Current Location
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">Pinpoint Exact Location <span className="text-[#FF375F]">*</span></label>
+                        <button type="button" onClick={handleGetLocation} className="text-xs font-semibold text-[#FF9F0A] bg-[#FF9F0A]/10 hover:bg-[#FF9F0A]/15 px-3 h-8 rounded-lg border border-[#FF9F0A]/25 transition-colors flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5" /> Get Current Location
                         </button>
                     </div>
                     {/* overflow-visible so fullscreen portal is not clipped */}
-                    <div className="w-full -mx-5 sm:mx-0 sm:w-auto sm:rounded-xl overflow-hidden" style={{ height: 320, position: 'relative', zIndex: 0 }}>
+                    <div className="w-full -mx-5 sm:mx-0 sm:w-auto sm:rounded-xl overflow-hidden border border-[var(--border-subtle)]" style={{ height: 320, position: 'relative', zIndex: 0 }}>
                         <LocationPickerMap 
                             latitude={latitude} 
                             longitude={longitude} 
@@ -360,18 +361,18 @@ export default function ListEducationForm() {
                         />
                     </div>
                     {latitude && longitude && (
-                        <p className="text-xs text-green-600 font-bold mt-1.5 flex items-center gap-1">✓ Location pinned successfully</p>
+                        <p className="text-xs text-[#30D158] font-semibold mt-1.5 flex items-center gap-1 tabular-nums">✓ Location pinned successfully</p>
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-gray-100">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-[var(--border-subtle)]">
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">Instagram Handle (Optional)</label>
-                        <input type="text" value={instagram} onChange={e => setInstagram(e.target.value)} placeholder="@username" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Instagram Handle <span className="font-normal normal-case">(Optional)</span></label>
+                        <input type="text" value={instagram} onChange={e => setInstagram(e.target.value)} placeholder="@username" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">YouTube Handle/Link (Optional)</label>
-                        <input type="text" value={youtube} onChange={e => setYoutube(e.target.value)} placeholder="Channel link or handle" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">YouTube Handle/Link <span className="font-normal normal-case">(Optional)</span></label>
+                        <input type="text" value={youtube} onChange={e => setYoutube(e.target.value)} placeholder="Channel link or handle" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                     </div>
                 </div>
             </div>
@@ -379,16 +380,16 @@ export default function ListEducationForm() {
             {/* STEP 3: Specific Details */}
             <div className={step === 3 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {category === 'library' && (
                         <>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Seating Capacity <span className="text-red-500">*</span></label>
-                                <input type="number" value={specificDetails.seatingCapacity || ''} onChange={e => handleSpecificChange('seatingCapacity', e.target.value)} placeholder="e.g. 100" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Seating Capacity <span className="text-[#FF375F]">*</span></label>
+                                <input type="number" value={specificDetails.seatingCapacity || ''} onChange={e => handleSpecificChange('seatingCapacity', e.target.value)} placeholder="e.g. 100" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Cooling System</label>
-                                <select value={specificDetails.cooling || ''} onChange={e => handleSpecificChange('cooling', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Cooling System</label>
+                                <select value={specificDetails.cooling || ''} onChange={e => handleSpecificChange('cooling', e.target.value)} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors">
                                     <option value="">Select Cooling</option>
                                     <option value="AC + Fan">AC + Fan</option>
                                     <option value="Cooler + Fan">Cooler + Fan</option>
@@ -396,21 +397,21 @@ export default function ListEducationForm() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Reserved Seat Fees (Monthly)</label>
-                                <input type="number" value={specificDetails.reservedFee || ''} onChange={e => handleSpecificChange('reservedFee', e.target.value)} placeholder="₹" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Reserved Seat Fees (Monthly)</label>
+                                <input type="number" value={specificDetails.reservedFee || ''} onChange={e => handleSpecificChange('reservedFee', e.target.value)} placeholder="₹" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Unreserved Seat Fees (Monthly)</label>
-                                <input type="number" value={specificDetails.unreservedFee || ''} onChange={e => handleSpecificChange('unreservedFee', e.target.value)} placeholder="₹" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Unreserved Seat Fees (Monthly)</label>
+                                <input type="number" value={specificDetails.unreservedFee || ''} onChange={e => handleSpecificChange('unreservedFee', e.target.value)} placeholder="₹" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
-                            <div className="sm:col-span-2 flex gap-6 mt-2">
+                            <div className="sm:col-span-2 flex flex-wrap gap-6 mt-2">
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" checked={specificDetails.hasWifi === 'true'} onChange={e => handleSpecificChange('hasWifi', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
-                                    <span className="font-bold text-sm text-gray-700">Free Wi-Fi</span>
+                                    <input type="checkbox" checked={specificDetails.hasWifi === 'true'} onChange={e => handleSpecificChange('hasWifi', e.target.checked.toString())} className="w-4 h-4 accent-[#FF9F0A] rounded" />
+                                    <span className="font-medium text-sm text-[var(--text-primary)]">Free Wi-Fi</span>
                                 </label>
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" checked={specificDetails.hasRoWater === 'true'} onChange={e => handleSpecificChange('hasRoWater', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
-                                    <span className="font-bold text-sm text-gray-700">RO Water</span>
+                                    <input type="checkbox" checked={specificDetails.hasRoWater === 'true'} onChange={e => handleSpecificChange('hasRoWater', e.target.checked.toString())} className="w-4 h-4 accent-[#FF9F0A] rounded" />
+                                    <span className="font-medium text-sm text-[var(--text-primary)]">RO Water</span>
                                 </label>
                             </div>
                         </>
@@ -419,20 +420,20 @@ export default function ListEducationForm() {
                     {category === 'coaching' && (
                         <>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Target Exams / Classes <span className="text-red-500">*</span></label>
-                                <input type="text" value={specificDetails.targetExams || ''} onChange={e => handleSpecificChange('targetExams', e.target.value)} placeholder="e.g. JEE, NEET, 10th Board, UPSC" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Target Exams / Classes <span className="text-[#FF375F]">*</span></label>
+                                <input type="text" value={specificDetails.targetExams || ''} onChange={e => handleSpecificChange('targetExams', e.target.value)} placeholder="e.g. JEE, NEET, 10th Board, UPSC" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Subjects Taught</label>
-                                <input type="text" value={specificDetails.subjects || ''} onChange={e => handleSpecificChange('subjects', e.target.value)} placeholder="e.g. Physics, Math, General Studies" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Subjects Taught</label>
+                                <input type="text" value={specificDetails.subjects || ''} onChange={e => handleSpecificChange('subjects', e.target.value)} placeholder="e.g. Physics, Math, General Studies" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Fees Structure</label>
-                                <input type="text" value={specificDetails.fees || ''} onChange={e => handleSpecificChange('fees', e.target.value)} placeholder="e.g. ₹500/mo or ₹5000/course" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Fees Structure</label>
+                                <input type="text" value={specificDetails.fees || ''} onChange={e => handleSpecificChange('fees', e.target.value)} placeholder="e.g. ₹500/mo or ₹5000/course" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Medium</label>
-                                <select value={specificDetails.medium || ''} onChange={e => handleSpecificChange('medium', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Medium</label>
+                                <select value={specificDetails.medium || ''} onChange={e => handleSpecificChange('medium', e.target.value)} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors">
                                     <option value="">Select Medium</option>
                                     <option value="English">English</option>
                                     <option value="Hindi">Hindi</option>
@@ -440,13 +441,13 @@ export default function ListEducationForm() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Average Batch Size</label>
-                                <input type="text" value={specificDetails.batchSize || ''} onChange={e => handleSpecificChange('batchSize', e.target.value)} placeholder="e.g. 30 students" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Average Batch Size</label>
+                                <input type="text" value={specificDetails.batchSize || ''} onChange={e => handleSpecificChange('batchSize', e.target.value)} placeholder="e.g. 30 students" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div className="flex items-center gap-6 mt-6">
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" checked={specificDetails.demoClasses === 'true'} onChange={e => handleSpecificChange('demoClasses', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
-                                    <span className="font-bold text-sm text-gray-700">Free Demo Classes</span>
+                                    <input type="checkbox" checked={specificDetails.demoClasses === 'true'} onChange={e => handleSpecificChange('demoClasses', e.target.checked.toString())} className="w-4 h-4 accent-[#FF9F0A] rounded" />
+                                    <span className="font-medium text-sm text-[var(--text-primary)]">Free Demo Classes</span>
                                 </label>
                             </div>
                         </>
@@ -455,8 +456,8 @@ export default function ListEducationForm() {
                     {category === 'school' && (
                         <>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Board Affiliation</label>
-                                <select value={specificDetails.board || ''} onChange={e => handleSpecificChange('board', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Board Affiliation</label>
+                                <select value={specificDetails.board || ''} onChange={e => handleSpecificChange('board', e.target.value)} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors">
                                     <option value="">Select Board</option>
                                     <option value="CBSE">CBSE</option>
                                     <option value="MP Board">MP Board</option>
@@ -464,12 +465,12 @@ export default function ListEducationForm() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Classes Available</label>
-                                <input type="text" value={specificDetails.classes || ''} onChange={e => handleSpecificChange('classes', e.target.value)} placeholder="e.g. Nursery to 12th" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Classes Available</label>
+                                <input type="text" value={specificDetails.classes || ''} onChange={e => handleSpecificChange('classes', e.target.value)} placeholder="e.g. Nursery to 12th" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Medium</label>
-                                <select value={specificDetails.medium || ''} onChange={e => handleSpecificChange('medium', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]">
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Medium</label>
+                                <select value={specificDetails.medium || ''} onChange={e => handleSpecificChange('medium', e.target.value)} className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors">
                                     <option value="">Select Medium</option>
                                     <option value="English">English</option>
                                     <option value="Hindi">Hindi</option>
@@ -482,13 +483,13 @@ export default function ListEducationForm() {
                     {category === 'stationary' && (
                         <>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Key Items Sold</label>
-                                <input type="text" value={specificDetails.items || ''} onChange={e => handleSpecificChange('items', e.target.value)} placeholder="e.g. Note books, Engineering Supplies, Exam Books" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Key Items Sold</label>
+                                <input type="text" value={specificDetails.items || ''} onChange={e => handleSpecificChange('items', e.target.value)} placeholder="e.g. Note books, Engineering Supplies, Exam Books" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div className="flex items-center gap-6 mt-6">
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" checked={specificDetails.hasPrint === 'true'} onChange={e => handleSpecificChange('hasPrint', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
-                                    <span className="font-bold text-sm text-gray-700">Xerox / Print available</span>
+                                    <input type="checkbox" checked={specificDetails.hasPrint === 'true'} onChange={e => handleSpecificChange('hasPrint', e.target.checked.toString())} className="w-4 h-4 accent-[#FF9F0A] rounded" />
+                                    <span className="font-medium text-sm text-[var(--text-primary)]">Xerox / Print available</span>
                                 </label>
                             </div>
                         </>
@@ -497,13 +498,13 @@ export default function ListEducationForm() {
                     {category === 'shop' && (
                         <>
                             <div>
-                                <label className="block text-sm font-semibold text-gray-700 mb-2">Shop Category</label>
-                                <input type="text" value={specificDetails.shopType || ''} onChange={e => handleSpecificChange('shopType', e.target.value)} placeholder="e.g. Tiffin Service, Grocery, Medical" className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" />
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Shop Category</label>
+                                <input type="text" value={specificDetails.shopType || ''} onChange={e => handleSpecificChange('shopType', e.target.value)} placeholder="e.g. Tiffin Service, Grocery, Medical" className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" />
                             </div>
                             <div className="flex items-center gap-6 mt-6">
                                 <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" checked={specificDetails.homeDelivery === 'true'} onChange={e => handleSpecificChange('homeDelivery', e.target.checked.toString())} className="w-5 h-5 accent-[#E83A30]" />
-                                    <span className="font-bold text-sm text-gray-700">Home / Hostel Delivery Available</span>
+                                    <input type="checkbox" checked={specificDetails.homeDelivery === 'true'} onChange={e => handleSpecificChange('homeDelivery', e.target.checked.toString())} className="w-4 h-4 accent-[#FF9F0A] rounded" />
+                                    <span className="font-medium text-sm text-[var(--text-primary)]">Home / Hostel Delivery Available</span>
                                 </label>
                             </div>
                         </>
@@ -511,26 +512,26 @@ export default function ListEducationForm() {
                 </div>
 
                 {/* General Service Tags for Everyone */}
-                <div className="pt-6 border-t border-gray-100">
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Add Other Services or Tags</label>
-                    <div className="flex flex-col gap-2 mb-3">
+                <div className="pt-6 border-t border-[var(--border-subtle)]">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Add Other Services or Tags</label>
+                    <div className="flex flex-col sm:flex-row gap-2 mb-3">
                         <input 
                             type="text" 
                             value={servicesText} 
                             onChange={e => setServicesText(e.target.value)} 
                             onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addServiceTag())}
                             placeholder="Type a tag then press Add or Enter" 
-                            className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30]" 
+                            className="flex-1 bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors" 
                         />
-                        <button type="button" onClick={addServiceTag} className="w-full bg-gray-900 text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-800 transition-colors">+ Add Tag</button>
+                        <button type="button" onClick={addServiceTag} className="bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold px-5 h-10 rounded-lg hover:opacity-90 transition-all text-xs shrink-0">+ Add Tag</button>
                     </div>
                     {servicesTags.length > 0 && (
                         <div className="flex flex-wrap gap-2">
                             {servicesTags.map((tag) => (
-                                <div key={tag} className="flex items-center gap-2 bg-[#E83A30]/10 text-[#E83A30] font-bold text-sm px-3 py-1.5 rounded-full">
+                                <div key={tag} className="flex items-center gap-2 bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] font-medium text-xs px-3 py-1.5 rounded-full">
                                     {tag}
-                                    <button type="button" onClick={() => removeServiceTag(tag)} className="text-[#E83A30] hover:text-red-700">
-                                        <X className="w-4 h-4" />
+                                    <button type="button" onClick={() => removeServiceTag(tag)} className="text-[#FF9F0A] hover:text-[#FF375F] transition-colors">
+                                        <X className="w-3.5 h-3.5" />
                                     </button>
                                 </div>
                             ))}
@@ -543,18 +544,18 @@ export default function ListEducationForm() {
             <div className={step === 4 ? "space-y-4 animate-in fade-in slide-in-from-right-4 duration-500" : "hidden"}>
                 
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-3">Upload Photos <span className="text-red-500">*</span></label>
-                    <p className="text-xs text-gray-500 mb-4 font-medium">Please add at least 3 to 5 clear photos of your {category} showing the facilities, seating, parking, etc.</p>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Upload Photos <span className="text-[#FF375F]">*</span></label>
+                    <p className="text-xs text-[var(--text-secondary)] mb-4">Please add at least 3 to 5 clear photos of your {category} showing the facilities, seating, parking, etc.</p>
                     
                     {imagePreviews.length > 0 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                             {imagePreviews.map((preview, idx) => (
-                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group shadow-sm">
+                                <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)] group shadow-xs">
                                     <img src={preview} alt={`preview ${idx + 1}`} className="w-full h-full object-cover" />
-                                    <button type="button" onClick={() => removeImage(idx)} className="absolute top-2 right-2 w-7 h-7 bg-red-500 text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110">
+                                    <button type="button" onClick={() => removeImage(idx)} className="absolute top-2 right-2 w-7 h-7 bg-[#FF375F] text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-110">
                                         <X className="w-4 h-4" />
                                     </button>
-                                    {idx === 0 && <span className="absolute bottom-2 left-2 bg-black/70 backdrop-blur-sm text-white text-[10px] font-black px-2.5 py-1 rounded-md">Cover Image</span>}
+                                    {idx === 0 && <span className="absolute bottom-2 left-2 bg-[#0B0B0F]/75 backdrop-blur-sm text-white text-[10px] font-semibold px-2.5 py-0.5 rounded-full">Cover Image</span>}
                                 </div>
                             ))}
                         </div>
@@ -562,13 +563,13 @@ export default function ListEducationForm() {
 
                     {imageFiles.length < 5 && (
                         <div className="flex gap-4">
-                            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex-1 flex flex-col items-center justify-center gap-2 p-8 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl text-gray-500 hover:border-[#E83A30] hover:text-[#E83A30] hover:bg-orange-50 transition-all cursor-pointer shadow-sm">
-                                <Upload className="w-8 h-8" />
-                                <span className="text-sm font-bold">Upload Photos</span>
+                            <button type="button" onClick={() => fileInputRef.current?.click()} className="flex-1 flex flex-col items-center justify-center gap-2 p-8 bg-[var(--bg-canvas)] border-2 border-dashed border-[var(--border-strong)] rounded-xl text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all cursor-pointer">
+                                <Upload className="w-7 h-7" />
+                                <span className="text-sm font-medium">Upload Photos</span>
                             </button>
-                            <button type="button" onClick={() => cameraInputRef.current?.click()} className="flex-1 flex flex-col items-center justify-center gap-2 p-8 bg-gray-50 border-2 border-dashed border-gray-300 rounded-2xl text-gray-500 hover:border-[#E83A30] hover:text-[#E83A30] hover:bg-orange-50 transition-all cursor-pointer shadow-sm">
-                                <Camera className="w-8 h-8" />
-                                <span className="text-sm font-bold">Take Photo</span>
+                            <button type="button" onClick={() => cameraInputRef.current?.click()} className="flex-1 flex flex-col items-center justify-center gap-2 p-8 bg-[var(--bg-canvas)] border-2 border-dashed border-[var(--border-strong)] rounded-xl text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all cursor-pointer">
+                                <Camera className="w-7 h-7" />
+                                <span className="text-sm font-medium">Take Photo</span>
                             </button>
                             <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
                             <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
@@ -577,42 +578,42 @@ export default function ListEducationForm() {
                 </div>
 
                 {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
-                    <div className="bg-orange-50 p-4 rounded-xl border border-orange-100">
-                        <p className="text-sm font-bold text-orange-700 mb-2">
+                    <div className="bg-[#FF9F0A]/10 p-4 rounded-xl border border-[#FF9F0A]/25">
+                        <p className="text-sm font-medium text-[#FF9F0A] mb-2 tabular-nums">
                             {uploadProgress < 50 ? 'Optimizing photos...' : 'Uploading securely...'} {Math.round(uploadProgress)}%
                         </p>
-                        <div className="w-full bg-orange-200 rounded-full h-2.5 overflow-hidden">
-                            <div className="bg-[#E83A30] h-full rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
+                        <div className="w-full bg-[var(--border-subtle)] rounded-full h-2 overflow-hidden">
+                            <div className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] h-full rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
                         </div>
                     </div>
                 )}
             </div>
 
             {/* Bottom Controls */}
-            <div className="flex items-center justify-between pt-4 mt-4 border-t border-gray-200">
+            <div className="flex items-center justify-between pt-5 mt-6 border-t border-[var(--border-subtle)]">
                 <button
                     type="button"
                     onClick={prevStep}
                     disabled={step === 1 || isSubmitting}
-                    className="flex items-center gap-1 font-bold text-gray-500 hover:text-gray-900 disabled:opacity-30 transition-colors px-2 py-2"
+                    className="flex items-center gap-1 font-medium text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 transition-colors px-3 py-2 rounded-full"
                 >
-                    <ChevronLeft className="w-5 h-5" /> Back
+                    <ChevronLeft className="w-4 h-4" /> Back
                 </button>
 
                 {step < 4 ? (
                     <button
                         type="button"
                         onClick={nextStep}
-                        className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl px-8 py-3.5 transition-all shadow-md flex items-center gap-2 hover:shadow-xl hover:-translate-y-0.5"
+                        className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm rounded-full px-7 py-3 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] flex items-center gap-1.5"
                     >
-                        Next Step <ChevronRight className="w-5 h-5" />
+                        Next Step <ChevronRight className="w-4 h-4" />
                     </button>
                 ) : (
                     <button
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-xl px-10 py-3.5 transition-all shadow-md shadow-red-500/20 disabled:opacity-50 flex items-center gap-2 hover:shadow-xl hover:-translate-y-0.5"
+                        className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm rounded-full px-8 py-3 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] disabled:opacity-50 flex items-center gap-2"
                     >
                         {isSubmitting ? 'Publishing...' : 'Publish Listing'}
                     </button>

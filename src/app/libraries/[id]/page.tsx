@@ -120,52 +120,52 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
     };
 
     return (
-        <div className="min-h-screen bg-white pb-24">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24 pt-4 sm:pt-6">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(libraryJsonLd) }} />
             {/* Top Navigation Row */}
-            <div className="bg-white border-b border-gray-100 px-4 sm:px-8 pt-20 pb-4 max-w-7xl mx-auto">
-                <BackButton label="Back to Libraries" />
+            <div className="px-4 sm:px-8 pb-4 max-w-7xl mx-auto">
+                <BackButton label="Back to Libraries" className="!static !bg-[var(--bg-surface)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[#FF9F0A]/50 hover:!text-[#FF6B4A] rounded-full shadow-none" />
             </div>
 
-            {/* Image Gallery — same as rooms */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-8 pt-4">
+            {/* Image Gallery */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-8">
                 <RoomDetailGallery images={images} />
             </div>
 
-            {/* Main Content — pdffiller inspired clean 2-col layout */}
+            {/* Main Content */}
             <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-10">
                     
                     {/* Left Content — 2/3 */}
-                    <div className="lg:col-span-2 space-y-8">
+                    <div className="lg:col-span-2 space-y-6">
                         
                         {/* Header Section */}
-                        <div>
+                        <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-8 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
                             <div className="flex flex-wrap gap-2 mb-3">
-                                <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-1.5 border border-orange-100">
+                                <span className="bg-[#FF9F0A]/15 text-[#FF6B4A] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 border border-[#FF9F0A]/30">
                                     <BookOpen className="w-3.5 h-3.5" /> Library
                                 </span>
                                 {owner?.is_premium_library && (
-                                    <span className="bg-yellow-400 text-gray-900 px-3 py-1 rounded-full text-xs font-black uppercase tracking-widest flex items-center gap-1 shadow-sm">
-                                        <div className="w-1.5 h-1.5 bg-gray-900 rounded-full animate-bounce"></div> Sponsored
+                                    <span className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                                        Sponsored
                                     </span>
                                 )}
                             </div>
                             
-                            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 tracking-tight leading-tight mb-3">
+                            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] leading-tight mb-3">
                                 {library.title}
                             </h1>
                             
-                            <div className="flex flex-wrap items-center gap-4 text-gray-500">
-                                <p className="flex items-center font-medium text-base">
-                                    <MapPin className="w-4 h-4 mr-1.5 text-gray-400" />
+                            <div className="flex flex-wrap items-center gap-4 text-[var(--text-secondary)]">
+                                <p className="flex items-center font-medium text-sm sm:text-base">
+                                    <MapPin className="w-4 h-4 mr-1.5 text-[#FF9F0A]" />
                                     {library.landmark ? `${library.landmark}, ` : ''}{library.address}
                                 </p>
                                 {avgRating && (
-                                    <div className="flex items-center gap-1.5 bg-yellow-50 px-3 py-1 rounded-full border border-yellow-100">
-                                        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                                        <span className="font-black text-gray-900 text-sm">{avgRating}</span>
-                                        <span className="text-gray-400 text-xs font-medium">({totalReviews})</span>
+                                    <div className="flex items-center gap-1.5 bg-[#FF9F0A]/15 px-3 py-1 rounded-full border border-[#FF9F0A]/25 tabular-nums">
+                                        <Star className="w-3.5 h-3.5 text-[#FF9F0A] fill-[#FF9F0A]" />
+                                        <span className="font-semibold text-[var(--text-primary)] text-sm">{avgRating}</span>
+                                        <span className="text-[var(--text-secondary)] text-xs font-medium">({totalReviews})</span>
                                     </div>
                                 )}
                             </div>
@@ -173,37 +173,35 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
 
                         {/* Quick Stats Row */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
-                                <Users className="w-5 h-5 text-blue-500 mx-auto mb-2" />
-                                <p className="text-xl font-black text-gray-900">{library.seating_capacity}</p>
-                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Seats</p>
+                            <div className="bg-[var(--bg-surface)] rounded-xl p-4 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] text-center">
+                                <Users className="w-5 h-5 text-[#FF9F0A] mx-auto mb-2" />
+                                <p className="text-xl font-semibold text-[var(--text-primary)] tabular-nums">{library.seating_capacity}</p>
+                                <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider mt-0.5">Seats</p>
                             </div>
-                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
-                                <IndianRupee className="w-5 h-5 text-green-500 mx-auto mb-2" />
-                                <p className="text-xl font-black text-gray-900">₹{library.monthly_fee?.toLocaleString('en-IN')}</p>
-                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Per Month</p>
+                            <div className="bg-[var(--bg-surface)] rounded-xl p-4 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] text-center">
+                                <IndianRupee className="w-5 h-5 text-[#30D158] mx-auto mb-2" />
+                                <p className="text-xl font-semibold text-[var(--text-primary)] tabular-nums">₹{library.monthly_fee?.toLocaleString('en-IN')}</p>
+                                <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider mt-0.5">Per Month</p>
                             </div>
-                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
-                                <ShieldCheck className="w-5 h-5 text-green-500 mx-auto mb-2" />
-                                <p className="text-xl font-black text-gray-900">Verified</p>
-                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Host</p>
+                            <div className="bg-[var(--bg-surface)] rounded-xl p-4 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] text-center">
+                                <ShieldCheck className="w-5 h-5 text-[#30D158] mx-auto mb-2" />
+                                <p className="text-xl font-semibold text-[var(--text-primary)]">Verified</p>
+                                <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider mt-0.5">Host</p>
                             </div>
-                            <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 text-center">
-                                <Clock className="w-5 h-5 text-orange-500 mx-auto mb-2" />
-                                <p className="text-xl font-black text-gray-900">{library.opening_time || '6 AM'}</p>
-                                <p className="text-xs text-gray-400 font-bold uppercase tracking-wider">Opens</p>
+                            <div className="bg-[var(--bg-surface)] rounded-xl p-4 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] text-center">
+                                <Clock className="w-5 h-5 text-[#FF6B4A] mx-auto mb-2" />
+                                <p className="text-xl font-semibold text-[var(--text-primary)] tabular-nums">{library.opening_time || '6 AM'}</p>
+                                <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider mt-0.5">Opens</p>
                             </div>
                         </div>
 
-                        <div className="h-px bg-gray-100"></div>
-
                         {/* Description */}
                         {library.description && (
-                            <div>
-                                <h2 className="text-xl font-black text-gray-900 mb-4 flex items-center gap-2">
-                                    <Info className="w-5 h-5 text-gray-400" /> About this Library
+                            <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-8 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
+                                <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-4 flex items-center gap-2">
+                                    <Info className="w-5 h-5 text-[#FF9F0A]" /> About this Library
                                 </h2>
-                                <p className="text-gray-600 leading-relaxed max-w-3xl whitespace-pre-line text-base">
+                                <p className="text-[var(--text-secondary)] leading-relaxed max-w-3xl whitespace-pre-line text-sm sm:text-base">
                                     {library.description}
                                 </p>
                             </div>
@@ -211,23 +209,21 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
 
                         {/* Amenities */}
                         {library.amenities && library.amenities.length > 0 && (
-                            <div>
-                                <h2 className="text-xl font-black text-gray-900 mb-4">Facilities & Amenities</h2>
+                            <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-8 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
+                                <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-4">Facilities &amp; Amenities</h2>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                     {library.amenities.map((amenity: string) => {
                                         const Icon = AMENITY_ICONS[amenity] || Zap
                                         return (
-                                            <div key={amenity} className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                                <Icon className="w-5 h-5 text-gray-400" />
-                                                <span className="font-bold text-gray-700">{amenity}</span>
+                                            <div key={amenity} className="flex items-center gap-3 bg-[var(--bg-canvas)] p-3.5 rounded-xl border border-[var(--border-subtle)]">
+                                                <Icon className="w-4 h-4 text-[#FF9F0A] shrink-0" />
+                                                <span className="font-medium text-sm text-[var(--text-primary)]">{amenity}</span>
                                             </div>
                                         )
                                     })}
                                 </div>
                             </div>
                         )}
-
-                        <div className="h-px bg-gray-100"></div>
 
                         {/* Ratings & Reviews */}
                         <ReviewSection 
@@ -242,32 +238,32 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                     <div className="lg:col-span-1">
                         <div className="sticky top-24 space-y-6">
                             {/* Pricing Card */}
-                            <div className="bg-white rounded-2xl p-6 shadow-xl shadow-gray-200/50 border border-gray-200">
-                                <p className="text-gray-400 font-bold uppercase tracking-widest text-xs mb-2">Monthly Fee</p>
-                                <div className="flex items-baseline gap-1 mb-6">
-                                    <span className="text-5xl font-black text-gray-900 tracking-tighter">
+                            <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
+                                <p className="text-[var(--text-secondary)] font-semibold uppercase tracking-wider text-[11px] mb-1.5">Monthly Fee</p>
+                                <div className="flex items-baseline gap-1.5 mb-6">
+                                    <span className="text-4xl sm:text-5xl font-semibold text-[var(--text-primary)] tracking-[-0.03em] tabular-nums">
                                         ₹{library.monthly_fee?.toLocaleString('en-IN')}
                                     </span>
-                                    <span className="text-gray-500 font-medium">/mo</span>
+                                    <span className="text-[var(--text-secondary)] font-medium text-sm">/mo</span>
                                 </div>
 
-                                <div className="space-y-4 pt-6 border-t border-gray-100">
-                                    <h3 className="font-bold text-gray-900">Owner Details</h3>
-                                    <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-2xl">
-                                        <div className="w-12 h-12 bg-[#F0994E] rounded-xl flex items-center justify-center text-white font-black text-xl shadow-inner overflow-hidden">
+                                <div className="space-y-4 pt-5 border-t border-[var(--border-subtle)]">
+                                    <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Owner Details</h3>
+                                    <div className="flex items-center gap-3.5 bg-[var(--bg-canvas)] p-3.5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="w-12 h-12 bg-[#FF9F0A]/15 border border-[#FF9F0A]/25 rounded-full flex items-center justify-center text-[#FF6B4A] font-semibold text-lg overflow-hidden shrink-0">
                                             {owner?.profile_image ? (
                                                 <img src={owner.profile_image} alt="" className="w-full h-full object-cover" />
                                             ) : (
                                                 owner?.full_name?.charAt(0) || 'H'
                                             )}
                                         </div>
-                                        <div>
-                                            <p className="font-bold text-gray-900">{owner?.full_name || 'Host'}</p>
-                                            <p className="text-sm text-gray-500">Kanelijo Verified</p>
+                                        <div className="min-w-0">
+                                            <p className="font-semibold text-[var(--text-primary)] text-sm truncate">{owner?.full_name || 'Host'}</p>
+                                            <p className="text-xs text-[#30D158] font-medium">Kanelijo Verified</p>
                                         </div>
                                     </div>
 
-                                    <div className="pt-4">
+                                    <div className="pt-2">
                                         <ContactOwnerButton 
                                             roomId={library.id}
                                             ownerId={library.owner_id}
@@ -275,7 +271,7 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                                             ownerName={owner?.full_name || 'Owner'}
                                             ownerPhone={owner?.phone || ''}
                                         />
-                                        <p className="text-center text-xs text-gray-400 mt-3 font-medium">
+                                        <p className="text-center text-xs text-[var(--text-secondary)] mt-3 font-medium">
                                             Kanelijo guarantees authentic local listings.
                                         </p>
                                     </div>
@@ -283,10 +279,10 @@ export default async function LibraryDetailPage({ params }: { params: { id: stri
                             </div>
 
                             {/* Trust Banner */}
-                            <div className="bg-gradient-to-br from-gray-900 to-gray-800 p-6 rounded-2xl text-center text-white">
-                                <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-[#F0994E]" />
-                                <h4 className="font-bold mb-2">Kanelijo Protection</h4>
-                                <p className="text-xs text-gray-300 font-medium leading-relaxed">
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] p-6 rounded-[24px] text-center">
+                                <ShieldCheck className="w-8 h-8 mx-auto mb-3 text-[#FF9F0A]" />
+                                <h4 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-1.5">Kanelijo Protection</h4>
+                                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                                     We verify library details, but always visit in person before paying. We never charge brokerage.
                                 </p>
                             </div>

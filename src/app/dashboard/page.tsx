@@ -143,14 +143,14 @@ export default async function Dashboard({
     }
 
     return (
-        <div className="bg-gray-50 min-h-screen">
+        <div className="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen">
             {/* Main Content Area */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
                 <Suspense
                     fallback={
-                        <div className="bg-white rounded-3xl border border-stone-200/80 p-8 animate-pulse space-y-4">
-                            <div className="h-7 w-48 bg-stone-200 rounded" />
-                            <div className="h-4 w-64 bg-stone-100 rounded" />
+                        <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-8 animate-pulse space-y-4">
+                            <div className="h-7 w-48 bg-[var(--border-subtle)] rounded-lg" />
+                            <div className="h-4 w-64 bg-[var(--border-subtle)] rounded-lg" />
                         </div>
                     }
                 >
@@ -168,7 +168,7 @@ export default async function Dashboard({
                 </Suspense>
             </div>
 
-            <div className="pb-12 text-center text-gray-400 font-medium text-sm flex items-center justify-center gap-1">
+            <div className="pb-12 text-center text-[var(--text-secondary)] font-medium text-xs flex items-center justify-center gap-1">
                 Kanelijo · Student Community
             </div>
             <FeedbackWidget />

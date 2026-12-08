@@ -27,8 +27,8 @@ export default function ShopCard({
         : [imageUrl || DEFAULT_IMAGE]
 
     return (
-        <Link href={`/shops/${id}`} className="group block">
-            <div className="bg-white rounded-2xl overflow-hidden border border-gray-150/70 hover:border-gray-200 hover:shadow-xl hover:shadow-gray-200/50 hover:-translate-y-1 transition-all duration-300">
+        <Link href={`/shops/${id}`} className="group block h-full">
+            <div className="h-full flex flex-col bg-[var(--bg-surface)] rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all duration-300">
 
                 {/* Image Gallery Section */}
                 <div className="relative">
@@ -36,13 +36,13 @@ export default function ShopCard({
 
                     <div className="absolute top-3 left-3 flex flex-col gap-2 z-10">
                         {is_premium && (
-                            <span className="bg-yellow-400 text-yellow-900 px-2.5 py-1 rounded-xl text-xs font-black flex items-center gap-1.5 uppercase tracking-wide">
-                                🔥 Sponsored
+                            <span className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 uppercase tracking-wider shadow-sm">
+                                Sponsored
                             </span>
                         )}
-                        <div className="bg-white px-2.5 py-1.5 w-fit rounded-xl text-xs font-bold text-gray-700 border border-gray-100 flex items-center gap-1.5 uppercase">
-                            <i className="fa-solid fa-store text-[#E83A30] text-xs" />
-                            {shop_type}
+                        <div className="bg-[var(--bg-surface-elevated)] backdrop-blur-xl px-2.5 py-1 w-fit rounded-full text-[11px] font-semibold text-[var(--text-primary)] border border-[var(--border-glass)] flex items-center gap-1.5 uppercase">
+                            <i className="fa-solid fa-store text-[#FF9F0A] text-xs" />
+                            <span>{shop_type}</span>
                         </div>
                     </div>
 
@@ -56,35 +56,35 @@ export default function ShopCard({
                     </div>
                 </div>
 
-                <div className="p-5">
+                <div className="p-5 flex-1 flex flex-col">
                     <div className="flex justify-between items-start gap-2 mb-1.5">
-                        <h3 className="font-bold text-base text-gray-900 line-clamp-1 group-hover:text-[#E83A30] transition-colors flex items-center gap-2">
-                            <span className="text-[#E83A30]">▪</span> {title}
+                        <h3 className="font-semibold tracking-[-0.01em] text-base text-[var(--text-primary)] line-clamp-1 group-hover:text-[#FF6B4A] transition-colors">
+                            {title}
                         </h3>
                         {total_reviews > 0 && (
-                            <div className="flex items-center gap-1 shrink-0 bg-yellow-50 px-1.5 py-0.5 rounded-xl border border-yellow-100">
-                                <i className="fa-solid fa-star text-yellow-400 text-xs" />
-                                <span className="text-xs font-bold text-gray-900">{typeof average_rating === 'number' ? average_rating.toFixed(1) : average_rating}</span>
-                                <span className="text-xs text-gray-400">({total_reviews})</span>
+                            <div className="flex items-center gap-1 shrink-0 bg-[#FF9F0A]/15 px-2 py-0.5 rounded-full border border-[#FF9F0A]/25 tabular-nums">
+                                <i className="fa-solid fa-star text-[#FF9F0A] text-[11px]" />
+                                <span className="text-xs font-semibold text-[var(--text-primary)]">{typeof average_rating === 'number' ? average_rating.toFixed(1) : average_rating}</span>
+                                <span className="text-[11px] text-[var(--text-secondary)]">({total_reviews})</span>
                             </div>
                         )}
                     </div>
 
-                    <div className="flex items-center text-gray-500 text-sm mb-3">
-                        <i className="fa-solid fa-location-dot text-gray-400 text-xs mr-1 flex-shrink-0" />
+                    <div className="flex items-center text-[var(--text-secondary)] text-xs sm:text-sm mb-3">
+                        <i className="fa-solid fa-location-dot text-[#FF9F0A] text-xs mr-1.5 flex-shrink-0" />
                         <span className="line-clamp-1">{location}</span>
                     </div>
 
                     {/* Price Range & View Details */}
-                    <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                        <div className="flex flex-col">
-                            <span className="text-xs text-gray-400 font-bold mb-0.5 uppercase tracking-wider">Avg. Pricing</span>
-                            <span className="text-sm font-black text-gray-900 flex items-center gap-1">
-                                <i className="fa-solid fa-tag text-gray-400 text-xs" />
-                                {price_range || "Contact for details"}
+                    <div className="mt-auto flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
+                        <div className="flex flex-col min-w-0 pr-2">
+                            <span className="text-[11px] text-[var(--text-secondary)] font-semibold mb-0.5 uppercase tracking-wider">Avg. Pricing</span>
+                            <span className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5 truncate tabular-nums">
+                                <i className="fa-solid fa-tag text-[#FF9F0A] text-xs shrink-0" />
+                                <span className="truncate">{price_range || "Contact for details"}</span>
                             </span>
                         </div>
-                        <span className="text-[#E83A30] font-black text-xs group-hover:underline bg-red-50 hover:bg-red-100 transition-colors px-3 py-2 rounded-xl border border-red-100/50">
+                        <span className="shrink-0 rounded-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] text-xs font-medium px-3.5 py-1.5 transition-all">
                             Visit Shop
                         </span>
                     </div>

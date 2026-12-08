@@ -26,8 +26,8 @@ import dynamic from 'next/dynamic'
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
     loading: () => (
-        <div className="w-full h-[280px] flex items-center justify-center bg-stone-50 text-stone-500 font-bold border border-stone-200 rounded-2xl">
-            <div className="w-7 h-7 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+        <div className="w-full h-[280px] flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] text-sm font-medium border border-[var(--border-subtle)] rounded-xl">
+            <div className="w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin mr-3"></div>
             Loading map pin picker...
         </div>
     )
@@ -317,24 +317,24 @@ export default function ListPropertyForm() {
     if (isSubmitted) {
         return (
             <div className="py-12 px-4 text-center animate-in fade-in zoom-in-95 duration-300">
-                <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
-                    <CheckCircle2 className="w-12 h-12 stroke-[2.2]" />
+                <div className="w-20 h-20 bg-[#30D158]/12 border border-[#30D158]/25 text-[#30D158] rounded-full flex items-center justify-center mx-auto mb-6 shadow-xs">
+                    <CheckCircle2 className="w-11 h-11 stroke-[2.2]" />
                 </div>
-                <h2 className="text-3xl font-black text-stone-900 mb-2">Your Property is Live! 🎉</h2>
-                <p className="text-stone-600 text-base max-w-md mx-auto mb-8 font-medium">
+                <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">Your Property is Live!</h2>
+                <p className="text-[var(--text-secondary)] text-sm sm:text-base max-w-md mx-auto mb-8 font-medium leading-relaxed">
                     Buyers and renters can now view your listing directly on Kanelijo with zero brokerage.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto">
                     <a
                         href="/properties"
-                        className="w-full sm:w-auto px-7 py-3.5 bg-[#111111] hover:bg-black text-white font-bold rounded-2xl transition-all shadow-md text-sm uppercase tracking-wider"
+                        className="w-full sm:w-auto px-7 py-3 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] text-sm"
                     >
                         View in Marketplace
                     </a>
                     <a
                         href="/dashboard?tab=properties"
-                        className="w-full sm:w-auto px-7 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold rounded-2xl transition-all text-sm uppercase tracking-wider"
+                        className="w-full sm:w-auto px-7 py-3 bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium rounded-full transition-all text-sm"
                     >
                         My Dashboard
                     </a>
@@ -346,65 +346,65 @@ export default function ListPropertyForm() {
     return (
         <div>
             {/* ── 3-Step Clean Progress Indicator ──────────────────────────── */}
-            <div className="mb-8 pb-6 border-b border-stone-100">
+            <div className="mb-8 pb-6 border-b border-[var(--border-subtle)]">
                 <div className="flex items-center justify-between max-w-md mx-auto relative">
                     {/* Connecting line */}
-                    <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-1 bg-stone-100 -z-0" />
+                    <div className="absolute top-1/2 left-0 right-0 -translate-y-1/2 h-1 bg-[var(--border-subtle)] -z-0 rounded-full" />
                     <div
-                        className="absolute top-1/2 left-0 -translate-y-1/2 h-1 bg-gradient-to-r from-[#E83A30] to-[#F0994E] transition-all duration-300 -z-0"
+                        className="absolute top-1/2 left-0 -translate-y-1/2 h-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] transition-all duration-300 -z-0 rounded-full"
                         style={{ width: step === 1 ? '0%' : step === 2 ? '50%' : '100%' }}
                     />
 
                     {/* Step 1 */}
-                    <div className="flex flex-col items-center bg-white px-2 z-10">
+                    <div className="flex flex-col items-center bg-[var(--bg-surface)] px-2 z-10">
                         <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center font-black text-xs transition-all ${
+                            className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs tabular-nums transition-all ${
                                 step >= 1
-                                    ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-md shadow-orange-500/20'
-                                    : 'bg-stone-100 text-stone-400'
+                                    ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] text-white shadow-[0_6px_18px_-6px_rgba(255,107,74,0.6)]'
+                                    : 'bg-[var(--bg-canvas)] border border-[var(--border-strong)] text-[var(--text-secondary)]'
                             }`}
                         >
                             1
                         </div>
-                        <span className="text-[11px] font-bold text-stone-700 mt-1">Property</span>
+                        <span className="text-[11px] font-semibold text-[var(--text-secondary)] mt-1">Property</span>
                     </div>
 
                     {/* Step 2 */}
-                    <div className="flex flex-col items-center bg-white px-2 z-10">
+                    <div className="flex flex-col items-center bg-[var(--bg-surface)] px-2 z-10">
                         <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center font-black text-xs transition-all ${
+                            className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs tabular-nums transition-all ${
                                 step >= 2
-                                    ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-md shadow-orange-500/20'
-                                    : 'bg-stone-100 text-stone-400'
+                                    ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] text-white shadow-[0_6px_18px_-6px_rgba(255,107,74,0.6)]'
+                                    : 'bg-[var(--bg-canvas)] border border-[var(--border-strong)] text-[var(--text-secondary)]'
                             }`}
                         >
                             2
                         </div>
-                        <span className="text-[11px] font-bold text-stone-700 mt-1">Location</span>
+                        <span className="text-[11px] font-semibold text-[var(--text-secondary)] mt-1">Location</span>
                     </div>
 
                     {/* Step 3 */}
-                    <div className="flex flex-col items-center bg-white px-2 z-10">
+                    <div className="flex flex-col items-center bg-[var(--bg-surface)] px-2 z-10">
                         <div
-                            className={`w-9 h-9 rounded-full flex items-center justify-center font-black text-xs transition-all ${
+                            className={`w-9 h-9 rounded-full flex items-center justify-center font-semibold text-xs tabular-nums transition-all ${
                                 step >= 3
-                                    ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-md shadow-orange-500/20'
-                                    : 'bg-stone-100 text-stone-400'
+                                    ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] text-white shadow-[0_6px_18px_-6px_rgba(255,107,74,0.6)]'
+                                    : 'bg-[var(--bg-canvas)] border border-[var(--border-strong)] text-[var(--text-secondary)]'
                             }`}
                         >
                             3
                         </div>
-                        <span className="text-[11px] font-bold text-stone-700 mt-1">Area & Photos</span>
+                        <span className="text-[11px] font-semibold text-[var(--text-secondary)] mt-1">Area &amp; Photos</span>
                     </div>
                 </div>
             </div>
 
             {/* ── Error Banner ─────────────────────────────────────────────── */}
             {errors.length > 0 && (
-                <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+                <div className="mb-6 p-4 rounded-xl bg-[#FF375F]/10 border border-[#FF375F]/25 text-[#FF375F] text-sm flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-[#FF375F] flex-shrink-0 mt-0.5" />
                     <div>
-                        <p className="font-bold mb-1">Please fix the following:</p>
+                        <p className="font-semibold mb-1">Please fix the following:</p>
                         <ul className="list-disc list-inside space-y-0.5 text-xs font-medium">
                             {errors.map((e, i) => (
                                 <li key={i}>{e}</li>
@@ -418,85 +418,85 @@ export default function ListPropertyForm() {
             {step === 1 && (
                 <div className="space-y-7 animate-in fade-in duration-200">
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-stone-500 mb-3">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
                             1. Select Property Type
                         </label>
                         <div className="grid grid-cols-3 gap-3">
                             <button
                                 type="button"
                                 onClick={() => setPropertyType('home')}
-                                className={`p-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-2 ${
+                                className={`p-4 rounded-xl border text-center transition-all flex flex-col items-center gap-2 ${
                                     propertyType === 'home'
-                                        ? 'border-[#E83A30] bg-orange-50/50 text-[#E83A30] shadow-sm'
-                                        : 'border-stone-200 hover:border-stone-300 text-stone-700'
+                                        ? 'border-[#FF9F0A] bg-[#FF9F0A]/12 text-[#FF9F0A] ring-1 ring-[#FF9F0A]/30'
+                                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
                                 }`}
                             >
-                                <span className="text-3xl">🏠</span>
-                                <span className="font-bold text-xs sm:text-sm">Home / Flat</span>
+                                <Home className="w-6 h-6" />
+                                <span className="font-semibold text-xs sm:text-sm">Home / Flat</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => setPropertyType('plot')}
-                                className={`p-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-2 ${
+                                className={`p-4 rounded-xl border text-center transition-all flex flex-col items-center gap-2 ${
                                     propertyType === 'plot'
-                                        ? 'border-[#E83A30] bg-orange-50/50 text-[#E83A30] shadow-sm'
-                                        : 'border-stone-200 hover:border-stone-300 text-stone-700'
+                                        ? 'border-[#FF9F0A] bg-[#FF9F0A]/12 text-[#FF9F0A] ring-1 ring-[#FF9F0A]/30'
+                                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
                                 }`}
                             >
-                                <span className="text-3xl">🏗️</span>
-                                <span className="font-bold text-xs sm:text-sm">Plot / Land</span>
+                                <Compass className="w-6 h-6" />
+                                <span className="font-semibold text-xs sm:text-sm">Plot / Land</span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={() => setPropertyType('hall')}
-                                className={`p-4 rounded-2xl border-2 text-center transition-all flex flex-col items-center gap-2 ${
+                                className={`p-4 rounded-xl border text-center transition-all flex flex-col items-center gap-2 ${
                                     propertyType === 'hall'
-                                        ? 'border-[#E83A30] bg-orange-50/50 text-[#E83A30] shadow-sm'
-                                        : 'border-stone-200 hover:border-stone-300 text-stone-700'
+                                        ? 'border-[#FF9F0A] bg-[#FF9F0A]/12 text-[#FF9F0A] ring-1 ring-[#FF9F0A]/30'
+                                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
                                 }`}
                             >
-                                <span className="text-3xl">🏢</span>
-                                <span className="font-bold text-xs sm:text-sm">Shop / Hall</span>
+                                <Store className="w-6 h-6" />
+                                <span className="font-semibold text-xs sm:text-sm">Shop / Hall</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Listing Intent */}
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-stone-500 mb-3">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
                             2. You want to...
                         </label>
                         <div className="grid grid-cols-2 gap-3">
                             <button
                                 type="button"
                                 onClick={() => setListingType('sale')}
-                                className={`py-3.5 px-4 rounded-2xl font-black text-sm uppercase tracking-wider transition-all border-2 ${
+                                className={`py-3.5 px-4 rounded-xl font-semibold text-sm transition-all border ${
                                     listingType === 'sale'
-                                        ? 'bg-[#111111] border-[#111111] text-white shadow-md'
-                                        : 'bg-white border-stone-200 text-stone-600 hover:border-stone-300'
+                                        ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7] shadow-sm'
+                                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
-                                🏷️ Sell It
+                                Sell It
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setListingType('rent')}
-                                className={`py-3.5 px-4 rounded-2xl font-black text-sm uppercase tracking-wider transition-all border-2 ${
+                                className={`py-3.5 px-4 rounded-xl font-semibold text-sm transition-all border ${
                                     listingType === 'rent'
-                                        ? 'bg-[#111111] border-[#111111] text-white shadow-md'
-                                        : 'bg-white border-stone-200 text-stone-600 hover:border-stone-300'
+                                        ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7] shadow-sm'
+                                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
-                                🔑 Rent It Out
+                                Rent It Out
                             </button>
                         </div>
                     </div>
 
                     {/* Title */}
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-stone-500 mb-2">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
                             3. Property Title
                         </label>
                         <input
@@ -510,33 +510,33 @@ export default function ListPropertyForm() {
                                     ? 'e.g. 200 Gaj Residential Corner Plot'
                                     : 'e.g. 1200 Sqft Commercial Shop on Main Road'
                             }
-                            className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 focus:border-[#E83A30] focus:ring-2 focus:ring-orange-100 outline-none text-stone-900 font-semibold text-sm transition-all"
+                            className="w-full px-4 py-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium text-sm transition-all"
                         />
                     </div>
 
                     {/* Price with Live Rate helper */}
                     <div>
                         <div className="flex items-center justify-between mb-2">
-                            <label className="block text-xs font-black uppercase tracking-wider text-stone-500">
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                                 4. {listingType === 'sale' ? 'Expected Selling Price' : 'Monthly Rent'} (₹)
                             </label>
                             {priceInWords && (
-                                <span className="text-xs font-bold text-orange-600 bg-orange-50 px-2.5 py-0.5 rounded-full">
+                                <span className="text-xs font-semibold text-[#FF9F0A] bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 px-2.5 py-0.5 rounded-full tabular-nums">
                                     {priceInWords}
                                 </span>
                             )}
                         </div>
                         <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-stone-400 font-bold text-base">₹</span>
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] font-semibold text-base">₹</span>
                             <input
                                 type="number"
                                 value={price}
                                 onChange={(e) => setPrice(e.target.value)}
                                 placeholder="e.g. 3500000"
-                                className="w-full pl-9 pr-4 py-3.5 rounded-2xl border border-stone-200 focus:border-[#E83A30] focus:ring-2 focus:ring-orange-100 outline-none text-stone-900 font-black text-lg transition-all"
+                                className="w-full pl-9 pr-4 py-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-lg tabular-nums transition-all"
                             />
                         </div>
-                        <p className="text-xs text-stone-400 mt-1.5 font-medium">
+                        <p className="text-xs text-[var(--text-secondary)] mt-1.5">
                             {listingType === 'sale'
                                 ? 'Total asking price without brokerage.'
                                 : 'Per month rent expected from tenant.'}
@@ -547,7 +547,7 @@ export default function ListPropertyForm() {
                         <button
                             type="button"
                             onClick={nextStep}
-                            className="w-full py-4 rounded-2xl bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-orange-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                            className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                         >
                             Next: Location Details <ChevronRight className="w-4 h-4" />
                         </button>
@@ -559,7 +559,7 @@ export default function ListPropertyForm() {
             {step === 2 && (
                 <div className="space-y-6 animate-in fade-in duration-200">
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-stone-500 mb-2">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
                             City
                         </label>
                         <input
@@ -567,19 +567,19 @@ export default function ListPropertyForm() {
                             value={city}
                             onChange={(e) => setCity(e.target.value)}
                             placeholder="e.g. Sehore, Bhopal, Indore"
-                            className="w-full px-4 py-3.5 rounded-2xl border border-stone-200 focus:border-[#E83A30] focus:ring-2 focus:ring-orange-100 outline-none text-stone-900 font-semibold text-sm transition-all"
+                            className="w-full px-4 py-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium text-sm transition-all"
                         />
                         {/* Quick city suggestions */}
-                        <div className="flex gap-2 mt-2 flex-wrap">
+                        <div className="flex gap-2 mt-2.5 flex-wrap">
                             {['Sehore', 'Bhopal', 'Indore', 'Ashta', 'Dewas'].map((c) => (
                                 <button
                                     key={c}
                                     type="button"
                                     onClick={() => setCity(c)}
-                                    className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                                    className={`text-xs px-3 py-1 rounded-full border font-medium transition-all ${
                                         city.toLowerCase() === c.toLowerCase()
-                                            ? 'bg-stone-900 text-white border-stone-900'
-                                            : 'bg-stone-50 text-stone-600 border-stone-200 hover:bg-stone-100'
+                                            ? 'bg-[#FF9F0A]/12 text-[#FF9F0A] border-[#FF9F0A]'
+                                            : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
                                     {c}
@@ -589,31 +589,31 @@ export default function ListPropertyForm() {
                     </div>
 
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-stone-500 mb-2">
-                            Complete Address & Locality
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
+                            Complete Address &amp; Locality
                         </label>
                         <textarea
                             rows={3}
                             value={address}
                             onChange={(e) => setAddress(e.target.value)}
                             placeholder="e.g. Plot No 42, Near New Bus Stand, Housing Board Colony, Civil Lines"
-                            className="w-full px-4 py-3 rounded-2xl border border-stone-200 focus:border-[#E83A30] focus:ring-2 focus:ring-orange-100 outline-none text-stone-900 font-medium text-sm transition-all"
+                            className="w-full px-4 py-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium text-sm transition-all resize-none"
                         />
                     </div>
 
                     {/* Optional Map Pin */}
-                    <div className="bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
+                    <div className="bg-[var(--bg-canvas)] p-4 rounded-xl border border-[var(--border-subtle)]">
                         <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                                <MapPin className="w-4 h-4 text-[#E83A30]" />
-                                <span className="font-bold text-xs uppercase tracking-wider text-stone-800">
+                                <MapPin className="w-4 h-4 text-[#FF9F0A]" />
+                                <span className="font-semibold text-xs uppercase tracking-wider text-[var(--text-primary)]">
                                     Pin on Map (Optional)
                                 </span>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setShowMap(!showMap)}
-                                className="text-xs font-bold text-[#E83A30] hover:underline"
+                                className="text-xs font-semibold text-[#FF9F0A] hover:underline"
                             >
                                 {showMap ? 'Hide Map' : '+ Set Pin'}
                             </button>
@@ -630,13 +630,13 @@ export default function ListPropertyForm() {
                                     }}
                                 />
                                 {latitude && (
-                                    <p className="text-xs text-green-600 font-bold mt-2 flex items-center gap-1">
+                                    <p className="text-xs text-[#30D158] font-semibold mt-2 flex items-center gap-1 tabular-nums">
                                         <CheckCircle2 className="w-3.5 h-3.5" /> Coordinates captured: {parseFloat(latitude).toFixed(4)}, {parseFloat(longitude).toFixed(4)}
                                     </p>
                                 )}
                             </div>
                         ) : (
-                            <p className="text-xs text-stone-500 font-medium">
+                            <p className="text-xs text-[var(--text-secondary)]">
                                 Pinning your property gives buyers exact map directions. Tap &ldquo;+ Set Pin&rdquo; to open the interactive map.
                             </p>
                         )}
@@ -646,16 +646,16 @@ export default function ListPropertyForm() {
                         <button
                             type="button"
                             onClick={prevStep}
-                            className="w-1/3 py-4 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-1"
+                            className="w-1/3 py-3.5 rounded-full bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium text-sm transition-all flex items-center justify-center gap-1"
                         >
                             <ChevronLeft className="w-4 h-4" /> Back
                         </button>
                         <button
                             type="button"
                             onClick={nextStep}
-                            className="w-2/3 py-4 rounded-2xl bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold text-sm uppercase tracking-wider shadow-lg shadow-orange-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                            className="w-2/3 py-3.5 rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                         >
-                            Next: Area & Photos <ChevronRight className="w-4 h-4" />
+                            Next: Area &amp; Photos <ChevronRight className="w-4 h-4" />
                         </button>
                     </div>
                 </div>
@@ -665,14 +665,14 @@ export default function ListPropertyForm() {
             {step === 3 && (
                 <div className="space-y-7 animate-in fade-in duration-200">
                     {/* Area Measurement & Live Price per Unit (FOCUSED SECTION) */}
-                    <div className="bg-orange-50/60 p-5 rounded-3xl border border-orange-200/80">
+                    <div className="bg-[#FF9F0A]/8 p-5 rounded-xl border border-[#FF9F0A]/25">
                         <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-black uppercase tracking-wider text-orange-950 flex items-center gap-1.5">
-                                <Ruler className="w-4 h-4 text-[#E83A30]" />
-                                Area Measurement & Rate
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-1.5">
+                                <Ruler className="w-4 h-4 text-[#FF9F0A]" />
+                                Area Measurement &amp; Rate
                             </span>
                             {rateCalculation && (
-                                <span className="text-xs font-black text-white bg-[#E83A30] px-3 py-1 rounded-full shadow-xs">
+                                <span className="text-xs font-semibold text-white bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] px-3 py-1 rounded-full shadow-xs tabular-nums">
                                     {rateCalculation.formatted}
                                 </span>
                             )}
@@ -683,21 +683,21 @@ export default function ListPropertyForm() {
                             <div className="space-y-4">
                                 <div className="grid grid-cols-3 gap-2">
                                     <div className="col-span-2">
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Carpet / Built-up Area</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Carpet / Built-up Area</label>
                                         <input
                                             type="number"
                                             value={homeArea}
                                             onChange={(e) => setHomeArea(e.target.value)}
                                             placeholder="e.g. 1200"
-                                            className="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-white focus:border-[#E83A30] outline-none text-stone-900 font-bold text-base"
+                                            className="w-full px-4 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus:border-[#FF9F0A] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-base tabular-nums"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Unit</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Unit</label>
                                         <select
                                             value={homeAreaUnit}
                                             onChange={(e) => setHomeAreaUnit(e.target.value)}
-                                            className="w-full px-3 py-3 rounded-2xl border border-stone-200 bg-white font-bold text-xs text-stone-800 outline-none"
+                                            className="w-full px-3 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-semibold text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="Sq Ft">Sq Ft</option>
                                             <option value="Gaj">Gaj</option>
@@ -708,17 +708,17 @@ export default function ListPropertyForm() {
 
                                 {/* BHK chips */}
                                 <div>
-                                    <label className="block text-xs font-bold text-stone-600 mb-2">BHK Configuration</label>
+                                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-2">BHK Configuration</label>
                                     <div className="grid grid-cols-4 gap-2">
                                         {['1 BHK', '2 BHK', '3 BHK', '4+ BHK'].map((b) => (
                                             <button
                                                 key={b}
                                                 type="button"
                                                 onClick={() => setBhkType(b)}
-                                                className={`py-2 rounded-xl text-xs font-bold border transition-all ${
+                                                className={`py-2 rounded-lg text-xs font-semibold border transition-all ${
                                                     bhkType === b
-                                                        ? 'bg-[#111111] text-white border-[#111111]'
-                                                        : 'bg-white text-stone-700 border-stone-200 hover:border-stone-300'
+                                                        ? 'bg-[#FF9F0A]/15 text-[#FF9F0A] border-[#FF9F0A]'
+                                                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                                 }`}
                                             >
                                                 {b}
@@ -730,11 +730,11 @@ export default function ListPropertyForm() {
                                 {/* Furnishing */}
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Furnishing</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Furnishing</label>
                                         <select
                                             value={homeFurnishing}
                                             onChange={(e) => setHomeFurnishing(e.target.value)}
-                                            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white font-bold text-xs text-stone-800"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-medium text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="Semi-Furnished">Semi-Furnished</option>
                                             <option value="Fully Furnished">Fully Furnished</option>
@@ -742,11 +742,11 @@ export default function ListPropertyForm() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Parking Available?</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Parking Available?</label>
                                         <select
                                             value={parking}
                                             onChange={(e) => setParking(e.target.value)}
-                                            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white font-bold text-xs text-stone-800"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-medium text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="yes">Yes (Reserved)</option>
                                             <option value="no">No</option>
@@ -761,21 +761,21 @@ export default function ListPropertyForm() {
                             <div className="space-y-4">
                                 <div className="grid grid-cols-3 gap-2">
                                     <div className="col-span-2">
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Plot Area</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Plot Area</label>
                                         <input
                                             type="number"
                                             value={plotArea}
                                             onChange={(e) => setPlotArea(e.target.value)}
                                             placeholder="e.g. 200"
-                                            className="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-white focus:border-[#E83A30] outline-none text-stone-900 font-bold text-base"
+                                            className="w-full px-4 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus:border-[#FF9F0A] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-base tabular-nums"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Unit</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Unit</label>
                                         <select
                                             value={plotAreaUnit}
                                             onChange={(e) => setPlotAreaUnit(e.target.value)}
-                                            className="w-full px-3 py-3 rounded-2xl border border-stone-200 bg-white font-bold text-xs text-stone-800 outline-none"
+                                            className="w-full px-3 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-semibold text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="Gaj">Gaj (Sq Yard)</option>
                                             <option value="Sq Ft">Sq Ft</option>
@@ -788,21 +788,21 @@ export default function ListPropertyForm() {
 
                                 {/* Dimensions (Optional) */}
                                 <div>
-                                    <label className="block text-xs font-bold text-stone-600 mb-1">Dimensions in Feet (Optional)</label>
+                                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Dimensions in Feet (Optional)</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         <input
                                             type="number"
                                             value={plotLength}
                                             onChange={(e) => setPlotLength(e.target.value)}
                                             placeholder="Length (ft)"
-                                            className="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold"
+                                            className="px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-xs font-medium tabular-nums outline-none focus:border-[#FF9F0A]"
                                         />
                                         <input
                                             type="number"
                                             value={plotWidth}
                                             onChange={(e) => setPlotWidth(e.target.value)}
                                             placeholder="Width (ft)"
-                                            className="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold"
+                                            className="px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-xs font-medium tabular-nums outline-none focus:border-[#FF9F0A]"
                                         />
                                     </div>
                                 </div>
@@ -810,11 +810,11 @@ export default function ListPropertyForm() {
                                 {/* Plot Features */}
                                 <div className="grid grid-cols-3 gap-2">
                                     <div>
-                                        <label className="block text-[11px] font-bold text-stone-600 mb-1">Facing</label>
+                                        <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Facing</label>
                                         <select
                                             value={plotFacing}
                                             onChange={(e) => setPlotFacing(e.target.value)}
-                                            className="w-full px-2 py-2 rounded-xl border border-stone-200 bg-white text-xs font-bold"
+                                            className="w-full px-2 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-medium outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="East">East</option>
                                             <option value="North">North</option>
@@ -823,24 +823,24 @@ export default function ListPropertyForm() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-bold text-stone-600 mb-1">Corner Plot?</label>
+                                        <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Corner Plot?</label>
                                         <select
                                             value={plotCorner}
                                             onChange={(e) => setPlotCorner(e.target.value)}
-                                            className="w-full px-2 py-2 rounded-xl border border-stone-200 bg-white text-xs font-bold"
+                                            className="w-full px-2 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-medium outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="no">No</option>
                                             <option value="yes">Yes</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-[11px] font-bold text-stone-600 mb-1">Approved?</label>
+                                        <label className="block text-[11px] font-semibold text-[var(--text-secondary)] mb-1">Approved?</label>
                                         <select
                                             value={plotApproved}
                                             onChange={(e) => setPlotApproved(e.target.value)}
-                                            className="w-full px-2 py-2 rounded-xl border border-stone-200 bg-white text-xs font-bold"
+                                            className="w-full px-2 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs font-medium outline-none focus:border-[#FF9F0A]"
                                         >
-                                            <option value="yes">T&CP / RERA</option>
+                                            <option value="yes">T&amp;CP / RERA</option>
                                             <option value="no">Unapproved</option>
                                         </select>
                                     </div>
@@ -853,21 +853,21 @@ export default function ListPropertyForm() {
                             <div className="space-y-4">
                                 <div className="grid grid-cols-3 gap-2">
                                     <div className="col-span-2">
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Carpet Area</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Carpet Area</label>
                                         <input
                                             type="number"
                                             value={hallArea}
                                             onChange={(e) => setHallArea(e.target.value)}
                                             placeholder="e.g. 800"
-                                            className="w-full px-4 py-3 rounded-2xl border border-stone-200 bg-white focus:border-[#E83A30] outline-none text-stone-900 font-bold text-base"
+                                            className="w-full px-4 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] focus:border-[#FF9F0A] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-base tabular-nums"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Unit</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Unit</label>
                                         <select
                                             value={hallAreaUnit}
                                             onChange={(e) => setHallAreaUnit(e.target.value)}
-                                            className="w-full px-3 py-3 rounded-2xl border border-stone-200 bg-white font-bold text-xs text-stone-800 outline-none"
+                                            className="w-full px-3 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-semibold text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="Sq Ft">Sq Ft</option>
                                             <option value="Sq Meter">Sq Meter</option>
@@ -877,11 +877,11 @@ export default function ListPropertyForm() {
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Ideal For</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Ideal For</label>
                                         <select
                                             value={hallIdealFor}
                                             onChange={(e) => setHallIdealFor(e.target.value)}
-                                            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white font-bold text-xs text-stone-800"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-medium text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="Shop / Retail">Shop / Retail</option>
                                             <option value="Office / Co-working">Office / Co-working</option>
@@ -891,11 +891,11 @@ export default function ListPropertyForm() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-bold text-stone-600 mb-1">Power Backup</label>
+                                        <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Power Backup</label>
                                         <select
                                             value={hallPower}
                                             onChange={(e) => setHallPower(e.target.value)}
-                                            className="w-full px-3 py-2.5 rounded-xl border border-stone-200 bg-white font-bold text-xs text-stone-800"
+                                            className="w-full px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] font-medium text-xs text-[var(--text-primary)] outline-none focus:border-[#FF9F0A]"
                                         >
                                             <option value="yes">Available</option>
                                             <option value="no">Not Available</option>
@@ -908,7 +908,7 @@ export default function ListPropertyForm() {
 
                     {/* Description */}
                     <div>
-                        <label className="block text-xs font-black uppercase tracking-wider text-stone-500 mb-2">
+                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
                             Property Description (Optional)
                         </label>
                         <textarea
@@ -916,17 +916,17 @@ export default function ListPropertyForm() {
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder="Highlight nearby landmarks, road width, water supply, age of property, or specific buyer/tenant requirements..."
-                            className="w-full px-4 py-3 rounded-2xl border border-stone-200 focus:border-[#E83A30] focus:ring-2 focus:ring-orange-100 outline-none text-stone-900 font-medium text-sm transition-all"
+                            className="w-full px-4 py-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium text-sm transition-all resize-none"
                         />
                     </div>
 
                     {/* Photos Upload (1–8 photos) */}
                     <div>
                         <div className="flex items-center justify-between mb-3">
-                            <label className="block text-xs font-black uppercase tracking-wider text-stone-500">
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] tabular-nums">
                                 Property Photos ({imagePreviews.length}/8)
                             </label>
-                            <span className="text-[11px] font-bold text-stone-400">At least 1 photo</span>
+                            <span className="text-[11px] font-medium text-[var(--text-secondary)]">At least 1 photo</span>
                         </div>
 
                         {/* Hidden Inputs */}
@@ -952,16 +952,16 @@ export default function ListPropertyForm() {
                             <button
                                 type="button"
                                 onClick={() => galleryInputRef.current?.click()}
-                                className="py-3 px-4 rounded-2xl border-2 border-dashed border-stone-300 hover:border-[#E83A30] bg-stone-50 hover:bg-orange-50/40 text-stone-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+                                className="py-3.5 px-4 rounded-xl border-2 border-dashed border-[var(--border-strong)] hover:border-[#FF9F0A] bg-[var(--bg-canvas)] hover:bg-[#FF9F0A]/5 text-[var(--text-primary)] font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                             >
-                                <ImageIcon className="w-4 h-4 text-[#E83A30]" /> Choose Gallery
+                                <ImageIcon className="w-4 h-4 text-[#FF9F0A]" /> Choose Gallery
                             </button>
                             <button
                                 type="button"
                                 onClick={() => cameraInputRef.current?.click()}
-                                className="py-3 px-4 rounded-2xl border-2 border-dashed border-stone-300 hover:border-[#E83A30] bg-stone-50 hover:bg-orange-50/40 text-stone-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all"
+                                className="py-3.5 px-4 rounded-xl border-2 border-dashed border-[var(--border-strong)] hover:border-[#FF9F0A] bg-[var(--bg-canvas)] hover:bg-[#FF9F0A]/5 text-[var(--text-primary)] font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                             >
-                                <Camera className="w-4 h-4 text-[#E83A30]" /> Take Camera Photo
+                                <Camera className="w-4 h-4 text-[#FF9F0A]" /> Take Camera Photo
                             </button>
                         </div>
 
@@ -969,17 +969,17 @@ export default function ListPropertyForm() {
                         {imagePreviews.length > 0 && (
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 {imagePreviews.map((src, i) => (
-                                    <div key={i} className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-stone-100 group border border-stone-200">
+                                    <div key={i} className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[var(--bg-canvas)] group border border-[var(--border-subtle)]">
                                         <img src={src} alt="Property preview" className="w-full h-full object-cover" />
                                         {i === 0 && (
-                                            <span className="absolute bottom-2 left-2 bg-black/70 text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full">
+                                            <span className="absolute bottom-2 left-2 bg-[#0B0B0F]/75 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
                                                 Cover
                                             </span>
                                         )}
                                         <button
                                             type="button"
                                             onClick={() => removeImage(i)}
-                                            className="absolute top-2 right-2 p-1.5 bg-red-600 text-white rounded-full shadow-md hover:bg-red-700 transition-colors"
+                                            className="absolute top-2 right-2 p-1.5 bg-[#FF375F] text-white rounded-full shadow-md hover:brightness-110 transition-all"
                                         >
                                             <Trash2 className="w-3.5 h-3.5" />
                                         </button>
@@ -990,44 +990,44 @@ export default function ListPropertyForm() {
                     </div>
 
                     {/* Contact Details */}
-                    <div className="bg-stone-50 p-5 rounded-3xl border border-stone-200/80 space-y-4">
-                        <span className="text-xs font-black uppercase tracking-wider text-stone-700 block">
+                    <div className="bg-[var(--bg-canvas)] p-5 rounded-xl border border-[var(--border-subtle)] space-y-4">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">
                             Direct Contact Details
                         </span>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-[11px] font-bold text-stone-600 mb-1">Your Name</label>
+                                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">Your Name</label>
                                 <input
                                     type="text"
                                     value={contactName}
                                     onChange={(e) => setContactName(e.target.value)}
                                     placeholder="e.g. Ramesh Sharma"
-                                    className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-white text-stone-900 font-semibold text-sm outline-none"
+                                    className="w-full px-4 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium text-sm outline-none focus:border-[#FF9F0A]"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-bold text-stone-600 mb-1">10-Digit Mobile Number</label>
+                                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">10-Digit Mobile Number</label>
                                 <input
                                     type="tel"
                                     maxLength={10}
                                     value={contactPhone}
                                     onChange={(e) => setContactPhone(e.target.value)}
                                     placeholder="e.g. 9876543210"
-                                    className="w-full px-4 py-3 rounded-xl border border-stone-200 bg-white text-stone-900 font-bold text-sm outline-none"
+                                    className="w-full px-4 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-sm tabular-nums outline-none focus:border-[#FF9F0A]"
                                 />
                             </div>
                         </div>
 
                         {/* WhatsApp Checkbox */}
                         <div className="pt-1">
-                            <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-stone-700">
+                            <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-[var(--text-primary)]">
                                 <input
                                     type="checkbox"
                                     checked={sameWhatsapp}
                                     onChange={(e) => setSameWhatsapp(e.target.checked)}
-                                    className="w-4 h-4 rounded text-[#E83A30] focus:ring-0"
+                                    className="w-4 h-4 rounded accent-[#FF9F0A]"
                                 />
                                 WhatsApp number is the same as calling number
                             </label>
@@ -1039,7 +1039,7 @@ export default function ListPropertyForm() {
                                     value={contactWhatsapp}
                                     onChange={(e) => setContactWhatsapp(e.target.value)}
                                     placeholder="Enter WhatsApp Number"
-                                    className="w-full mt-2 px-4 py-3 rounded-xl border border-stone-200 bg-white text-stone-900 font-bold text-sm outline-none"
+                                    className="w-full mt-2 px-4 py-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-sm tabular-nums outline-none focus:border-[#FF9F0A]"
                                 />
                             )}
                         </div>
@@ -1047,14 +1047,14 @@ export default function ListPropertyForm() {
 
                     {/* Progress Bar during upload */}
                     {isSubmitting && (
-                        <div className="p-4 bg-orange-50 rounded-2xl border border-orange-200">
-                            <div className="flex justify-between text-xs font-bold text-orange-900 mb-1.5">
-                                <span>Publishing Property & Uploading Photos...</span>
+                        <div className="p-4 bg-[#FF9F0A]/10 rounded-xl border border-[#FF9F0A]/25">
+                            <div className="flex justify-between text-xs font-semibold text-[#FF9F0A] mb-1.5 tabular-nums">
+                                <span>Publishing Property &amp; Uploading Photos...</span>
                                 <span>{uploadProgress}%</span>
                             </div>
-                            <div className="w-full h-2 bg-orange-100 rounded-full overflow-hidden">
+                            <div className="w-full h-2 bg-[var(--border-subtle)] rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-gradient-to-r from-[#E83A30] to-[#F0994E] transition-all duration-300"
+                                    className="h-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] transition-all duration-300"
                                     style={{ width: `${Math.max(uploadProgress, 15)}%` }}
                                 />
                             </div>
@@ -1067,7 +1067,7 @@ export default function ListPropertyForm() {
                             type="button"
                             disabled={isSubmitting}
                             onClick={prevStep}
-                            className="w-1/3 py-4 rounded-2xl bg-stone-100 hover:bg-stone-200 disabled:opacity-50 text-stone-700 font-bold text-sm uppercase tracking-wider transition-all flex items-center justify-center gap-1"
+                            className="w-1/3 py-3.5 rounded-full bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] disabled:opacity-50 text-[var(--text-primary)] font-medium text-sm transition-all flex items-center justify-center gap-1"
                         >
                             <ChevronLeft className="w-4 h-4" /> Back
                         </button>
@@ -1075,15 +1075,15 @@ export default function ListPropertyForm() {
                             type="button"
                             disabled={isSubmitting}
                             onClick={handleSubmit}
-                            className="w-2/3 py-4 rounded-2xl bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:from-[#d03326] hover:to-[#e0883f] disabled:opacity-60 text-white font-black text-sm uppercase tracking-wider shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center gap-2"
+                            className="w-2/3 py-3.5 rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 disabled:opacity-60 text-white font-medium text-sm shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all flex items-center justify-center gap-2"
                         >
                             {isSubmitting ? (
                                 <>
-                                    <Loader2 className="w-5 h-5 animate-spin" /> Publishing...
+                                    <Loader2 className="w-4 h-4 animate-spin" /> Publishing...
                                 </>
                             ) : (
                                 <>
-                                    🚀 Publish Property Now
+                                    Publish Property Now
                                 </>
                             )}
                         </button>

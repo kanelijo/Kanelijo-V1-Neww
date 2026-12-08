@@ -85,7 +85,7 @@ export default function BlogViewTracker({ slug }: Props) {
 
     return (
         <div 
-            className="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#E83A30] via-[#F07A38] to-[#F0994E] z-50 transition-all duration-150 ease-out"
+            className="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] z-50 transition-all duration-150 ease-out"
             style={{ width: `${progress}%` }}
         />
     )

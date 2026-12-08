@@ -40,10 +40,10 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
     }
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:p-3 shadow-[var(--shadow-bento)]">
             {/* Main Display Area */}
             <div 
-                className="relative w-full h-[300px] sm:h-[450px] rounded-md overflow-hidden group shadow-sm bg-gray-100"
+                className="relative w-full h-[300px] sm:h-[450px] rounded-[18px] overflow-hidden group bg-[var(--bg-canvas)]"
                 onMouseEnter={() => setIsAutoPlaying(false)}
                 onMouseLeave={() => !isFullscreen && setIsAutoPlaying(true)}
             >
@@ -70,41 +70,48 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                 {images.length > 1 && (
                     <>
                         <button 
+                            type="button"
                             onClick={handlePrev}
-                            className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full flex items-center justify-center text-gray-800 shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label="Previous image"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] hover:bg-[var(--bg-surface)] rounded-full flex items-center justify-center text-[var(--text-primary)] backdrop-blur-xl shadow-md opacity-0 group-hover:opacity-100 transition-all"
                         >
-                            <ChevronLeft className="w-6 h-6" />
+                            <ChevronLeft className="w-5 h-5" />
                         </button>
                         <button 
+                            type="button"
                             onClick={handleNext}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full flex items-center justify-center text-gray-800 shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+                            aria-label="Next image"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] hover:bg-[var(--bg-surface)] rounded-full flex items-center justify-center text-[var(--text-primary)] backdrop-blur-xl shadow-md opacity-0 group-hover:opacity-100 transition-all"
                         >
-                            <ChevronRight className="w-6 h-6" />
+                            <ChevronRight className="w-5 h-5" />
                         </button>
                     </>
                 )}
 
                 <button 
+                    type="button"
                     onClick={() => setIsFullscreen(true)}
-                    className="absolute top-4 right-4 w-10 h-10 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white backdrop-blur-sm transition-colors"
+                    aria-label="Open fullscreen gallery"
+                    className="absolute top-4 right-4 w-10 h-10 bg-[#0B0B0F]/50 hover:bg-[#0B0B0F]/75 border border-white/15 rounded-full flex items-center justify-center text-white backdrop-blur-xl transition-colors"
                 >
-                    <Maximize2 className="w-5 h-5" />
+                    <Maximize2 className="w-4 h-4" />
                 </button>
                 
-                <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full text-white text-xs font-bold">
+                <div className="absolute bottom-4 right-4 px-3 py-1 bg-[#0B0B0F]/65 border border-white/15 backdrop-blur-xl rounded-full text-white text-xs font-semibold tabular-nums">
                     {currentIndex + 1} / {images.length}
                 </div>
             </div>
 
             {/* Thumbnail Row */}
             {images.length > 1 && (
-                <div className="flex gap-2 relative overflow-x-auto pb-2 hide-scrollbar">
+                <div className="flex gap-2 relative overflow-x-auto pb-1 hide-scrollbar">
                     {images.map((src, idx) => (
                         <button 
+                            type="button"
                             key={idx}
                             onClick={() => handleThumbnailClick(idx)}
-                            className={`relative h-20 w-28 flex-shrink-0 rounded-md overflow-hidden transition-all duration-300 ${
-                                currentIndex === idx ? 'ring-2 ring-[#E83A30] ring-offset-2 opacity-100' : 'opacity-60 hover:opacity-100'
+                            className={`relative h-20 w-28 flex-shrink-0 rounded-xl overflow-hidden transition-all duration-300 ${
+                                currentIndex === idx ? 'ring-2 ring-[#FF9F0A] ring-offset-2 ring-offset-[var(--bg-surface)] opacity-100' : 'opacity-60 hover:opacity-100'
                             }`}
                         >
                             <Image src={src} alt={`Thumb ${idx + 1}`} fill className="object-cover" sizes="150px" />
@@ -115,15 +122,19 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
 
             {/* Fullscreen Modal (Lightbox) */}
             {isFullscreen && (
-                <div className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center backdrop-blur-sm">
+                <div className="fixed inset-0 z-50 bg-[#0B0B0F]/95 flex flex-col items-center justify-center backdrop-blur-xl">
                     {/* Top Bar */}
-                    <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-center z-10 bg-gradient-to-b from-black/50 to-transparent">
-                        <span className="text-white font-medium">{currentIndex + 1} / {images.length}</span>
+                    <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-center z-10 bg-gradient-to-b from-black/60 to-transparent">
+                        <span className="text-white font-medium text-sm tabular-nums bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full backdrop-blur-md">
+                            {currentIndex + 1} / {images.length}
+                        </span>
                         <button 
+                            type="button"
                             onClick={() => setIsFullscreen(false)}
-                            className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
+                            aria-label="Close fullscreen"
+                            className="w-10 h-10 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full flex items-center justify-center text-white transition-colors"
                         >
-                            <X className="w-6 h-6" />
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
 
@@ -142,16 +153,20 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                     {images.length > 1 && (
                         <>
                             <button 
+                                type="button"
                                 onClick={handlePrev}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
+                                aria-label="Previous fullscreen image"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full flex items-center justify-center text-white transition-colors"
                             >
-                                <ChevronLeft className="w-8 h-8" />
+                                <ChevronLeft className="w-7 h-7" />
                             </button>
                             <button 
+                                type="button"
                                 onClick={handleNext}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
+                                aria-label="Next fullscreen image"
+                                className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full flex items-center justify-center text-white transition-colors"
                             >
-                                <ChevronRight className="w-8 h-8" />
+                                <ChevronRight className="w-7 h-7" />
                             </button>
                         </>
                     )}

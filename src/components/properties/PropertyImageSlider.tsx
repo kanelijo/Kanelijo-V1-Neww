@@ -62,10 +62,10 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
     return (
         <>
             {/* Main Slider */}
-            <div className="bg-white rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.06)] border border-gray-100/80 overflow-hidden">
+            <div className="bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] overflow-hidden">
                 {/* Hero Image */}
                 <div
-                    className="relative aspect-[16/10] md:aspect-video w-full overflow-hidden cursor-pointer group"
+                    className="relative aspect-[16/10] md:aspect-video w-full overflow-hidden cursor-pointer group bg-[var(--bg-canvas)]"
                     onClick={() => setIsFullscreen(true)}
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
@@ -83,12 +83,12 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
 
                     {/* Zoom hint */}
-                    <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <i className="fa-solid fa-magnifying-glass-plus text-xs mr-1" /> View Full
+                    <div className="absolute top-4 right-4 bg-[#0B0B0F]/60 border border-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i className="fa-solid fa-magnifying-glass-plus text-xs" /> View Full
                     </div>
 
                     {/* Counter */}
-                    <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm text-white text-xs font-bold px-3 py-1.5 rounded-full">
+                    <div className="absolute bottom-4 right-4 bg-[#0B0B0F]/65 border border-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full tabular-nums">
                         {currentIndex + 1} / {images.length}
                     </div>
 
@@ -96,16 +96,20 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     {images.length > 1 && (
                         <>
                             <button
+                                type="button"
                                 onClick={(e) => { e.stopPropagation(); goLeft() }}
-                                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-white hover:scale-110"
+                                aria-label="Previous image"
+                                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] backdrop-blur-xl shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10 hover:bg-[var(--bg-surface)] text-[var(--text-primary)]"
                             >
-                                <i className="fa-solid fa-chevron-left text-sm text-gray-700" />
+                                <i className="fa-solid fa-chevron-left text-sm" />
                             </button>
                             <button
+                                type="button"
                                 onClick={(e) => { e.stopPropagation(); goRight() }}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/90 backdrop-blur shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10 hover:bg-white hover:scale-110"
+                                aria-label="Next image"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] backdrop-blur-xl shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-10 hover:bg-[var(--bg-surface)] text-[var(--text-primary)]"
                             >
-                                <i className="fa-solid fa-chevron-right text-sm text-gray-700" />
+                                <i className="fa-solid fa-chevron-right text-sm" />
                             </button>
                         </>
                     )}
@@ -116,12 +120,13 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     <div className="flex gap-2 p-3 overflow-x-auto scrollbar-hide">
                         {images.map((img, idx) => (
                             <button
+                                type="button"
                                 key={idx}
                                 onClick={() => setCurrentIndex(idx)}
                                 className={`relative flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden transition-all ${
                                     currentIndex === idx
-                                        ? 'ring-2 ring-[#E83A30] ring-offset-2 opacity-100'
-                                        : 'opacity-60 hover:opacity-90'
+                                        ? 'ring-2 ring-[#FF9F0A] ring-offset-2 ring-offset-[var(--bg-surface)] opacity-100'
+                                        : 'opacity-60 hover:opacity-95'
                                 }`}
                             >
                                 <img
@@ -140,19 +145,21 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
             {/* Fullscreen Lightbox */}
             {isFullscreen && (
                 <div
-                    className="fixed inset-0 z-[9999] bg-black/95 backdrop-blur-sm flex items-center justify-center"
+                    className="fixed inset-0 z-[9999] bg-[#0B0B0F]/95 backdrop-blur-xl flex items-center justify-center"
                     onClick={() => setIsFullscreen(false)}
                 >
                     {/* Close */}
                     <button
+                        type="button"
                         onClick={() => setIsFullscreen(false)}
-                        className="absolute top-4 right-4 z-50 w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors"
+                        aria-label="Close fullscreen"
+                        className="absolute top-4 right-4 z-50 w-10 h-10 bg-white/10 hover:bg-white/20 border border-white/15 rounded-full flex items-center justify-center text-white transition-colors"
                     >
                         <i className="fa-solid fa-xmark text-lg" />
                     </button>
 
                     {/* Counter */}
-                    <div className="absolute top-4 left-4 z-50 text-white text-sm font-bold bg-white/10 px-4 py-2 rounded-full">
+                    <div className="absolute top-4 left-4 z-50 text-white text-sm font-semibold bg-white/10 border border-white/15 px-4 py-1.5 rounded-full tabular-nums backdrop-blur-md">
                         {currentIndex + 1} / {images.length}
                     </div>
 
@@ -167,7 +174,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                         <img
                             src={getOptimizedUrl(images[currentIndex], 1920)}
                             alt={`${title} - Image ${currentIndex + 1}`}
-                            className="max-w-full max-h-[85vh] object-contain rounded-lg"
+                            className="max-w-full max-h-[85vh] object-contain rounded-xl"
                         />
                     </div>
 
@@ -175,14 +182,18 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     {images.length > 1 && (
                         <>
                             <button
+                                type="button"
                                 onClick={(e) => { e.stopPropagation(); goLeft() }}
-                                className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-50"
+                                aria-label="Previous fullscreen image"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/25 border border-white/15 rounded-full flex items-center justify-center text-white transition-colors z-50"
                             >
                                 <i className="fa-solid fa-chevron-left text-lg" />
                             </button>
                             <button
+                                type="button"
                                 onClick={(e) => { e.stopPropagation(); goRight() }}
-                                className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/25 rounded-full flex items-center justify-center text-white transition-colors z-50"
+                                aria-label="Next fullscreen image"
+                                className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/10 hover:bg-white/25 border border-white/15 rounded-full flex items-center justify-center text-white transition-colors z-50"
                             >
                                 <i className="fa-solid fa-chevron-right text-lg" />
                             </button>
@@ -194,12 +205,14 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-50">
                             {images.map((_, idx) => (
                                 <button
+                                    type="button"
                                     key={idx}
                                     onClick={(e) => { e.stopPropagation(); setCurrentIndex(idx) }}
-                                    className={`w-2.5 h-2.5 rounded-full transition-all ${
+                                    aria-label={`Jump to image ${idx + 1}`}
+                                    className={`h-2 rounded-full transition-all ${
                                         currentIndex === idx
                                             ? 'bg-white w-6'
-                                            : 'bg-white/40 hover:bg-white/60'
+                                            : 'bg-white/40 w-2 hover:bg-white/60'
                                     }`}
                                 />
                             ))}

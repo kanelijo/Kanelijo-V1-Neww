@@ -32,9 +32,9 @@ export default function GenerateCodeButton({ roomId }: { roomId: string }) {
             onClick={handleGenerate}
             disabled={isLoading}
             title="Generate/View Claim Code"
-            className="p-2 text-yellow-600 hover:bg-yellow-50 hover:text-yellow-700 rounded-lg transition-colors flex items-center justify-center border border-transparent hover:border-yellow-200 disabled:opacity-50"
+            className="h-8 w-8 text-[#FF9F0A] hover:bg-[#FF9F0A]/12 rounded-lg transition-colors flex items-center justify-center border border-transparent hover:border-[#FF9F0A]/25 disabled:opacity-50"
         >
-            <Key className="w-4 h-4" />
+            <Key className="w-3.5 h-3.5" />
         </button>
     )
 }

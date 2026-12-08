@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Lobster } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import MainShell from "@/components/layout/MainShell";
@@ -9,18 +9,11 @@ import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import PwaRegister from "@/components/pwa/PwaRegister";
+import { ThemeProvider } from "@/components/ui/ThemeProvider";
 
-const poppins = Poppins({
+const inter = Inter({
     subsets: ["latin"],
-    weight: ["400", "500", "600", "700", "800", "900"],
-    variable: "--font-poppins",
-    display: "swap",
-});
-
-const lobster = Lobster({
-    weight: "400",
-    subsets: ["latin"],
-    variable: "--font-lobster",
+    variable: "--font-inter",
     display: "swap",
 });
 
@@ -31,7 +24,10 @@ export const viewport: Viewport = {
     maximumScale: 1,
     userScalable: false,
     viewportFit: "cover",
-    themeColor: "#FAF9F6",
+    themeColor: [
+        { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
+        { media: "(prefers-color-scheme: dark)", color: "#0B0B0F" },
+    ],
 };
 
 export const metadata: Metadata = {
@@ -108,25 +104,40 @@ import WhatsAppButton from '@/components/layout/WhatsAppButton';
 import BottomNav from '@/components/layout/BottomNav';
 import PostHogProvider from '@/components/providers/PostHogProvider';
 
+const themeInitScript = `
+(function () {
+  try {
+    var stored = localStorage.getItem("kanelijo-theme") || localStorage.getItem("theme");
+    var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var resolved = stored === "light" || stored === "dark" ? stored : (stored === "system" && prefersDark ? "dark" : "light");
+    var root = document.documentElement;
+    if (resolved === "dark") {
+      root.classList.add("dark");
+    } else {
+      root.classList.remove("dark");
+    }
+    root.dataset.theme = resolved;
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
     return (
-        <html lang="en">
+        <html lang="en" suppressHydrationWarning className={`${inter.variable} h-full antialiased`}>
             <head>
                 <link rel="icon" href="/favicon.ico" sizes="48x48" />
                 <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48" />
                 <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
                 <link rel="icon" href="/favicon-192x192.png" type="image/png" sizes="192x192" />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-                <link rel="preconnect" href="https://fonts.googleapis.com" />
-                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-                <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossOrigin="anonymous" referrerPolicy="no-referrer" />
+                <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
             </head>
-            <body className={`${poppins.variable} ${lobster.variable} antialiased flex flex-col min-h-screen relative`}>
+            <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans flex flex-col relative">
                     {/* Global SEO: Organization + WebSite structured data */}
                     <script
                         type="application/ld+json"
@@ -205,18 +216,20 @@ export default function RootLayout({
                             ]
                         }) }}
                     />
-                    <NextTopLoader color="#E83A30" showSpinner={false} />
-                    <PwaRegister />
-                    <PostHogProvider>
-                        <ProfileCompletionGate>
-                        <Navbar />
-                        <MainShell>
-                            {children}
-                        </MainShell>
-                    </ProfileCompletionGate>
-                    </PostHogProvider>
-                    <BottomNav />
-                    <WhatsAppButton />
+                    <NextTopLoader color="#FF9F0A" showSpinner={false} />
+                    <ThemeProvider>
+                        <PwaRegister />
+                        <PostHogProvider>
+                            <ProfileCompletionGate>
+                                <Navbar />
+                                <MainShell>
+                                    {children}
+                                </MainShell>
+                            </ProfileCompletionGate>
+                        </PostHogProvider>
+                        <BottomNav />
+                        <WhatsAppButton />
+                    </ThemeProvider>
                     <Analytics />
                     <SpeedInsights />
                     <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />

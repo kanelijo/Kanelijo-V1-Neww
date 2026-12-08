@@ -75,12 +75,12 @@ export default function ReferralPage() {
     // ── Loading state: auth not yet resolved OR profile fetch in progress ──
     if (authLoading || dbLoading || (user && !profileChecked)) {
         return (
-            <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-gray-50/60 p-4">
+            <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center bg-[var(--bg-canvas)] p-4">
                 <div className="text-center">
-                    <div className="relative w-12 h-12 mx-auto mb-4">
-                        <div className="w-12 h-12 rounded-full border-4 border-orange-100 border-t-[#E83A30] animate-spin" />
+                    <div className="relative w-11 h-11 mx-auto mb-3">
+                        <div className="w-11 h-11 rounded-full border-[3px] border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin" />
                     </div>
-                    <p className="text-gray-600 font-semibold text-sm">Checking authentication & referral status...</p>
+                    <p className="text-[var(--text-secondary)] font-medium text-xs">Checking authentication &amp; referral status...</p>
                 </div>
             </div>
         )
@@ -90,17 +90,17 @@ export default function ReferralPage() {
     if (!user) {
         const nextUrl = encodeURIComponent('/dashboard?tab=referral')
         return (
-            <div className="min-h-[calc(100vh-3.5rem)] bg-gradient-to-b from-orange-50/40 via-white to-gray-50 flex items-center justify-center p-4">
-                <div className="max-w-md w-full bg-white rounded-3xl shadow-xl shadow-gray-200/50 p-6 sm:p-8 border border-gray-100">
+            <div className="min-h-[calc(100vh-3.5rem)] bg-[var(--bg-canvas)] flex items-center justify-center p-4">
+                <div className="max-w-md w-full bg-[var(--bg-surface)] rounded-2xl p-6 sm:p-8 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
                     <div className="text-center mb-6">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-orange-100 to-red-50 flex items-center justify-center mx-auto mb-3 shadow-inner">
-                            <span className="text-3xl">🤝</span>
+                        <div className="w-14 h-14 rounded-xl bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 flex items-center justify-center mx-auto mb-3">
+                            <span className="text-2xl">🤝</span>
                         </div>
-                        <span className="inline-block px-3 py-1 rounded-full bg-orange-100/70 text-[#E83A30] text-[11px] font-black uppercase tracking-wider mb-2">
+                        <span className="inline-block px-3 py-1 rounded-full bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] text-[11px] font-semibold uppercase tracking-wider mb-2">
                             Kanelijo Ambassador Program
                         </span>
-                        <h1 className="text-2xl font-black text-gray-900 tracking-tight">Earn Cash Payouts</h1>
-                        <p className="text-gray-500 text-xs sm:text-sm mt-1.5 leading-relaxed">
+                        <h1 className="text-2xl font-semibold text-[var(--text-primary)] tracking-[-0.025em]">Earn Cash Payouts</h1>
+                        <p className="text-[var(--text-secondary)] text-xs sm:text-sm mt-1.5 leading-relaxed">
                             Sign in or create an account to activate your ambassador dashboard and earn guaranteed UPI payouts!
                         </p>
                     </div>
@@ -108,22 +108,22 @@ export default function ReferralPage() {
                     <div className="space-y-3">
                         <button
                             onClick={handleGoogleLogin}
-                            className="w-full flex items-center justify-center gap-3 bg-gray-900 hover:bg-black text-white font-bold rounded-2xl px-5 py-3.5 transition-all shadow-md active:scale-[0.98] text-sm"
+                            className="w-full h-10 flex items-center justify-center gap-2.5 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] hover:opacity-90 font-semibold rounded-full px-5 transition-all active:scale-[0.98] text-xs"
                         >
-                            <i className="fa-brands fa-google text-lg text-white" aria-hidden="true" />
+                            <i className="fa-brands fa-google text-sm" aria-hidden="true" />
                             Continue with Google
                         </button>
 
-                        <div className="grid grid-cols-2 gap-3 pt-2">
+                        <div className="grid grid-cols-2 gap-2.5 pt-1">
                             <Link
                                 href={`/login?next=${nextUrl}`}
-                                className="flex items-center justify-center py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold rounded-2xl text-xs transition-colors"
+                                className="h-9 flex items-center justify-center px-4 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-semibold rounded-full text-xs transition-colors"
                             >
                                 Log In
                             </Link>
                             <Link
                                 href={`/signup?next=${nextUrl}`}
-                                className="flex items-center justify-center py-3 px-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-2xl text-xs transition-colors"
+                                className="h-9 flex items-center justify-center px-4 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold rounded-full text-xs transition-all"
                             >
                                 Sign Up
                             </Link>

@@ -40,14 +40,14 @@ export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, use
         }
     }
 
-    if (loading) return <div className="p-8 text-center text-sm text-gray-400 font-medium animate-pulse">Loading...</div>
+    if (loading) return <div className="p-8 text-center text-sm text-[var(--text-secondary)] font-medium animate-pulse">Loading...</div>
 
     if (bookings.length === 0) {
         return (
-            <div className="bg-white p-10 rounded-2xl shadow-sm border border-gray-100 text-center">
-                <Calendar className="w-10 h-10 text-gray-200 mx-auto mb-3" />
-                <h3 className="text-base font-bold text-gray-900">{isOwner ? 'No Booking Requests' : 'No Bookings Yet'}</h3>
-                <p className="text-sm text-gray-400 mt-1">
+            <div className="bg-[var(--bg-surface)] p-10 rounded-xl border border-[var(--border-subtle)] text-center">
+                <Calendar className="w-10 h-10 text-[var(--text-secondary)] opacity-40 mx-auto mb-3" />
+                <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{isOwner ? 'No Booking Requests' : 'No Bookings Yet'}</h3>
+                <p className="text-sm text-[var(--text-secondary)] mt-1">
                     {isOwner ? 'Booking requests will appear here.' : 'Send a booking request from any room page.'}
                 </p>
             </div>
@@ -55,38 +55,38 @@ export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, use
     }
 
     const statusBadge: Record<string, { label: string; icon: any; cls: string }> = {
-        pending: { label: 'Pending', icon: Clock, cls: 'text-orange-600 bg-orange-50' },
-        approved: { label: 'Approved', icon: CheckCircle2, cls: 'text-green-600 bg-green-50' },
-        rejected: { label: 'Declined', icon: XCircle, cls: 'text-red-600 bg-red-50' },
-        cancelled: { label: 'Cancelled', icon: XCircle, cls: 'text-gray-500 bg-gray-100' },
+        pending: { label: 'Pending', icon: Clock, cls: 'text-[#FFB340] bg-[#FFB340]/12 border border-[#FFB340]/25' },
+        approved: { label: 'Approved', icon: CheckCircle2, cls: 'text-[#30D158] bg-[#30D158]/12 border border-[#30D158]/25' },
+        rejected: { label: 'Declined', icon: XCircle, cls: 'text-[#FF375F] bg-[#FF375F]/12 border border-[#FF375F]/25' },
+        cancelled: { label: 'Cancelled', icon: XCircle, cls: 'text-[var(--text-secondary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)]' },
     }
 
     return (
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-50 overflow-hidden">
+        <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
             {bookings.map(booking => {
                 const badge = statusBadge[booking.status] || statusBadge.pending
                 const Icon = badge.icon
                 return (
-                    <div key={booking.id} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+                    <div key={booking.id} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--bg-canvas)]/60 transition-colors">
                         {/* Room Thumbnail */}
                         <div 
-                            className="w-11 h-11 rounded-xl bg-gray-100 bg-cover bg-center flex-shrink-0"
+                            className="w-11 h-11 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] bg-cover bg-center flex-shrink-0"
                             style={{ backgroundImage: `url(${booking.room?.images?.[0] || ''})` }}
                         />
 
                         {/* Info */}
                         <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-gray-900 truncate leading-tight">{booking.room?.title}</p>
-                            <p className="text-xs text-gray-400 truncate">
+                            <p className="text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)] truncate leading-tight">{booking.room?.title}</p>
+                            <p className="text-xs text-[var(--text-secondary)] truncate tabular-nums mt-0.5">
                                 {isOwner
-                                    ? `${booking.student?.full_name} · 📞 ${booking.student?.phone}`
+                                    ? `${booking.student?.full_name} · ${booking.student?.phone}`
                                     : `Check-in: ${booking.check_in_date} · ${booking.duration_months}mo`
                                 }
                             </p>
                         </div>
 
                         {/* Status badge */}
-                        <span className={`flex items-center gap-1 text-[10px] font-black px-2 py-1 rounded-full flex-shrink-0 ${badge.cls}`}>
+                        <span className={`flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full flex-shrink-0 ${badge.cls}`}>
                             <Icon className="w-3 h-3" />
                             {badge.label}
                         </span>
@@ -96,18 +96,18 @@ export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, use
                             <div className="flex gap-1.5 flex-shrink-0">
                                 <button
                                     onClick={() => updateStatus(booking.id, 'rejected')}
-                                    className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                                    className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[#FF375F]/12 text-[#FF375F] hover:bg-[#FF375F]/20 border border-[#FF375F]/25 transition-colors"
                                 >Decline</button>
                                 <button
                                     onClick={() => updateStatus(booking.id, 'approved')}
-                                    className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-green-500 text-white hover:bg-green-600 transition-colors"
+                                    className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[#30D158] text-white hover:brightness-105 transition-all"
                                 >Approve</button>
                             </div>
                         )}
                         {!isOwner && booking.status === 'pending' && (
                             <button
                                 onClick={() => updateStatus(booking.id, 'cancelled')}
-                                className="text-[10px] font-bold px-2.5 py-1.5 rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors flex-shrink-0"
+                                className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors flex-shrink-0"
                             >Cancel</button>
                         )}
                     </div>

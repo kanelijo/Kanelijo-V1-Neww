@@ -115,28 +115,28 @@ export default function BecomeAHostPage() {
     }
 
     return (
-        <main className="min-h-screen pt-8 pb-12 bg-white flex flex-col items-center">
+        <main className="min-h-screen pt-8 pb-16 bg-[var(--bg-canvas)] flex flex-col items-center">
             
             <div className="w-full max-w-2xl px-4">
                 {/* Header */}
                 <div className="text-center mb-10">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-[#E83A30] text-white mb-4">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white mb-4 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]">
                         <ShieldCheck className="w-6 h-6" />
                     </div>
-                    <h1 className="text-3xl md:text-4xl font-black text-gray-900 mb-4 tracking-tight">Become a Verified Host</h1>
-                    <p className="text-lg text-gray-600 max-w-xl mx-auto">
+                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-3">Become a Verified Host</h1>
+                    <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
                         To maintain a trusted community on Kanelijo, we require a quick one-time ID verification. You will be able to list unlimited rooms instantly.
                     </p>
                 </div>
 
-                <div className="bg-white rounded-xl border border-gray-200 p-6 md:p-10 overflow-hidden relative">
+                <div className="bg-[var(--bg-surface)] rounded-[20px] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] p-6 md:p-10 overflow-hidden relative">
                     
                     {/* Error Box */}
                     {errors.length > 0 && (
-                        <div className="mb-6 bg-red-50 border border-red-200 rounded-lg p-4 flex flex-col gap-1">
+                        <div className="mb-6 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl p-4 flex flex-col gap-1">
                             {errors.map((err, idx) => (
-                                <p key={idx} className="text-red-700 text-sm font-semibold flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                                <p key={idx} className="text-[#FF375F] text-sm font-medium flex items-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF375F]"></span>
                                     {err}
                                 </p>
                             ))}
@@ -146,7 +146,7 @@ export default function BecomeAHostPage() {
                     {step === 1 ? (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                             <div>
-                                <label className="block text-sm font-bold text-gray-900 mb-2">Your Phone Number</label>
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Your Phone Number</label>
                                 <input
                                     type="tel"
                                     maxLength={10}
@@ -154,50 +154,51 @@ export default function BecomeAHostPage() {
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
                                     placeholder="Enter 10-digit mobile number"
-                                    className="w-full bg-white text-gray-900 border border-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all text-base font-medium"
+                                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-all text-base font-medium tabular-nums"
                                 />
-                                <p className="text-xs text-gray-500 mt-2 flex items-center gap-1">
-                                    <ShieldCheck className="w-3 h-3" /> We do not share your number with anyone until a booking is confirmed.
+                                <p className="text-xs text-[var(--text-secondary)] mt-2 flex items-center gap-1.5">
+                                    <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" /> We do not share your number with anyone until a booking is confirmed.
                                 </p>
                             </div>
                             
                             <button
+                                type="button"
                                 onClick={validateStep1}
                                 disabled={phoneNumber.length < 10}
-                                className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-lg px-6 py-3 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                                className="w-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full px-6 py-3.5 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                             >
-                                Continue to Verification <ArrowRight className="w-5 h-5" />
+                                Continue to Verification <ArrowRight className="w-4 h-4" />
                             </button>
                         </div>
                     ) : (
                         <div className="space-y-8 animate-in fade-in-10 slide-in-from-right-4 duration-500">
                             
-                            <div className="bg-orange-50 border-l-4 border-[#E83A30] p-4 rounded-r-xl">
-                                <h3 className="font-bold text-orange-900 flex items-center gap-2 text-sm">
-                                    <ShieldCheck className="w-4 h-4" /> Secure Upload
+                            <div className="bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 p-4 rounded-xl">
+                                <h3 className="font-semibold text-[var(--text-primary)] flex items-center gap-2 text-sm">
+                                    <ShieldCheck className="w-4 h-4 text-[#FF9F0A]" /> Secure Upload
                                 </h3>
-                                <p className="text-xs text-orange-700 mt-1 leading-relaxed">
+                                <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
                                     Your documents are encrypted and instantly verified. Kanelijo deletes local copies after cloud storage.
                                 </p>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-bold text-gray-900 mb-2">Select Identity Document</label>
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Select Identity Document</label>
                                 <div className="relative">
                                     <select
                                         value={documentType}
                                         onChange={(e) => setDocumentType(e.target.value)}
-                                        className="w-full appearance-none bg-gray-50 text-gray-900 border border-gray-200 rounded-2xl px-5 py-4 focus:outline-none focus:ring-4 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-medium text-lg pr-12 cursor-pointer"
+                                        className="w-full appearance-none bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3.5 focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-all font-medium text-sm pr-12 cursor-pointer"
                                     >
                                         <option value="Aadhar Card">Aadhar Card</option>
                                         <option value="PAN Card">PAN Card</option>
                                     </select>
-                                    <FileText className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
+                                    <FileText className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)] pointer-events-none" />
                                 </div>
                             </div>
                             
                             <div>
-                                <label className="block text-sm font-bold text-gray-900 mb-2">Upload Front Side</label>
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Upload Front Side</label>
                                 
                                 <input
                                     ref={fileInputRef}
@@ -208,12 +209,13 @@ export default function BecomeAHostPage() {
                                 />
 
                                 {documentPreview ? (
-                                    <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-gray-200 bg-gray-900 group">
+                                    <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[#0B0B0F] group">
                                         <img src={documentPreview} alt="Document Preview" className="w-full h-full object-contain" />
-                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
                                             <button 
+                                                type="button"
                                                 onClick={() => fileInputRef.current?.click()}
-                                                className="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform"
+                                                className="bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm px-6 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform"
                                             >
                                                 Change Photo
                                             </button>
@@ -221,15 +223,16 @@ export default function BecomeAHostPage() {
                                     </div>
                                 ) : (
                                     <button
+                                        type="button"
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="w-full flex flex-col items-center justify-center gap-4 py-12 border-2 border-dashed border-gray-300 rounded-2xl bg-gray-50 hover:bg-orange-50 hover:border-orange-400 hover:text-orange-600 transition-all group cursor-pointer"
+                                        className="w-full flex flex-col items-center justify-center gap-4 py-12 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] hover:bg-[#FF9F0A]/5 hover:border-[#FF9F0A] hover:text-[#FF9F0A] transition-all group cursor-pointer"
                                     >
-                                        <div className="w-16 h-16 rounded-full bg-white shadow-sm flex items-center justify-center border border-gray-100 group-hover:scale-110 group-hover:shadow-md transition-all">
-                                            <Upload className="w-6 h-6 text-gray-400 group-hover:text-orange-600 transition-colors" />
+                                        <div className="w-14 h-14 rounded-full bg-[var(--bg-surface)] shadow-xs flex items-center justify-center border border-[var(--border-subtle)] group-hover:scale-110 transition-all">
+                                            <Upload className="w-6 h-6 text-[var(--text-secondary)] group-hover:text-[#FF9F0A] transition-colors" />
                                         </div>
                                         <div className="text-center">
-                                            <p className="font-bold text-gray-700 group-hover:text-orange-700">Tap to upload {documentType}</p>
-                                            <p className="text-xs text-gray-400 mt-1">JPEG, PNG up to 5MB</p>
+                                            <p className="font-semibold text-sm text-[var(--text-primary)] group-hover:text-[#FF9F0A]">Tap to upload {documentType}</p>
+                                            <p className="text-xs text-[var(--text-secondary)] mt-1">JPEG, PNG up to 5MB</p>
                                         </div>
                                     </button>
                                 )}
@@ -238,30 +241,32 @@ export default function BecomeAHostPage() {
                             {/* Progress bar */}
                             {isSubmitting && uploadProgress > 0 && (
                                 <div className="space-y-2">
-                                    <div className="flex justify-between text-xs font-bold text-orange-700">
-                                        <span>Securing & Verifying...</span>
+                                    <div className="flex justify-between text-xs font-semibold text-[#FF9F0A] tabular-nums">
+                                        <span>Securing &amp; Verifying...</span>
                                         <span>{uploadProgress}%</span>
                                     </div>
-                                    <div className="w-full bg-orange-100 rounded-full h-2.5 overflow-hidden">
-                                        <div className="bg-[#E83A30] h-2.5 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
+                                    <div className="w-full bg-[var(--border-subtle)] rounded-full h-2 overflow-hidden">
+                                        <div className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] h-2 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
                                     </div>
                                 </div>
                             )}
 
-                            <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
+                            <div className="flex items-center gap-3 pt-4 border-t border-[var(--border-subtle)]">
                                 <button
+                                    type="button"
                                     onClick={() => setStep(1)}
                                     disabled={isSubmitting}
-                                    className="px-6 py-4 rounded-2xl font-bold text-gray-500 hover:bg-gray-100 transition-colors disabled:opacity-50"
+                                    className="px-6 py-3 rounded-full font-medium text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors disabled:opacity-50"
                                 >
                                     Back
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={handleSubmit}
                                     disabled={isSubmitting || !documentFile}
-                                    className="flex-1 bg-[#E83A30] hover:bg-[#d03326] text-white font-bold rounded-2xl px-6 py-4 shadow-lg shadow-[#E83A30]/20 transition-all disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed flex items-center justify-center gap-2 text-lg active:scale-[0.98]"
+                                    className="flex-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full px-6 py-3.5 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm active:scale-[0.98]"
                                 >
-                                    {isSubmitting ? 'Verifying...' : 'Submit & Become a Host'} <CheckCircle2 className="w-5 h-5" />
+                                    {isSubmitting ? 'Verifying...' : 'Submit & Become a Host'} <CheckCircle2 className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>

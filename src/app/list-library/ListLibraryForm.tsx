@@ -6,13 +6,13 @@ import dynamic from 'next/dynamic';
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
     ssr: false,
     loading: () => (
-        <div className="w-full h-[400px] flex items-center justify-center bg-gray-50 text-gray-500 font-bold border border-gray-200 rounded-xl">
-            <div className="w-8 h-8 rounded-full border-4 border-[#E83A30] border-t-transparent animate-spin mr-3"></div>
+        <div className="w-full h-[400px] flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] text-sm font-medium border border-[var(--border-subtle)] rounded-xl">
+            <div className="w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin mr-3"></div>
             Loading interactive location picker...
         </div>
     )
 });
-import { MapPin, Loader2, Camera, Upload, X } from 'lucide-react';
+import { MapPin, Loader2, Camera, Upload, X, Check } from 'lucide-react';
 import CelebrationScreen from '@/components/ui/CelebrationScreen';
 
 export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?: boolean }) {
@@ -242,7 +242,7 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
 
 
     return (
-        <form onSubmit={handleSubmit} className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="bg-[var(--bg-surface)] p-5 sm:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] flex flex-col gap-6">
             
             {/* Celebration Screen Overlay */}
             {showCelebration && publishedLibraryId && (
@@ -253,141 +253,139 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
                 />
             )}
 
-
-
             {error && (
-                <div className="p-4 bg-red-50 text-red-600 rounded-xl border border-red-100 font-medium text-sm">
+                <div className="p-4 bg-[#FF375F]/10 text-[#FF375F] rounded-xl border border-[#FF375F]/25 font-medium text-sm">
                     {error}
                 </div>
             )}
 
             {isGuestMode && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-5 bg-orange-50 border border-orange-200 rounded-xl mb-2">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl mb-1">
                     <div className="col-span-1 md:col-span-2">
-                        <h3 className="font-bold text-orange-800 flex items-center gap-2">
+                        <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] flex items-center gap-2 text-sm">
                             Guest Contact Details
                         </h3>
-                        <p className="text-xs text-orange-600 mt-1">We need this so students and admins can contact you about your library.</p>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1">We need this so students and admins can contact you about your library.</p>
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">Owner Name <span className="text-red-500">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Owner Name <span className="text-[#FF375F]">*</span></label>
                         <input
                             value={ownerName}
                             onChange={(e) => setOwnerName(e.target.value)}
                             placeholder="Your full name"
-                            className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#F0994E] transition-colors"
+                            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors"
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-semibold text-gray-700 mb-1.5">WhatsApp / Call Number <span className="text-red-500">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">WhatsApp / Call Number <span className="text-[#FF375F]">*</span></label>
                         <input
                             type="tel"
                             value={ownerPhone}
-                            onChange={(e) => setOwnerPhone(e.target.value.replace(/\\D/g, '').slice(0, 10))}
+                            onChange={(e) => setOwnerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                             placeholder="10 digit number"
-                            className="w-full bg-white text-gray-900 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#F0994E] transition-colors"
+                            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] transition-colors"
                         />
                     </div>
                 </div>
             )}
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Library Name</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Library Name</label>
                 <input 
                     value={title} onChange={(e) => setTitle(e.target.value)} 
                     required placeholder="e.g. Focus Library & Study Zone" 
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all" 
                 />
             </div>
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Atmosphere & Description</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Atmosphere &amp; Description</label>
                 <textarea 
                     value={description} onChange={(e) => setDescription(e.target.value)} 
                     required rows={4} placeholder="Describe the silence, air conditioning, RO water availability, and desk quality..." 
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all resize-none" 
                 />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Opening Time</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Opening Time</label>
                     <input 
                         type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} 
-                        required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                        required className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all" 
                     />
                 </div>
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Closing Time</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Closing Time</label>
                     <input 
                         type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} 
-                        required className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                        required className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all" 
                     />
                 </div>
             </div>
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-3">Library Facilities</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">Library Facilities</label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {['RO Water', 'Washroom', 'Food/Lunch Space', 'AC', 'Wi-Fi', 'Power Backup', 'CCTV'].map(amenity => (
                         <button
                             key={amenity}
                             type="button"
                             onClick={() => toggleAmenity(amenity)}
-                            className={`flex items-center gap-2 p-3 border rounded-xl text-sm font-medium transition-all ${
+                            className={`flex items-center gap-2.5 p-3 border rounded-xl text-sm font-medium transition-all text-left ${
                                 amenities.includes(amenity)
-                                    ? 'bg-[#F0994E]/10 border-[#F0994E] text-orange-700'
-                                    : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
+                                    ? 'bg-[#FF9F0A]/12 border-[#FF9F0A] text-[#FF9F0A]'
+                                    : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                             }`}
                         >
-                            <div className={`w-4 h-4 rounded border flex items-center justify-center ${amenities.includes(amenity) ? 'bg-[#F0994E] border-[#F0994E]' : 'border-gray-300'}`}>
-                                {amenities.includes(amenity) && <span className="text-white text-xs font-bold">✓</span>}
+                            <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${amenities.includes(amenity) ? 'bg-[#FF9F0A] border-[#FF9F0A]' : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'}`}>
+                                {amenities.includes(amenity) && <Check className="w-3 h-3 text-white stroke-[3]" />}
                             </div>
-                            {amenity}
+                            <span>{amenity}</span>
                         </button>
                     ))}
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Monthly Fee (₹)</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Monthly Fee (₹)</label>
                     <input 
                         value={monthlyFee} onChange={(e) => setMonthlyFee(e.target.value)} 
                         type="number" required placeholder="e.g. 800" 
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all" 
                     />
                 </div>
                 <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1.5">Total Seats</label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Total Seats</label>
                     <input 
                         value={seatingCapacity} onChange={(e) => setSeatingCapacity(e.target.value)} 
                         type="number" required placeholder="e.g. 50" 
-                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all" 
+                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all" 
                     />
                 </div>
             </div>
 
             <div>
-                <label className="block text-sm font-bold text-gray-700 mb-1.5">Location / Address</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Location / Address</label>
                 <input 
                     value={address} onChange={(e) => setAddress(e.target.value)} 
                     required placeholder="Exact street location..." 
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#F0994E] outline-none transition-all mb-4" 
+                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] outline-none transition-all mb-4" 
                 />
                 
-                <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100 mt-2 mb-4">
+                <div className="bg-[var(--bg-canvas)] p-4 rounded-xl border border-[var(--border-subtle)] mt-2 mb-4">
                     <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                        <MapPin className="w-5 h-5 text-[#FF9F0A] mt-0.5 flex-shrink-0" />
                         <div className="w-full">
-                            <h4 className="font-bold text-gray-900 text-sm">Pinpoint on Map</h4>
-                            <p className="text-gray-500 text-xs mt-1 mb-3">
-                                Click the button below to instantly find your location, or manually drag the map to your library's front door.
+                            <h4 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-sm">Pinpoint on Map</h4>
+                            <p className="text-[var(--text-secondary)] text-xs mt-1 mb-3">
+                                Click the button below to instantly find your location, or manually drag the map to your library&apos;s front door.
                             </p>
                             <button
                                 type="button"
                                 onClick={handleGetLocation}
-                                className="w-full bg-blue-600 text-white font-bold px-4 py-2.5 rounded-lg hover:bg-blue-700 transition-colors flex justify-center items-center gap-2 text-sm shadow-sm"
+                                className="w-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold px-4 h-9 rounded-lg hover:opacity-90 transition-all flex justify-center items-center gap-2 text-xs shadow-xs"
                             >
                                 {locationStatus === 'loading' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4" />}
                                 {locationStatus === 'loading' ? 'Locating you...' : 'Use Current Location'}
@@ -396,7 +394,7 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
                     </div>
                 </div>
 
-                <div className="h-[300px] w-full rounded-xl overflow-hidden border border-gray-200 shadow-inner relative">
+                <div className="h-[300px] w-full rounded-xl overflow-hidden border border-[var(--border-subtle)] relative">
                     <LocationPickerMap 
                         latitude={latitude}
                         longitude={longitude}
@@ -407,31 +405,34 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
                     />
                 </div>
                 {latitude && longitude && (
-                    <p className="text-xs text-green-600 font-bold mt-2 flex items-center gap-1">
+                    <p className="text-xs text-[#30D158] font-semibold mt-2 flex items-center gap-1 tabular-nums">
                         Map coordinates saved successfully.
                     </p>
                 )}
             </div>
 
             {/* Image Upload */}
-            <div className="pt-4 border-t border-gray-100">
-                <label className="block text-sm font-bold text-gray-700 mb-3">Library Photos <span className="text-red-500">*</span> <span className="text-gray-400 font-normal">(At least 2 photos required)</span></label>
+            <div className="pt-4 border-t border-[var(--border-subtle)]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
+                    Library Photos <span className="text-[#FF375F]">*</span>{' '}
+                    <span className="font-normal normal-case tracking-normal text-[var(--text-secondary)]">(At least 2 photos required)</span>
+                </label>
 
                 {/* Image Previews */}
                 {imagePreviews.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                         {imagePreviews.map((preview, idx) => (
-                            <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group">
+                            <div key={idx} className="relative aspect-square rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)] group">
                                 <img src={preview} alt={`Library photo ${idx + 1}`} className="w-full h-full object-cover" />
                                 <button
                                     type="button"
                                     onClick={() => removeImage(idx)}
-                                    className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                    className="absolute top-1.5 right-1.5 w-6 h-6 bg-[#FF375F] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
                                 >
-                                    <X className="w-3 h-3" />
+                                    <X className="w-3.5 h-3.5" />
                                 </button>
                                 {idx === 0 && (
-                                    <span className="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">Cover</span>
+                                    <span className="absolute bottom-1.5 left-1.5 bg-[#0B0B0F]/75 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Cover</span>
                                 )}
                             </div>
                         ))}
@@ -444,18 +445,18 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
                         <button
                             type="button"
                             onClick={() => fileInputRef.current?.click()}
-                            className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-[#F0994E] hover:text-[#F0994E] hover:bg-orange-50/50 transition-all cursor-pointer"
+                            className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all cursor-pointer"
                         >
-                            <Upload className="w-8 h-8" />
+                            <Upload className="w-7 h-7" />
                             <span className="text-sm font-medium">Upload File</span>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => cameraInputRef.current?.click()}
-                            className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-[#F0994E] hover:text-[#F0994E] hover:bg-orange-50/50 transition-all cursor-pointer"
+                            className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all cursor-pointer"
                         >
-                            <Camera className="w-8 h-8" />
+                            <Camera className="w-7 h-7" />
                             <span className="text-sm font-medium">Take Photo</span>
                         </button>
 
@@ -478,26 +479,26 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
                     </div>
                 )}
                 
-                <p className="text-xs text-gray-400 mt-2">
+                <p className="text-xs text-[var(--text-secondary)] mt-2 tabular-nums">
                     {imageFiles.length} photos added. First photo will be the cover image. Max 5 photos.
                 </p>
             </div>
             
             {/* Upload Progress */}
             {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
-                <div className="bg-orange-50 p-4 rounded-xl border border-orange-100 mt-2 mb-4">
-                    <p className="text-sm font-medium text-orange-700 mb-2">Uploading photos... {uploadProgress}%</p>
-                    <div className="w-full bg-orange-200 rounded-full h-2">
-                        <div className="bg-[#F0994E] h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
+                <div className="bg-[#FF9F0A]/10 p-4 rounded-xl border border-[#FF9F0A]/25 mt-2 mb-4">
+                    <p className="text-sm font-medium text-[#FF9F0A] mb-2 tabular-nums">Uploading photos... {uploadProgress}%</p>
+                    <div className="w-full bg-[var(--border-subtle)] rounded-full h-2 overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
                     </div>
                 </div>
             )}
 
-            <div className="pt-4">
+            <div className="pt-2">
                 <button 
                     type="submit" 
                     disabled={isSubmitting || !latitude || !longitude}
-                    className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 active:scale-[0.97]"
+                    className="w-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm py-3.5 rounded-full shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex justify-center items-center gap-2 active:scale-[0.98]"
                 >
                     {isSubmitting ? (
                         <><Loader2 className="w-4 h-4 animate-spin flex-shrink-0" /><span>Publishing<span className="loading-dots" /></span></>

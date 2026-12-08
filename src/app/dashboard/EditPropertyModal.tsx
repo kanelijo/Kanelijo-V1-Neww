@@ -56,58 +56,58 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
     }
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-glass)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 
-                <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-                    <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
-                        <Edit3 className="w-5 h-5 text-blue-600" /> Edit Property
+                <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between sticky top-0 bg-[var(--bg-surface)] z-10">
+                    <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] flex items-center gap-2">
+                        <Edit3 className="w-4 h-4 text-[#FF9F0A]" /> Edit Property
                     </h2>
                     <button 
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="w-10 h-10 bg-gray-50 hover:bg-gray-100 rounded-full flex items-center justify-center text-gray-500 transition-colors"
+                        className="w-8 h-8 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
 
                 <div className="p-6 overflow-y-auto w-full">
                     {error && (
-                        <div className="mb-6 p-4 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-bold">
+                        <div className="mb-5 p-3.5 bg-[#FF375F]/12 text-[#FF375F] border border-[#FF375F]/25 rounded-xl text-xs font-semibold">
                             {error}
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Property Title</label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Property Title</label>
                             <input
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                                className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium transition-colors"
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Price (₹)</label>
+                                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Price (₹)</label>
                                 <input
                                     type="number"
                                     value={price}
                                     onChange={(e) => setPrice(e.target.value)}
                                     min="1000"
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium tabular-nums transition-colors"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Availability Status</label>
+                                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Availability Status</label>
                                 <select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium transition-colors"
                                 >
                                     <option value="Available">Available</option>
                                     <option value="Sold">Sold</option>
@@ -117,30 +117,30 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                         </div>
 
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Detailed Description</label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Detailed Description</label>
                             <textarea
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 rows={6}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium resize-none"
+                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium resize-none transition-colors"
                             ></textarea>
                         </div>
                     </form>
                 </div>
 
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 sticky bottom-0">
+                <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex justify-end gap-2.5 sticky bottom-0">
                     <button 
                         type="button" 
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="px-6 py-3 font-bold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                        className="h-9 px-4 text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg hover:border-[var(--border-strong)] transition-colors"
                     >
                         Cancel
                     </button>
                     <button 
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="px-8 py-3 font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-50 flex items-center gap-2"
+                        className="h-9 px-5 text-xs font-semibold text-white bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                         {isSubmitting ? 'Saving...' : 'Save Changes'}
                     </button>

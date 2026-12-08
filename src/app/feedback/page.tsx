@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
-import { CheckCircle2, ArrowLeft, MessageSquarePlus } from 'lucide-react'
+import { CheckCircle2, ArrowLeft, MessageSquarePlus, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 
 const types = [
@@ -45,23 +45,44 @@ export default function FeedbackPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0A0A0A] flex items-center justify-center px-4 py-12">
-            <div className="w-full max-w-md">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center px-4 py-12 relative overflow-hidden">
+            {/* Warm Mango ambient radial aura */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-1/2 h-[340px] w-[700px] -translate-x-1/2 rounded-full opacity-25 blur-[110px] dark:opacity-20"
+                style={{
+                    background:
+                        'radial-gradient(circle, rgba(255,159,10,0.4) 0%, rgba(255,107,74,0.24) 50%, transparent 100%)',
+                }}
+            />
+
+            <div className="relative z-10 w-full max-w-md">
                 {/* Back */}
-                <button onClick={() => window.history.back()} className="flex items-center gap-2 text-sm font-bold text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 mb-6 transition-colors">
-                    <ArrowLeft className="w-4 h-4" /> Go Back
+                <button
+                    onClick={() => window.history.back()}
+                    className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] mb-5 transition-colors"
+                >
+                    <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Go Back</span>
                 </button>
 
-                <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-[#363636] overflow-hidden">
-                    {/* Header */}
-                    <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] px-6 py-6">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                                <MessageSquarePlus className="w-5 h-5 text-white" />
+                <div className="bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-glass)] border border-[var(--border-subtle)] overflow-hidden">
+                    {/* Obsidian Header */}
+                    <div className="bg-[#0B0B0F] text-white px-6 py-6 relative overflow-hidden border-b border-white/10">
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-16 -right-12 h-44 w-44 rounded-full opacity-40 blur-[60px]"
+                            style={{
+                                background: 'radial-gradient(circle, rgba(255,159,10,0.55) 0%, rgba(255,55,95,0.3) 65%, transparent 100%)',
+                            }}
+                        />
+                        <div className="relative z-10 flex items-center gap-3.5">
+                            <div className="w-10 h-10 bg-[#FF9F0A]/15 border border-[#FF9F0A]/30 rounded-xl flex items-center justify-center text-[#FF9F0A]">
+                                <MessageSquarePlus className="w-5 h-5" aria-hidden="true" />
                             </div>
                             <div>
-                                <h1 className="text-xl font-black text-white">Share Feedback</h1>
-                                <p className="text-white/70 text-sm font-medium">Your input helps us grow 🙏</p>
+                                <h1 className="text-lg font-semibold tracking-[-0.02em] text-white">Share Feedback</h1>
+                                <p className="text-[#A1A1A6] text-xs font-medium">Your input helps us improve Kanelijo</p>
                             </div>
                         </div>
                     </div>
@@ -69,17 +90,23 @@ export default function FeedbackPage() {
                     {/* Body */}
                     <div className="p-6">
                         {isSuccess ? (
-                            <div className="text-center py-10">
-                                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <CheckCircle2 className="w-8 h-8 text-green-600" />
+                            <div className="text-center py-8">
+                                <div className="w-14 h-14 bg-[#30D158]/10 border border-[#30D158]/25 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <CheckCircle2 className="w-7 h-7 text-[#30D158]" aria-hidden="true" />
                                 </div>
-                                <p className="text-xl font-black text-gray-900 dark:text-white">Thanks a lot! 🎉</p>
-                                <p className="text-sm text-gray-500 mt-2">We genuinely read every single one.</p>
+                                <p className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Thanks a lot!</p>
+                                <p className="text-sm text-[var(--text-secondary)] mt-1.5">We genuinely read every single submission.</p>
                                 <div className="flex gap-3 mt-6 justify-center">
-                                    <button onClick={() => setIsSuccess(false)} className="px-5 py-2.5 bg-gray-100 dark:bg-[#262626] text-gray-700 dark:text-gray-300 font-bold text-sm rounded-xl hover:bg-gray-200 dark:hover:bg-[#303030] transition-colors">
+                                    <button
+                                        onClick={() => setIsSuccess(false)}
+                                        className="px-5 py-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-primary)] font-medium text-xs hover:border-[#FF9F0A]/50 transition-colors"
+                                    >
                                         Send Another
                                     </button>
-                                    <Link href="/" className="px-5 py-2.5 bg-gray-900 text-white font-bold text-sm rounded-xl hover:bg-black transition-colors">
+                                    <Link
+                                        href="/"
+                                        className="px-5 py-2.5 rounded-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-medium text-xs hover:opacity-90 transition-opacity"
+                                    >
                                         Go Home
                                     </Link>
                                 </div>
@@ -88,14 +115,20 @@ export default function FeedbackPage() {
                             <form onSubmit={handleSubmit} className="space-y-5">
                                 {/* Type Selector */}
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">Type</label>
+                                    <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2 block">
+                                        Type
+                                    </label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {types.map(t => (
                                             <button
                                                 key={t.value}
                                                 type="button"
                                                 onClick={() => setType(t.value)}
-                                                className={`flex flex-col items-center p-3 rounded-xl border-2 text-xs font-bold transition-all ${type === t.value ? 'border-[#E83A30] bg-orange-50 dark:bg-orange-900/20 text-[#E83A30]' : 'border-gray-100 dark:border-[#363636] text-gray-500 hover:border-gray-200'}`}
+                                                className={`flex flex-col items-center p-3 rounded-xl border text-xs font-semibold transition-all ${
+                                                    type === t.value
+                                                        ? 'border-[#FF9F0A] bg-[#FF9F0A]/10 text-[#FF9F0A]'
+                                                        : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                                                }`}
                                             >
                                                 <span className="text-lg leading-none mb-1">{t.emoji}</span>
                                                 <span className="text-center leading-tight">{t.label}</span>
@@ -106,22 +139,22 @@ export default function FeedbackPage() {
 
                                 {/* Message */}
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">
-                                        Message <span className="text-red-500">*</span>
+                                    <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2 block">
+                                        Message <span className="text-[#FF375F]">*</span>
                                     </label>
                                     <textarea
                                         rows={4}
                                         value={message}
                                         onChange={e => setMessage(e.target.value)}
                                         placeholder="Tell us what's on your mind..."
-                                        className="w-full bg-gray-50 dark:bg-[#262626] border border-gray-200 dark:border-[#363636] text-gray-900 dark:text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors resize-none"
+                                        className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-4 py-3 focus:outline-none focus:border-[#FF9F0A] transition-colors resize-none"
                                     />
                                 </div>
 
                                 {/* Email */}
                                 <div>
-                                    <label className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2 block">
-                                        Your Email <span className="text-red-500">*</span>
+                                    <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2 block">
+                                        Your Email <span className="text-[#FF375F]">*</span>
                                     </label>
                                     <input
                                         type="email"
@@ -129,19 +162,23 @@ export default function FeedbackPage() {
                                         value={email}
                                         onChange={e => setEmail(e.target.value)}
                                         placeholder="so we can follow up with you"
-                                        className="w-full bg-gray-50 dark:bg-[#262626] border border-gray-200 dark:border-[#363636] text-gray-900 dark:text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] transition-colors"
+                                        className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-4 py-3 focus:outline-none focus:border-[#FF9F0A] transition-colors"
                                     />
                                 </div>
 
-                                {error && <p className="text-red-600 text-xs font-semibold">{error}</p>}
+                                {error && (
+                                    <p className="text-[#FF375F] text-xs font-semibold bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-lg px-3 py-2">
+                                        {error}
+                                    </p>
+                                )}
 
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="w-full bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white font-bold rounded-xl py-3.5 text-sm flex items-center justify-center gap-2 hover:opacity-90 transition-all disabled:opacity-70 shadow-lg shadow-[#E83A30]/20"
+                                    className="w-full rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white font-semibold py-3 text-sm flex items-center justify-center gap-2 hover:brightness-105 transition-all disabled:opacity-60 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98]"
                                 >
                                     {isSubmitting ? (
-                                        <i className="fa-solid fa-circle-notch fa-spin w-4 h-4" />
+                                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                                     ) : 'Send Feedback'}
                                 </button>
                             </form>

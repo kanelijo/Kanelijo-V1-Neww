@@ -1,24 +1,18 @@
 export default function CompleteProfileLoading() {
     return (
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4 animate-pulse">
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 w-full max-w-lg space-y-6">
+        <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center px-4 animate-pulse">
+            <div className="bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-glass)] border border-[var(--border-subtle)] p-8 w-full max-w-md space-y-6">
                 <div className="text-center space-y-3">
-                    <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto" />
-                    <div className="h-7 w-44 bg-gray-200 rounded mx-auto" />
-                    <div className="h-4 w-64 bg-gray-100 rounded mx-auto" />
+                    <div className="w-12 h-12 bg-[var(--border-strong)] rounded-xl mx-auto" />
+                    <div className="h-6 w-32 bg-[var(--border-subtle)] rounded-full mx-auto" />
+                    <div className="h-7 w-48 bg-[var(--border-strong)] rounded-lg mx-auto" />
+                    <div className="h-4 w-64 bg-[var(--border-subtle)] rounded-md mx-auto" />
                 </div>
-                {/* Role toggle */}
-                <div className="grid grid-cols-2 gap-3">
-                    <div className="h-20 bg-gray-100 rounded-2xl" />
-                    <div className="h-20 bg-gray-100 rounded-2xl" />
+                <div className="space-y-2">
+                    <div className="h-3.5 w-28 bg-[var(--border-strong)] rounded" />
+                    <div className="h-12 bg-[var(--border-subtle)] rounded-lg" />
                 </div>
-                {[...Array(2)].map((_, i) => (
-                    <div key={i} className="space-y-2">
-                        <div className="h-4 w-28 bg-gray-200 rounded" />
-                        <div className="h-12 bg-gray-100 rounded-xl" />
-                    </div>
-                ))} 
-                <div className="h-12 bg-gray-200 rounded-xl" />
+                <div className="h-12 bg-[var(--border-strong)] rounded-full" />
             </div>
         </div>
     )

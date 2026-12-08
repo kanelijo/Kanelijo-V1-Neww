@@ -146,48 +146,48 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
     }
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-glass)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
                 
-                <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-                    <h2 className="text-xl font-black text-gray-900 flex items-center gap-2">
-                        <Edit3 className="w-5 h-5 text-blue-600" /> Edit Listing
+                <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between sticky top-0 bg-[var(--bg-surface)] z-10">
+                    <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] flex items-center gap-2">
+                        <Edit3 className="w-4 h-4 text-[#FF9F0A]" /> Edit Listing
                     </h2>
                     <button 
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="w-10 h-10 bg-gray-50 hover:bg-gray-100 rounded-full flex items-center justify-center text-gray-500 transition-colors"
+                        className="w-8 h-8 bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] rounded-lg flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
 
                 <div className="p-6 overflow-y-auto w-full">
                     {error && (
-                        <div className="mb-6 p-4 bg-red-50 text-red-600 border border-red-200 rounded-xl text-sm font-bold">
+                        <div className="mb-5 p-3.5 bg-[#FF375F]/12 text-[#FF375F] border border-[#FF375F]/25 rounded-xl text-xs font-semibold">
                             {error}
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Monthly Rent (₹)</label>
+                                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Monthly Rent (₹)</label>
                                 <input
                                     type="number"
                                     value={rentMonthly}
                                     onChange={(e) => setRentMonthly(e.target.value)}
                                     min="500"
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium tabular-nums transition-colors"
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-2">Availability Status</label>
+                                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Availability Status</label>
                                 <select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium transition-colors"
                                 >
                                     <option value="Available">Available</option>
                                     <option value="Occupied">Occupied</option>
@@ -197,32 +197,32 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                         </div>
 
                         <div>
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Detailed Description</label>
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Detailed Description</label>
                             <textarea
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 rows={4}
-                                className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none font-medium resize-none"
+                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium resize-none transition-colors"
                             ></textarea>
                         </div>
 
-                        <div className="pt-4 border-t border-gray-100">
-                            <label className="block text-sm font-bold text-gray-700 mb-2">Nearby Ecosystem (Optional)</label>
+                        <div className="pt-4 border-t border-[var(--border-subtle)]">
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Nearby Ecosystem (Optional)</label>
                             
                             {nearbyPlaces.length > 0 && (
-                                <div className="flex flex-col gap-2 mb-4">
+                                <div className="flex flex-col gap-2 mb-3">
                                     {nearbyPlaces.map((place, idx) => (
-                                        <div key={idx} className="flex items-center justify-between bg-white border border-gray-200 p-3 rounded-xl shadow-sm">
+                                        <div key={idx} className="flex items-center justify-between bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-2.5 rounded-xl">
                                             <div className="flex items-center gap-3">
-                                                <div className="bg-blue-50 p-2 rounded-lg">
-                                                    <MapPin className="w-4 h-4 text-blue-600" />
+                                                <div className="bg-[#FF9F0A]/12 p-2 rounded-lg">
+                                                    <MapPin className="w-4 h-4 text-[#FF9F0A]" />
                                                 </div>
                                                 <div>
-                                                    <p className="font-bold text-gray-900 text-sm">{place.name}</p>
-                                                    <p className="text-xs text-gray-500 capitalize">{place.category} • {place.distance}</p>
+                                                    <p className="font-semibold text-[var(--text-primary)] text-sm">{place.name}</p>
+                                                    <p className="text-xs text-[var(--text-secondary)] capitalize tabular-nums">{place.category} • {place.distance}</p>
                                                 </div>
                                             </div>
-                                            <button type="button" onClick={() => removeNearbyPlace(idx)} className="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                                            <button type="button" onClick={() => removeNearbyPlace(idx)} className="text-[#FF375F] hover:bg-[#FF375F]/12 p-1.5 rounded-lg transition-colors">
                                                 <X className="w-4 h-4" />
                                             </button>
                                         </div>
@@ -235,7 +235,7 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                                     <select
                                         value={newPlaceCategory}
                                         onChange={(e) => setNewPlaceCategory(e.target.value)}
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium"
                                     >
                                         <option value="library">Library</option>
                                         <option value="school">School/College</option>
@@ -251,7 +251,7 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                                         value={newPlaceName}
                                         onChange={(e) => setNewPlaceName(e.target.value)}
                                         placeholder="Place name"
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A] font-medium"
                                     />
                                 </div>
                                 <div className="sm:col-span-4">
@@ -259,7 +259,7 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                                         value={newPlaceDistance}
                                         onChange={(e) => setNewPlaceDistance(e.target.value)}
                                         placeholder="eg. 500m"
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
+                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A] font-medium"
                                     />
                                 </div>
                             </div>
@@ -267,24 +267,24 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                                 type="button"
                                 onClick={addNearbyPlace}
                                 disabled={!newPlaceName.trim() || !newPlaceDistance.trim()}
-                                className="mt-2 text-sm bg-blue-50 text-blue-600 font-bold px-4 py-2 rounded-xl border border-blue-200 hover:bg-blue-100 transition-colors disabled:opacity-50"
+                                className="mt-2 h-8 text-xs bg-[#FF9F0A]/12 text-[#FF9F0A] font-semibold px-3.5 rounded-lg border border-[#FF9F0A]/25 hover:bg-[#FF9F0A]/20 transition-colors disabled:opacity-50"
                             >
                                 + Add Place
                             </button>
                         </div>
 
-                        <div className="pt-4 border-t border-gray-100">
-                            <label className="block text-sm font-bold text-gray-700 mb-3">Room Photos <span className="text-gray-400 font-normal">(Exactly 5 required)</span></label>
+                        <div className="pt-4 border-t border-[var(--border-subtle)]">
+                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">Room Photos <span className="font-normal lowercase">(exactly 5 required)</span></label>
                             
                             <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 mb-4">
                                 {/* Existing Images */}
                                 {existingImages.map((img, idx) => (
-                                    <div key={`existing-${idx}`} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 group">
+                                    <div key={`existing-${idx}`} className="relative aspect-square rounded-xl overflow-hidden border border-[var(--border-subtle)] group">
                                         <img src={img} alt="Room" className="w-full h-full object-cover" />
                                         <button
                                             type="button"
                                             onClick={() => removeExistingImage(idx)}
-                                            className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                            className="absolute top-1 right-1 w-6 h-6 bg-[#FF375F] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                                         >
                                             <X className="w-3 h-3" />
                                         </button>
@@ -293,13 +293,13 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
 
                                 {/* New Images Previews */}
                                 {newImagePreviews.map((img, idx) => (
-                                    <div key={`new-${idx}`} className="relative aspect-square rounded-xl overflow-hidden border border-blue-200 group">
+                                    <div key={`new-${idx}`} className="relative aspect-square rounded-xl overflow-hidden border border-[#FF9F0A] group">
                                         <img src={img} alt="New Room" className="w-full h-full object-cover" />
-                                        <div className="absolute inset-0 border-2 border-blue-500 rounded-xl pointer-events-none"></div>
+                                        <div className="absolute inset-0 border-2 border-[#FF9F0A] rounded-xl pointer-events-none"></div>
                                         <button
                                             type="button"
                                             onClick={() => removeNewImage(idx)}
-                                            className="absolute top-1 right-1 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                            className="absolute top-1 right-1 w-6 h-6 bg-[#FF375F] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
                                         >
                                             <X className="w-3 h-3" />
                                         </button>
@@ -313,18 +313,18 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                                     <button
                                         type="button"
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="flex-1 flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all"
+                                        className="flex-1 flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-[var(--border-strong)] rounded-xl text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all"
                                     >
-                                        <Upload className="w-6 h-6" />
-                                        <span className="text-sm font-medium">Upload</span>
+                                        <Upload className="w-5 h-5" />
+                                        <span className="text-xs font-semibold">Upload</span>
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => cameraInputRef.current?.click()}
-                                        className="flex-1 flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all"
+                                        className="flex-1 flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-[var(--border-strong)] rounded-xl text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all"
                                     >
-                                        <Camera className="w-6 h-6" />
-                                        <span className="text-sm font-medium">Camera</span>
+                                        <Camera className="w-5 h-5" />
+                                        <span className="text-xs font-semibold">Camera</span>
                                     </button>
                                     <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleImageSelect} className="hidden" />
                                     <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
@@ -332,10 +332,10 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                             )}
 
                             {isSubmitting && newImageFiles.length > 0 && uploadProgress > 0 && uploadProgress < 100 && (
-                                <div className="mt-4 bg-blue-50 p-4 rounded-xl border border-blue-100">
-                                    <p className="text-sm font-medium text-blue-700 mb-2">Uploading new photos... {uploadProgress}%</p>
-                                    <div className="w-full bg-blue-200 rounded-full h-2">
-                                        <div className="bg-blue-600 h-2 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
+                                <div className="mt-4 bg-[#FF9F0A]/10 p-3.5 rounded-xl border border-[#FF9F0A]/25">
+                                    <p className="text-xs font-semibold text-[#FF9F0A] mb-2 tabular-nums">Uploading new photos... {uploadProgress}%</p>
+                                    <div className="w-full bg-[var(--border-subtle)] rounded-full h-1.5">
+                                        <div className="bg-gradient-to-r from-[#FF9F0A] to-[#FF375F] h-1.5 rounded-full transition-all" style={{ width: `${uploadProgress}%` }}></div>
                                     </div>
                                 </div>
                             )}
@@ -344,19 +344,19 @@ export default function EditRoomModal({ room, onClose, onUpdate }: EditRoomModal
                     </form>
                 </div>
 
-                <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end gap-3 sticky bottom-0">
+                <div className="px-6 py-4 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] flex justify-end gap-2.5 sticky bottom-0">
                     <button 
                         type="button" 
                         onClick={onClose}
                         disabled={isSubmitting}
-                        className="px-6 py-3 font-bold text-gray-600 bg-white border border-gray-200 rounded-xl hover:bg-gray-100 transition-colors"
+                        className="h-9 px-4 text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg hover:border-[var(--border-strong)] transition-colors"
                     >
                         Cancel
                     </button>
                     <button 
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="px-8 py-3 font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20 disabled:opacity-50 flex items-center gap-2"
+                        className="h-9 px-5 text-xs font-semibold text-white bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                         {isSubmitting ? 'Saving...' : 'Save Changes'}
                     </button>

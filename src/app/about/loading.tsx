@@ -1,28 +1,26 @@
 export default function AboutLoading() {
     return (
-        <div className="bg-gray-50 min-h-screen pt-28 pb-20 animate-pulse">
-            <div className="max-w-4xl mx-auto px-4 space-y-8">
-                {/* Hero card */}
-                <div className="bg-gradient-to-r from-gray-200 to-gray-300 rounded-3xl h-56" />
-                {/* Content sections */}
-                {[...Array(3)].map((_, i) => (
-                    <div key={i} className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 space-y-3">
-                        <div className="h-6 w-40 bg-gray-200 rounded" />
-                        {[...Array(3)].map((_, j) => (
-                            <div key={j} className={`h-4 bg-gray-100 rounded ${j === 2 ? 'w-2/3' : 'w-full'}`} />
-                        ))}
-                    </div>
-                ))}
-                {/* Team grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-                    {[...Array(3)].map((_, i) => (
-                        <div key={i} className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 space-y-3 text-center">
-                            <div className="w-16 h-16 bg-gray-200 rounded-full mx-auto" />
-                            <div className="h-4 w-24 bg-gray-200 rounded mx-auto" />
-                            <div className="h-3 w-20 bg-gray-100 rounded mx-auto" />
+        <div className="bg-[var(--bg-canvas)] min-h-screen py-12 sm:py-16 animate-pulse">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+                <div className="text-center max-w-3xl mx-auto space-y-4">
+                    <div className="h-6 w-32 bg-[var(--border-subtle)] rounded-full mx-auto" />
+                    <div className="h-12 w-3/4 bg-[var(--border-subtle)] rounded-xl mx-auto" />
+                    <div className="h-5 w-2/3 bg-[var(--border-subtle)] rounded mx-auto" />
+                </div>
+                {/* Hero banner card */}
+                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] h-72 sm:h-80" />
+                {/* Pillars grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {[...Array(4)].map((_, i) => (
+                        <div key={i} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[20px] p-6 space-y-3">
+                            <div className="w-10 h-10 bg-[var(--border-subtle)] rounded-xl" />
+                            <div className="h-5 w-36 bg-[var(--border-subtle)] rounded" />
+                            <div className="h-4 w-full bg-[var(--border-subtle)] rounded" />
+                            <div className="h-4 w-4/5 bg-[var(--border-subtle)] rounded" />
                         </div>
                     ))}
                 </div>
+                <div className="bg-[#0B0B0F] border border-white/10 rounded-[24px] h-48" />
             </div>
         </div>
     )

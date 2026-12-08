@@ -43,14 +43,17 @@ export default function LikeButton({ roomId, initialIsSaved, className }: LikeBu
 
     return (
         <button
+            type="button"
             onClick={handleToggle}
             disabled={isLoading}
-            className={`p-2 rounded-full shadow-sm backdrop-blur transition-all duration-300 z-10
-                ${isSaved ? 'bg-red-50 text-red-500 hover:bg-red-100' : 'bg-white/90 text-gray-500 hover:text-red-500 hover:bg-white'}
+            className={`w-9 h-9 inline-flex items-center justify-center rounded-full shadow-sm backdrop-blur-xl transition-all duration-300 z-10 border
+                ${isSaved
+                    ? 'bg-[#FF375F]/15 text-[#FF375F] border-[#FF375F]/40 hover:bg-[#FF375F]/25'
+                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border-[var(--border-glass)] hover:text-[#FF375F] hover:bg-[var(--bg-surface)]'}
                 ${className || 'absolute top-4 right-4'}`}
             aria-label={isSaved ? "Unsave Room" : "Save Room"}
         >
-            <i className={`text-base transition-transform ${isSaved ? 'fa-solid fa-heart text-red-500 scale-110' : 'fa-regular fa-heart scale-100 hover:scale-110'}`} />
+            <i className={`text-sm transition-transform ${isSaved ? 'fa-solid fa-heart text-[#FF375F] scale-110' : 'fa-regular fa-heart scale-100 hover:scale-110'}`} />
         </button>
     )
 }

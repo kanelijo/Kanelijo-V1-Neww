@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client'
 import { ArrowRight, MailCheck } from 'lucide-react'
 import BackButton from '@/components/ui/BackButton'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
+import { GlassCard } from '@/components/ui/GlassCard'
 import Link from 'next/link'
-import Image from 'next/image'
 import { triggerWelcomeEmailAction } from './actions'
 
 function OTPForm() {
@@ -87,7 +88,7 @@ function OTPForm() {
         setIsLoading(true)
 
         try {
-            const { data, error: verifyError } = await supabase.auth.verifyOtp({
+            const { error: verifyError } = await supabase.auth.verifyOtp({
                 email: emailToVerify,
                 token,
                 type: 'signup' // Must match the action type in Supabase
@@ -123,12 +124,12 @@ function OTPForm() {
     return (
         <form onSubmit={handleSubmit} className="space-y-8">
             {error && (
-                <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm font-medium text-center">
+                <div className="p-3.5 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl text-[#FF375F] text-xs font-medium text-center">
                     {error}
                 </div>
             )}
 
-            <div className="flex justify-center gap-1 sm:gap-2 max-w-sm sm:max-w-md mx-auto">
+            <div className="flex justify-center gap-1.5 sm:gap-2.5 max-w-sm sm:max-w-md mx-auto">
                 {otp.map((digit, index) => (
                     <input
                         key={index}
@@ -140,7 +141,7 @@ function OTPForm() {
                         onChange={(e) => handleChange(index, e.target.value)}
                         onKeyDown={(e) => handleKeyDown(index, e)}
                         onPaste={handlePaste}
-                        className="w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-black text-gray-900 bg-gray-50 border border-gray-200 rounded-lg sm:rounded-xl focus:border-[#E83A30] focus:ring-2 focus:ring-[#E83A30]/20 focus:bg-white transition-all outline-none"
+                        className="w-10 h-12 sm:w-12 sm:h-14 text-center text-xl sm:text-2xl font-semibold tabular-nums text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg sm:rounded-xl focus:border-[#FF9F0A] focus:ring-2 focus:ring-[#FF9F0A]/20 focus:bg-[var(--bg-surface)] transition-all outline-none"
                     />
                 ))}
             </div>
@@ -148,14 +149,14 @@ function OTPForm() {
             <button
                 type="submit"
                 disabled={isLoading || otp.join('').length < 6}
-                className={`w-full flex items-center justify-center py-4 px-4 rounded-xl text-white font-bold text-base transition-all ${
+                className={`w-full flex items-center justify-center py-3.5 px-5 rounded-full font-medium tracking-[-0.01em] text-sm transition-all ${
                     isLoading || otp.join('').length < 6
-                        ? 'bg-gray-300 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-90 shadow-lg shadow-[#E83A30]/25 active:scale-[0.98]'
+                        ? 'bg-[var(--border-subtle)] text-[var(--text-secondary)] cursor-not-allowed'
+                        : 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white hover:brightness-105 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98]'
                 }`}
             >
                 {isLoading ? 'Verifying...' : 'Verify Code'}
-                {!isLoading && <ArrowRight className="ml-2 w-5 h-5" />}
+                {!isLoading && <ArrowRight className="ml-2 w-4 h-4" />}
             </button>
         </form>
     )
@@ -163,35 +164,42 @@ function OTPForm() {
 
 function VerifyOtpComponent() {
     return (
-        <div className="min-h-screen flex flex-col justify-center py-12 px-2 sm:px-6 lg:px-8 bg-gray-50 relative">
+        <div className="min-h-screen flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8 bg-[var(--bg-canvas)] relative overflow-hidden">
+            {/* Subtle Mango ambient radial glow */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-[380px] w-[620px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,159,10,0.14),rgba(255,107,74,0.06)_50%,transparent_75%)] blur-2xl"
+            />
+
             <BackButton />
-            <div className="sm:mx-auto sm:w-full sm:max-w-md">
+            <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
                 <div className="flex justify-center mb-6">
-                    <Link href="/">
-                        <div className="relative w-16 h-16 rounded-2xl overflow-hidden shadow-sm">
-                            <Image src="/logo.webp" alt="Kanelijo Logo" fill className="object-contain" />
-                        </div>
+                    <Link href="/" aria-label="Kanelijo home">
+                        <KanelijoLogo size="md" />
                     </Link>
                 </div>
 
-                <div className="bg-white py-10 px-4 sm:px-10 shadow-xl shadow-gray-200/50 rounded-3xl border border-gray-100 animate-in slide-in-from-bottom-6 duration-500">
-                    <div className="mx-auto w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center mb-6">
-                        <MailCheck className="w-6 h-6 text-[#E83A30]" />
+                <GlassCard variant="elevated" radius="lg" padding="md" className="sm:p-9 animate-in slide-in-from-bottom-6 duration-500">
+                    <div className="mx-auto w-12 h-12 bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 rounded-2xl flex items-center justify-center mb-5">
+                        <MailCheck className="w-6 h-6 text-[#FF9F0A]" />
                     </div>
                     
-                    <h2 className="text-center text-2xl font-black text-gray-900 mb-2">Check your email</h2>
-                    <p className="text-center text-sm text-gray-500 font-medium mb-8">
+                    <h1 className="text-center text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">Check your email</h1>
+                    <p className="text-center text-sm text-[var(--text-secondary)] mb-8 leading-relaxed">
                         We sent a 6-digit confirmation code to your email. Enter it below to verify your account.
                     </p>
 
-                    <Suspense fallback={<div className="text-center text-gray-400">Loading code verifier...</div>}>
+                    <Suspense fallback={<div className="text-center text-sm text-[var(--text-secondary)]">Loading code verifier...</div>}>
                         <OTPForm />
                     </Suspense>
 
-                    <p className="text-center text-sm text-gray-400 mt-8 font-medium">
-                        Didn't receive the code? Check your spam folder or <Link href="/signup" className="text-[#E83A30] font-bold hover:underline">try signing up again</Link>.
+                    <p className="text-center text-xs text-[var(--text-secondary)] mt-8 font-medium">
+                        Didn&apos;t receive the code? Check your spam folder or{' '}
+                        <Link href="/signup" className="text-[#FF9F0A] font-semibold hover:underline">
+                            try signing up again
+                        </Link>.
                     </p>
-                </div>
+                </GlassCard>
             </div>
         </div>
     )
@@ -200,8 +208,8 @@ function VerifyOtpComponent() {
 export default function VerifyOtpPage() {
     return (
         <Suspense fallback={
-            <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-                <div className="text-center font-bold text-gray-500">Loading verification page...</div>
+            <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center">
+                <div className="text-center text-sm font-medium text-[var(--text-secondary)]">Loading verification page...</div>
             </div>
         }>
             <VerifyOtpComponent />

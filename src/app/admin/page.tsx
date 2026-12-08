@@ -14,26 +14,26 @@ export default async function AdminDashboard() {
     // STRICT SECURITY: Only admin role allowed
     if (profile?.role !== 'admin') {
         return (
-            <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center p-4">
-                <div className="bg-[#111] p-8 rounded-3xl max-w-lg w-full text-center border border-red-900/40 shadow-2xl">
-                    <div className="w-20 h-20 bg-red-900/20 flex items-center justify-center rounded-3xl mx-auto mb-6 border border-red-900/30">
-                        <Lock className="w-10 h-10 text-red-500" />
+            <div className="min-h-screen bg-[var(--bg-canvas)] flex items-center justify-center p-4">
+                <div className="bg-[var(--bg-surface)] p-8 rounded-2xl max-w-lg w-full text-center border border-[var(--border-subtle)] shadow-[var(--shadow-glass)]">
+                    <div className="w-16 h-16 bg-[#FF375F]/12 flex items-center justify-center rounded-2xl mx-auto mb-5 border border-[#FF375F]/25">
+                        <Lock className="w-8 h-8 text-[#FF375F]" />
                     </div>
-                    <h1 className="text-2xl font-black mb-2 tracking-tight text-white">Access Denied</h1>
-                    <p className="text-[#666] mb-8 font-medium">
+                    <h1 className="text-2xl font-semibold mb-2 tracking-[-0.025em] text-[var(--text-primary)]">Access Denied</h1>
+                    <p className="text-[var(--text-secondary)] mb-6 text-sm">
                         This route is locked to System Administrators. Your role is{' '}
-                        <strong className="uppercase text-white">{profile?.role || 'student'}</strong>.
+                        <strong className="uppercase text-[var(--text-primary)]">{profile?.role || 'student'}</strong>.
                     </p>
-                    <div className="bg-[#1a1a1a] p-6 rounded-2xl text-left border border-[#2a2a2a]">
-                        <p className="text-xs text-[#555] uppercase tracking-widest font-bold mb-3 flex items-center gap-2">
-                            <ShieldAlert className="w-4 h-4" /> Override Required
+                    <div className="bg-[var(--bg-canvas)] p-5 rounded-xl text-left border border-[var(--border-subtle)]">
+                        <p className="text-[11px] text-[var(--text-secondary)] uppercase tracking-wider font-semibold mb-2.5 flex items-center gap-2">
+                            <ShieldAlert className="w-4 h-4 text-[#FF9F0A]" /> Override Required
                         </p>
-                        <p className="text-sm text-[#666] mb-4 font-medium leading-relaxed">
+                        <p className="text-xs text-[var(--text-secondary)] mb-3 leading-relaxed">
                             Run this in your Supabase SQL Editor to grant admin access:
                         </p>
-                        <div className="bg-[#0a0a0a] p-4 rounded-xl overflow-x-auto border border-[#2a2a2a]">
-                            <code className="text-xs text-green-400 font-mono font-bold whitespace-nowrap block">
-                                UPDATE profiles SET role = 'admin' WHERE id = '{user.id}';
+                        <div className="bg-[#0B0B0F] p-3.5 rounded-lg overflow-x-auto border border-white/10">
+                            <code className="text-xs text-[#30D158] font-mono font-semibold whitespace-nowrap block">
+                                UPDATE profiles SET role = &apos;admin&apos; WHERE id = &apos;{user.id}&apos;;
                             </code>
                         </div>
                     </div>
@@ -86,7 +86,7 @@ export default async function AdminDashboard() {
             user_name: 'Host',
             created_at: p.created_at,
             status: p.status,
-            color: 'bg-blue-500/20 text-blue-300'
+            color: 'bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25'
         })),
         ...(unlocks || []).map(u => ({
             id: u.id,
@@ -96,7 +96,7 @@ export default async function AdminDashboard() {
             user_name: (recentUsers as any[])?.find(p => p.id === u.student_id)?.full_name || (u.profiles as any)?.full_name || 'Student',
             created_at: u.created_at,
             status: 'success',
-            color: 'bg-green-500/20 text-green-300'
+            color: 'bg-[#30D158]/12 text-[#30D158] border border-[#30D158]/25'
         }))
     ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 

@@ -80,13 +80,13 @@ export default function NotificationBell({ userId }: { userId: string }) {
 
     return (
         <Link
-            href="/network/messages"
-            className="relative p-2 text-gray-500 hover:text-gray-900 transition-colors"
+            href="/dashboard"
+            className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
             aria-label={`Messages ${unreadCount > 0 ? `- ${unreadCount} unread` : ''}`}
         >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#E83A30] text-white text-[9px] font-black rounded-full flex items-center justify-center shadow-sm animate-pulse">
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gradient-to-r from-[#FF9F0A] to-[#FF375F] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm tabular-nums">
                     {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
             )}

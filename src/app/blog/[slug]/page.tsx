@@ -1,13 +1,15 @@
 ﻿import React from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { formatTimeAgo, formatFullDateTime, isRecentPost } from '@/lib/blogs'
+import { formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import { getBlogPostBySlug, getBlogPosts } from '@/lib/blogs-server'
 import { ArrowLeft, ChevronRight, Eye, Home } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
 import BlogViewTracker from '@/components/blog/BlogViewTracker'
 import BlogShareActions from '@/components/blog/BlogShareActions'
 import BlogTimeAgo from '@/components/blog/BlogTimeAgo'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
+import ThemeToggle from '@/components/layout/ThemeToggle'
 import { Metadata } from 'next'
 
 interface Props {
@@ -62,7 +64,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-// Helper to parse inline bold (**text**), italics (*text*), and links, highlighting bold in yellow
+// Helper to parse inline bold (**text**), italics (*text*), and links
 function parseInline(text: string): React.ReactNode[] {
     if (!text) return []
     const regex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)]+)\))/g
@@ -76,11 +78,11 @@ function parseInline(text: string): React.ReactNode[] {
         }
 
         if (match[2]) {
-            // **bold** text highlighted with vivid stationery yellow background
+            // **bold** text highlighted with adaptive Mango translucent pill
             elements.push(
                 <mark
                     key={match.index}
-                    className="bg-[#FEF08A] text-stone-900 font-bold px-1.5 py-0.5 rounded-xs shadow-2xs mx-0.5 inline tracking-tight"
+                    className="bg-[#FF9F0A]/15 text-[var(--text-primary)] font-semibold px-1.5 py-0.5 rounded border border-[#FF9F0A]/25 mx-0.5 inline tracking-tight"
                 >
                     {match[2]}
                 </mark>
@@ -88,7 +90,7 @@ function parseInline(text: string): React.ReactNode[] {
         } else if (match[3]) {
             // *italic*
             elements.push(
-                <em key={match.index} className="italic text-stone-700">
+                <em key={match.index} className="italic text-[var(--text-secondary)]">
                     {match[3]}
                 </em>
             )
@@ -98,7 +100,7 @@ function parseInline(text: string): React.ReactNode[] {
                 <a
                     key={match.index}
                     href={match[5]}
-                    className="text-[#E05A38] font-bold underline hover:text-black transition-colors"
+                    className="text-[#FF9F0A] font-semibold underline decoration-[#FF9F0A]/40 hover:text-[#FF6B4A] transition-colors"
                 >
                     {match[4]}
                 </a>
@@ -115,7 +117,7 @@ function parseInline(text: string): React.ReactNode[] {
     return elements.length > 0 ? elements : [text]
 }
 
-// Markdown parser with clean sentence grouping, styled headings, and highlighted key takeaways
+// Markdown parser with adaptive light/dark Inter prose
 function renderMarkdown(content: string) {
     if (!content) return null
 
@@ -137,9 +139,9 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <h2
                     key={`h2-${i}`}
-                    className="text-xl sm:text-2xl font-serif text-[#111111] font-bold mt-8 mb-4 tracking-tight leading-snug border-b border-stone-100 pb-2 flex items-center gap-2"
+                    className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mt-8 mb-4 tracking-[-0.02em] leading-snug border-b border-[var(--border-subtle)] pb-2.5 flex items-center gap-2.5"
                 >
-                    <span className="w-1.5 h-5 rounded-full bg-[#E05A38] shrink-0" />
+                    <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#FF9F0A] to-[#FF6B4A] shrink-0" />
                     <span>{headingText}</span>
                 </h2>
             )
@@ -153,9 +155,9 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <h3
                     key={`h3-${i}`}
-                    className="text-lg sm:text-xl font-serif text-stone-900 font-bold mt-6 mb-3 tracking-tight leading-snug flex items-center gap-2"
+                    className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] mt-6 mb-3 tracking-[-0.015em] leading-snug flex items-center gap-2"
                 >
-                    <span className="w-1 h-3.5 rounded-full bg-amber-400 shrink-0" />
+                    <span className="w-1 h-3.5 rounded-full bg-[#FFB340] shrink-0" />
                     <span>{headingText}</span>
                 </h3>
             )
@@ -180,14 +182,14 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <div
                     key={`source-${i}`}
-                    className="mt-8 p-4 bg-amber-50/80 border border-amber-200/90 rounded-xl flex items-start gap-3 text-xs sm:text-sm text-stone-800 shadow-2xs"
+                    className="mt-8 p-4 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-2xl flex items-start gap-3 text-xs sm:text-sm text-[var(--text-primary)]"
                 >
                     <span className="text-lg shrink-0">📚</span>
                     <div className="space-y-0.5">
-                        <span className="font-bold text-stone-900 uppercase tracking-wider text-[10px] block">
+                        <span className="font-semibold text-[#FF9F0A] uppercase tracking-wider text-[10px] block">
                             Verified Source &amp; Citations
                         </span>
-                        <div className="text-stone-700 font-medium leading-relaxed">
+                        <div className="text-[var(--text-secondary)] font-medium leading-relaxed">
                             {parseInline(cleanCitation)}
                         </div>
                     </div>
@@ -197,7 +199,7 @@ function renderMarkdown(content: string) {
             continue
         }
 
-        // 4. Bulleted List (* or -) - Group consecutive items into a single <ul>
+        // 4. Bulleted List (* or -)
         if (line.match(/^[-*]\s+/)) {
             const listItems: string[] = []
             while (i < rawLines.length && rawLines[i].trim().match(/^[-*]\s+/)) {
@@ -207,7 +209,7 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <ul
                     key={`ul-${i}`}
-                    className="list-disc pl-6 my-4 space-y-2.5 text-stone-800 text-[15px] sm:text-[17px] leading-relaxed marker:text-[#E05A38]"
+                    className="list-disc pl-6 my-4 space-y-2.5 text-[var(--text-primary)]/90 text-[15px] sm:text-[17px] leading-relaxed marker:text-[#FF9F0A]"
                 >
                     {listItems.map((item, itemIdx) => (
                         <li key={itemIdx} className="leading-relaxed">
@@ -219,7 +221,7 @@ function renderMarkdown(content: string) {
             continue
         }
 
-        // 5. Numbered List (1., 2.) - Group consecutive items into a single <ol>
+        // 5. Numbered List (1., 2.)
         if (line.match(/^\d+\.\s+/)) {
             const listItems: { num: string; text: string }[] = []
             while (i < rawLines.length && rawLines[i].trim().match(/^\d+\.\s+/)) {
@@ -232,7 +234,7 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <ol
                     key={`ol-${i}`}
-                    className="list-decimal pl-6 my-4 space-y-3 text-stone-800 text-[15px] sm:text-[17px] leading-relaxed marker:font-bold marker:text-stone-900"
+                    className="list-decimal pl-6 my-4 space-y-3 text-[var(--text-primary)]/90 text-[15px] sm:text-[17px] leading-relaxed marker:font-semibold marker:text-[#FF9F0A] tabular-nums"
                 >
                     {listItems.map((item, itemIdx) => (
                         <li key={itemIdx} className="leading-relaxed pl-1">
@@ -248,7 +250,7 @@ function renderMarkdown(content: string) {
         blocks.push(
             <p
                 key={`p-${i}`}
-                className="text-stone-800 leading-[1.85] text-[16px] sm:text-[18px] mb-5 font-normal tracking-normal"
+                className="text-[var(--text-primary)]/90 leading-[1.82] text-[16px] sm:text-[17px] mb-5 font-normal tracking-normal"
             >
                 {parseInline(line)}
             </p>
@@ -315,7 +317,7 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[#FAF9F6] min-h-screen text-[#1A1A1A] selection:bg-[#E83A30] selection:text-white pb-20">
+        <div className="bg-[var(--bg-canvas)] min-h-screen text-[var(--text-primary)] selection:bg-[#FF6B4A] selection:text-white pb-20">
             {/* View Count Incrementer (Real, Unique Session Tracking) */}
             <BlogViewTracker slug={post.slug} />
 
@@ -325,66 +327,71 @@ export default async function BlogDetailPage({ params }: Props) {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
             />
 
-            {/* Top Navigation Bar with Newspaper Feel */}
-            <nav className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-md border-b border-stone-200/80 px-4 sm:px-6 py-3">
-                <div className="max-w-4xl mx-auto flex items-center justify-between text-xs font-medium text-stone-600">
-                    <div className="flex items-center gap-1.5 truncate">
-                        <Link href="/" className="font-brand font-extrabold tracking-tight text-stone-900 hover:text-[#E05A38] transition-colors text-sm">
-                            Kanelijo
+            {/* Isolated Clean Frosted Top Navigation Bar */}
+            <nav className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-2xl supports-[backdrop-filter]:bg-[var(--bg-glass)]">
+                <div className="max-w-4xl mx-auto flex h-14 sm:h-16 items-center justify-between gap-3 px-4 sm:px-6 text-xs font-medium text-[var(--text-secondary)]">
+                    <div className="flex items-center gap-2 min-w-0 truncate">
+                        <Link href="/" className="shrink-0 hover:opacity-85 transition-opacity" aria-label="Kanelijo Home">
+                            <KanelijoLogo size="sm" />
                         </Link>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
-                        <Link href="/blog" className="hover:text-black transition-colors text-stone-500 hover:underline">
+                        <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" aria-hidden="true" />
+                        <Link href="/blog" className="hover:text-[var(--text-primary)] transition-colors">
                             Gazette
                         </Link>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0 hidden sm:inline" />
-                        <span className="text-[#E05A38] font-bold truncate hidden sm:inline">
+                        <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0 hidden sm:inline" aria-hidden="true" />
+                        <span className="text-[#FF9F0A] font-semibold truncate hidden sm:inline">
                             {post.category || 'Guides'}
                         </span>
                     </div>
 
-                    <Link
-                        href="/blog"
-                        className="inline-flex items-center gap-1 text-[#E05A38] hover:text-black transition-colors font-bold shrink-0"
-                    >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        <span>All Stories</span>
-                    </Link>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <Link
+                            href="/blog"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors"
+                        >
+                            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span className="hidden sm:inline">All Stories</span>
+                        </Link>
+                        <ThemeToggle variant="compact" />
+                    </div>
                 </div>
             </nav>
 
             {/* Main Article Container */}
-            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
+            <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
                 
-                {/* 1. Article Headline (H1 on top - Homepage Font & Text Style) */}
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-serif text-[#111111] font-normal leading-[1.25] tracking-tight mb-4">
+                {/* 1. Article Headline */}
+                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-[var(--text-primary)] leading-[1.15] tracking-[-0.035em] mb-4">
                     {post.title}
                 </h1>
 
                 {/* 2. Standfirst / Subtitle / Excerpt */}
                 {post.excerpt && (
-                    <p className="text-[15px] sm:text-lg text-stone-600 leading-relaxed font-normal mb-4">
+                    <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed font-normal mb-5">
                         {post.excerpt}
                     </p>
                 )}
 
-                {/* 3. Compact Author Card (Decreased Width + WhatsApp & Share Icons only) */}
-                <div className="w-fit max-w-full inline-flex flex-wrap items-center gap-3 px-3.5 py-2 bg-white rounded-xl border border-stone-200/80 shadow-2xs mb-5">
-                    <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-[#FDECE7] text-[#D95338] flex items-center justify-center font-bold text-xs shadow-2xs">
+                {/* 3. Compact Author Card */}
+                <div className="w-fit max-w-full inline-flex flex-wrap items-center gap-3 px-4 py-2.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] mb-6">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-[#FF9F0A]/15 border border-[#FF9F0A]/25 text-[#FF9F0A] flex items-center justify-center font-semibold text-xs">
                             {(post.authorName || 'K')[0].toUpperCase()}
                         </div>
                         <div>
-                            <p className="text-stone-900 font-bold text-xs leading-none">{post.authorName || 'Kanelijo Editorial'}</p>
-                            <div className="flex items-center gap-1.5 text-[10px] text-stone-400 mt-0.5">
+                            <p className="text-[var(--text-primary)] font-semibold text-xs leading-none">
+                                {post.authorName || 'Kanelijo Editorial'}
+                            </p>
+                            <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] mt-1 tabular-nums">
                                 {isRecentPost(post.publishedAt, 48) ? (
                                     <BlogTimeAgo 
                                         dateString={post.publishedAt}
                                         prefix="Latest • "
-                                        className="text-[#E05A38] font-bold"
+                                        className="text-[#FF9F0A] font-semibold"
                                     />
                                 ) : (
                                     <span 
-                                        className="text-stone-500"
+                                        className="text-[var(--text-secondary)]"
                                         title={`Published on ${formatFullDateTime(post.publishedAt)}`}
                                     >
                                         Updated {formattedDate}
@@ -397,13 +404,13 @@ export default async function BlogDetailPage({ params }: Props) {
                     </div>
 
                     {/* Subtle Vertical Divider */}
-                    <span className="w-px h-5 bg-stone-200" />
+                    <span className="w-px h-5 bg-[var(--border-subtle)]" />
 
-                    {/* WhatsApp & Share Icon Actions */}
+                    {/* Views & Share Icon Actions */}
                     <div className="flex items-center gap-2">
                         {post.viewsCount > 0 && (
-                            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-stone-500 bg-stone-50 px-2 py-0.5 rounded-full border border-stone-100">
-                                <Eye className="w-3 h-3 text-[#E05A38]" />
+                            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-canvas)] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] tabular-nums">
+                                <Eye className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                                 {post.viewsCount.toLocaleString()}
                             </span>
                         )}
@@ -411,8 +418,8 @@ export default async function BlogDetailPage({ params }: Props) {
                     </div>
                 </div>
 
-                {/* 4. Hero Image with Reduced Curveness */}
-                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-stone-100 rounded-xl sm:rounded-2xl mb-6 shadow-xs border border-stone-200/60">
+                {/* 4. Hero Image */}
+                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[var(--bg-surface)] rounded-[20px] mb-6 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
                     <img
                         src={coverUrl}
                         alt={post.title}
@@ -420,35 +427,35 @@ export default async function BlogDetailPage({ params }: Props) {
                     />
                 </div>
 
-                {/* 5. Article Content Block with Reduced Curveness */}
-                <div className="bg-white rounded-2xl p-5 sm:p-9 border border-stone-200/80 shadow-2xs mb-8">
+                {/* 5. Article Content Block */}
+                <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-10 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] mb-8">
                     <div className="max-w-2xl mx-auto space-y-4">
                         {renderMarkdown(post.content)}
                     </div>
                 </div>
 
                 {/* 6. Inline Kanelijo Recommendation Card */}
-                <div className="rounded-2xl p-5 sm:p-7 bg-white border border-stone-200/80 shadow-2xs text-stone-900 space-y-2.5">
-                    <span className="inline-block px-2 py-0.5 rounded-full bg-[#FDECE7] text-[#D95338] text-[10px] font-black uppercase tracking-wider">
+                <div className="rounded-[24px] p-6 sm:p-8 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] text-[var(--text-primary)] space-y-3">
+                    <span className="inline-block px-2.5 py-1 rounded-full bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 text-[#FF9F0A] text-[10px] font-semibold uppercase tracking-wider">
                         Direct Owner Contact • 0% Brokerage
                     </span>
-                    <h3 className="text-xl font-serif text-[#111111] font-normal">
+                    <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
                         Looking for verified rooms, PGs, or properties across India?
                     </h3>
-                    <p className="text-stone-600 text-xs sm:text-sm leading-relaxed max-w-xl">
+                    <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-xl">
                         Kanelijo connects students, families, and tenants directly with verified owners with zero broker fees.
                     </p>
                     <div className="pt-1 flex flex-wrap items-center gap-3">
                         <Link
                             href="/rooms"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111111] hover:bg-black text-white text-xs font-bold transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] hover:opacity-90 text-xs font-semibold transition-all shadow-sm"
                         >
-                            <Home className="w-3.5 h-3.5" />
+                            <Home className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Browse Verified Rooms</span>
                         </Link>
                         <Link
                             href="/properties"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold transition-all shadow-2xs"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--bg-canvas)] hover:border-[#FF9F0A]/50 text-[var(--text-primary)] border border-[var(--border-strong)] text-xs font-semibold transition-all"
                         >
                             <span>Browse Plots &amp; Properties</span>
                         </Link>
@@ -456,45 +463,46 @@ export default async function BlogDetailPage({ params }: Props) {
                 </div>
 
                 {/* 7. Bottom Navigation & Related Stories */}
-                <div className="pt-6 space-y-5">
+                <div className="pt-8 space-y-5">
                     <div className="flex items-center justify-between">
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-stone-200/80 text-xs font-bold text-stone-700 hover:text-[#E05A38] transition-colors shadow-2xs"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors shadow-[var(--shadow-bento)]"
                         >
-                            <ArrowLeft className="w-3.5 h-3.5" /> Back to Gazette
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                            <span>Back to Gazette</span>
                         </Link>
                     </div>
 
                     {/* Related Stories Feed */}
                     {relatedPosts.length > 0 && (
-                        <div className="space-y-3 pt-3 border-t border-stone-200/80">
-                            <p className="text-[10px] font-black tracking-widest uppercase text-stone-500">
-                                MORE FROM THE GAZETTE
+                        <div className="space-y-3 pt-4 border-t border-[var(--border-subtle)]">
+                            <p className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)]">
+                                More From The Gazette
                             </p>
                             <div className="space-y-2.5">
                                 {relatedPosts.map(rp => (
                                     <article
                                         key={rp.slug}
-                                        className="bg-white rounded-xl p-3 border border-stone-200/80 shadow-2xs hover:shadow-xs transition-all flex items-center justify-between gap-3 group"
+                                        className="bg-[var(--bg-surface)] rounded-xl p-3.5 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all flex items-center justify-between gap-3 group"
                                     >
                                         <div className="flex-1 space-y-1 min-w-0">
-                                            <span className="text-[9px] font-black tracking-wider uppercase text-stone-400">
+                                            <span className="text-[10px] font-semibold tracking-wider uppercase text-[#FF9F0A]">
                                                 {rp.category || 'Guides'}
                                             </span>
-                                            <h4 className="font-serif text-[15px] text-[#111111] font-normal leading-snug line-clamp-2 group-hover:text-[#E05A38] transition-colors">
+                                            <h4 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#FF9F0A] transition-colors">
                                                 <Link href={`/blog/${rp.slug}`}>
                                                     {rp.title}
                                                 </Link>
                                             </h4>
-                                            <div className="flex items-center gap-2 text-[10px] text-stone-400 font-medium">
+                                            <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)] font-medium tabular-nums">
                                                 <span>{rp.authorName || 'Editorial'}</span>
                                                 <span>•</span>
                                                 <span>{rp.readTime}</span>
                                             </div>
                                         </div>
 
-                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-20 bg-stone-100 rounded-lg overflow-hidden relative shadow-2xs">
+                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-20 bg-[var(--bg-canvas)] rounded-lg overflow-hidden relative border border-[var(--border-subtle)]">
                                             <img
                                                 src={rp.coverImage}
                                                 alt={rp.title}

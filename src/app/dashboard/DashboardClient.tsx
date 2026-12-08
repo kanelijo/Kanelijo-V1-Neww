@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin, Gift, Wallet } from 'lucide-react'
+import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin, Gift, Wallet, X } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership, deleteProperty, updatePropertyStatus } from './actions'
 import { registerReferrer } from '@/app/referral/actions'
@@ -245,7 +245,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     }
 
     return (
-        <div className="flex flex-col md:flex-row gap-8">
+        <div className="flex flex-col md:flex-row gap-6">
             {editingRoom && (
                 <EditRoomModal 
                     room={editingRoom} 
@@ -263,74 +263,72 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
             )}
             
             {/* Mobile Header (Hidden on Desktop) */}
-            <div className="md:hidden bg-white rounded-2xl p-4 shadow-sm border border-gray-100 mb-4 flex items-center justify-between gap-3">
+            <div className="md:hidden bg-[var(--bg-surface)] rounded-xl p-4 border border-[var(--border-subtle)] mb-2 flex items-center justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                    <h1 className="text-base font-black text-gray-900 truncate">
-                        Welcome, <span className="text-[#E83A30]">{fullName || userEmail.split('@')[0]}</span>
+                    <h1 className="text-base font-semibold tracking-[-0.02em] text-[var(--text-primary)] truncate">
+                        Welcome, <span className="text-[#FF9F0A]">{fullName || userEmail.split('@')[0]}</span>
                     </h1>
                 </div>
                 <div className="flex-shrink-0">
                     {isOwner ? (
-                        <Link href="/list-room" className="px-4 py-2 bg-[#E83A30] hover:bg-[#d03326] transition-colors text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-xs">
-                            <Plus className="w-4 h-4" /> Room
+                        <Link href="/list-room" className="h-9 px-3.5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white font-semibold rounded-lg flex items-center gap-1 text-xs">
+                            <Plus className="w-3.5 h-3.5" /> Room
                         </Link>
                     ) : (
-                        <Link href="/rooms" className="px-4 py-2 bg-gray-900 text-white font-bold rounded-xl shadow-sm flex items-center gap-1 text-xs">
-                            <Search className="w-4 h-4" /> Explore
+                        <Link href="/rooms" className="h-9 px-3.5 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold rounded-lg flex items-center gap-1 text-xs">
+                            <Search className="w-3.5 h-3.5" /> Explore
                         </Link>
                     )}
                 </div>
             </div>
+
             {/* Sidebar Tabs */}
-            <div className="w-full md:w-72 flex-shrink-0 space-y-2">
+            <div className="w-full md:w-64 flex-shrink-0 space-y-1.5">
                 {/* Main Action Button (List Room / Find Rooms) - Hidden on mobile, shown in top header instead */}
-                <div className="hidden md:block mb-6">
+                <div className="hidden md:block mb-4">
                     {isOwner ? (
                         <div className="w-full flex flex-col gap-2">
-                            <Link href="/list-room" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-[#E83A30] hover:bg-[#d03326] text-white font-black rounded-2xl shadow-lg shadow-red-600/20 active:scale-95 transition-all text-lg">
-                                <Plus className="w-6 h-6" /> List New Room
+                            <Link href="/list-room" className="w-full h-11 flex items-center justify-center gap-2 px-4 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold rounded-xl shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98] transition-all text-sm">
+                                <Plus className="w-4 h-4" /> List New Room
                             </Link>
-
                         </div>
                     ) : (
-                        <Link href="/rooms" className="w-full flex items-center justify-center gap-2 px-5 py-4 bg-blue-600 text-white font-black rounded-2xl shadow-lg shadow-blue-600/20 hover:scale-[1.02] active:scale-95 transition-all text-lg">
-                            <Heart className="w-6 h-6 fill-current" /> Find Rooms
+                        <Link href="/rooms" className="w-full h-11 flex items-center justify-center gap-2 px-4 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] hover:opacity-90 font-semibold rounded-xl active:scale-[0.98] transition-all text-sm">
+                            <Heart className="w-4 h-4 fill-current text-[#FF375F]" /> Find Rooms
                         </Link>
                     )}
                 </div>
 
-                <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 px-5 mb-2">Main Menu</div>
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] px-3 pt-1 pb-1.5">Main Menu</div>
 
                 <button 
                     onClick={() => setActiveTab('profile')}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'profile' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'profile' ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
                 >
-                    <span className="flex items-center gap-3"><User className="w-5 h-5" /> Profile Info</span>
+                    <span className="flex items-center gap-2.5"><User className="w-4 h-4" /> Profile Info</span>
                 </button>
 
                 <button 
                     onClick={() => setActiveTab('properties')}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'properties' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'properties' ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
                 >
-                    <span className="flex items-center gap-3">
-                        <Home className="w-5 h-5" /> {isOwner ? 'Rooms' : 'Saved Rooms'}
+                    <span className="flex items-center gap-2.5">
+                        <Home className="w-4 h-4" /> {isOwner ? 'Rooms' : 'Saved Rooms'}
                     </span>
                     {rooms.length > 0 && (
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'properties' ? 'bg-gray-700 text-white' : 'bg-gray-100'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${activeTab === 'properties' ? 'bg-white/20 dark:bg-black/15 text-current' : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'}`}>
                             {rooms.length}
                         </span>
                     )}
                 </button>
 
-
-
                 <button 
                     onClick={() => setActiveTab('inquiries')}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'inquiries' ? 'bg-gray-900 text-white shadow-lg scale-[1.02]' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'inquiries' ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
                 >
-                    <span className="flex items-center gap-3"><MessageSquare className="w-5 h-5" /> {isOwner ? 'Inquiries' : 'Inquiries Sent'}</span>
+                    <span className="flex items-center gap-2.5"><MessageSquare className="w-4 h-4" /> {isOwner ? 'Inquiries' : 'Inquiries Sent'}</span>
                     {inquiries.length > 0 && (
-                        <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'inquiries' ? 'bg-[#E83A30] text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${activeTab === 'inquiries' ? 'bg-[#FF9F0A] text-white' : 'bg-[#FF9F0A]/12 text-[#FF9F0A]'}`}>
                             {inquiries.length}
                         </span>
                     )}
@@ -338,23 +336,23 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
 
                 <button 
                     onClick={() => setActiveTab('bookings')}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'bookings' ? 'bg-gray-900 text-white shadow-lg' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'bookings' ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
                 >
-                    <span className="flex items-center gap-3">
-                        <Calendar className="w-5 h-5" /> {isOwner ? 'Booking Requests' : 'My Bookings'}
+                    <span className="flex items-center gap-2.5">
+                        <Calendar className="w-4 h-4" /> {isOwner ? 'Booking Requests' : 'My Bookings'}
                     </span>
                 </button>
 
                 {isOwner && (
                     <button 
                         onClick={() => setActiveTab('analytics')}
-                        className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'analytics' ? 'bg-[#E83A30] text-white shadow-lg shadow-red-600/20' : 'bg-white text-gray-500 hover:bg-gray-100 hover:text-gray-900 shadow-sm border border-gray-100'}`}
+                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'analytics' ? 'bg-[#FF9F0A] text-white border-[#FF9F0A] font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
                     >
-                        <span className="flex items-center gap-3">
-                            <BarChart3 className="w-5 h-5" /> Analytics
+                        <span className="flex items-center gap-2.5">
+                            <BarChart3 className="w-4 h-4" /> Analytics
                         </span>
                         {analytics && (
-                            <span className={`px-2 py-0.5 rounded-full text-xs ${activeTab === 'analytics' ? 'bg-white/20 text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
+                            <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${activeTab === 'analytics' ? 'bg-white/20 text-white' : 'bg-[#30D158]/12 text-[#30D158]'}`}>
                                 Live
                             </span>
                         )}
@@ -364,49 +362,48 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                 {/* Refer & Earn (KRP) Tab - Available to both Students & Owners */}
                 <button 
                     onClick={() => setActiveTab('referral')}
-                    className={`w-full flex items-center justify-between px-5 py-3.5 rounded-2xl font-bold transition-all ${activeTab === 'referral' ? 'bg-gradient-to-r from-[#E83A30] to-[#F0994E] text-white shadow-lg shadow-orange-500/20' : 'bg-white text-gray-700 hover:bg-orange-50 hover:text-[#E83A30] shadow-sm border border-orange-100'}`}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'referral' ? 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[rgba(255,159,10,0.28)] hover:border-[#FF9F0A]'}`}
                 >
-                    <span className="flex items-center gap-3">
-                        <Gift className="w-5 h-5" /> Refer &amp; Earn
+                    <span className="flex items-center gap-2.5">
+                        <Gift className={`w-4 h-4 ${activeTab === 'referral' ? 'text-white' : 'text-[#FF9F0A]'}`} /> Refer &amp; Earn
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${activeTab === 'referral' ? 'bg-white/20 text-white' : 'bg-orange-100 text-[#E83A30]'}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider tabular-nums ${activeTab === 'referral' ? 'bg-white/20 text-white' : 'bg-[#FF9F0A]/12 text-[#FF9F0A]'}`}>
                         {hasReferrerProfile ? 'Active' : 'Earn ₹100+'}
                     </span>
                 </button>
 
-
-
                 {/* Logout Button (Desktop only, mobile version is at the absolute bottom) */}
-                <div className="hidden md:block pt-6 mt-4 border-t border-gray-100">
+                <div className="hidden md:block pt-4 mt-3 border-t border-[var(--border-subtle)]">
                     <form action="/auth/signout" method="post">
                         <button 
                             type="submit"
-                            className="w-full flex items-center gap-3 px-5 py-3.5 text-gray-500 font-bold hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all"
+                            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-sm text-[var(--text-secondary)] font-medium hover:text-[#FF375F] hover:bg-[#FF375F]/10 rounded-xl transition-all"
                         >
-                            <LogOut className="w-5 h-5" /> Logout
+                            <LogOut className="w-4 h-4" /> Logout
                         </button>
                     </form>
                 </div>
             </div>
 
             {/* Dashboard Workspace */}
-            <div className="flex-grow p-4 md:p-8">
+            <div className="flex-grow min-w-0">
                 {/* Functional Header (Hidden on Mobile) */}
-                <div className="hidden md:flex bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-8 flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="hidden md:flex bg-[var(--bg-surface)] rounded-xl p-5 border border-[var(--border-subtle)] mb-6 flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-2xl font-black text-gray-900">
-                            Welcome back, <span className="text-[#E83A30]">{fullName || userEmail.split('@')[0]}</span>!
+                        <h1 className="text-xl font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
+                            Welcome back, <span className="text-[#FF9F0A]">{fullName || userEmail.split('@')[0]}</span>
                         </h1>
-                        <p className="text-gray-500 text-sm">Manage your account and activities here.</p>
+                        <p className="text-[var(--text-secondary)] text-xs mt-0.5">Manage your listings, inquiries, and ambassador account.</p>
                     </div>
                     
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                         <button 
                             onClick={() => supabase.auth.signOut().then(() => window.location.href = '/')}
-                            className="p-3 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-2xl transition-all"
+                            className="h-9 px-3 text-xs font-semibold text-[var(--text-secondary)] hover:text-[#FF375F] hover:bg-[#FF375F]/10 border border-[var(--border-subtle)] rounded-lg transition-all inline-flex items-center gap-1.5"
                             title="Sign Out"
                         >
-                            <LogOut className="w-6 h-6" />
+                            <LogOut className="w-4 h-4" />
+                            <span>Sign Out</span>
                         </button>
                     </div>
                 </div>
@@ -414,25 +411,25 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                 <div className="max-w-6xl mx-auto">
                 
                 {saveMessage && (
-                    <div className="mb-6 p-4 bg-green-50 text-green-800 border border-green-200 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-4 font-medium">
-                        <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0" /> {saveMessage}
+                    <div className="mb-5 p-3.5 bg-[#30D158]/12 text-[#30D158] border border-[#30D158]/25 rounded-xl flex items-center gap-2.5 animate-in fade-in slide-in-from-top-4 text-xs font-semibold">
+                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> {saveMessage}
                     </div>
                 )}
 
                 {/* --- PROFILE TAB --- */}
                 {activeTab === 'profile' && (
-                    <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 animate-in fade-in duration-300">
-                        <h2 className="text-2xl font-black text-gray-900 mb-6">Personal Information</h2>
+                    <div className="bg-[var(--bg-surface)] p-6 sm:p-7 rounded-xl border border-[var(--border-subtle)] animate-in fade-in duration-300">
+                        <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-5">Personal Information</h2>
                         
-                        <form onSubmit={handleSaveProfile} className="space-y-8">
+                        <form onSubmit={handleSaveProfile} className="space-y-6">
                             
                             {/* Avatar Section */}
-                            <div className="flex items-center gap-6 pb-8 border-b border-gray-100">
+                            <div className="flex items-center gap-5 pb-6 border-b border-[var(--border-subtle)]">
                                 <div className="relative group hover:cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                                    <div className="w-24 h-24 rounded-full overflow-hidden bg-gray-100 border-4 border-white shadow-md flex items-center justify-center relative bg-cover bg-center" style={{ backgroundImage: `url(${avatarUrl || 'https://via.placeholder.com/150'})`}}>
-                                        {!avatarUrl && <User className="w-10 h-10 text-gray-300" />}
-                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <Camera className="w-6 h-6 text-white" />
+                                    <div className="w-20 h-20 rounded-full overflow-hidden bg-[var(--bg-canvas)] border-2 border-[var(--border-strong)] flex items-center justify-center relative bg-cover bg-center" style={{ backgroundImage: `url(${avatarUrl || 'https://via.placeholder.com/150'})`}}>
+                                        {!avatarUrl && <User className="w-8 h-8 text-[var(--text-secondary)]" />}
+                                        <div className="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <Camera className="w-5 h-5 text-white" />
                                         </div>
                                     </div>
                                     <input 
@@ -444,33 +441,33 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                     />
                                 </div>
                                 <div>
-                                    <h3 className="font-bold text-gray-900">Profile Photo</h3>
-                                    <p className="text-sm text-gray-500 font-medium mt-1">
+                                    <h3 className="font-semibold text-sm text-[var(--text-primary)]">Profile Photo</h3>
+                                    <p className="text-xs text-[var(--text-secondary)] mt-1">
                                         Click image to upload. Max size 2MB. {isOwner && "This shows on your room listings."}
                                     </p>
                                 </div>
                             </div>
 
                             {/* Info Fields */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="text-sm font-bold text-gray-700 mb-2 block">Full Name</label>
+                                    <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">Full Name</label>
                                     <input 
                                         type="text" 
                                         value={fullName}
                                         onChange={(e) => setFullName(e.target.value)}
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] font-medium"
+                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-3 text-sm focus:outline-none focus:border-[#FF9F0A] font-medium transition-colors"
                                         placeholder="E.g. Rajesh Kumar"
                                         required
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-sm font-bold text-gray-700 mb-2 block">Mobile Number</label>
+                                    <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">Mobile Number</label>
                                     <input 
                                         type="tel" 
                                         value={phone}
                                         onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                        className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#E83A30] font-medium"
+                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-3 text-sm focus:outline-none focus:border-[#FF9F0A] font-medium tabular-nums transition-colors"
                                         placeholder="10 digit number"
                                         required
                                         maxLength={10}
@@ -478,18 +475,18 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-sm font-bold text-gray-500 mb-2 block">Account Email (Read Only)</label>
+                                    <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">Account Email (Read Only)</label>
                                     <input 
                                         type="email" 
                                         value={userEmail}
                                         disabled
-                                        className="w-full bg-gray-100 border border-gray-200 rounded-xl px-4 py-3 text-gray-500 cursor-not-allowed font-medium"
+                                        className="w-full h-9 bg-[var(--bg-canvas)] opacity-70 border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-secondary)] cursor-not-allowed font-medium"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-sm font-bold text-gray-500 mb-2 block">Account Role</label>
-                                    <div className="w-full bg-orange-50/50 border border-orange-100 rounded-xl px-4 py-3 text-[#E83A30] font-bold uppercase tracking-wider text-sm flex items-center">
-                                        <Shield className="w-4 h-4 mr-2" /> {isOwner ? 'Room Owner' : 'Student / Seeker'}
+                                    <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">Account Role</label>
+                                    <div className="w-full h-9 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-lg px-3 text-[#FF9F0A] font-semibold uppercase tracking-wider text-xs flex items-center">
+                                        <Shield className="w-3.5 h-3.5 mr-2" /> {isOwner ? 'Room Owner' : 'Student / Seeker'}
                                     </div>
                                 </div>
                             </div>
@@ -497,7 +494,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                             <button 
                                 type="submit" 
                                 disabled={isSaving}
-                                className="w-full sm:w-auto px-8 py-3.5 bg-gray-900 text-white font-bold rounded-xl shadow-lg hover:bg-black transition-colors disabled:opacity-50"
+                                className="w-full sm:w-auto h-9 px-5 bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 text-white text-xs font-semibold rounded-lg transition-colors disabled:opacity-50"
                             >
                                 {isSaving ? 'Saving...' : 'Save Profile Changes'}
                             </button>
@@ -505,20 +502,19 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </div>
                 )}
 
-
                 {/* --- PROPERTIES / SAVED TAB --- */}
                 {activeTab === 'properties' && (
-                    <div className="animate-in fade-in duration-300">
+                    <div className="animate-in fade-in duration-300 space-y-4">
                         {/* Claim WhatsApp Room Box */}
-                        <div className="mb-6 bg-gradient-to-r from-orange-50 to-red-50 border border-orange-200 p-5 rounded-3xl shadow-sm">
-                            <h3 className="text-lg font-black text-gray-900 mb-1 flex items-center gap-2">
-                                <MapPin className="text-[#E83A30] w-5 h-5" /> Got a WhatsApp Secret Code?
+                        <div className="bg-[var(--bg-surface)] border border-[rgba(255,159,10,0.3)] p-5 rounded-xl">
+                            <h3 className="text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-1 flex items-center gap-2">
+                                <MapPin className="text-[#FF9F0A] w-4 h-4" /> Got a WhatsApp Secret Code?
                             </h3>
-                            <p className="text-sm text-gray-600 font-medium mb-3">If you listed your room using our WhatsApp Bot, paste your secret ownership code below to instantly link the room to your account.</p>
+                            <p className="text-xs text-[var(--text-secondary)] mb-3">If you listed your room using our WhatsApp Bot, paste your secret ownership code below to instantly link the room to your account.</p>
                             
-                            <form onSubmit={handleClaimRoom} className="flex flex-col sm:flex-row gap-3">
+                            <form onSubmit={handleClaimRoom} className="flex flex-col sm:flex-row gap-2.5">
                                 <input 
-                                    className="flex-1 bg-white border border-gray-300 rounded-xl px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#E83A30] font-bold text-gray-900 tracking-wider uppercase placeholder:tracking-normal placeholder-gray-400"
+                                    className="flex-1 h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 focus:outline-none focus:border-[#FF9F0A] text-sm font-semibold text-[var(--text-primary)] tracking-wider uppercase placeholder:tracking-normal placeholder:text-[var(--text-secondary)]"
                                     placeholder="e.g. KAN-XYZ1"
                                     value={claimCodeVal}
                                     onChange={(e) => setClaimCodeVal(e.target.value.toUpperCase())}
@@ -528,87 +524,87 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                 <button
                                     type="submit"
                                     disabled={isClaiming || !claimCodeVal.trim()}
-                                    className="px-6 py-2.5 bg-[#E83A30] hover:bg-[#d03326] disabled:opacity-50 text-white font-bold rounded-xl whitespace-nowrap transition-all shadow-sm"
+                                    className="h-9 px-5 bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 disabled:opacity-50 text-white text-xs font-semibold rounded-lg whitespace-nowrap transition-colors"
                                 >
                                     {isClaiming ? 'Claiming...' : 'Claim Room'}
                                 </button>
                             </form>
                             {claimMessage && (
-                                <p className={`mt-3 text-sm font-bold ${claimMessage.startsWith('✅') ? 'text-green-600' : 'text-red-600'}`}>
+                                <p className={`mt-2.5 text-xs font-semibold ${claimMessage.startsWith('✅') ? 'text-[#30D158]' : 'text-[#FF375F]'}`}>
                                     {claimMessage}
                                 </p>
                             )}
                         </div>
 
                         {rooms.length === 0 ? (
-                            <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
-                                <Building2 className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-gray-900">{isOwner ? 'No Listings Yet' : 'No Saved Rooms'}</h3>
-                                <p className="text-gray-500 font-medium mt-2 mb-6">
+                            <div className="bg-[var(--bg-surface)] p-10 rounded-xl border border-[var(--border-subtle)] text-center">
+                                <Building2 className="w-12 h-12 text-[var(--text-secondary)] opacity-40 mx-auto mb-3" />
+                                <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)]">{isOwner ? 'No Listings Yet' : 'No Saved Rooms'}</h3>
+                                <p className="text-xs text-[var(--text-secondary)] mt-1.5 mb-5">
                                     {isOwner 
                                     ? "Start earning by listing your first room on Kanelijo today." 
                                     : "Explore rooms and tap the heart icon to save them here."}
                                 </p>
-                                <a href={isOwner ? "/list-room" : "/rooms"} className="inline-block px-8 py-3.5 bg-[#E83A30] hover:bg-[#d03326] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl transition-all hover:scale-105 active:scale-95">
+                                <a href={isOwner ? "/list-room" : "/rooms"} className="inline-flex items-center justify-center h-9 px-5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white text-xs font-semibold rounded-lg transition-all">
                                     {isOwner ? "+ List a Room" : "Find Rooms"}
                                 </a>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 gap-4">
+                            <div className="grid grid-cols-1 gap-3">
                                 {rooms.map(room => (
-                                    <div key={room.id} className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-5 items-start sm:items-center">
+                                    <div key={room.id} className="bg-[var(--bg-surface)] p-4 rounded-xl border border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.34)] transition-all flex flex-col sm:flex-row gap-4 items-start sm:items-center">
                                         <div 
-                                            className="w-full sm:w-36 aspect-video sm:aspect-square rounded-2xl bg-gray-200 bg-cover bg-center flex-shrink-0" 
+                                            className="w-full sm:w-32 aspect-video sm:aspect-square rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] bg-cover bg-center flex-shrink-0" 
                                             style={{ backgroundImage: `url(${room.images && room.images.length > 0 ? room.images[0] : "https://via.placeholder.com/300"})` }}
                                         />
                                         <div className="flex-1 min-w-0 w-full">
                                             <div className="flex items-center justify-between mb-1">
-                                                <span className="text-xs font-black text-[#E83A30] uppercase tracking-wider">{room.room_type}</span>
+                                                <span className="text-[11px] font-semibold text-[#FF9F0A] uppercase tracking-wider">{room.room_type}</span>
                                                 {isOwner && (
-                                                    <span className={`text-xs font-bold px-2 py-1 rounded border ${room.status === 'Available' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-gray-100 text-gray-600 border-gray-200'}`}>
+                                                    <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${room.status === 'Available' ? 'bg-[#30D158]/12 text-[#30D158] border-[#30D158]/25' : room.status === 'Rejected' ? 'bg-[#FF375F]/12 text-[#FF375F] border-[#FF375F]/25' : 'bg-[#FFB340]/12 text-[#FFB340] border-[#FFB340]/25'}`}>
                                                         {room.status || 'Available'}
                                                     </span>
                                                 )}
                                             </div>
-                                            <h3 className="text-lg font-bold text-gray-900 mb-1 truncate">{room.title}</h3>
-                                            <p className="text-sm font-medium text-gray-500 truncate mb-3">{room.address}</p>
+                                            <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-0.5 truncate">{room.title}</h3>
+                                            <p className="text-xs text-[var(--text-secondary)] truncate mb-3">{room.address}</p>
                                             
-                                            <div className="flex items-center justify-between mt-auto">
-                                                <div className="text-lg font-black text-gray-900">
-                                                    ₹{room.rent_monthly} <span className="text-xs text-gray-500 font-medium line-through align-top">/mo</span>
+                                            <div className="flex items-center justify-between flex-wrap gap-2 mt-auto">
+                                                <div className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
+                                                    ₹{room.rent_monthly} <span className="text-xs text-[var(--text-secondary)] font-normal">/mo</span>
                                                 </div>
                                                 
-                                                <div className="flex items-center gap-2">
-                                                    <a href={`/rooms/${room.id}`} className="px-3 py-1.5 text-sm font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">View</a>
+                                                <div className="flex items-center gap-1.5">
+                                                    <a href={`/rooms/${room.id}`} className="h-8 px-3 inline-flex items-center text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg transition-colors">View</a>
                                                     {isOwner ? (
                                                         <>
                                                             <button 
                                                                 onClick={() => setEditingRoom(room)}
-                                                                className="px-3 py-1.5 text-sm font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1"
+                                                                className="h-8 px-3 text-xs font-semibold text-[#FF9F0A] bg-[#FF9F0A]/12 hover:bg-[#FF9F0A]/20 border border-[#FF9F0A]/25 rounded-lg transition-colors flex items-center gap-1"
                                                             >
-                                                                <Edit3 className="w-4 h-4" /> Edit
+                                                                <Edit3 className="w-3.5 h-3.5" /> Edit
                                                             </button>
                                                             <button 
                                                                 onClick={() => confirmDeleteRoom(room.id)}
-                                                                className="px-3 py-1.5 text-sm font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center gap-1"
+                                                                className="h-8 px-3 text-xs font-semibold text-[#FF375F] bg-[#FF375F]/12 hover:bg-[#FF375F]/20 border border-[#FF375F]/25 rounded-lg transition-colors flex items-center gap-1"
                                                             >
-                                                                <Trash2 className="w-4 h-4" /> Delete
+                                                                <Trash2 className="w-3.5 h-3.5" /> Delete
                                                             </button>
                                                             {room.description?.includes('[🚨 GUEST LISTING') && (
                                                                 <button 
                                                                     onClick={() => setTransferringRoomId(room.id)}
-                                                                    className="px-3 py-1.5 text-sm font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors flex items-center gap-1"
+                                                                    className="h-8 px-3 text-xs font-semibold text-[#AF52DE] bg-[#AF52DE]/12 hover:bg-[#AF52DE]/20 border border-[#AF52DE]/25 rounded-lg transition-colors flex items-center gap-1"
                                                                 >
-                                                                    <Upload className="w-4 h-4" /> Transfer
+                                                                    <Upload className="w-3.5 h-3.5" /> Transfer
                                                                 </button>
                                                             )}
                                                         </>
                                                     ) : (
                                                         <button 
-                                                            className="px-3 py-1.5 text-sm font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center gap-1"
+                                                            className="h-8 px-3 text-xs font-semibold text-[#FF375F] bg-[#FF375F]/12 border border-[#FF375F]/25 rounded-lg flex items-center gap-1"
                                                             disabled
                                                         >
-                                                            <Shield className="w-4 h-4" /> Saved
+                                                            <Shield className="w-3.5 h-3.5" /> Saved
                                                         </button>
                                                     )}
                                                 </div>
@@ -621,118 +617,115 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </div>
                 )}
 
-
-
-
                 {/* --- REAL ESTATE TAB --- */}
                 {activeTab === 'real-estate' && (
                     <div className="animate-in fade-in duration-300">
-                        <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center justify-between mb-5">
                             <div>
-                                <h2 className="text-xl font-black text-gray-900">Real Estate Properties</h2>
-                                <p className="text-sm text-gray-500 font-medium">Homes, Plots & Commercial Halls you listed on Kanelijo</p>
+                                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Real Estate Properties</h2>
+                                <p className="text-xs text-[var(--text-secondary)]">Homes, Plots &amp; Commercial Halls you listed on Kanelijo</p>
                             </div>
                             <a
                                 href="/list-property"
-                                className="px-5 py-2.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:from-[#d03326] hover:to-[#e0883f] text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-md shadow-orange-500/20 transition-all flex items-center gap-1.5"
+                                className="h-9 px-4 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold text-xs rounded-lg transition-all flex items-center gap-1.5"
                             >
                                 + List Property Free
                             </a>
                         </div>
 
                         {properties.length === 0 ? (
-                            <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
-                                <div className="text-5xl mb-4">🏠</div>
-                                <h3 className="text-xl font-bold text-gray-900 mb-2">No Properties Listed Yet</h3>
-                                <p className="text-gray-500 font-medium max-w-md mx-auto mb-6">
+                            <div className="bg-[var(--bg-surface)] p-10 rounded-xl border border-[var(--border-subtle)] text-center">
+                                <div className="text-4xl mb-3">🏠</div>
+                                <h3 className="text-base font-semibold text-[var(--text-primary)] mb-1.5">No Properties Listed Yet</h3>
+                                <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto mb-5">
                                     Sell or rent your Home, Residential Plot, or Commercial Hall with direct buyers and zero brokerage.
                                 </p>
                                 <a
                                     href="/list-property"
-                                    className="inline-block px-8 py-3.5 bg-[#111111] hover:bg-black text-white font-bold rounded-2xl shadow-lg transition-all text-sm uppercase tracking-wider"
+                                    className="inline-flex items-center justify-center h-9 px-5 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold rounded-lg text-xs"
                                 >
                                     + List Your First Property
                                 </a>
                             </div>
                         ) : (
-                            <div className="grid grid-cols-1 gap-4">
+                            <div className="grid grid-cols-1 gap-3">
                                 {properties.map((property) => (
                                     <div
                                         key={property.id}
-                                        className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-5 items-start sm:items-center hover:border-gray-200 transition-all"
+                                        className="bg-[var(--bg-surface)] p-4 rounded-xl border border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.34)] flex flex-col sm:flex-row gap-4 items-start sm:items-center transition-all"
                                     >
                                         <div
-                                            className="w-full sm:w-40 aspect-video sm:aspect-square rounded-2xl bg-gray-100 bg-cover bg-center flex-shrink-0 border border-gray-100"
+                                            className="w-full sm:w-36 aspect-video sm:aspect-square rounded-lg bg-[var(--bg-canvas)] bg-cover bg-center flex-shrink-0 border border-[var(--border-subtle)]"
                                             style={{
                                                 backgroundImage: `url(${property.images && property.images.length > 0 ? property.images[0] : '/images/default_room.png'})`
                                             }}
                                         />
                                         <div className="flex-1 min-w-0 w-full">
-                                            <div className="flex items-center justify-between mb-1.5">
-                                                <span className="text-xs font-black text-[#E83A30] uppercase tracking-wider">
-                                                    {property.property_type === 'home' ? '🏠 Home' : property.property_type === 'plot' ? '🏗️ Plot' : '🏢 Shop'} · For {property.listing_type}
+                                            <div className="flex items-center justify-between mb-1">
+                                                <span className="text-[11px] font-semibold text-[#FF9F0A] uppercase tracking-wider">
+                                                    {property.property_type === 'home' ? 'Home' : property.property_type === 'plot' ? 'Plot' : 'Shop'} · For {property.listing_type}
                                                 </span>
                                                 <span
-                                                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${
+                                                    className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                                                         property.status === 'active'
-                                                            ? 'bg-green-50 text-green-700 border-green-200'
+                                                            ? 'bg-[#30D158]/12 text-[#30D158] border-[#30D158]/25'
                                                             : property.status === 'sold' || property.status === 'rented'
-                                                            ? 'bg-gray-100 text-gray-600 border-gray-200'
-                                                            : 'bg-yellow-50 text-yellow-700 border-yellow-200'
+                                                            ? 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
+                                                            : 'bg-[#FFB340]/12 text-[#FFB340] border-[#FFB340]/25'
                                                     }`}
                                                 >
-                                                    {property.status === 'active' ? '🟢 Active' : property.status}
+                                                    {property.status === 'active' ? 'Active' : property.status}
                                                 </span>
                                             </div>
 
-                                            <h3 className="text-lg font-bold text-gray-900 mb-1 truncate">{property.title}</h3>
-                                            <p className="text-sm font-medium text-gray-500 truncate mb-3">📍 {property.address}, {property.city}</p>
+                                            <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-0.5 truncate">{property.title}</h3>
+                                            <p className="text-xs text-[var(--text-secondary)] truncate mb-2.5">{property.address}, {property.city}</p>
 
                                             <div className="flex items-center gap-2 mb-3 flex-wrap">
                                                 {property.property_type === 'home' && property.metadata?.total_area && (
-                                                    <span className="bg-orange-50 border border-orange-200 text-orange-950 font-bold text-xs px-2.5 py-1 rounded-full">
-                                                        📐 {property.metadata.total_area} {property.metadata.area_unit || 'Sq Ft'}
+                                                    <span className="bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] font-semibold text-[11px] px-2.5 py-0.5 rounded-full tabular-nums">
+                                                        {property.metadata.total_area} {property.metadata.area_unit || 'Sq Ft'}
                                                     </span>
                                                 )}
                                                 {property.property_type === 'plot' && property.metadata?.area && (
-                                                    <span className="bg-orange-50 border border-orange-200 text-orange-950 font-bold text-xs px-2.5 py-1 rounded-full">
-                                                        📐 {property.metadata.area} {property.metadata.area_unit || 'Gaj'}
+                                                    <span className="bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] font-semibold text-[11px] px-2.5 py-0.5 rounded-full tabular-nums">
+                                                        {property.metadata.area} {property.metadata.area_unit || 'Gaj'}
                                                     </span>
                                                 )}
                                                 {property.property_type === 'hall' && property.metadata?.carpet_area && (
-                                                    <span className="bg-orange-50 border border-orange-200 text-orange-950 font-bold text-xs px-2.5 py-1 rounded-full">
-                                                        📐 {property.metadata.carpet_area} {property.metadata.area_unit || 'Sq Ft'}
+                                                    <span className="bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] font-semibold text-[11px] px-2.5 py-0.5 rounded-full tabular-nums">
+                                                        {property.metadata.carpet_area} {property.metadata.area_unit || 'Sq Ft'}
                                                     </span>
                                                 )}
                                                 {property.views > 0 && (
-                                                    <span className="text-xs text-gray-400 font-medium ml-1">
-                                                        👁 {property.views} views
+                                                    <span className="text-xs text-[var(--text-secondary)] font-medium tabular-nums">
+                                                        {property.views} views
                                                     </span>
                                                 )}
                                             </div>
 
-                                            <div className="flex items-center justify-between mt-auto pt-3 border-t border-gray-50">
-                                                <div className="text-lg font-black text-gray-900 font-serif">
+                                            <div className="flex items-center justify-between flex-wrap gap-2 mt-auto pt-3 border-t border-[var(--border-subtle)]">
+                                                <div className="text-base font-semibold text-[var(--text-primary)] tabular-nums">
                                                     ₹{property.price?.toLocaleString('en-IN')}
-                                                    {property.listing_type === 'rent' && <span className="text-xs font-sans text-gray-500 font-normal">/mo</span>}
+                                                    {property.listing_type === 'rent' && <span className="text-xs text-[var(--text-secondary)] font-normal">/mo</span>}
                                                 </div>
 
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-1.5">
                                                     <a
                                                         href={`/properties/${property.id}`}
-                                                        className="px-3.5 py-1.5 text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                                                        className="h-8 px-3 inline-flex items-center text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg transition-colors"
                                                     >
                                                         View
                                                     </a>
                                                     <button
                                                         onClick={() => setEditingProperty(property)}
-                                                        className="px-3.5 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors flex items-center gap-1"
+                                                        className="h-8 px-3 text-xs font-semibold text-[#FF9F0A] bg-[#FF9F0A]/12 hover:bg-[#FF9F0A]/20 border border-[#FF9F0A]/25 rounded-lg transition-colors flex items-center gap-1"
                                                     >
                                                         <Edit3 className="w-3.5 h-3.5" /> Edit
                                                     </button>
                                                     <button
                                                         onClick={() => confirmDeleteProperty(property.id)}
-                                                        className="px-3.5 py-1.5 text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 rounded-lg transition-colors flex items-center gap-1"
+                                                        className="h-8 px-3 text-xs font-semibold text-[#FF375F] bg-[#FF375F]/12 hover:bg-[#FF375F]/20 border border-[#FF375F]/25 rounded-lg transition-colors flex items-center gap-1"
                                                     >
                                                         <Trash2 className="w-3.5 h-3.5" /> Delete
                                                     </button>
@@ -750,10 +743,10 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                 {activeTab === 'inquiries' && (
                     <div className="animate-in fade-in duration-300">
                         {inquiries.length === 0 ? (
-                            <div className="bg-white p-12 rounded-2xl shadow-sm border border-gray-100 text-center">
-                                <MessageSquare className="w-12 h-12 text-gray-200 mx-auto mb-3" />
-                                <h3 className="text-base font-bold text-gray-900">{isOwner ? 'No Inquiries Yet' : 'No Inquiries Sent'}</h3>
-                                <p className="text-sm text-gray-400 font-medium mt-1">
+                            <div className="bg-[var(--bg-surface)] p-10 rounded-xl border border-[var(--border-subtle)] text-center">
+                                <MessageSquare className="w-10 h-10 text-[var(--text-secondary)] opacity-40 mx-auto mb-3" />
+                                <h3 className="text-base font-semibold text-[var(--text-primary)]">{isOwner ? 'No Inquiries Yet' : 'No Inquiries Sent'}</h3>
+                                <p className="text-xs text-[var(--text-secondary)] mt-1">
                                     {isOwner 
                                         ? 'Inquiries from students will appear here.' 
                                         : 'Contact owners from room pages to see them here.'
@@ -761,36 +754,36 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                 </p>
                             </div>
                         ) : (
-                            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-50 overflow-hidden">
+                            <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)] overflow-hidden">
                                 {inquiries.map(inq => (
-                                    <div key={inq.id} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors">
+                                    <div key={inq.id} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--bg-canvas)]/60 transition-colors">
                                         {isOwner ? (
                                             <>
-                                                <div className="w-9 h-9 rounded-full bg-gray-100 border border-gray-200 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.student?.profile_image || ''})`}} />
+                                                <div className="w-9 h-9 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.student?.profile_image || ''})`}} />
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-bold text-gray-900 leading-tight truncate">{inq.student?.full_name || 'A Student'}</p>
-                                                    <p className="text-xs text-gray-400 truncate">{inq.room?.title}</p>
+                                                    <p className="text-sm font-semibold text-[var(--text-primary)] leading-tight truncate">{inq.student?.full_name || 'A Student'}</p>
+                                                    <p className="text-xs text-[var(--text-secondary)] truncate">{inq.room?.title}</p>
                                                 </div>
                                                 <div className="flex items-center gap-2 flex-shrink-0">
                                                     {inq.student?.phone && (
                                                         <>
-                                                            <a href={`tel:${inq.student.phone}`} className="text-xs font-bold text-[#E83A30] hover:underline">Call</a>
-                                                            <a href={`https://wa.me/91${inq.student.phone}`} target="_blank" rel="noreferrer" className="text-xs font-bold text-green-600 hover:underline">WhatsApp</a>
+                                                            <a href={`tel:${inq.student.phone}`} className="h-7 px-2.5 inline-flex items-center rounded-lg bg-[#FF9F0A]/12 text-[#FF9F0A] text-xs font-semibold hover:bg-[#FF9F0A]/20">Call</a>
+                                                            <a href={`https://wa.me/91${inq.student.phone}`} target="_blank" rel="noreferrer" className="h-7 px-2.5 inline-flex items-center rounded-lg bg-[#30D158]/12 text-[#30D158] text-xs font-semibold hover:bg-[#30D158]/20">WhatsApp</a>
                                                         </>
                                                     )}
                                                 </div>
                                             </>
                                         ) : (
                                             <>
-                                                <div className="w-9 h-9 rounded-lg bg-gray-100 overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.room?.images?.[0] || ''})`}} />
+                                                <div className="w-9 h-9 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] overflow-hidden bg-cover bg-center flex-shrink-0" style={{backgroundImage: `url(${inq.room?.images?.[0] || ''})`}} />
                                                 <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-bold text-gray-900 truncate">{inq.room?.title}</p>
-                                                    <p className="text-xs text-gray-400 truncate">{inq.room?.address}</p>
+                                                    <p className="text-sm font-semibold text-[var(--text-primary)] truncate">{inq.room?.title}</p>
+                                                    <p className="text-xs text-[var(--text-secondary)] truncate">{inq.room?.address}</p>
                                                 </div>
-                                                <a href={`/rooms/${inq.room_id}`} className="text-xs font-bold text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg transition-colors flex-shrink-0">View</a>
+                                                <a href={`/rooms/${inq.room_id}`} className="h-8 px-3 inline-flex items-center text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg transition-colors flex-shrink-0">View</a>
                                             </>
                                         )}
-                                        <span className="text-[10px] text-gray-300 font-medium flex-shrink-0 ml-1">{new Date(inq.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
+                                        <span className="text-[11px] text-[var(--text-secondary)] font-medium tabular-nums flex-shrink-0 ml-1">{new Date(inq.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</span>
                                     </div>
                                 ))}
                             </div>
@@ -805,79 +798,84 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
 
                 {/* --- ANALYTICS TAB (Owner Only) --- */}
                 {activeTab === 'analytics' && isOwner && (
-                    <div className="animate-in fade-in duration-300 space-y-6">
+                    <div className="animate-in fade-in duration-300 space-y-5">
                         {/* Analytics Header */}
-                        <div className="bg-gradient-to-r from-gray-900 to-gray-800 p-6 md:p-8 rounded-3xl shadow-xl text-white">
-                            <div className="flex items-center gap-3 mb-1">
-                                <BarChart3 className="w-6 h-6 text-[#F0994E]" />
-                                <h2 className="text-2xl font-black">Your Performance</h2>
+                        <div className="bg-[#15151A] border border-white/10 p-6 rounded-xl text-[#F5F5F7] relative overflow-hidden">
+                            <div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -top-12 right-0 h-44 w-64 rounded-full opacity-20 blur-[60px]"
+                                style={{ background: "radial-gradient(circle, #FF9F0A 0%, #FF6B4A 50%, #AF52DE 100%)" }}
+                            />
+                            <div className="relative z-10 flex items-center gap-2.5 mb-1">
+                                <BarChart3 className="w-5 h-5 text-[#FF9F0A]" />
+                                <h2 className="text-lg font-semibold tracking-[-0.02em] text-white">Your Performance</h2>
                             </div>
-                            <p className="text-gray-400 text-sm font-medium">Real-time analytics for all your listings</p>
+                            <p className="relative z-10 text-[#98989F] text-xs">Real-time analytics for all your listings</p>
                         </div>
 
                         {analytics ? (
                             <>
                                 {/* KPI Cards */}
-                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                                     {/* Views Card */}
-                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="bg-blue-50 p-3 rounded-xl">
-                                                <Eye className="w-6 h-6 text-blue-600" />
+                                    <div className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <div className="bg-[#FF9F0A]/12 p-2.5 rounded-lg">
+                                                <Eye className="w-4 h-4 text-[#FF9F0A]" />
                                             </div>
                                             {analytics.weeklyViews > 0 && (
-                                                <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                                <span className="flex items-center gap-1 text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 px-2 py-0.5 rounded-full tabular-nums">
                                                     <ArrowUpRight className="w-3 h-3" />
                                                     +{analytics.weeklyViews}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-3xl font-black text-gray-900">{analytics.totalViews.toLocaleString()}</div>
-                                        <div className="text-sm font-bold text-gray-400 mt-1">Total Views</div>
-                                        <div className="text-xs text-gray-500 font-medium mt-2 flex items-center gap-1">
-                                            <TrendingUp className="w-3 h-3" />
+                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{analytics.totalViews.toLocaleString()}</div>
+                                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mt-1">Total Views</div>
+                                        <div className="text-xs text-[var(--text-secondary)] mt-1.5 flex items-center gap-1 tabular-nums">
+                                            <TrendingUp className="w-3 h-3 text-[#FF9F0A]" />
                                             {analytics.weeklyViews} this week
                                         </div>
                                     </div>
 
                                     {/* Saves Card */}
-                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="bg-red-50 p-3 rounded-xl">
-                                                <Heart className="w-6 h-6 text-[#E83A30]" />
+                                    <div className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <div className="bg-[#FF375F]/12 p-2.5 rounded-lg">
+                                                <Heart className="w-4 h-4 text-[#FF375F]" />
                                             </div>
                                             {analytics.weeklySaves > 0 && (
-                                                <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                                <span className="flex items-center gap-1 text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 px-2 py-0.5 rounded-full tabular-nums">
                                                     <ArrowUpRight className="w-3 h-3" />
                                                     +{analytics.weeklySaves}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-3xl font-black text-gray-900">{analytics.totalSaves.toLocaleString()}</div>
-                                        <div className="text-sm font-bold text-gray-400 mt-1">Total Saves</div>
-                                        <div className="text-xs text-gray-500 font-medium mt-2 flex items-center gap-1">
-                                            <TrendingUp className="w-3 h-3" />
+                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{analytics.totalSaves.toLocaleString()}</div>
+                                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mt-1">Total Saves</div>
+                                        <div className="text-xs text-[var(--text-secondary)] mt-1.5 flex items-center gap-1 tabular-nums">
+                                            <TrendingUp className="w-3 h-3 text-[#FF375F]" />
                                             {analytics.weeklySaves} this week
                                         </div>
                                     </div>
 
                                     {/* Inquiries Card */}
-                                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
-                                        <div className="flex items-center justify-between mb-4">
-                                            <div className="bg-orange-50 p-3 rounded-xl">
-                                                <MessageSquare className="w-6 h-6 text-[#F0994E]" />
+                                    <div className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="flex items-center justify-between mb-3">
+                                            <div className="bg-[#FF6B4A]/12 p-2.5 rounded-lg">
+                                                <MessageSquare className="w-4 h-4 text-[#FF6B4A]" />
                                             </div>
                                             {analytics.weeklyInquiries > 0 && (
-                                                <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                                                <span className="flex items-center gap-1 text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 px-2 py-0.5 rounded-full tabular-nums">
                                                     <ArrowUpRight className="w-3 h-3" />
                                                     +{analytics.weeklyInquiries}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-3xl font-black text-gray-900">{analytics.totalInquiries.toLocaleString()}</div>
-                                        <div className="text-sm font-bold text-gray-400 mt-1">Total Inquiries</div>
-                                        <div className="text-xs text-gray-500 font-medium mt-2 flex items-center gap-1">
-                                            <TrendingUp className="w-3 h-3" />
+                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{analytics.totalInquiries.toLocaleString()}</div>
+                                        <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mt-1">Total Inquiries</div>
+                                        <div className="text-xs text-[var(--text-secondary)] mt-1.5 flex items-center gap-1 tabular-nums">
+                                            <TrendingUp className="w-3 h-3 text-[#FF6B4A]" />
                                             {analytics.weeklyInquiries} this week
                                         </div>
                                     </div>
@@ -885,32 +883,32 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
 
                                 {/* Per-Room Breakdown */}
                                 {analytics.perRoomStats && analytics.perRoomStats.length > 0 && (
-                                    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-                                        <div className="p-6 border-b border-gray-100">
-                                            <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-                                                <Building2 className="w-5 h-5 text-[#E83A30]" />
+                                    <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
+                                        <div className="px-5 py-4 border-b border-[var(--border-subtle)]">
+                                            <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
+                                                <Building2 className="w-4 h-4 text-[#FF9F0A]" />
                                                 Per Room Breakdown
                                             </h3>
-                                            <p className="text-sm text-gray-400 font-medium mt-1">How each listing is performing</p>
+                                            <p className="text-xs text-[var(--text-secondary)] mt-0.5">How each listing is performing</p>
                                         </div>
-                                        <div className="divide-y divide-gray-50">
+                                        <div className="divide-y divide-[var(--border-subtle)]">
                                             {analytics.perRoomStats.map((stat: any) => (
-                                                <div key={stat.id} className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors">
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-bold text-gray-900 truncate">{stat.title}</p>
+                                                <div key={stat.id} className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-canvas)]/60 transition-colors">
+                                                    <div className="flex-1 min-w-0 pr-3">
+                                                        <p className="text-sm font-medium text-[var(--text-primary)] truncate">{stat.title}</p>
                                                     </div>
-                                                    <div className="flex items-center gap-6 flex-shrink-0">
+                                                    <div className="flex items-center gap-6 flex-shrink-0 tabular-nums">
                                                         <div className="text-center">
-                                                            <div className="text-base font-black text-gray-900">{stat.views}</div>
-                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Views</div>
+                                                            <div className="text-sm font-semibold text-[var(--text-primary)]">{stat.views}</div>
+                                                            <div className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Views</div>
                                                         </div>
                                                         <div className="text-center">
-                                                            <div className="text-base font-black text-[#E83A30]">{stat.saves}</div>
-                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Saves</div>
+                                                            <div className="text-sm font-semibold text-[#FF375F]">{stat.saves}</div>
+                                                            <div className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Saves</div>
                                                         </div>
                                                         <div className="text-center">
-                                                            <div className="text-base font-black text-[#F0994E]">{stat.inquiries}</div>
-                                                            <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Inquiries</div>
+                                                            <div className="text-sm font-semibold text-[#FF9F0A]">{stat.inquiries}</div>
+                                                            <div className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Inquiries</div>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -920,14 +918,14 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                 )}
 
                                 {/* Pro Insight Banner */}
-                                <div className="bg-gradient-to-r from-[#E83A30]/10 to-[#F0994E]/10 border border-[#E83A30]/20 p-6 rounded-2xl">
+                                <div className="bg-[var(--bg-surface)] border border-[rgba(255,159,10,0.3)] p-4 rounded-xl">
                                     <div className="flex items-start gap-3">
-                                        <div className="bg-gradient-to-r from-[#E83A30] to-[#F0994E] p-2 rounded-lg text-white flex-shrink-0">
-                                            <TrendingUp className="w-5 h-5" />
+                                        <div className="bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] p-2 rounded-lg text-white flex-shrink-0">
+                                            <TrendingUp className="w-4 h-4" />
                                         </div>
                                         <div>
-                                            <h4 className="font-bold text-gray-900 text-sm">Pro Insight</h4>
-                                            <p className="text-xs text-gray-600 font-medium mt-1">
+                                            <h4 className="font-semibold text-[var(--text-primary)] text-sm">Pro Insight</h4>
+                                            <p className="text-xs text-[var(--text-secondary)] mt-0.5 leading-relaxed">
                                                 People are actively searching for rooms on Kanelijo. Add high-quality photos and detailed descriptions to increase your views and get more inquiries.
                                             </p>
                                         </div>
@@ -935,13 +933,13 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                 </div>
                             </>
                         ) : (
-                            <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
-                                <BarChart3 className="w-16 h-16 text-gray-200 mx-auto mb-4" />
-                                <h3 className="text-xl font-bold text-gray-900">No Analytics Yet</h3>
-                                <p className="text-gray-500 font-medium mt-2 mb-6">
+                            <div className="bg-[var(--bg-surface)] p-10 rounded-xl border border-[var(--border-subtle)] text-center">
+                                <BarChart3 className="w-12 h-12 text-[var(--text-secondary)] opacity-40 mx-auto mb-3" />
+                                <h3 className="text-base font-semibold text-[var(--text-primary)]">No Analytics Yet</h3>
+                                <p className="text-xs text-[var(--text-secondary)] mt-1.5 mb-5">
                                     List your first room to start seeing real-time performance data.
                                 </p>
-                                <a href="/list-room" className="inline-block px-8 py-3.5 bg-[#E83A30] hover:bg-[#d03326] shadow-lg shadow-[#E83A30]/20 text-white font-bold rounded-2xl transition-all hover:scale-105 active:scale-95">
+                                <a href="/list-room" className="inline-flex items-center justify-center h-9 px-5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white text-xs font-semibold rounded-lg transition-all">
                                     + List a Room
                                 </a>
                             </div>
@@ -951,72 +949,72 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
 
                 {/* --- REFERRAL TAB --- */}
                 {activeTab === 'referral' && (
-                    <div className="space-y-6 animate-in fade-in duration-300">
+                    <div className="space-y-5 animate-in fade-in duration-300">
                         {!hasReferrerProfile ? (
                             /* Activation Card */
-                            <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-orange-100">
+                            <div className="bg-[var(--bg-surface)] rounded-xl p-6 border border-[var(--border-subtle)]">
                                 <div className="max-w-2xl">
-                                    <div className="flex items-center gap-2 mb-3">
-                                        <span className="px-3 py-1 rounded-full bg-orange-100 text-[#E83A30] text-xs font-black uppercase tracking-wider">
+                                    <div className="flex flex-wrap items-center gap-2 mb-3">
+                                        <span className="px-2.5 py-0.5 rounded-full bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25 text-[11px] font-semibold uppercase tracking-wider">
                                             Kanelijo Ambassador Program (KRP)
                                         </span>
-                                        <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+                                        <span className="text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 border border-[#30D158]/25 px-2.5 py-0.5 rounded-full">
                                             Zero Investment
                                         </span>
                                     </div>
 
-                                    <h2 className="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
+                                    <h2 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
                                         Turn Empty Rooms Into Guaranteed Cash Payouts
                                     </h2>
-                                    <p className="text-sm text-gray-500 font-medium mt-2 leading-relaxed">
+                                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
                                         Whether you are a student or a host, activate your ambassador status with one click. Scout available rooms in Sehore, list them on Kanelijo, and get paid straight to your UPI ID once verified by our team.
                                     </p>
 
                                     {/* Milestones Card */}
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
-                                        <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-3.5 text-center">
-                                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">1st Listing</span>
-                                            <span className="text-lg font-black text-emerald-600">₹5</span>
-                                            <span className="text-[10px] text-gray-400 block mt-0.5">Instant bonus</span>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 my-5">
+                                        <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl p-3 text-center">
+                                            <span className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">1st Listing</span>
+                                            <span className="text-base font-semibold text-[#30D158] tabular-nums">₹5</span>
+                                            <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">Instant bonus</span>
                                         </div>
-                                        <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-3.5 text-center">
-                                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">2nd Listing</span>
-                                            <span className="text-lg font-black text-emerald-600">₹10 total</span>
-                                            <span className="text-[10px] text-gray-400 block mt-0.5">Quick payout</span>
+                                        <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl p-3 text-center">
+                                            <span className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">2nd Listing</span>
+                                            <span className="text-base font-semibold text-[#30D158] tabular-nums">₹10 total</span>
+                                            <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">Quick payout</span>
                                         </div>
-                                        <div className="bg-orange-50/60 border border-orange-100 rounded-2xl p-3.5 text-center">
-                                            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block">5th Listing</span>
-                                            <span className="text-lg font-black text-emerald-600">₹25 total</span>
-                                            <span className="text-[10px] text-gray-400 block mt-0.5">Milestone bump</span>
+                                        <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl p-3 text-center">
+                                            <span className="text-[10px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">5th Listing</span>
+                                            <span className="text-base font-semibold text-[#30D158] tabular-nums">₹25 total</span>
+                                            <span className="text-[10px] text-[var(--text-secondary)] block mt-0.5">Milestone bump</span>
                                         </div>
-                                        <div className="bg-gradient-to-br from-orange-100 to-amber-100 border border-orange-200 rounded-2xl p-3.5 text-center shadow-sm">
-                                            <span className="text-[10px] font-black text-orange-950 uppercase tracking-wider block">10th Listing</span>
-                                            <span className="text-lg font-black text-[#E83A30]">₹100 total</span>
-                                            <span className="text-[10px] text-orange-900/80 font-bold block mt-0.5">Super Ambassador</span>
+                                        <div className="bg-[#FF9F0A]/10 border border-[#FF9F0A]/30 rounded-xl p-3 text-center">
+                                            <span className="text-[10px] font-semibold text-[#FF9F0A] uppercase tracking-wider block">10th Listing</span>
+                                            <span className="text-base font-semibold text-[#FF6B4A] tabular-nums">₹100 total</span>
+                                            <span className="text-[10px] text-[var(--text-secondary)] font-medium block mt-0.5">Super Ambassador</span>
                                         </div>
                                     </div>
 
                                     {/* Quick 1-Step Form */}
-                                    <form onSubmit={handleActivateReferral} className="bg-gray-50/80 border border-gray-200/80 rounded-2xl p-5 sm:p-6 space-y-4">
-                                        <h3 className="text-sm font-black text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                                    <form onSubmit={handleActivateReferral} className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-4">
+                                        <h3 className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2">
                                             <span>⚡</span> Enter Payout Details to Activate
                                         </h3>
 
                                         {referralErrorMsg && (
-                                            <p className="p-3 bg-red-50 text-red-600 rounded-xl text-xs font-bold border border-red-100">
+                                            <p className="p-3 bg-[#FF375F]/12 text-[#FF375F] rounded-lg text-xs font-semibold border border-[#FF375F]/25">
                                                 {referralErrorMsg}
                                             </p>
                                         )}
                                         {referralSuccessMsg && (
-                                            <p className="p-3 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold border border-emerald-200">
+                                            <p className="p-3 bg-[#30D158]/12 text-[#30D158] rounded-lg text-xs font-semibold border border-[#30D158]/25">
                                                 {referralSuccessMsg}
                                             </p>
                                         )}
 
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
-                                                <label className="text-xs font-bold text-gray-700 mb-1.5 block">
-                                                    Your UPI ID <span className="text-red-500">*</span>
+                                                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">
+                                                    Your UPI ID <span className="text-[#FF375F]">*</span>
                                                 </label>
                                                 <input
                                                     type="text"
@@ -1024,14 +1022,14 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                                     onChange={(e) => setRefUpi(e.target.value)}
                                                     placeholder="e.g. yourname@okhdfcbank or 9876543210@paytm"
                                                     required
-                                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#E83A30] focus:outline-none"
+                                                    className="w-full h-9 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-3 text-sm font-medium focus:border-[#FF9F0A] focus:outline-none"
                                                 />
-                                                <span className="text-[11px] text-gray-400 mt-1 block">Cash payouts will be transferred here directly.</span>
+                                                <span className="text-[11px] text-[var(--text-secondary)] mt-1 block">Cash payouts will be transferred here directly.</span>
                                             </div>
 
                                             <div>
-                                                <label className="text-xs font-bold text-gray-700 mb-1.5 block">
-                                                    WhatsApp Number <span className="text-red-500">*</span>
+                                                <label className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">
+                                                    WhatsApp Number <span className="text-[#FF375F]">*</span>
                                                 </label>
                                                 <input
                                                     type="tel"
@@ -1040,16 +1038,16 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                                     placeholder="10-digit WhatsApp number"
                                                     required
                                                     maxLength={10}
-                                                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-[#E83A30] focus:outline-none"
+                                                    className="w-full h-9 bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-3 text-sm font-medium tabular-nums focus:border-[#FF9F0A] focus:outline-none"
                                                 />
-                                                <span className="text-[11px] text-gray-400 mt-1 block">For payment proofs and verification alerts.</span>
+                                                <span className="text-[11px] text-[var(--text-secondary)] mt-1 block">For payment proofs and verification alerts.</span>
                                             </div>
                                         </div>
 
                                         <button
                                             type="submit"
                                             disabled={isActivatingReferral}
-                                            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-orange-500/20 text-sm transition-all active:scale-[0.98] disabled:opacity-50"
+                                            className="w-full sm:w-auto h-9 px-5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold rounded-lg text-xs transition-all active:scale-[0.98] disabled:opacity-50"
                                         >
                                             {isActivatingReferral ? 'Activating Ambassador Status...' : 'Activate & Start Earning 🤝'}
                                         </button>
@@ -1058,60 +1056,64 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                             </div>
                         ) : (
                             /* Active Ambassador Dashboard */
-                            <div className="space-y-6">
-                                <div className="bg-gradient-to-br from-stone-900 via-gray-900 to-black text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
-                                    <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-orange-500/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+                            <div className="space-y-4">
+                                <div className="bg-[#15151A] text-[#F5F5F7] rounded-xl p-6 border border-white/10 relative overflow-hidden">
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute top-0 right-0 w-72 h-72 rounded-full opacity-20 blur-[90px]"
+                                        style={{ background: "radial-gradient(circle, #FF9F0A 0%, #FF6B4A 50%, #AF52DE 100%)" }}
+                                    />
                                     
-                                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                    <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
                                         <div>
-                                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-wider mb-3 border border-emerald-500/30">
-                                                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                                            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#30D158]/15 text-[#30D158] text-[11px] font-semibold uppercase tracking-wider mb-2.5 border border-[#30D158]/30">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-[#30D158] animate-pulse" />
                                                 Active Kanelijo Ambassador
                                             </div>
-                                            <h2 className="text-2xl sm:text-3xl font-black tracking-tight">
+                                            <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.025em] text-white">
                                                 Ambassador Hub
                                             </h2>
-                                            <p className="text-gray-300 text-xs sm:text-sm mt-1 max-w-xl">
+                                            <p className="text-[#A1A1A6] text-xs mt-1 max-w-xl">
                                                 Your account is actively enabled to scout rooms and collect bounties. All payouts are sent to your verified UPI ID: <strong className="text-white underline">{referrerProfile.upi_id}</strong>.
                                             </p>
                                         </div>
 
-                                        <div className="flex flex-col sm:flex-row gap-3">
+                                        <div className="flex flex-col sm:flex-row gap-2.5">
                                             <Link
                                                 href="/list-room"
-                                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#E83A30] to-[#F0994E] hover:opacity-95 text-white font-black rounded-2xl shadow-lg shadow-orange-500/25 transition-all text-sm"
+                                                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold rounded-lg transition-all text-xs"
                                             >
-                                                <Plus className="w-4 h-4" /> List Room to Earn
+                                                <Plus className="w-3.5 h-3.5" /> List Room to Earn
                                             </Link>
                                             <Link
                                                 href="/referral"
-                                                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl backdrop-blur-sm transition-all text-sm border border-white/10"
+                                                className="inline-flex items-center justify-center gap-1.5 h-9 px-4 bg-white/10 hover:bg-white/15 text-white font-semibold rounded-lg backdrop-blur-sm transition-all text-xs border border-white/15"
                                             >
-                                                Full Wallet & Leaderboard ↗
+                                                Full Wallet &amp; Leaderboard ↗
                                             </Link>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Registered Payout Method</div>
-                                        <div className="text-base font-black text-gray-900 truncate">{referrerProfile.upi_id}</div>
-                                        <div className="text-xs text-gray-500 mt-1">UPI Direct Transfer</div>
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                                    <div className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Registered Payout Method</div>
+                                        <div className="text-sm font-semibold text-[var(--text-primary)] truncate font-mono">{referrerProfile.upi_id}</div>
+                                        <div className="text-xs text-[var(--text-secondary)] mt-1">UPI Direct Transfer</div>
                                     </div>
 
-                                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">Status Verification</div>
-                                        <div className="text-base font-black text-emerald-600 flex items-center gap-1.5">
+                                    <div className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">Status Verification</div>
+                                        <div className="text-sm font-semibold text-[#30D158] flex items-center gap-1.5">
                                             <CheckCircle2 className="w-4 h-4" /> Ready to Submit Rooms
                                         </div>
-                                        <div className="text-xs text-gray-500 mt-1">Zero listing fees for Ambassadors</div>
+                                        <div className="text-xs text-[var(--text-secondary)] mt-1">Zero listing fees for Ambassadors</div>
                                     </div>
 
-                                    <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-                                        <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-1">How It Works</div>
-                                        <div className="text-xs text-gray-600 font-medium leading-relaxed">
-                                            1. List room via <Link href="/list-room" className="text-[#E83A30] font-bold underline">List Room</Link><br/>
+                                    <div className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)]">
+                                        <div className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1">How It Works</div>
+                                        <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                                            1. List room via <Link href="/list-room" className="text-[#FF9F0A] font-semibold underline">List Room</Link><br/>
                                             2. Admin calls owner to verify<br/>
                                             3. Bounty credited to your wallet!
                                         </div>
@@ -1122,74 +1124,59 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </div>
                 )}
 
-
-
                 {/* Mobile Logout Button (At the very bottom of the workspace) */}
-                <div className="md:hidden mt-12 bg-white rounded-3xl p-4 shadow-sm border border-gray-100 text-center">
+                <div className="md:hidden mt-8 bg-[var(--bg-surface)] rounded-xl p-3 border border-[var(--border-subtle)] text-center">
                     <form action="/auth/signout" method="post">
                         <button 
                             type="submit"
-                            className="w-full flex justify-center items-center gap-3 px-5 py-3.5 text-red-500 font-bold hover:bg-red-50 rounded-xl transition-all"
+                            className="w-full h-9 flex justify-center items-center gap-2 text-xs text-[#FF375F] font-semibold hover:bg-[#FF375F]/10 rounded-lg transition-all"
                         >
-                            <LogOut className="w-5 h-5" /> Sign Out
+                            <LogOut className="w-4 h-4" /> Sign Out
                         </button>
                     </form>
                 </div>
             </div>
 
-            {/* Modals */}
-            {editingRoom && (
-                <EditRoomModal 
-                    room={editingRoom} 
-                    onClose={() => setEditingRoom(null)}
-                    onUpdate={(updatedRoom: any) => {
-                        setEditingRoom(null)
-                        window.location.reload()
-                    }}
-                />
-            )}
-
             {/* Transfer Ownership Modal */}
             {transferringRoomId && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md">
+                    <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 w-full max-w-md shadow-[var(--shadow-glass)] relative">
                         <button 
                             onClick={() => { setTransferringRoomId(null); setTransferOwnerId(''); }} 
-                            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-900 bg-gray-50 hover:bg-gray-100 rounded-full transition-colors"
+                            className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg transition-colors"
                         >
-                            <Trash2 className="w-5 h-5 hidden" />
-                            <span className="text-xl leading-none">&times;</span>
+                            <X className="w-4 h-4" />
                         </button>
                         
-                        <h2 className="text-xl font-black text-gray-900 mb-2 flex items-center gap-2">
-                            <Upload className="w-6 h-6 text-purple-600" /> Transfer Ownership
+                        <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1.5 flex items-center gap-2">
+                            <Upload className="w-5 h-5 text-[#AF52DE]" /> Transfer Ownership
                         </h2>
-                        <p className="text-sm text-gray-500 font-medium mb-6">Assign this guest listing to a real user by entering their exact User ID (UUID) from Supabase.</p>
+                        <p className="text-xs text-[var(--text-secondary)] mb-5">Assign this guest listing to a real user by entering their exact User ID (UUID) from Supabase.</p>
                         
                         <form onSubmit={handleTransferOwnership}>
                             <div className="mb-4">
-                                <label className="block text-sm font-bold text-gray-700 mb-2">New Owner's User ID (UUID)</label>
+                                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">New Owner&apos;s User ID (UUID)</label>
                                 <input 
                                     type="text" 
                                     value={transferOwnerId}
                                     onChange={(e) => setTransferOwnerId(e.target.value)}
                                     placeholder="e.g. 123e4567-e89b-12d3-a456-426614174000"
-                                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] font-mono focus:outline-none focus:border-[#FF9F0A]"
                                     required
                                 />
                             </div>
-                            <div className="flex justify-end gap-3 mt-6">
+                            <div className="flex justify-end gap-2 mt-5">
                                 <button 
                                     type="button" 
                                     onClick={() => { setTransferringRoomId(null); setTransferOwnerId(''); }}
-                                    className="px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-100 rounded-xl transition-colors"
+                                    className="h-9 px-4 text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button 
                                     type="submit"
                                     disabled={isTransferring || !transferOwnerId.trim()}
-                                    className="px-5 py-2.5 text-sm font-bold text-white bg-purple-600 hover:bg-purple-700 rounded-xl transition-colors disabled:opacity-50"
+                                    className="h-9 px-4 text-xs font-semibold text-white bg-[#AF52DE] hover:brightness-110 rounded-lg transition-all disabled:opacity-50"
                                 >
                                     {isTransferring ? 'Transferring...' : 'Transfer Room'}
                                 </button>

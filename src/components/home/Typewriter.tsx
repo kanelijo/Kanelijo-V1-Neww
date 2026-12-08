@@ -14,7 +14,7 @@ const typingWords = [
 
 export function TypewriterAnimation() {
     const [currentWordIndex, setCurrentWordIndex] = useState(0);
-    const [displayedText, setDisplayedText] = useState("");
+    const [displayedText, setDisplayedText] = useState("Rooms");
     const [isDeleting, setIsDeleting] = useState(false);
 
     useEffect(() => {
@@ -25,7 +25,7 @@ export function TypewriterAnimation() {
             if (displayedText.length < currentWord.length) {
                 timeout = setTimeout(() => {
                     setDisplayedText(currentWord.slice(0, displayedText.length + 1));
-                }, 100);
+                }, 95);
             } else {
                 timeout = setTimeout(() => setIsDeleting(true), 2000);
             }
@@ -33,12 +33,12 @@ export function TypewriterAnimation() {
             if (displayedText.length > 0) {
                 timeout = setTimeout(() => {
                     setDisplayedText(displayedText.slice(0, -1));
-                }, 45);
+                }, 42);
             } else {
                 timeout = setTimeout(() => {
                     setIsDeleting(false);
                     setCurrentWordIndex((prev) => (prev + 1) % typingWords.length);
-                }, 200);
+                }, 180);
             }
         }
 
@@ -46,9 +46,9 @@ export function TypewriterAnimation() {
     }, [displayedText, isDeleting, currentWordIndex]);
 
     return (
-        <span className="text-[#E83A30] inline-block min-w-[200px] sm:min-w-[340px] md:min-w-[480px]">
+        <span className="mango-text-gradient inline-block min-w-[200px] sm:min-w-[340px] md:min-w-[460px] pb-1">
             {displayedText}
-            <span className="animate-blink text-[#E83A30] font-sans font-light ml-0.5">|</span>
+            <span className="animate-blink text-[#FF6B4A] font-light ml-0.5">|</span>
         </span>
     );
 }

@@ -1,10 +1,11 @@
-'use client'
+"use client";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-// Icons powered by Font Awesome Kit
+import { ArrowRight, MapPin, Navigation, Star } from "lucide-react";
 import { calculateDistance } from "@/utils/distance";
+import { PillLink } from "@/components/ui/PillButton";
 
 interface RoomDisplay {
     id: string;
@@ -26,14 +27,14 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
 
     useEffect(() => {
         let mounted = true;
-        if ('geolocation' in navigator) {
+        if ("geolocation" in navigator) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     if (!mounted) return;
                     const userLat = position.coords.latitude;
                     const userLng = position.coords.longitude;
-                    
-                    const roomsWithDistance = initialRooms.map(room => {
+
+                    const roomsWithDistance = initialRooms.map((room) => {
                         let dist = undefined;
                         if (room.latitude && room.longitude && !isNaN(room.latitude) && !isNaN(room.longitude)) {
                             dist = calculateDistance(userLat, userLng, room.latitude, room.longitude);
@@ -41,7 +42,6 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                         return { ...room, distance: dist };
                     });
 
-                    // Sort so rooms with a calculated distance come first (closest first)
                     roomsWithDistance.sort((a, b) => {
                         if (a.distance !== undefined && b.distance !== undefined) {
                             return a.distance - b.distance;
@@ -60,39 +60,49 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                 { timeout: 10000, enableHighAccuracy: false }
             );
         }
-        return () => { mounted = false; };
+        return () => {
+            mounted = false;
+        };
     }, [initialRooms]);
 
     if (rooms.length === 0) return null;
 
     return (
-        <section className="overflow-hidden relative">
-            <div className="text-left mb-8">
-                <p className="text-xs font-black tracking-widest uppercase text-stone-500 mb-2">
-                    HAND-PICKED FOR STUDENTS
-                </p>
-                <h2 className="text-3xl sm:text-4xl font-serif text-[#111111] mb-2 font-normal">
-                    Featured verified spaces
-                </h2>
-                <p className="text-sm text-stone-500">
-                    {locationKnown 
-                        ? "Verified rooms closest to your current location." 
-                        : "Real rooms from verified owners, zero brokerage fees."}
-                </p>
+        <section className="overflow-hidden relative py-4">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <p className="text-xs font-semibold tracking-wider text-[#FF6B4A] uppercase">
+                        Hand-Picked For Students
+                    </p>
+                    <h2 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+                        Featured verified{" "}
+                        <span className="mango-text-gradient">spaces.</span>
+                    </h2>
+                    <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
+                        {locationKnown
+                            ? "Verified rooms closest to your current location."
+                            : "Real rooms from verified owners, zero brokerage fees."}
+                    </p>
+                </div>
+
+                <PillLink href="/rooms" variant="outline" size="sm" className="self-start sm:self-auto">
+                    <span>View All Rooms</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </PillLink>
             </div>
 
             {/* Infinite Marquee */}
-            <div className="flex space-x-5 overflow-hidden relative w-full group">
-                <div className="flex space-x-5 animate-marquee group-hover:[animation-play-state:paused] whitespace-nowrap py-2">
+            <div className="flex space-x-4 overflow-hidden relative w-full group">
+                <div className="flex space-x-4 animate-marquee group-hover:[animation-play-state:paused] whitespace-nowrap py-2">
                     {[...rooms, ...rooms].map((room, idx) => (
-                        <Link 
-                            href={`/rooms/${room.id}`} 
+                        <Link
+                            href={`/rooms/${room.id}`}
                             key={`${room.id}-${idx}`}
-                            className="relative block w-72 rounded-xl overflow-hidden bg-white border border-stone-200/80 shadow-xs flex-shrink-0 group/card hover:border-stone-300 hover:shadow-md transition-all duration-300"
+                            className="relative block w-72 rounded-xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] flex-shrink-0 group/card hover:border-[rgba(255,159,10,0.34)] transition-all duration-300"
                         >
-                            <div className="relative w-full h-52 overflow-hidden bg-stone-100">
-                                <Image 
-                                    src={room.img} 
+                            <div className="relative w-full h-48 overflow-hidden bg-[var(--bg-canvas)]">
+                                <Image
+                                    src={room.img}
                                     alt={room.title}
                                     fill
                                     className="object-cover group-hover/card:scale-105 transition-transform duration-500"
@@ -101,46 +111,57 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                                     loading={idx < 3 ? undefined : "lazy"}
                                 />
 
-                                {/* Distance Badge */}
                                 {room.distance !== undefined && (
-                                    <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-full shadow-2xs border border-stone-200/70 flex items-center gap-1 z-10">
-                                        <i className="fa-solid fa-location-arrow text-[10px] text-[#D95338]" />
-                                        <span className="text-[10px] font-black tracking-tight text-stone-900">
-                                            {room.distance < 1 ? `${Math.round(room.distance * 1000)}m away` : `${room.distance.toFixed(1)}km away`}
+                                    <div className="absolute top-3 right-3 bg-[var(--bg-glass)] backdrop-blur-md px-2.5 py-1 rounded-full border border-[var(--border-subtle)] flex items-center gap-1 z-10">
+                                        <Navigation className="h-2.5 w-2.5 text-[#FF9F0A]" aria-hidden="true" />
+                                        <span className="text-[10px] font-semibold text-[var(--text-primary)] tabular-nums">
+                                            {room.distance < 1
+                                                ? `${Math.round(room.distance * 1000)}m away`
+                                                : `${room.distance.toFixed(1)}km away`}
                                         </span>
                                     </div>
                                 )}
 
-                                {/* Type Pill */}
-                                <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider text-white z-10">
+                                <div className="absolute top-3 left-3 bg-[#0B0B0F]/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider text-white z-10">
                                     {room.type}
                                 </div>
                             </div>
 
-                            <div className="p-4 bg-white">
+                            <div className="p-4">
                                 <div className="flex items-center justify-between gap-2 mb-1.5">
-                                    <h3 className="text-stone-900 font-bold text-sm truncate flex-1" style={{whiteSpace: 'normal', display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden'}}>
+                                    <h3
+                                        className="text-[var(--text-primary)] font-semibold text-sm truncate flex-1"
+                                        style={{
+                                            whiteSpace: "normal",
+                                            display: "-webkit-box",
+                                            WebkitLineClamp: 1,
+                                            WebkitBoxOrient: "vertical",
+                                            overflow: "hidden",
+                                        }}
+                                    >
                                         {room.title}
                                     </h3>
                                     {room.rating > 0 && (
-                                        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-stone-100 text-[10px] font-bold text-stone-700 flex-shrink-0">
-                                            <i className="fa-solid fa-star text-yellow-500 text-[10px]" />
+                                        <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[10px] font-semibold text-[var(--text-primary)] flex-shrink-0 tabular-nums">
+                                            <Star className="h-2.5 w-2.5 fill-[#FFB340] text-[#FFB340]" aria-hidden="true" />
                                             <span>{room.rating}</span>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="flex items-center text-stone-500 text-xs mb-3 truncate">
-                                    <i className="fa-solid fa-location-dot text-stone-400 text-xs mr-1 flex-shrink-0" />
+                                <div className="flex items-center text-[var(--text-secondary)] text-xs mb-3 truncate">
+                                    <MapPin className="h-3 w-3 mr-1 flex-shrink-0" aria-hidden="true" />
                                     <span className="truncate">{room.location}</span>
                                 </div>
 
-                                <div className="pt-2 border-t border-stone-100 flex items-baseline justify-between">
-                                    <div className="text-[#111111] font-serif text-lg font-normal flex items-baseline">
-                                        <span>₹{room.price.toLocaleString('en-IN')}</span>
-                                        <span className="text-[11px] font-sans font-medium text-stone-500 ml-1">/month</span>
+                                <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-baseline justify-between">
+                                    <div className="text-[var(--text-primary)] font-semibold text-base tabular-nums flex items-baseline">
+                                        <span>₹{room.price.toLocaleString("en-IN")}</span>
+                                        <span className="text-[11px] font-normal text-[var(--text-secondary)] ml-1">
+                                            /month
+                                        </span>
                                     </div>
-                                    <span className="text-[10px] font-bold text-[#D95338] uppercase tracking-wider">
+                                    <span className="text-[10px] font-semibold text-[#FF6B4A] uppercase tracking-wider">
                                         Zero Brokerage
                                     </span>
                                 </div>
@@ -148,16 +169,6 @@ export default function FeaturedRoomCarousel({ initialRooms }: { initialRooms: R
                         </Link>
                     ))}
                 </div>
-            </div>
-
-            <div className="mt-8 text-center">
-                <Link
-                    href="/rooms"
-                    className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#111111] hover:bg-black text-white font-bold text-sm transition-transform active:scale-95 shadow-md"
-                >
-                    <span>Browse All Rooms</span>
-                    <span>➜</span>
-                </Link>
             </div>
         </section>
     );

@@ -67,17 +67,17 @@ export default async function Home() {
     };
 
     return (
-        <div className="flex flex-col min-h-screen bg-[#FAF9F6] text-[#1A1A1A] font-sans selection:bg-[#E86043] selection:text-white">
+        <div className="flex flex-col min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] font-sans selection:bg-[#FF6B4A] selection:text-white">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(referralProgramJsonLd) }} />
 
             <main className="flex-1">
                 <HeroSection />
 
-                <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 space-y-16 pb-24">
+                <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 space-y-16 py-16 sm:py-24">
                     <FeaturedSlideshow />
-                    <ReferralPromo />
                     <FeaturesHighlight />
+                    <ReferralPromo />
                     <ExpansionPlan />
                     <SupportSection />
                 </div>

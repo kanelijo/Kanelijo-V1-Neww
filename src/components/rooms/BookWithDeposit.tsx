@@ -102,7 +102,7 @@ export default function BookWithDeposit({ roomId, ownerId, roomTitle, depositAmo
                 },
                 prefill: {},
                 theme: {
-                    color: '#E83A30',
+                    color: '#FF6B4A',
                 },
                 notes: {
                     paymentFor: 'room_deposit',
@@ -127,9 +127,9 @@ export default function BookWithDeposit({ roomId, ownerId, roomTitle, depositAmo
         return (
             <a
                 href={`/login?redirect=/rooms/${roomId}`}
-                className="w-full flex items-center justify-center gap-2 bg-gray-900 hover:bg-black text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-md mt-4 active:scale-[0.97]"
+                className="w-full flex items-center justify-center gap-2 bg-[#1D1D1F] text-[#F5F5F7] hover:bg-[#2C2C30] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:hover:bg-white font-medium tracking-[-0.01em] py-3.5 px-6 rounded-full transition-all shadow-sm mt-3 active:scale-[0.98]"
             >
-                <Calendar className="w-5 h-5" /> Sign in to Book & Pay Deposit
+                <Calendar className="w-4 h-4" /> Sign in to Book & Pay Deposit
             </a>
         );
     }
@@ -137,13 +137,13 @@ export default function BookWithDeposit({ roomId, ownerId, roomTitle, depositAmo
     // Payment success state
     if (paymentSuccess) {
         return (
-            <div className="mt-4 bg-green-50 border border-green-200 rounded-2xl p-5 text-center animate-in fade-in">
-                <CheckCircle2 className="w-10 h-10 text-green-500 mx-auto mb-3" />
-                <h3 className="text-lg font-black text-gray-900 mb-1">Deposit Paid Successfully!</h3>
-                <p className="text-sm text-gray-600 font-medium">
+            <div className="mt-4 bg-[#30D158]/10 border border-[#30D158]/30 rounded-xl p-5 text-center animate-in fade-in">
+                <CheckCircle2 className="w-10 h-10 text-[#30D158] mx-auto mb-3" />
+                <h3 className="text-lg font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-1">Deposit Paid Successfully!</h3>
+                <p className="text-sm text-[var(--text-secondary)]">
                     Your booking request has been sent to the owner. They will confirm your check-in shortly.
                 </p>
-                <p className="text-xs text-gray-400 mt-2 font-medium">Payment ID saved to your dashboard.</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-2 font-medium">Payment ID saved to your dashboard.</p>
             </div>
         );
     }
@@ -152,10 +152,11 @@ export default function BookWithDeposit({ roomId, ownerId, roomTitle, depositAmo
     if (!isOpen) {
         return (
             <button
+                type="button"
                 onClick={() => setIsOpen(true)}
-                className="w-full flex items-center justify-center gap-2 bg-gray-900 hover:bg-black text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-md mt-4 active:scale-[0.97]"
+                className="w-full flex items-center justify-center gap-2 bg-[#1D1D1F] text-[#F5F5F7] hover:bg-[#2C2C30] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:hover:bg-white font-medium tracking-[-0.01em] py-3.5 px-6 rounded-full transition-all shadow-sm mt-3 active:scale-[0.98] tabular-nums"
             >
-                <Calendar className="w-5 h-5" />
+                <Calendar className="w-4 h-4" />
                 Book Now — Pay ₹{payableAmount.toLocaleString('en-IN')} Deposit
             </button>
         );
@@ -163,47 +164,47 @@ export default function BookWithDeposit({ roomId, ownerId, roomTitle, depositAmo
 
     // Expanded booking form
     return (
-        <div className="mt-4 bg-gray-50 border border-gray-200 rounded-2xl p-5 animate-in fade-in slide-in-from-bottom-4 space-y-4">
+        <div className="mt-4 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl p-5 animate-in fade-in slide-in-from-bottom-4 space-y-4">
             <div className="flex items-center justify-between">
-                <h3 className="text-base font-black text-gray-900">Book This Room</h3>
-                <button onClick={() => setIsOpen(false)} className="text-xs text-gray-400 hover:text-gray-600 font-bold">
+                <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Book This Room</h3>
+                <button type="button" onClick={() => setIsOpen(false)} className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-semibold">
                     Cancel
                 </button>
             </div>
 
             {/* Deposit Amount Display */}
-            <div className="bg-white border border-gray-100 rounded-xl p-4 flex items-center justify-between">
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 flex items-center justify-between">
                 <div>
-                    <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Security Deposit</p>
-                    <p className="text-2xl font-black text-[#E83A30] flex items-center mt-1">
+                    <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">Security Deposit</p>
+                    <p className="text-2xl font-semibold tracking-[-0.02em] text-[#FF6B4A] flex items-center mt-1 tabular-nums">
                         <IndianRupee className="w-5 h-5" />
                         {payableAmount.toLocaleString('en-IN')}
                     </p>
                 </div>
-                <div className="bg-orange-50 p-3 rounded-xl">
-                    <ShieldCheck className="w-6 h-6 text-[#E83A30]" />
+                <div className="bg-[#FF9F0A]/15 p-3 rounded-xl border border-[#FF9F0A]/25">
+                    <ShieldCheck className="w-5 h-5 text-[#FF9F0A]" />
                 </div>
             </div>
 
             {/* Check-in Date */}
             <div>
-                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Preferred Check-in Date</label>
+                <label className="text-xs font-semibold text-[var(--text-primary)] mb-1.5 block">Preferred Check-in Date</label>
                 <input
                     type="date"
                     value={checkInDate}
                     onChange={(e) => setCheckInDate(e.target.value)}
                     min={new Date().toISOString().split('T')[0]}
-                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:border-transparent"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#FF9F0A] transition-colors tabular-nums"
                 />
             </div>
 
             {/* Duration */}
             <div>
-                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Stay Duration</label>
+                <label className="text-xs font-semibold text-[var(--text-primary)] mb-1.5 block">Stay Duration</label>
                 <select
                     value={durationMonths}
                     onChange={(e) => setDurationMonths(Number(e.target.value))}
-                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:border-transparent"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#FF9F0A] transition-colors"
                 >
                     <option value={1}>1 Month</option>
                     <option value={3}>3 Months</option>
@@ -215,47 +216,48 @@ export default function BookWithDeposit({ roomId, ownerId, roomTitle, depositAmo
 
             {/* Message */}
             <div>
-                <label className="text-xs font-bold text-gray-700 mb-1.5 block">Message to Owner (Optional)</label>
+                <label className="text-xs font-semibold text-[var(--text-primary)] mb-1.5 block">Message to Owner (Optional)</label>
                 <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="e.g. I'm a student at LNCT, looking for a room from July..."
                     rows={2}
-                    className="w-full bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#E83A30] focus:border-transparent resize-none"
+                    className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:border-[#FF9F0A] transition-colors resize-none"
                 />
             </div>
 
             {/* Info Banner */}
-            <div className="flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-xl p-3">
-                <AlertCircle className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
-                <p className="text-xs text-blue-700 font-medium leading-relaxed">
+            <div className="flex items-start gap-2.5 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl p-3">
+                <AlertCircle className="w-4 h-4 text-[#FF9F0A] flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-[var(--text-secondary)] font-medium leading-relaxed">
                     This deposit secures your booking. The owner will confirm your check-in date. Deposit is refundable if the owner declines.
                 </p>
             </div>
 
             {/* Error */}
             {error && (
-                <div className="p-3 bg-red-50 border border-red-100 rounded-xl">
-                    <p className="text-sm font-bold text-red-600">{error}</p>
+                <div className="p-3 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl">
+                    <p className="text-sm font-semibold text-[#FF375F]">{error}</p>
                 </div>
             )}
 
             {/* Pay Button */}
             <button
+                type="button"
                 onClick={handlePayment}
                 disabled={isProcessing}
-                className="w-full bg-[#E83A30] hover:bg-[#d03326] text-white font-bold py-3.5 px-6 rounded-xl transition-all shadow-lg shadow-red-600/20 text-base flex items-center justify-center gap-2 active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] py-3.5 px-6 rounded-full transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] text-sm flex items-center justify-center gap-2 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed tabular-nums"
             >
                 {isProcessing ? (
-                    <><Loader2 className="w-5 h-5 animate-spin" /> Processing...</>
+                    <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</>
                 ) : (
-                    <><CreditCard className="w-5 h-5" /> Pay ₹{payableAmount.toLocaleString('en-IN')} via Razorpay</>
+                    <><CreditCard className="w-4 h-4" /> Pay ₹{payableAmount.toLocaleString('en-IN')} via Razorpay</>
                 )}
             </button>
 
-            <div className="flex items-center justify-center gap-2 text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                <ShieldCheck className="w-3.5 h-3.5 text-green-500" />
-                UPI • Cards • Net Banking • Wallets
+            <div className="flex items-center justify-center gap-2 text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" />
+                UPI · Cards · Net Banking · Wallets
             </div>
         </div>
     );

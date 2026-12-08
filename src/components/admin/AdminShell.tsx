@@ -8,13 +8,15 @@ import {
     CreditCard, ShieldAlert, Activity, Database, Flame,
     IndianRupee, Globe, LogOut, ChevronRight, Star,
     CheckCircle2, XCircle, Trash2, Zap, BarChart3,
-    Clock, TrendingUp, Package, Menu, X, Sun, Moon, Edit3
+    Clock, TrendingUp, Package, Menu, X, Edit3
 } from 'lucide-react'
 import DeleteUserButton from './DeleteUserButton'
 import DeleteEntityButton from './DeleteEntityButton'
 import GenerateCodeButton from './GenerateCodeButton'
 import ToggleFeaturedButton from './ToggleFeaturedButton'
 import AdminRoomApproval from './AdminRoomApproval'
+import ThemeToggle from '@/components/layout/ThemeToggle'
+import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface AdminShellProps {
@@ -54,10 +56,10 @@ function QuickAction({ icon: Icon, label, color, onClick }: {
     return (
         <button
             onClick={onClick}
-            className={`flex flex-col items-center justify-center gap-2 sm:gap-3 p-4 sm:p-6 rounded-2xl border transition-all hover:scale-105 active:scale-95 cursor-pointer group ${color}`}
+            className={`flex flex-col items-center justify-center gap-2 sm:gap-2.5 p-4 sm:p-5 rounded-xl border transition-all hover:border-[rgba(255,159,10,0.34)] active:scale-[0.98] cursor-pointer group ${color}`}
         >
-            <Icon className="w-6 h-6 sm:w-7 sm:h-7 transition-transform group-hover:scale-110" />
-            <span className="text-[11px] sm:text-xs font-bold text-center leading-tight">{label}</span>
+            <Icon className="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:scale-105" />
+            <span className="text-[11px] sm:text-xs font-semibold text-center leading-tight">{label}</span>
         </button>
     )
 }
@@ -67,14 +69,14 @@ function StatTile({ label, value, sub, icon: Icon, color, iconColor }: {
     label: string; value: string | number; sub?: string; icon: any; color: string; iconColor: string
 }) {
     return (
-        <div className={`rounded-2xl p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4 bg-white dark:bg-[#151822] border border-gray-100 dark:border-gray-800 shadow-sm ${color}`}>
-            <div className={`p-2.5 sm:p-3 rounded-xl ${iconColor}`}>
+        <div className={`rounded-xl p-3.5 sm:p-4 flex items-center gap-3 sm:gap-3.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] transition-colors ${color}`}>
+            <div className={`p-2.5 rounded-lg flex-shrink-0 ${iconColor}`}>
                 <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-                <p className="text-gray-400 dark:text-gray-500 text-[10px] font-bold uppercase tracking-widest">{label}</p>
-                <p className="text-gray-900 dark:text-gray-100 text-xl sm:text-2xl font-black">{value}</p>
-                {sub && <p className="text-gray-400 dark:text-gray-500 text-[10px] font-medium mt-0.5">{sub}</p>}
+            <div className="min-w-0">
+                <p className="text-[var(--text-secondary)] text-[10px] font-semibold uppercase tracking-wider truncate">{label}</p>
+                <p className="text-[var(--text-primary)] text-xl sm:text-2xl font-semibold tabular-nums tracking-[-0.02em]">{value}</p>
+                {sub && <p className="text-[var(--text-secondary)] text-[10px] font-medium mt-0.5 tabular-nums">{sub}</p>}
             </div>
         </div>
     )
@@ -83,13 +85,13 @@ function StatTile({ label, value, sub, icon: Icon, color, iconColor }: {
 // ─── Role Badge ───────────────────────────────────────────────────────────────
 function RoleBadge({ role }: { role: string }) {
     const map: Record<string, string> = {
-        admin:    'bg-red-50 text-red-700 border border-red-100',
-        owner:    'bg-orange-50 text-orange-700 border border-orange-100',
-        referrer: 'bg-purple-50 text-purple-700 border border-purple-100',
-        student:  'bg-blue-50 text-blue-700 border border-blue-100',
+        admin:    'bg-[#FF375F]/12 text-[#FF375F] border border-[#FF375F]/25',
+        owner:    'bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25',
+        referrer: 'bg-[#AF52DE]/12 text-[#AF52DE] border border-[#AF52DE]/25',
+        student:  'bg-[#30D158]/12 text-[#30D158] border border-[#30D158]/25',
     }
     return (
-        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${map[role] || map.student}`}>
+        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${map[role] || map.student}`}>
             {role || 'student'}
         </span>
     )
@@ -98,14 +100,14 @@ function RoleBadge({ role }: { role: string }) {
 // ─── Section Header ───────────────────────────────────────────────────────────
 function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string; count?: number }) {
     return (
-        <div className="flex items-center gap-3 mb-4 sm:mb-6">
-            <div className="p-2 sm:p-2.5 rounded-xl bg-gray-100 border border-gray-200/60 flex-shrink-0">
-                <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#E83A30]" />
+        <div className="flex items-center gap-3 mb-4 sm:mb-5">
+            <div className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex-shrink-0">
+                <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-[#FF9F0A]" />
             </div>
             <div>
-                <h2 className="text-gray-900 dark:text-white font-black text-lg sm:text-xl tracking-tight leading-snug">{title}</h2>
+                <h2 className="text-[var(--text-primary)] font-semibold text-lg sm:text-xl tracking-[-0.02em] leading-snug">{title}</h2>
                 {count !== undefined && (
-                    <p className="text-gray-400 text-[11px] sm:text-xs font-bold mt-0.5">{count} records</p>
+                    <p className="text-[var(--text-secondary)] text-[11px] sm:text-xs font-medium mt-0.5 tabular-nums">{count} records</p>
                 )}
             </div>
         </div>
@@ -117,28 +119,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     const [activeView, setActiveView] = useState('overview')
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-    const [isDarkMode, setIsDarkMode] = useState(false)
     const [isLoggingOut, setIsLoggingOut] = useState(false)
-
-    useEffect(() => {
-        const savedTheme = typeof window !== 'undefined' ? localStorage.getItem('kanelijo_admin_theme') : null
-        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            setIsDarkMode(true)
-            document.documentElement.classList.add('dark')
-        }
-    }, [])
-
-    const toggleDarkMode = () => {
-        const nextMode = !isDarkMode
-        setIsDarkMode(nextMode)
-        if (nextMode) {
-            document.documentElement.classList.add('dark')
-            localStorage.setItem('kanelijo_admin_theme', 'dark')
-        } else {
-            document.documentElement.classList.remove('dark')
-            localStorage.setItem('kanelijo_admin_theme', 'light')
-        }
-    }
 
     const handleLogout = async () => {
         setIsLoggingOut(true)
@@ -217,7 +198,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     }, [])
 
     return (
-        <div className={`flex h-full overflow-hidden font-sans relative transition-colors duration-200 ${isDarkMode ? 'dark bg-[#0b0d13] text-gray-100' : 'bg-[#f8f9fa] text-gray-900'}`}>
+        <div className="flex h-full overflow-hidden font-sans relative transition-colors duration-200 bg-[var(--bg-canvas)] text-[var(--text-primary)]">
             {/* ── Mobile Backdrop (dim background when drawer is open) ─ */}
             {mobileMenuOpen && (
                 <div
@@ -229,34 +210,27 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
             {/* ── Mobile Drawer (slides in ABOVE the content, does not contract blocks) ─ */}
             <aside
-                className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-white dark:bg-[#12141c] border-r border-gray-200 dark:border-gray-800 flex flex-col md:hidden transform transition-transform duration-300 ease-in-out shadow-2xl ${
+                className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] flex flex-col md:hidden transform transition-transform duration-300 ease-in-out shadow-[var(--shadow-glass)] ${
                     mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >
                 {/* Drawer Header */}
-                <div className="flex items-center justify-between px-4 py-4 border-b border-gray-100">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 bg-[#E83A30] rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                            <Zap className="w-4 h-4 text-white" />
-                        </div>
-                        <div>
-                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kane<span className="text-[#E83A30]">lijo</span></p>
-                            <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
-                        </div>
+                <div className="flex items-center justify-between px-4 py-4 border-b border-[var(--border-subtle)]">
+                    <div className="flex items-center gap-2.5">
+                        <KanelijoLogo size="sm" showWordmark={true} />
+                        <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF9F0A]/12 text-[#FF9F0A]">Admin</span>
                     </div>
                     <button
                         onClick={() => setMobileMenuOpen(false)}
-                        className="p-2 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors"
+                        className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors"
                         aria-label="Close menu"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-
-
                 {/* Nav Links */}
-                <nav className="flex-1 px-2 py-3 space-y-1 overflow-y-auto">
+                <nav className="flex-1 px-2.5 py-3 space-y-1 overflow-y-auto">
                     {NAV_ITEMS.map(item => {
                         const Icon = item.icon
                         const isActive = activeView === item.id
@@ -269,16 +243,16 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     setActiveView(item.id)
                                     setMobileMenuOpen(false)
                                 }}
-                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all text-left ${
+                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-left ${
                                     isActive
-                                        ? 'bg-[#E83A30]/5 text-[#E83A30] border border-[#E83A30]/10 font-bold'
-                                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50 border border-transparent'
+                                        ? 'bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25 font-semibold'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] border border-transparent'
                                 }`}
                             >
-                                <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#E83A30]' : 'text-gray-400'}`} />
-                                <span className="text-sm font-bold flex-1">{item.label}</span>
+                                <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#FF9F0A]' : 'text-[var(--text-secondary)]'}`} />
+                                <span className="text-sm font-medium flex-1">{item.label}</span>
                                 {badgeCount !== null && badgeCount > 0 && (
-                                    <span className="ml-auto bg-[#E83A30] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                    <span className="ml-auto bg-[#FF9F0A] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center tabular-nums">
                                         {badgeCount}
                                     </span>
                                 )}
@@ -286,53 +260,46 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                         )
                     })}
 
-                    <div className="border-t border-gray-100 my-2" />
+                    <div className="border-t border-[var(--border-subtle)] my-2" />
 
                     <Link href="/dev-dashboard"
-                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-orange-600 bg-orange-50/70 hover:bg-orange-100 transition-all text-left">
-                        <Edit3 className="w-4 h-4 flex-shrink-0 text-[#E05A38]" />
-                        <span className="text-sm font-bold">Dev Room Control</span>
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#FF9F0A] bg-[#FF9F0A]/10 hover:bg-[#FF9F0A]/15 border border-[#FF9F0A]/20 transition-all text-left">
+                        <Edit3 className="w-4 h-4 flex-shrink-0 text-[#FF9F0A]" />
+                        <span className="text-sm font-semibold">Dev Room Control</span>
                         <ChevronRight className="w-3 h-3 ml-auto opacity-60" />
                     </Link>
 
                     <a href="https://vercel.com/kanelijo" target="_blank" rel="noopener noreferrer"
-                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-all text-left">
                         <Globe className="w-4 h-4 flex-shrink-0" />
-                        <span className="text-sm font-bold">Vercel</span>
+                        <span className="text-sm font-medium">Vercel</span>
                         <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
                     </a>
                     <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer"
-                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-500 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-all text-left">
                         <Database className="w-4 h-4 flex-shrink-0" />
-                        <span className="text-sm font-bold">Supabase</span>
+                        <span className="text-sm font-medium">Supabase</span>
                         <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
                     </a>
                 </nav>
 
-                {/* Bottom User Info with Dark Mode & Logout */}
-                <div className="border-t border-gray-150 dark:border-gray-800 p-3.5 bg-gray-50/60 dark:bg-gray-900/40">
-                    <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
-                            <span className="text-[#E83A30] text-xs font-black">A</span>
+                {/* Bottom User Info with Theme Toggle & Logout */}
+                <div className="border-t border-[var(--border-subtle)] p-3.5 bg-[var(--bg-canvas)]/50">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 flex items-center justify-center flex-shrink-0">
+                            <span className="text-[#FF9F0A] text-xs font-semibold">A</span>
                         </div>
                         <div className="overflow-hidden flex-1 min-w-0">
-                            <p className="text-gray-900 dark:text-gray-100 text-xs font-bold truncate">Admin</p>
-                            <p className="text-gray-400 dark:text-gray-500 text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
+                            <p className="text-[var(--text-primary)] text-xs font-semibold truncate">Admin</p>
+                            <p className="text-[var(--text-secondary)] text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
-                            <button
-                                onClick={toggleDarkMode}
-                                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                                className="p-2 rounded-xl text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-amber-400 hover:bg-gray-150 dark:hover:bg-gray-800 transition-colors"
-                                aria-label="Toggle dark mode"
-                            >
-                                {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-                            </button>
+                            <ThemeToggle variant="compact" />
                             <button
                                 onClick={handleLogout}
                                 disabled={isLoggingOut}
                                 title="Log Out"
-                                className="p-2 rounded-xl text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+                                className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#FF375F] hover:bg-[#FF375F]/10 transition-colors disabled:opacity-50"
                                 aria-label="Log Out"
                             >
                                 <LogOut className="w-4 h-4" />
@@ -342,28 +309,19 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                 </div>
             </aside>
 
-            {/* ── Left Sidebar (Desktop Only: Milk White) ───────────── */}
-            <aside className={`hidden md:flex flex-col bg-white dark:bg-[#12141c] border-r border-gray-200/80 dark:border-gray-800/80 transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
+            {/* ── Left Sidebar (Desktop Only) ───────────── */}
+            <aside className={`hidden md:flex flex-col bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] transition-all duration-300 flex-shrink-0 ${sidebarCollapsed ? 'w-16' : 'w-60'}`}>
                 {/* Logo / Brand */}
-                <div className="flex items-center gap-3 px-4 py-5 border-b border-gray-100">
-                    <div className="w-8 h-8 bg-[#E83A30] rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Zap className="w-4 h-4 text-white" />
-                    </div>
-                    {!sidebarCollapsed && (
-                        <div className="overflow-hidden">
-                            <p className="text-gray-950 dark:text-white font-black text-sm leading-none">Kane<span className="text-[#E83A30]">lijo</span></p>
-                            <p className="text-gray-400 text-[10px] font-bold mt-0.5">Admin Console</p>
-                        </div>
-                    )}
+                <div className="flex items-center gap-2.5 px-4 py-4 border-b border-[var(--border-subtle)]">
+                    <KanelijoLogo size="sm" showWordmark={!sidebarCollapsed} />
                     <button
                         onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-                        className="ml-auto text-gray-400 hover:text-gray-950 transition-colors flex-shrink-0"
+                        className="ml-auto text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex-shrink-0 p-1 rounded-lg hover:bg-[var(--bg-canvas)]"
+                        aria-label="Toggle sidebar"
                     >
                         <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${sidebarCollapsed ? '' : 'rotate-180'}`} />
                     </button>
                 </div>
-
-
 
                 {/* Nav Links */}
                 <nav className="flex-1 px-2 py-3 space-y-1 overflow-y-auto">
@@ -377,25 +335,25 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                 key={item.id}
                                 onClick={() => setActiveView(item.id)}
                                 title={sidebarCollapsed ? item.label : undefined}
-                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all group text-left ${
+                                className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all group text-left ${
                                     isActive
-                                        ? 'bg-[#E83A30]/5 text-[#E83A30] border border-[#E83A30]/10 font-bold'
-                                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50 border border-transparent'
+                                        ? 'bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25 font-semibold'
+                                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] border border-transparent'
                                 }`}
                             >
-                                <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#E83A30]' : 'text-gray-400 group-hover:text-gray-650'}`} />
+                                <Icon className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-[#FF9F0A]' : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]'}`} />
                                 {!sidebarCollapsed && (
                                     <>
-                                        <span className="text-sm font-bold flex-1">{item.label}</span>
+                                        <span className="text-sm font-medium flex-1">{item.label}</span>
                                         {badgeCount !== null && badgeCount > 0 && (
-                                            <span className="ml-auto bg-[#E83A30] text-white text-[10px] font-black px-1.5 py-0.5 rounded-full min-w-[18px] text-center">
+                                            <span className="ml-auto bg-[#FF9F0A] text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full min-w-[18px] text-center tabular-nums">
                                                 {badgeCount}
                                             </span>
                                         )}
                                     </>
                                 )}
                                 {sidebarCollapsed && badgeCount !== null && badgeCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-[#E83A30] text-white text-[8px] font-black w-4 h-4 flex items-center justify-center rounded-full">
+                                    <span className="absolute -top-1 -right-1 bg-[#FF9F0A] text-white text-[8px] font-semibold w-4 h-4 flex items-center justify-center rounded-full tabular-nums">
                                         {badgeCount}
                                     </span>
                                 )}
@@ -404,60 +362,58 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     })}
 
                     {/* Divider */}
-                    <div className="border-t border-gray-100 my-2" />
+                    <div className="border-t border-[var(--border-subtle)] my-2" />
 
                     <Link href="/dev-dashboard"
-                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-orange-600 bg-orange-50/70 hover:bg-orange-100 transition-all text-left">
-                        <Edit3 className="w-4 h-4 flex-shrink-0 text-[#E05A38]" />
-                        <span className="text-sm font-bold">Dev Room Control</span>
-                        <ChevronRight className="w-3 h-3 ml-auto opacity-60" />
+                       title={sidebarCollapsed ? 'Dev Room Control' : undefined}
+                       className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[#FF9F0A] bg-[#FF9F0A]/10 hover:bg-[#FF9F0A]/15 border border-[#FF9F0A]/20 transition-all text-left">
+                        <Edit3 className="w-4 h-4 flex-shrink-0 text-[#FF9F0A]" />
+                        {!sidebarCollapsed && (
+                            <>
+                                <span className="text-sm font-semibold">Dev Room Control</span>
+                                <ChevronRight className="w-3 h-3 ml-auto opacity-60" />
+                            </>
+                        )}
                     </Link>
 
                     {/* External Links */}
                     {!sidebarCollapsed && (
                         <>
                             <a href="https://vercel.com/kanelijo" target="_blank" rel="noopener noreferrer"
-                               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
+                               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-all text-left">
                                 <Globe className="w-4 h-4 flex-shrink-0" />
-                                <span className="text-sm font-bold">Vercel</span>
+                                <span className="text-sm font-medium">Vercel</span>
                                 <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
                             </a>
                             <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer"
-                               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-400 hover:text-gray-900 hover:bg-gray-50 transition-all text-left">
+                               className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-all text-left">
                                 <Database className="w-4 h-4 flex-shrink-0" />
-                                <span className="text-sm font-bold">Supabase</span>
+                                <span className="text-sm font-medium">Supabase</span>
                                 <ChevronRight className="w-3 h-3 ml-auto opacity-40" />
                             </a>
                         </>
                     )}
                 </nav>
 
-                {/* Bottom User Info with Dark Mode & Logout */}
-                <div className={`border-t border-gray-150 dark:border-gray-800 p-3 bg-gray-50/60 dark:bg-gray-900/40 ${sidebarCollapsed ? 'flex flex-col items-center gap-2' : ''}`}>
-                    <div className="flex items-center gap-3 w-full">
-                        <div className="w-8 h-8 rounded-lg bg-[#E83A30]/10 border border-[#E83A30]/20 flex items-center justify-center flex-shrink-0">
-                            <span className="text-[#E83A30] text-xs font-black">A</span>
+                {/* Bottom User Info with ThemeToggle & Logout */}
+                <div className={`border-t border-[var(--border-subtle)] p-3 bg-[var(--bg-canvas)]/50 ${sidebarCollapsed ? 'flex flex-col items-center gap-2' : ''}`}>
+                    <div className="flex items-center gap-2.5 w-full">
+                        <div className="w-8 h-8 rounded-lg bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 flex items-center justify-center flex-shrink-0">
+                            <span className="text-[#FF9F0A] text-xs font-semibold">A</span>
                         </div>
                         {!sidebarCollapsed && (
                             <>
                                 <div className="overflow-hidden flex-1 min-w-0">
-                                    <p className="text-gray-900 dark:text-gray-100 text-xs font-bold truncate">Admin</p>
-                                    <p className="text-gray-400 dark:text-gray-500 text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
+                                    <p className="text-[var(--text-primary)] text-xs font-semibold truncate">Admin</p>
+                                    <p className="text-[var(--text-secondary)] text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
                                 </div>
                                 <div className="flex items-center gap-1 flex-shrink-0">
-                                    <button
-                                        onClick={toggleDarkMode}
-                                        title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                                        className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-amber-400 hover:bg-gray-150 dark:hover:bg-gray-800 transition-colors"
-                                        aria-label="Toggle dark mode"
-                                    >
-                                        {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-                                    </button>
+                                    <ThemeToggle variant="compact" />
                                     <button
                                         onClick={handleLogout}
                                         disabled={isLoggingOut}
                                         title="Log Out"
-                                        className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+                                        className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#FF375F] hover:bg-[#FF375F]/10 transition-colors disabled:opacity-50"
                                         aria-label="Log Out"
                                     >
                                         <LogOut className="w-4 h-4" />
@@ -467,20 +423,13 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                         )}
                     </div>
                     {sidebarCollapsed && (
-                        <div className="flex flex-col items-center gap-1 pt-1">
-                            <button
-                                onClick={toggleDarkMode}
-                                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                                className="p-1.5 rounded-lg text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-amber-400 hover:bg-gray-150 dark:hover:bg-gray-800 transition-colors"
-                                aria-label="Toggle dark mode"
-                            >
-                                {isDarkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-                            </button>
+                        <div className="flex flex-col items-center gap-1.5 pt-1">
+                            <ThemeToggle variant="compact" />
                             <button
                                 onClick={handleLogout}
                                 disabled={isLoggingOut}
                                 title="Log Out"
-                                className="p-1.5 rounded-lg text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors disabled:opacity-50"
+                                className="h-9 w-9 inline-flex items-center justify-center rounded-full border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[#FF375F] hover:bg-[#FF375F]/10 transition-colors disabled:opacity-50"
                                 aria-label="Log Out"
                             >
                                 <LogOut className="w-4 h-4" />
@@ -490,114 +439,126 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                 </div>
             </aside>
 
-            {/* ── Main Content (Milk White) ────────────────────────── */}
+            {/* ── Main Content ────────────────────────── */}
             <main className="flex-1 w-full min-w-0 overflow-y-auto">
                 {/* Top Bar */}
-                <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#12141c]/95 backdrop-blur-md border-b border-gray-200/80 dark:border-gray-800 px-4 sm:px-6 py-3 flex items-center justify-between">
+                <header className="sticky top-0 z-20 bg-[var(--bg-surface-elevated)] backdrop-blur-2xl border-b border-[var(--border-subtle)] px-4 sm:px-6 py-3 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                         {/* Mobile Hamburger Toggle Button */}
                         <button
                             onClick={() => setMobileMenuOpen(true)}
-                            className="md:hidden p-2 -ml-1 rounded-xl text-gray-700 dark:text-gray-300 hover:text-gray-950 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 active:scale-95 transition-all focus:outline-none border border-gray-200/80 dark:border-gray-700 bg-white dark:bg-gray-900 shadow-xs"
+                            className="md:hidden h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] active:scale-95 transition-all focus:outline-none border border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                             aria-label="Open navigation menu"
                             title="Open Menu"
                         >
-                            <Menu className="w-5 h-5 text-gray-800" />
+                            <Menu className="w-5 h-5" />
                         </button>
 
                         <div>
                             <div className="flex items-center gap-2">
-                                <p className="text-gray-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest leading-none">
+                                <p className="text-[var(--text-secondary)] text-[10px] font-semibold uppercase tracking-wider leading-none">
                                     Kanelijo Admin
                                 </p>
+                                {isLiveActive && (
+                                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#30D158]">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#30D158] animate-pulse" /> Live
+                                    </span>
+                                )}
                                 {pendingCount > 0 && (
-                                    <span className="md:hidden bg-[#E83A30] text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">
+                                    <span className="md:hidden bg-[#FF9F0A] text-white text-[9px] font-semibold px-1.5 py-0.2 rounded-full tabular-nums">
                                         {pendingCount}
                                     </span>
                                 )}
                             </div>
-                            <h1 className="text-gray-950 dark:text-white font-black text-base sm:text-lg tracking-tight leading-tight mt-0.5">
+                            <h1 className="text-[var(--text-primary)] font-semibold text-base sm:text-lg tracking-[-0.02em] leading-tight mt-0.5">
                                 {NAV_ITEMS.find(n => n.id === activeView)?.label || 'Overview'}
                             </h1>
                         </div>
                     </div>
 
-
+                    <div className="flex items-center gap-2">
+                        <ThemeToggle variant="compact" className="hidden sm:inline-flex" />
+                    </div>
                 </header>
 
                 <div className="p-4 sm:p-6 lg:p-8">
                     {/* ═══ OVERVIEW ═══════════════════════════════════════ */}
                     {activeView === 'overview' && (
-                        <div className="space-y-6 sm:space-y-8">
-                            {/* Revenue Hero Card (Vibrant Accent Gradient) */}
-                            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#E83A30] to-[#f46830] p-5 sm:p-8 text-white shadow-md border border-transparent">
-                                <div className="absolute top-0 right-0 opacity-10 pointer-events-none">
-                                    <IndianRupee className="w-52 h-52 sm:w-64 sm:h-64 -mt-10 -mr-10" />
+                        <div className="space-y-6">
+                            {/* Revenue Hero Card */}
+                            <div className="relative overflow-hidden rounded-xl bg-[#15151A] p-5 sm:p-7 text-[#F5F5F7] border border-white/10">
+                                <div
+                                    aria-hidden="true"
+                                    className="pointer-events-none absolute -top-16 right-0 h-56 w-72 rounded-full opacity-20 blur-[80px]"
+                                    style={{ background: "radial-gradient(circle, #FF9F0A 0%, #FF6B4A 50%, #AF52DE 100%)" }}
+                                />
+                                <div className="absolute top-0 right-0 opacity-[0.06] pointer-events-none">
+                                    <IndianRupee className="w-48 h-48 sm:w-60 sm:h-60 -mt-10 -mr-10 text-[#FF9F0A]" />
                                 </div>
-                                <p className="text-white/80 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1 sm:mb-2">Total Lifetime Revenue</p>
-                                <div className="flex items-end gap-2.5 sm:gap-3">
-                                    <h2 className="text-white text-3xl sm:text-6xl font-black tracking-tight">
+                                <p className="relative z-10 text-[#A1A1A6] text-[11px] font-semibold uppercase tracking-wider mb-1 sm:mb-2">Total Lifetime Revenue</p>
+                                <div className="relative z-10 flex items-end gap-2.5">
+                                    <h2 className="text-white text-3xl sm:text-5xl font-semibold tracking-[-0.03em] tabular-nums">
                                         ₹{stats.totalRevenue.toLocaleString()}
                                     </h2>
                                 </div>
-                                <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-4 sm:mt-6">
-                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-center sm:text-left">
-                                        <p className="text-white/70 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold">Transactions</p>
-                                        <p className="text-white font-black text-sm sm:text-lg mt-0.5">{stats.transactionCount}</p>
+                                <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3.5 mt-5">
+                                    <div className="bg-white/5 border border-white/10 px-3 py-2.5 rounded-lg text-center sm:text-left">
+                                        <p className="text-[#98989F] text-[10px] uppercase tracking-wider font-semibold">Transactions</p>
+                                        <p className="text-white font-semibold text-sm sm:text-lg mt-0.5 tabular-nums">{stats.transactionCount}</p>
                                     </div>
-                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-center sm:text-left">
-                                        <p className="text-white/70 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold">Unlocks ₹</p>
-                                        <p className="text-white font-black text-sm sm:text-lg mt-0.5">₹{stats.unlockRevenue}</p>
+                                    <div className="bg-white/5 border border-white/10 px-3 py-2.5 rounded-lg text-center sm:text-left">
+                                        <p className="text-[#98989F] text-[10px] uppercase tracking-wider font-semibold">Unlocks ₹</p>
+                                        <p className="text-[#30D158] font-semibold text-sm sm:text-lg mt-0.5 tabular-nums">₹{stats.unlockRevenue}</p>
                                     </div>
-                                    <div className="bg-white/10 backdrop-blur-md border border-white/20 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-center sm:text-left">
-                                        <p className="text-white/70 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold">Payments ₹</p>
-                                        <p className="text-white font-black text-sm sm:text-lg mt-0.5">₹{stats.paymentRevenue}</p>
+                                    <div className="bg-white/5 border border-white/10 px-3 py-2.5 rounded-lg text-center sm:text-left">
+                                        <p className="text-[#98989F] text-[10px] uppercase tracking-wider font-semibold">Payments ₹</p>
+                                        <p className="text-[#FF9F0A] font-semibold text-sm sm:text-lg mt-0.5 tabular-nums">₹{stats.paymentRevenue}</p>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Stat Tiles */}
-                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-                                <StatTile label="Students" value={stats.studentCount} icon={Users} color="hover:border-blue-200" iconColor="bg-blue-50 text-blue-600" />
-                                <StatTile label="Owners" value={stats.ownerCount} icon={Home} color="hover:border-orange-200" iconColor="bg-orange-50 text-orange-600" />
-                                <StatTile label="Rooms Listed" value={stats.roomCount} icon={Package} color="hover:border-green-200" iconColor="bg-green-50 text-green-600" />
-                                <StatTile label="Unlocks" value={stats.unlockCount} sub="₹9 each" icon={Activity} color="hover:border-pink-200" iconColor="bg-pink-50 text-pink-600" />
-                                <StatTile label="Shops+Libs" value={stats.libraryCount + stats.shopCount} icon={ShoppingBag} color="hover:border-purple-200" iconColor="bg-purple-50 text-purple-600" />
+                            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5">
+                                <StatTile label="Students" value={stats.studentCount} icon={Users} color="hover:border-[rgba(255,159,10,0.34)]" iconColor="bg-[#FF9F0A]/12 text-[#FF9F0A]" />
+                                <StatTile label="Owners" value={stats.ownerCount} icon={Home} color="hover:border-[rgba(255,159,10,0.34)]" iconColor="bg-[#FF6B4A]/12 text-[#FF6B4A]" />
+                                <StatTile label="Rooms Listed" value={stats.roomCount} icon={Package} color="hover:border-[rgba(255,159,10,0.34)]" iconColor="bg-[#30D158]/12 text-[#30D158]" />
+                                <StatTile label="Unlocks" value={stats.unlockCount} sub="₹9 each" icon={Activity} color="hover:border-[rgba(255,159,10,0.34)]" iconColor="bg-[#FF375F]/12 text-[#FF375F]" />
+                                <StatTile label="Shops+Libs" value={stats.libraryCount + stats.shopCount} icon={ShoppingBag} color="hover:border-[rgba(255,159,10,0.34)]" iconColor="bg-[#AF52DE]/12 text-[#AF52DE]" />
                             </div>
 
                             {/* Quick Actions Grid */}
                             <div>
-                                <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mb-4">Quick Actions</p>
+                                <p className="text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider mb-3">Quick Actions</p>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                                    <QuickAction icon={ShieldAlert} label="Review Pending Listings" color="bg-orange-50/70 border-orange-100 hover:border-orange-300 text-orange-700 hover:bg-orange-100/30" onClick={() => setActiveView('pending')} />
-                                    <QuickAction icon={Users} label="Manage Users" color="bg-blue-50/70 border-blue-100 hover:border-blue-300 text-blue-700 hover:bg-blue-100/30" onClick={() => setActiveView('users')} />
-                                    <QuickAction icon={Home} label="All Listings" color="bg-green-50/70 border-green-100 hover:border-green-300 text-green-700 hover:bg-green-100/30" onClick={() => setActiveView('listings')} />
-                                    <QuickAction icon={CreditCard} label="Transactions" color="bg-purple-50/70 border-purple-100 hover:border-purple-300 text-purple-700 hover:bg-purple-100/30" onClick={() => setActiveView('transactions')} />
-                                    <QuickAction icon={BarChart3} label="Analytics" color="bg-white border-gray-250 border-gray-200 text-gray-700 hover:bg-gray-50" onClick={() => window.open('https://vercel.com/kanelijo/kanelijo-v1-neww/analytics', '_blank')} />
+                                    <QuickAction icon={ShieldAlert} label="Review Pending Listings" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#FF9F0A]" onClick={() => setActiveView('pending')} />
+                                    <QuickAction icon={Users} label="Manage Users" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)]" onClick={() => setActiveView('users')} />
+                                    <QuickAction icon={Home} label="All Listings" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#30D158]" onClick={() => setActiveView('listings')} />
+                                    <QuickAction icon={CreditCard} label="Transactions" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#AF52DE]" onClick={() => setActiveView('transactions')} />
+                                    <QuickAction icon={BarChart3} label="Analytics" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]" onClick={() => window.open('https://vercel.com/kanelijo/kanelijo-v1-neww/analytics', '_blank')} />
                                 </div>
                             </div>
 
                             {/* LIVE REFERRAL ROOM REVIEW REQUESTS QUEUE */}
-                            <div className="bg-white dark:bg-[#151822] border-2 border-orange-200/90 dark:border-orange-500/30 rounded-2xl p-6 shadow-sm">
-                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-gray-100">
+                            <div className="bg-[var(--bg-surface)] border border-[rgba(255,159,10,0.34)] rounded-xl p-5">
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border-subtle)]">
                                     <div className="flex items-center gap-2.5">
-                                        <h3 className="font-black text-gray-950 dark:text-white text-base">
+                                        <h3 className="font-semibold text-[var(--text-primary)] text-sm">
                                             Referral Room Review Requests
                                         </h3>
-                                        <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-orange-100 text-[#E83A30]">
+                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFB340]/14 text-[#FFB340] border border-[#FFB340]/25 tabular-nums">
                                             {pendingCount} Awaiting Review
                                         </span>
                                     </div>
                                     <button
                                         onClick={() => setActiveView('pending')}
-                                        className="text-xs font-bold text-[#E83A30] hover:underline flex items-center gap-1"
+                                        className="text-xs font-semibold text-[#FF9F0A] hover:underline flex items-center gap-1 tabular-nums"
                                     >
                                         Open Full Review Deck ({pendingCount}) →
                                     </button>
                                 </div>
 
                                 {pendingList.length > 0 ? (
-                                    <div className="space-y-4">
+                                    <div className="space-y-3">
                                         {pendingList.slice(0, 3).map((room) => (
                                             <AdminRoomApproval
                                                 key={room.id}
@@ -608,45 +569,45 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                         {pendingList.length > 3 && (
                                             <button
                                                 onClick={() => setActiveView('pending')}
-                                                className="w-full py-3 text-center text-xs font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors border border-gray-200"
+                                                className="w-full h-9 text-center text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] rounded-lg transition-colors border border-[var(--border-subtle)] tabular-nums"
                                             >
                                                 View all {pendingList.length} pending referral rooms in Review Deck →
                                             </button>
                                         )}
                                     </div>
                                 ) : (
-                                    <div className="py-8 text-center text-gray-400 text-xs font-bold flex items-center justify-center gap-2">
-                                        <CheckCircle2 className="w-4 h-4 text-green-500" />
+                                    <div className="py-8 text-center text-[var(--text-secondary)] text-xs font-medium flex items-center justify-center gap-2">
+                                        <CheckCircle2 className="w-4 h-4 text-[#30D158]" />
                                         All caught up! Live sync is active and listening for new referral room submissions.
                                     </div>
                                 )}
                             </div>
 
                             {/* Recent Transactions Preview */}
-                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
-                                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-                                    <span className="text-gray-900 dark:text-white font-black text-sm">Recent Transactions</span>
-                                    <button onClick={() => setActiveView('transactions')} className="text-[#E83A30] text-xs font-bold hover:underline">View All →</button>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
+                                <div className="flex items-center justify-between px-5 py-3.5 border-b border-[var(--border-subtle)]">
+                                    <span className="text-[var(--text-primary)] font-semibold text-sm">Recent Transactions</span>
+                                    <button onClick={() => setActiveView('transactions')} className="text-[#FF9F0A] text-xs font-semibold hover:underline">View All →</button>
                                 </div>
-                                <div className="divide-y divide-gray-50">
+                                <div className="divide-y divide-[var(--border-subtle)]">
                                     {allTransactions.slice(0, 5).map((tx, i) => (
-                                        <div key={i} className="flex items-center justify-between px-6 py-3">
+                                        <div key={i} className="flex items-center justify-between px-5 py-3 hover:bg-[var(--bg-canvas)]/50 transition-colors">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center">
-                                                    <IndianRupee className="w-4 h-4 text-green-600" />
+                                                <div className="w-8 h-8 rounded-lg bg-[#30D158]/12 flex items-center justify-center">
+                                                    <IndianRupee className="w-4 h-4 text-[#30D158]" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-gray-900 text-sm font-bold">₹{tx.amount}</p>
-                                                    <p className="text-gray-400 text-[10px]">{tx.type}</p>
+                                                    <p className="text-[var(--text-primary)] text-sm font-semibold tabular-nums">₹{tx.amount}</p>
+                                                    <p className="text-[var(--text-secondary)] text-[11px]">{tx.type}</p>
                                                 </div>
                                             </div>
-                                            <span className="text-gray-500 text-xs font-semibold">
+                                            <span className="text-[var(--text-secondary)] text-xs font-medium tabular-nums">
                                                 {new Date(tx.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                                             </span>
                                         </div>
                                     ))}
                                     {allTransactions.length === 0 && (
-                                        <div className="px-6 py-8 text-center text-gray-400 text-sm font-medium">No transactions yet</div>
+                                        <div className="px-6 py-8 text-center text-[var(--text-secondary)] text-xs font-medium">No transactions yet</div>
                                     )}
                                 </div>
                             </div>
@@ -661,7 +622,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                             </div>
 
                             {pendingList && pendingList.length > 0 ? (
-                                <div className="space-y-4">
+                                <div className="space-y-3">
                                     {pendingList.map((room) => (
                                         <AdminRoomApproval
                                             key={room.id}
@@ -671,56 +632,57 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     ))}
                                 </div>
                             ) : (
-                                <div className="bg-white border border-gray-200/60 rounded-2xl p-16 text-center shadow-sm">
-                                    <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
-                                    <h4 className="text-gray-900 font-black text-base mb-1">All Clear! No Pending Referral Listings</h4>
-                                    <p className="text-gray-500 font-medium text-xs">New rooms submitted by students/referrers will appear here live in real-time.</p>
+                                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-14 text-center">
+                                    <CheckCircle2 className="w-10 h-10 text-[#30D158] mx-auto mb-3" />
+                                    <h4 className="text-[var(--text-primary)] font-semibold text-base mb-1">All Clear! No Pending Referral Listings</h4>
+                                    <p className="text-[var(--text-secondary)] text-xs">New rooms submitted by students/referrers will appear here live in real-time.</p>
                                 </div>
                             )}
                         </div>
                     )}
+
                     {/* ═══ ALL LISTINGS ════════════════════════════════════ */}
                     {activeView === 'listings' && (
                         <div>
                             <SectionHeader icon={Home} title="All Listings" count={allListings.length} />
-                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left">
                                         <thead>
-                                            <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/60">
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Property</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Type</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Owner</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Location</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Published</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-center">Featured</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-right">Actions</th>
+                                            <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Property</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Type</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Owner</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Location</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Published</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider text-center">Featured</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider text-right">Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                        <tbody className="divide-y divide-[var(--border-subtle)]">
                                             {allListings.map((entity, i) => (
-                                                <tr key={i} className="hover:bg-gray-55/50 hover:bg-gray-50/30 transition-colors">
-                                                    <td className="px-6 py-4 text-gray-900 font-bold text-sm max-w-[180px] truncate">{entity.title}</td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${
-                                                            entity.type === 'Room' ? 'bg-green-50 text-green-700 border border-green-100' :
-                                                            entity.type === 'Library' ? 'bg-purple-50 text-purple-700 border border-purple-100' :
-                                                            'bg-orange-50 text-orange-700 border border-orange-100'
+                                                <tr key={i} className="hover:bg-[var(--bg-canvas)]/60 transition-colors">
+                                                    <td className="px-5 py-3.5 text-[var(--text-primary)] font-semibold text-sm max-w-[200px] truncate">{entity.title}</td>
+                                                    <td className="px-5 py-3.5">
+                                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+                                                            entity.type === 'Room' ? 'bg-[#30D158]/12 text-[#30D158] border-[#30D158]/25' :
+                                                            entity.type === 'Library' ? 'bg-[#AF52DE]/12 text-[#AF52DE] border-[#AF52DE]/25' :
+                                                            'bg-[#FF9F0A]/12 text-[#FF9F0A] border-[#FF9F0A]/25'
                                                         }`}>
                                                             {entity.type}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-600 text-sm font-bold">{(entity.profiles as any)?.full_name || 'Anon'}</td>
-                                                    <td className="px-6 py-4 text-gray-400 text-xs font-semibold">{entity.landmark || '—'}</td>
-                                                    <td className="px-6 py-4 text-gray-400 text-xs font-semibold whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-[var(--text-primary)] text-xs font-medium">{(entity.profiles as any)?.full_name || 'Anon'}</td>
+                                                    <td className="px-5 py-3.5 text-[var(--text-secondary)] text-xs">{entity.landmark || '—'}</td>
+                                                    <td className="px-5 py-3.5 text-[var(--text-secondary)] text-xs tabular-nums whitespace-nowrap">
                                                         {new Date(entity.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}
                                                     </td>
-                                                    <td className="px-6 py-4 text-center">
+                                                    <td className="px-5 py-3.5 text-center">
                                                         {entity.type === 'Room' && (
                                                             <ToggleFeaturedButton roomId={entity.id} initialFeatured={!!(entity as any).is_featured} />
                                                         )}
                                                     </td>
-                                                    <td className="px-6 py-4 text-right">
+                                                    <td className="px-5 py-3.5 text-right">
                                                         <div className="flex items-center justify-end gap-1">
                                                             {entity.type === 'Room' && <GenerateCodeButton roomId={entity.id} />}
                                                             <DeleteEntityButton
@@ -735,7 +697,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                         </tbody>
                                     </table>
                                     {allListings.length === 0 && (
-                                        <div className="py-16 text-center text-gray-400 font-medium">No listings yet</div>
+                                        <div className="py-14 text-center text-[var(--text-secondary)] text-xs font-medium">No listings yet</div>
                                     )}
                                 </div>
                             </div>
@@ -746,31 +708,31 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     {activeView === 'users' && (
                         <div>
                             <SectionHeader icon={Users} title="User Directory" count={recentUsers?.length} />
-                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
                                 <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
                                     <table className="w-full text-left">
-                                        <thead className="sticky top-0 bg-white dark:bg-[#151822] z-10 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/60">
+                                        <thead className="sticky top-0 bg-[var(--bg-canvas)] z-10 border-b border-[var(--border-subtle)]">
                                             <tr>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">User</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Role</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Phone</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Joined</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-right">Action</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">User</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Role</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Phone</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Joined</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider text-right">Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                        <tbody className="divide-y divide-[var(--border-subtle)]">
                                             {(recentUsers || []).map((u, i) => (
-                                                <tr key={i} className="hover:bg-gray-50/30 transition-colors">
-                                                    <td className="px-6 py-4">
-                                                        <p className="text-gray-900 text-sm font-bold">{u.full_name || 'Anonymous'}</p>
-                                                        <p className="text-gray-400 text-xs font-semibold mt-0.5">{u.email || '—'}</p>
+                                                <tr key={i} className="hover:bg-[var(--bg-canvas)]/60 transition-colors">
+                                                    <td className="px-5 py-3.5">
+                                                        <p className="text-[var(--text-primary)] text-sm font-semibold">{u.full_name || 'Anonymous'}</p>
+                                                        <p className="text-[var(--text-secondary)] text-xs mt-0.5">{u.email || '—'}</p>
                                                     </td>
-                                                    <td className="px-6 py-4"><RoleBadge role={u.role} /></td>
-                                                    <td className="px-6 py-4 text-gray-500 text-xs font-semibold">{u.phone || '—'}</td>
-                                                    <td className="px-6 py-4 text-gray-400 text-xs font-semibold whitespace-nowrap">
+                                                    <td className="px-5 py-3.5"><RoleBadge role={u.role} /></td>
+                                                    <td className="px-5 py-3.5 text-[var(--text-secondary)] text-xs tabular-nums">{u.phone || '—'}</td>
+                                                    <td className="px-5 py-3.5 text-[var(--text-secondary)] text-xs tabular-nums whitespace-nowrap">
                                                         {new Date(u.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: '2-digit' })}
                                                     </td>
-                                                    <td className="px-6 py-4 text-right">
+                                                    <td className="px-5 py-3.5 text-right">
                                                         {u.role !== 'admin' && (
                                                             <DeleteUserButton userId={u.id} userName={u.full_name || 'User'} />
                                                         )}
@@ -780,7 +742,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                         </tbody>
                                     </table>
                                     {(!recentUsers || recentUsers.length === 0) && (
-                                        <div className="py-16 text-center text-gray-400 font-medium">No users found</div>
+                                        <div className="py-14 text-center text-[var(--text-secondary)] text-xs font-medium">No users found</div>
                                     )}
                                 </div>
                             </div>
@@ -791,38 +753,38 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                     {activeView === 'transactions' && (
                         <div>
                             <SectionHeader icon={CreditCard} title="Financial Transactions" count={allTransactions.length} />
-                            <div className="bg-white dark:bg-[#151822] border border-gray-200/60 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm">
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
                                 <div className="overflow-x-auto max-h-[70vh] overflow-y-auto">
                                     <table className="w-full text-left">
-                                        <thead className="sticky top-0 bg-white dark:bg-[#151822] z-10 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/60">
+                                        <thead className="sticky top-0 bg-[var(--bg-canvas)] z-10 border-b border-[var(--border-subtle)]">
                                             <tr>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Amount</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Type</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">User</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest">Date</th>
-                                                <th className="px-6 py-4 text-gray-400 text-[10px] font-black uppercase tracking-widest text-right">Status</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Amount</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Type</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">User</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider">Date</th>
+                                                <th className="px-5 py-3 text-[var(--text-secondary)] text-[11px] font-semibold uppercase tracking-wider text-right">Status</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                                        <tbody className="divide-y divide-[var(--border-subtle)]">
                                             {allTransactions.map((tx, i) => (
-                                                <tr key={i} className="hover:bg-gray-50/30 transition-colors">
-                                                    <td className="px-6 py-4">
-                                                        <p className="text-gray-900 font-black text-sm">₹{tx.amount}</p>
+                                                <tr key={i} className="hover:bg-[var(--bg-canvas)]/60 transition-colors">
+                                                    <td className="px-5 py-3.5">
+                                                        <p className="text-[var(--text-primary)] font-semibold text-sm tabular-nums">₹{tx.amount}</p>
                                                     </td>
-                                                    <td className="px-6 py-4">
-                                                        <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider ${tx.color || 'bg-gray-100 text-gray-700'}`}>
+                                                    <td className="px-5 py-3.5">
+                                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${tx.color || 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'}`}>
                                                             {tx.type}
                                                         </span>
                                                     </td>
-                                                    <td className="px-6 py-4">
-                                                        <p className="text-gray-800 font-bold text-sm">{tx.user_name}</p>
-                                                        <p className="text-gray-400 text-[10px] font-semibold">{tx.user_id?.substring(0, 12)}...</p>
+                                                    <td className="px-5 py-3.5">
+                                                        <p className="text-[var(--text-primary)] font-semibold text-sm">{tx.user_name}</p>
+                                                        <p className="text-[var(--text-secondary)] text-[11px] font-mono">{tx.user_id?.substring(0, 12)}...</p>
                                                     </td>
-                                                    <td className="px-6 py-4 text-gray-400 text-xs font-semibold whitespace-nowrap">
+                                                    <td className="px-5 py-3.5 text-[var(--text-secondary)] text-xs tabular-nums whitespace-nowrap">
                                                         {new Date(tx.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                                     </td>
-                                                    <td className="px-6 py-4 text-right">
-                                                        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[10px] font-black uppercase">
+                                                    <td className="px-5 py-3.5 text-right">
+                                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#30D158]/12 text-[#30D158] border border-[#30D158]/25 text-[10px] font-semibold uppercase">
                                                             {tx.status}
                                                         </span>
                                                     </td>
@@ -831,7 +793,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                         </tbody>
                                     </table>
                                     {allTransactions.length === 0 && (
-                                        <div className="py-16 text-center text-gray-400 font-medium">No transactions yet</div>
+                                        <div className="py-14 text-center text-[var(--text-secondary)] text-xs font-medium">No transactions yet</div>
                                     )}
                                 </div>
                             </div>
@@ -840,21 +802,21 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
                     {/* ═══ BOT & PASSCODES ════════════════════════════════ */}
                     {activeView === 'bot-docs' && (
-                        <div className="space-y-6 max-w-4xl">
+                        <div className="space-y-5 max-w-4xl">
                             <SectionHeader icon={Flame} title="WhatsApp Bot & Passcode Operations" />
                             
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                                 {/* Passcode creation */}
-                                <div className="bg-white border border-gray-200/60 rounded-2xl p-6 space-y-4 shadow-sm">
-                                    <h3 className="text-gray-900 text-lg font-black tracking-tight">🔑 Secret Passcodes (Claim Codes)</h3>
-                                    <p className="text-gray-600 text-sm leading-relaxed">
+                                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-3">
+                                    <h3 className="text-[var(--text-primary)] text-base font-semibold tracking-[-0.01em]">🔑 Secret Passcodes (Claim Codes)</h3>
+                                    <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
                                         Claim codes are unique keys generated for rooms that were listed on behalf of landlords or parsed automatically by the bot. They allow property owners to securely link a room to their account.
                                     </p>
-                                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-3">
-                                        <p className="text-xs text-gray-900 font-bold">How it works:</p>
-                                        <ol className="list-decimal pl-4 text-xs text-gray-500 space-y-2">
-                                            <li>Admin generates a code using the key button in <strong className="text-gray-800">All Listings</strong> table.</li>
-                                            <li>The generated code (e.g. <strong className="text-yellow-600 font-mono">ROOM-A1B2</strong>) is stored in the database.</li>
+                                    <div className="bg-[var(--bg-canvas)] p-4 rounded-lg border border-[var(--border-subtle)] space-y-2.5">
+                                        <p className="text-xs text-[var(--text-primary)] font-semibold">How it works:</p>
+                                        <ol className="list-decimal pl-4 text-xs text-[var(--text-secondary)] space-y-1.5">
+                                            <li>Admin generates a code using the key button in <strong className="text-[var(--text-primary)]">All Listings</strong> table.</li>
+                                            <li>The generated code (e.g. <strong className="text-[#FF9F0A] font-mono">ROOM-A1B2</strong>) is stored in the database.</li>
                                             <li>Give this code to the real property owner via WhatsApp or Call.</li>
                                             <li>When the owner completes their profile, they input this code, and ownership is instantly transferred to them.</li>
                                         </ol>
@@ -862,22 +824,22 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                 </div>
 
                                 {/* WhatsApp Bot */}
-                                <div className="bg-white border border-gray-200/60 rounded-2xl p-6 space-y-4 shadow-sm">
-                                    <h3 className="text-gray-900 text-lg font-black tracking-tight">💬 WhatsApp Bot Listing Schedule</h3>
-                                    <p className="text-gray-600 text-sm leading-relaxed">
+                                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-3">
+                                    <h3 className="text-[var(--text-primary)] text-base font-semibold tracking-[-0.01em]">💬 WhatsApp Bot Listing Schedule</h3>
+                                    <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
                                         Our WhatsApp chatbot handles student/owner queries, room requirements, and automatic room listings directly from the phone.
                                     </p>
-                                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-3">
-                                        <p className="text-xs text-gray-900 font-bold">Timelines & Listing Process:</p>
-                                        <ul className="list-disc pl-4 text-xs text-gray-500 space-y-2">
+                                    <div className="bg-[var(--bg-canvas)] p-4 rounded-lg border border-[var(--border-subtle)] space-y-2.5">
+                                        <p className="text-xs text-[var(--text-primary)] font-semibold">Timelines &amp; Listing Process:</p>
+                                        <ul className="list-disc pl-4 text-xs text-[var(--text-secondary)] space-y-1.5">
                                             <li>
-                                                <strong className="text-gray-800">Instant Sync:</strong> As soon as an owner finishes listing a room via the WhatsApp chatbot, the details are immediately inserted into the database in real-time.
+                                                <strong className="text-[var(--text-primary)]">Instant Sync:</strong> As soon as an owner finishes listing a room via the WhatsApp chatbot, the details are immediately inserted into the database in real-time.
                                             </li>
                                             <li>
-                                                <strong className="text-gray-800">Verification Tag:</strong> Listings submitted via the WhatsApp bot appear as <strong className="text-[#E83A30]">Pending</strong> in the admin panel and require manual review.
+                                                <strong className="text-[var(--text-primary)]">Verification Tag:</strong> Listings submitted via the WhatsApp bot appear as <strong className="text-[#FFB340]">Pending</strong> in the admin panel and require manual review.
                                             </li>
                                             <li>
-                                                <strong className="text-gray-800">Automated Notifications:</strong> The bot alerts the student group instantly when a new area gets verified.
+                                                <strong className="text-[var(--text-primary)]">Automated Notifications:</strong> The bot alerts the student group instantly when a new area gets verified.
                                             </li>
                                         </ul>
                                     </div>
@@ -890,27 +852,27 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
             {/* Live Notification Pill for Real-time Submissions */}
             {liveAlert && (
-                <div className="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] bg-white border-2 border-orange-400 rounded-2xl p-4 shadow-2xl animate-in slide-in-from-bottom duration-300">
+                <div className="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] bg-[var(--bg-surface)] border border-[#FF9F0A] rounded-xl p-4 shadow-[var(--shadow-glass)] animate-in slide-in-from-bottom duration-300">
                     <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-orange-100 flex items-center justify-center flex-shrink-0 text-[#E83A30]">
+                        <div className="w-8 h-8 rounded-lg bg-[#FF9F0A]/15 flex items-center justify-center flex-shrink-0 text-[#FF9F0A]">
                             <Zap className="w-4 h-4 animate-bounce" />
                         </div>
                         <div className="flex-1 min-w-0">
-                            <p className="text-[10px] font-black uppercase text-[#E83A30] tracking-wider">New Referral Room Submitted!</p>
-                            <p className="text-xs font-bold text-gray-900 truncate mt-0.5">{liveAlert.title}</p>
+                            <p className="text-[10px] font-semibold uppercase text-[#FF9F0A] tracking-wider">New Referral Room Submitted!</p>
+                            <p className="text-xs font-semibold text-[var(--text-primary)] truncate mt-0.5">{liveAlert.title}</p>
                             <button
                                 onClick={() => {
                                     setActiveView('pending')
                                     setLiveAlert(null)
                                 }}
-                                className="mt-2 text-xs font-bold text-white bg-[#E83A30] hover:bg-[#d03326] px-3 py-1 rounded-lg inline-block shadow-sm transition-colors"
+                                className="mt-2 h-7 px-3 text-xs font-semibold text-white bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 rounded-lg inline-flex items-center transition-colors"
                             >
                                 Review Now →
                             </button>
                         </div>
                         <button
                             onClick={() => setLiveAlert(null)}
-                            className="text-gray-400 hover:text-gray-600 p-1 -mr-1 -mt-1"
+                            className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1 -mr-1 -mt-1"
                             aria-label="Dismiss alert"
                         >
                             <X className="w-4 h-4" />

@@ -76,22 +76,22 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
 
     return (
         <div ref={wrapperRef} className={`relative w-full z-50 ${className}`}>
-            <div className="relative flex items-center bg-white border border-gray-200 rounded-xl shadow-sm text-gray-900 focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500 transition-all">
-                <Search className="w-5 h-5 text-gray-400 ml-3 flex-shrink-0" />
+            <div className="relative flex items-center bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-bento)] text-[var(--text-primary)] focus-within:ring-2 focus-within:ring-[#FF9F0A]/25 focus-within:border-[#FF9F0A] transition-all">
+                <Search className="w-5 h-5 text-[var(--text-secondary)] ml-3 flex-shrink-0" />
                 <input
                     type="text"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => { if (query.length > 2) setIsOpen(true) }}
                     placeholder={placeholder}
-                    className="w-full bg-transparent px-3 py-3 md:py-3.5 text-sm md:text-base outline-none font-medium placeholder:font-normal"
+                    className="w-full bg-transparent px-3 py-3 md:py-3.5 text-sm md:text-base outline-none font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] placeholder:font-normal"
                 />
                 
                 <div className="mr-3 flex-shrink-0 flex items-center justify-center w-5 h-5">
                     {isSearching ? (
-                        <Loader2 className="w-4 h-4 text-blue-500 animate-spin" />
+                        <Loader2 className="w-4 h-4 text-[#FF9F0A] animate-spin" />
                     ) : query.length > 0 ? (
-                        <button onClick={clearSelection} type="button" className="text-gray-400 hover:text-gray-600 bg-gray-100 rounded-full p-0.5">
+                        <button onClick={clearSelection} type="button" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-canvas)] rounded-full p-0.5 transition-colors">
                             <X className="w-4 h-4" />
                         </button>
                     ) : null}
@@ -100,23 +100,23 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
 
             {/* Dropdown Results */}
             {isOpen && results.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden divide-y divide-gray-50 flex flex-col animate-in fade-in slide-in-from-top-2">
+                <div className="absolute top-full left-0 right-0 mt-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-glass)] overflow-hidden divide-y divide-[var(--border-subtle)] flex flex-col animate-in fade-in slide-in-from-top-2">
                     {results.map((feature) => (
                         <button
                             key={feature.id}
                             type="button"
                             onClick={() => handleSelect(feature)}
-                            className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-blue-50 transition-colors focus:bg-blue-50 focus:outline-none"
+                            className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#FF9F0A]/10 transition-colors focus:bg-[#FF9F0A]/10 focus:outline-none"
                         >
-                            <div className="bg-gray-100 p-1.5 rounded-lg mt-0.5 text-gray-500">
+                            <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-1.5 rounded-lg mt-0.5 text-[#FF9F0A]">
                                 <MapPin className="w-4 h-4" />
                             </div>
                             <div>
                                 {/* Extract the main text and context for a cleaner look */}
-                                <p className="text-sm font-bold text-gray-900 leading-tight">
+                                <p className="text-sm font-semibold text-[var(--text-primary)] leading-tight">
                                     {feature.text}
                                 </p>
-                                <p className="text-[11px] text-gray-500 mt-1 line-clamp-1">
+                                <p className="text-[11px] text-[var(--text-secondary)] mt-1 line-clamp-1">
                                     {feature.place_name.replace(`${feature.text}, `, '')}
                                 </p>
                             </div>
@@ -126,8 +126,8 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
             )}
             
             {isOpen && !isSearching && query.length > 2 && results.length === 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-100 rounded-xl shadow-xl p-4 text-center">
-                    <p className="text-sm text-gray-500">No places found in India matching "{query}".</p>
+                <div className="absolute top-full left-0 right-0 mt-2 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-glass)] p-4 text-center">
+                    <p className="text-sm text-[var(--text-secondary)]">No places found in India matching &ldquo;{query}&rdquo;.</p>
                 </div>
             )}
         </div>

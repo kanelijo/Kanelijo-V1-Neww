@@ -54,17 +54,17 @@ export default function BlogShareActions({ title, slug }: Props) {
             {/* Share / Copy Link Icon */}
             <button
                 onClick={handleShare}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 flex items-center justify-center transition-all shadow-2xs hover:shadow-xs active:scale-95 relative"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center transition-all active:scale-95 relative"
                 title="Share or copy article link"
                 aria-label="Share or copy article link"
             >
                 {copied ? (
-                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 stroke-[2.5]" />
+                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#30D158] stroke-[2.5]" aria-hidden="true" />
                 ) : (
-                    <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" />
+                    <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" aria-hidden="true" />
                 )}
                 {copied && (
-                    <span className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-stone-900 text-white text-[9px] font-bold rounded shadow-xs whitespace-nowrap pointer-events-none">
+                    <span className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] text-[9px] font-semibold rounded shadow-sm whitespace-nowrap pointer-events-none">
                         Copied!
                     </span>
                 )}

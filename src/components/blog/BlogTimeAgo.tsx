@@ -27,7 +27,7 @@ export default function BlogTimeAgo({ dateString, className = '', showFullToolti
     return (
         <span
             suppressHydrationWarning
-            className={className}
+            className={`tabular-nums ${className}`}
             title={showFullTooltip && dateString ? `Published on ${formatFullDateTime(dateString)}` : undefined}
         >
             {prefix}{timeAgo}
