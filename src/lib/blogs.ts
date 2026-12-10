@@ -11,8 +11,50 @@ export interface BlogPost {
     readTime: string
     viewsCount: number
     publishedAt: string
+    updatedAt?: string
+    status?: string
+    draft?: boolean
+    isDraft?: boolean
+    published?: boolean
+    isPublished?: boolean
+    visibility?: string
     isFeatured?: boolean
     tags?: string[]
+}
+
+export function isPublishedPublicBlogPost(post: Partial<BlogPost> & Record<string, any>): boolean {
+    if (!post || typeof post.slug !== 'string' || !post.slug.trim()) return false
+    if (post.draft === true || post.isDraft === true) return false
+    if (post.published === false || post.isPublished === false) return false
+
+    if (typeof post.status === 'string') {
+        const normalized = post.status.trim().toLowerCase()
+        if (normalized && normalized !== 'published' && normalized !== 'public') {
+            return false
+        }
+    }
+
+    if (typeof post.visibility === 'string') {
+        const normalized = post.visibility.trim().toLowerCase()
+        if (normalized && normalized !== 'public') {
+            return false
+        }
+    }
+
+    return true
+}
+
+export function resolveBlogLastModified(post: { updatedAt?: string; updated_at?: string; publishedAt?: string; published_at?: string }): Date | undefined {
+    const candidates = [post.updatedAt, post.updated_at, post.publishedAt, post.published_at]
+    for (const raw of candidates) {
+        if (typeof raw === 'string' && raw.trim()) {
+            const parsed = new Date(raw)
+            if (!Number.isNaN(parsed.getTime())) {
+                return parsed
+            }
+        }
+    }
+    return undefined
 }
 
 // Minimal fallback
