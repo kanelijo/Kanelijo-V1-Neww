@@ -48,12 +48,12 @@ export default function LikeButton({ roomId, initialIsSaved, className }: LikeBu
             disabled={isLoading}
             className={`w-9 h-9 inline-flex items-center justify-center rounded-full shadow-sm backdrop-blur-xl transition-all duration-300 z-10 border
                 ${isSaved
-                    ? 'bg-[#FF375F]/15 text-[#FF375F] border-[#FF375F]/40 hover:bg-[#FF375F]/25'
-                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border-[var(--border-glass)] hover:text-[#FF375F] hover:bg-[var(--bg-surface)]'}
+                    ? 'bg-[#FAF0E9] dark:bg-[#231B16] text-[#B24B2B] dark:text-[#E07A5B] border-[#B24B2B]/40 hover:brightness-95'
+                    : 'bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] border-[var(--border-glass)] hover:text-[#B24B2B] hover:bg-[var(--bg-surface)]'}
                 ${className || 'absolute top-4 right-4'}`}
             aria-label={isSaved ? "Unsave Room" : "Save Room"}
         >
-            <i className={`text-sm transition-transform ${isSaved ? 'fa-solid fa-heart text-[#FF375F] scale-110' : 'fa-regular fa-heart scale-100 hover:scale-110'}`} />
+            <i className={`text-sm transition-transform ${isSaved ? 'fa-solid fa-heart text-[#B24B2B] dark:text-[#E07A5B] scale-110' : 'fa-regular fa-heart scale-100 hover:scale-110'}`} />
         </button>
     )
 }

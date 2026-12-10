@@ -26,8 +26,8 @@ export const viewport: Viewport = {
     userScalable: false,
     viewportFit: "cover",
     themeColor: [
-        { media: "(prefers-color-scheme: light)", color: "#F5F5F7" },
-        { media: "(prefers-color-scheme: dark)", color: "#0B0B0F" },
+        { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
+        { media: "(prefers-color-scheme: dark)", color: "#121210" },
     ],
 };
 
@@ -217,7 +217,7 @@ export default function RootLayout({
                             ]
                         }) }}
                     />
-                    <NextTopLoader color="#FF9F0A" showSpinner={false} />
+                    <NextTopLoader color="#B24B2B" showSpinner={false} />
                     <ThemeProvider>
                         <PwaRegister />
                         <WebsiteTracker />

@@ -6,7 +6,6 @@ import { createClient } from '@/utils/supabase/client'
 import { Phone, ArrowRight, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
-import { GlassCard } from '@/components/ui/GlassCard'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import { saveMobileNumberAction } from './actions'
 
@@ -21,7 +20,6 @@ function CompleteProfileForm() {
     const [isChecking, setIsChecking] = useState(true)
     const [error, setError] = useState<string | null>(null)
 
-    // Check if phone is already completed on another device / previous login
     useEffect(() => {
         let mounted = true
 
@@ -33,7 +31,6 @@ function CompleteProfileForm() {
                     return
                 }
 
-                // Check profile in database
                 const { data: profile } = await supabase
                     .from('profiles')
                     .select('phone')
@@ -42,7 +39,6 @@ function CompleteProfileForm() {
 
                 const existingPhone = profile?.phone || user.user_metadata?.phone
                 if (existingPhone && String(existingPhone).replace(/\D/g, '').length >= 10) {
-                    // Already completed! Redirect immediately to destination
                     if (mounted) router.replace(nextUrl)
                     return
                 }
@@ -78,7 +74,6 @@ function CompleteProfileForm() {
                 return
             }
 
-            // Successfully saved on server. Redirect now!
             window.location.replace(nextUrl)
         } catch (err: any) {
             setError(err.message || 'Failed to save mobile number')
@@ -88,9 +83,9 @@ function CompleteProfileForm() {
 
     if (isChecking) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 font-sans">
+            <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4">
                 <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] rounded-full animate-spin" />
+                    <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#B24B2B] rounded-full animate-spin" />
                     <p className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider">Verifying account...</p>
                 </div>
             </div>
@@ -98,44 +93,36 @@ function CompleteProfileForm() {
     }
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12 font-sans relative overflow-hidden">
-            {/* Subtle Mango ambient radial glow */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 h-[380px] w-[620px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,159,10,0.14),rgba(255,107,74,0.06)_50%,transparent_75%)] blur-2xl"
-            />
-
+        <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
             <div className="fixed top-4 right-4 z-30">
                 <ThemeToggle variant="compact" />
             </div>
 
-            <div className="max-w-md w-full relative z-10">
-                {/* Branding */}
+            <div className="max-w-md w-full">
                 <div className="flex justify-center mb-6">
                     <Link href="/" aria-label="Kanelijo home">
                         <KanelijoLogo size="md" />
                     </Link>
                 </div>
 
-                <GlassCard variant="elevated" radius="lg" padding="md" className="sm:p-9 animate-in slide-in-from-bottom-4 duration-300">
+                <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8">
                     <div className="text-center mb-6">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF9F0A]/12 text-[#FF9F0A] text-[11px] font-semibold uppercase tracking-wider mb-3 border border-[#FF9F0A]/25">
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--tint-peach)] text-[#B24B2B] dark:text-[#E07A5B] text-[11px] font-semibold uppercase tracking-wider mb-3 border border-[#D99B84]/30">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>One quick detail</span>
                         </div>
-                        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">
+                        <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1.5">
                             Add your mobile number
                         </h1>
-                        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-sm mx-auto">
-                            Strictly for direct inquiries between room owners and students. Zero spam, zero brokerage.
+                        <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed">
+                            Used only for direct contact between students and room owners.
                         </p>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-5">
-                        {/* Mobile Number Box */}
                         <div className="space-y-1.5">
                             <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider block">
-                                Mobile Number <span className="text-[#FF375F]">*</span>
+                                Mobile Number <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span>
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
@@ -152,15 +139,15 @@ function CompleteProfileForm() {
                                     pattern="[0-9]{10}"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                                    className="block w-full pl-20 pr-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-base tabular-nums focus:bg-[var(--bg-surface)] focus:outline-none focus:border-[#FF9F0A] transition-all"
+                                    className="block w-full pl-20 pr-4 py-3 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-semibold text-base tabular-nums focus:bg-[var(--bg-surface)] focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 transition-colors"
                                     placeholder="9876543210"
                                 />
                             </div>
-                            <p className="text-[11px] text-[var(--text-secondary)] font-medium">Enter your 10-digit WhatsApp/calling number.</p>
+                            <p className="text-[11px] text-[var(--text-secondary)]">10-digit WhatsApp or calling number.</p>
                         </div>
 
                         {error && (
-                            <div className="p-3 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl text-[#FF375F] text-xs font-medium text-center animate-in fade-in">
+                            <div className="p-3 bg-[#FDF2F2] dark:bg-[#2A1717] border border-[#E6B8B8] dark:border-[#633232] rounded-xl text-[#B43B3B] dark:text-[#F28B82] text-xs font-medium text-center">
                                 {error}
                             </div>
                         )}
@@ -168,17 +155,17 @@ function CompleteProfileForm() {
                         <button
                             type="submit"
                             disabled={isLoading || phone.length < 10}
-                            className={`w-full flex items-center justify-center py-3.5 px-5 rounded-full font-medium tracking-[-0.01em] text-sm transition-all ${
+                            className={`w-full flex items-center justify-center py-3 px-5 rounded-full font-medium text-sm transition-colors ${
                                 isLoading || phone.length < 10
                                     ? 'bg-[var(--border-subtle)] text-[var(--text-secondary)] cursor-not-allowed'
-                                    : 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white hover:brightness-105 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98]'
+                                    : 'bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF]'
                             }`}
                         >
-                            {isLoading ? 'Saving mobile number...' : 'Continue to Kanelijo'}
+                            {isLoading ? 'Saving...' : 'Continue'}
                             {!isLoading && <ArrowRight className="ml-2 w-4 h-4" />}
                         </button>
                     </form>
-                </GlassCard>
+                </div>
             </div>
         </div>
     )
@@ -188,7 +175,7 @@ export default function CompleteProfilePage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen flex items-center justify-center bg-[var(--bg-canvas)]">
-                <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] rounded-full animate-spin" />
+                <div className="w-8 h-8 border-2 border-[var(--border-subtle)] border-t-[#B24B2B] rounded-full animate-spin" />
             </div>
         }>
             <CompleteProfileForm />

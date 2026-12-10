@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { formatFullDateTime, isRecentPost } from '@/lib/blogs'
 import { getBlogPostBySlug, getBlogPosts } from '@/lib/blogs-server'
-import { ArrowLeft, ChevronRight, Eye, Home } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, Eye, Home } from 'lucide-react'
 import Footer from '@/components/layout/Footer'
 import BlogViewTracker from '@/components/blog/BlogViewTracker'
 import BlogShareActions from '@/components/blog/BlogShareActions'
@@ -18,12 +18,10 @@ interface Props {
     }
 }
 
-// Force dynamic SSR + allow dynamic on-demand slugs
 export const dynamic = 'force-dynamic'
 export const dynamicParams = true
 export const revalidate = 60
 
-// Dynamic SEO metadata
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     try {
         const post = await getBlogPostBySlug(params?.slug)
@@ -64,7 +62,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     }
 }
 
-// Helper to parse inline bold (**text**), italics (*text*), and links
 function parseInline(text: string): React.ReactNode[] {
     if (!text) return []
     const regex = /(\*\*([^*]+)\*\*|\*([^*]+)\*|\[([^\]]+)\]\(([^)]+)\))/g
@@ -78,29 +75,23 @@ function parseInline(text: string): React.ReactNode[] {
         }
 
         if (match[2]) {
-            // **bold** text highlighted with adaptive Mango translucent pill
             elements.push(
-                <mark
-                    key={match.index}
-                    className="bg-[#FF9F0A]/15 text-[var(--text-primary)] font-semibold px-1.5 py-0.5 rounded border border-[#FF9F0A]/25 mx-0.5 inline tracking-tight"
-                >
+                <strong key={match.index} className="font-semibold text-[var(--text-primary)]">
                     {match[2]}
-                </mark>
+                </strong>
             )
         } else if (match[3]) {
-            // *italic*
             elements.push(
                 <em key={match.index} className="italic text-[var(--text-secondary)]">
                     {match[3]}
                 </em>
             )
         } else if (match[4] && match[5]) {
-            // [text](url)
             elements.push(
                 <a
                     key={match.index}
                     href={match[5]}
-                    className="text-[#FF9F0A] font-semibold underline decoration-[#FF9F0A]/40 hover:text-[#FF6B4A] transition-colors"
+                    className="text-[#B24B2B] dark:text-[#E07A5B] font-medium underline underline-offset-4 hover:opacity-80 transition-opacity"
                 >
                     {match[4]}
                 </a>
@@ -117,7 +108,6 @@ function parseInline(text: string): React.ReactNode[] {
     return elements.length > 0 ? elements : [text]
 }
 
-// Markdown parser with adaptive light/dark Inter prose
 function renderMarkdown(content: string) {
     if (!content) return null
 
@@ -133,39 +123,34 @@ function renderMarkdown(content: string) {
             continue
         }
 
-        // 1. Heading 2 (##)
         if (line.startsWith('## ')) {
             const headingText = line.replace(/^##\s+/, '')
             blocks.push(
                 <h2
                     key={`h2-${i}`}
-                    className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mt-8 mb-4 tracking-[-0.02em] leading-snug border-b border-[var(--border-subtle)] pb-2.5 flex items-center gap-2.5"
+                    className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] mt-8 mb-4 tracking-[-0.02em] leading-snug border-b border-[var(--border-subtle)] pb-2.5"
                 >
-                    <span className="w-1.5 h-5 rounded-full bg-gradient-to-b from-[#FF9F0A] to-[#FF6B4A] shrink-0" />
-                    <span>{headingText}</span>
+                    {headingText}
                 </h2>
             )
             i++
             continue
         }
 
-        // 2. Heading 3 (###)
         if (line.startsWith('### ')) {
             const headingText = line.replace(/^###\s+/, '')
             blocks.push(
                 <h3
                     key={`h3-${i}`}
-                    className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] mt-6 mb-3 tracking-[-0.015em] leading-snug flex items-center gap-2"
+                    className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] mt-6 mb-3 tracking-[-0.015em] leading-snug"
                 >
-                    <span className="w-1 h-3.5 rounded-full bg-[#FFB340] shrink-0" />
-                    <span>{headingText}</span>
+                    {headingText}
                 </h3>
             )
             i++
             continue
         }
 
-        // 3. Footnote / Source Reference
         if (
             line.toLowerCase().startsWith('**sources / reference') ||
             line.toLowerCase().startsWith('sources / reference') ||
@@ -182,14 +167,14 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <div
                     key={`source-${i}`}
-                    className="mt-8 p-4 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-2xl flex items-start gap-3 text-xs sm:text-sm text-[var(--text-primary)]"
+                    className="mt-8 p-4 bg-[#FBF6EA] dark:bg-[#272115] border border-[var(--border-subtle)] rounded-xl flex items-start gap-3 text-xs sm:text-sm text-[var(--text-primary)]"
                 >
-                    <span className="text-lg shrink-0">📚</span>
+                    <BookOpen className="w-4 h-4 text-[#9A6B16] dark:text-[#DEC07D] shrink-0 mt-0.5" aria-hidden="true" />
                     <div className="space-y-0.5">
-                        <span className="font-semibold text-[#FF9F0A] uppercase tracking-wider text-[10px] block">
-                            Verified Source &amp; Citations
+                        <span className="font-semibold text-[#9A6B16] dark:text-[#DEC07D] uppercase tracking-wider text-[10px] block">
+                            Sources &amp; References
                         </span>
-                        <div className="text-[var(--text-secondary)] font-medium leading-relaxed">
+                        <div className="text-[var(--text-secondary)] leading-relaxed">
                             {parseInline(cleanCitation)}
                         </div>
                     </div>
@@ -199,7 +184,6 @@ function renderMarkdown(content: string) {
             continue
         }
 
-        // 4. Bulleted List (* or -)
         if (line.match(/^[-*]\s+/)) {
             const listItems: string[] = []
             while (i < rawLines.length && rawLines[i].trim().match(/^[-*]\s+/)) {
@@ -209,7 +193,7 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <ul
                     key={`ul-${i}`}
-                    className="list-disc pl-6 my-4 space-y-2.5 text-[var(--text-primary)]/90 text-[15px] sm:text-[17px] leading-relaxed marker:text-[#FF9F0A]"
+                    className="list-disc pl-6 my-4 space-y-2 text-[var(--text-primary)]/90 text-[15px] sm:text-[17px] leading-relaxed marker:text-[#B24B2B] dark:marker:text-[#E07A5B]"
                 >
                     {listItems.map((item, itemIdx) => (
                         <li key={itemIdx} className="leading-relaxed">
@@ -221,7 +205,6 @@ function renderMarkdown(content: string) {
             continue
         }
 
-        // 5. Numbered List (1., 2.)
         if (line.match(/^\d+\.\s+/)) {
             const listItems: { num: string; text: string }[] = []
             while (i < rawLines.length && rawLines[i].trim().match(/^\d+\.\s+/)) {
@@ -234,7 +217,7 @@ function renderMarkdown(content: string) {
             blocks.push(
                 <ol
                     key={`ol-${i}`}
-                    className="list-decimal pl-6 my-4 space-y-3 text-[var(--text-primary)]/90 text-[15px] sm:text-[17px] leading-relaxed marker:font-semibold marker:text-[#FF9F0A] tabular-nums"
+                    className="list-decimal pl-6 my-4 space-y-2.5 text-[var(--text-primary)]/90 text-[15px] sm:text-[17px] leading-relaxed marker:font-semibold marker:text-[#B24B2B] dark:marker:text-[#E07A5B] tabular-nums"
                 >
                     {listItems.map((item, itemIdx) => (
                         <li key={itemIdx} className="leading-relaxed pl-1">
@@ -246,11 +229,10 @@ function renderMarkdown(content: string) {
             continue
         }
 
-        // 6. Normal Paragraph
         blocks.push(
             <p
                 key={`p-${i}`}
-                className="text-[var(--text-primary)]/90 leading-[1.82] text-[16px] sm:text-[17px] mb-5 font-normal tracking-normal"
+                className="text-[var(--text-primary)]/90 leading-[1.8] text-[16px] sm:text-[17px] mb-5 font-normal"
             >
                 {parseInline(line)}
             </p>
@@ -268,7 +250,6 @@ export default async function BlogDetailPage({ params }: Props) {
     const post = await getBlogPostBySlug(slug)
     if (!post) notFound()
 
-    // Fetch related articles
     let relatedPosts: any[] = []
     try {
         const allPosts = await getBlogPosts()
@@ -278,7 +259,7 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     const coverUrl = post.coverImage || 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png'
-    
+
     let formattedDate = 'Recent'
     try {
         if (post.publishedAt) {
@@ -317,18 +298,16 @@ export default async function BlogDetailPage({ params }: Props) {
     }
 
     return (
-        <div className="bg-[var(--bg-canvas)] min-h-screen text-[var(--text-primary)] selection:bg-[#FF6B4A] selection:text-white pb-20">
-            {/* View Count Incrementer (Real, Unique Session Tracking) */}
+        <div className="bg-[var(--bg-canvas)] min-h-screen text-[var(--text-primary)] pb-20">
             <BlogViewTracker slug={post.slug} />
 
-            {/* Structured Data */}
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
             />
 
-            {/* Isolated Clean Frosted Top Navigation Bar */}
-            <nav className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-2xl supports-[backdrop-filter]:bg-[var(--bg-glass)]">
+            {/* Top Nav */}
+            <nav className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
                 <div className="max-w-4xl mx-auto flex h-14 sm:h-16 items-center justify-between gap-3 px-4 sm:px-6 text-xs font-medium text-[var(--text-secondary)]">
                     <div className="flex items-center gap-2 min-w-0 truncate">
                         <Link href="/" className="shrink-0 hover:opacity-85 transition-opacity" aria-label="Kanelijo Home">
@@ -339,7 +318,7 @@ export default async function BlogDetailPage({ params }: Props) {
                             Gazette
                         </Link>
                         <ChevronRight className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0 hidden sm:inline" aria-hidden="true" />
-                        <span className="text-[#FF9F0A] font-semibold truncate hidden sm:inline">
+                        <span className="text-[#B24B2B] dark:text-[#E07A5B] font-semibold truncate hidden sm:inline">
                             {post.category || 'Guides'}
                         </span>
                     </div>
@@ -347,7 +326,7 @@ export default async function BlogDetailPage({ params }: Props) {
                     <div className="flex items-center gap-2 shrink-0">
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                         >
                             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                             <span className="hidden sm:inline">All Stories</span>
@@ -359,23 +338,20 @@ export default async function BlogDetailPage({ params }: Props) {
 
             {/* Main Article Container */}
             <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10">
-                
-                {/* 1. Article Headline */}
-                <h1 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-[var(--text-primary)] leading-[1.15] tracking-[-0.035em] mb-4">
+                <h1 className="text-2xl sm:text-4xl font-semibold text-[var(--text-primary)] leading-[1.15] tracking-[-0.03em] mb-4">
                     {post.title}
                 </h1>
 
-                {/* 2. Standfirst / Subtitle / Excerpt */}
                 {post.excerpt && (
                     <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed font-normal mb-5">
                         {post.excerpt}
                     </p>
                 )}
 
-                {/* 3. Compact Author Card */}
-                <div className="w-fit max-w-full inline-flex flex-wrap items-center gap-3 px-4 py-2.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] mb-6">
+                {/* Author Card */}
+                <div className="w-fit max-w-full inline-flex flex-wrap items-center gap-3 px-4 py-2.5 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] mb-6">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-[#FF9F0A]/15 border border-[#FF9F0A]/25 text-[#FF9F0A] flex items-center justify-center font-semibold text-xs">
+                        <div className="w-8 h-8 rounded-full bg-[#FAF0E9] dark:bg-[#231B16] text-[#B24B2B] dark:text-[#E07A5B] flex items-center justify-center font-semibold text-xs">
                             {(post.authorName || 'K')[0].toUpperCase()}
                         </div>
                         <div>
@@ -384,16 +360,12 @@ export default async function BlogDetailPage({ params }: Props) {
                             </p>
                             <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)] mt-1 tabular-nums">
                                 {isRecentPost(post.publishedAt, 48) ? (
-                                    <BlogTimeAgo 
+                                    <BlogTimeAgo
                                         dateString={post.publishedAt}
-                                        prefix="Latest • "
-                                        className="text-[#FF9F0A] font-semibold"
+                                        className="text-[#B24B2B] dark:text-[#E07A5B] font-medium"
                                     />
                                 ) : (
-                                    <span 
-                                        className="text-[var(--text-secondary)]"
-                                        title={`Published on ${formatFullDateTime(post.publishedAt)}`}
-                                    >
+                                    <span title={`Published on ${formatFullDateTime(post.publishedAt)}`}>
                                         Updated {formattedDate}
                                     </span>
                                 )}
@@ -403,14 +375,12 @@ export default async function BlogDetailPage({ params }: Props) {
                         </div>
                     </div>
 
-                    {/* Subtle Vertical Divider */}
                     <span className="w-px h-5 bg-[var(--border-subtle)]" />
 
-                    {/* Views & Share Icon Actions */}
                     <div className="flex items-center gap-2">
                         {post.viewsCount > 0 && (
-                            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)] bg-[var(--bg-canvas)] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] tabular-nums">
-                                <Eye className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
+                            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] bg-[var(--bg-canvas)] px-2.5 py-1 rounded-full border border-[var(--border-subtle)] tabular-nums">
+                                <Eye className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
                                 {post.viewsCount.toLocaleString()}
                             </span>
                         )}
@@ -418,8 +388,8 @@ export default async function BlogDetailPage({ params }: Props) {
                     </div>
                 </div>
 
-                {/* 4. Hero Image */}
-                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[var(--bg-surface)] rounded-[20px] mb-6 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
+                {/* Cover Image */}
+                <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[var(--bg-surface)] rounded-2xl mb-6 border border-[var(--border-subtle)]">
                     <img
                         src={coverUrl}
                         alt={post.title}
@@ -427,86 +397,85 @@ export default async function BlogDetailPage({ params }: Props) {
                     />
                 </div>
 
-                {/* 5. Article Content Block */}
-                <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-10 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] mb-8">
-                    <div className="max-w-2xl mx-auto space-y-4">
+                {/* Article Body */}
+                <article className="bg-[var(--bg-surface)] rounded-2xl p-6 sm:p-10 border border-[var(--border-subtle)] mb-8">
+                    <div className="max-w-2xl mx-auto">
                         {renderMarkdown(post.content)}
                     </div>
-                </div>
+                </article>
 
-                {/* 6. Inline Kanelijo Recommendation Card */}
-                <div className="rounded-[24px] p-6 sm:p-8 bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] text-[var(--text-primary)] space-y-3">
-                    <span className="inline-block px-2.5 py-1 rounded-full bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 text-[#FF9F0A] text-[10px] font-semibold uppercase tracking-wider">
-                        Direct Owner Contact • 0% Brokerage
+                {/* Inline Kanelijo Recommendation Card — Soft Sage */}
+                <div className="rounded-2xl p-6 sm:p-8 bg-[#EEF3ED] dark:bg-[#192018] border border-[var(--border-subtle)] text-[var(--text-primary)] space-y-3">
+                    <span className="inline-block text-xs font-semibold uppercase tracking-wider text-[#4B6B46] dark:text-[#81A97B]">
+                        Direct Owner Contact · Zero Brokerage
                     </span>
-                    <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                        Looking for verified rooms, PGs, or properties across India?
+                    <h3 className="text-xl font-semibold text-[var(--text-primary)]">
+                        Looking for verified rooms, PGs, or properties?
                     </h3>
                     <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-xl">
-                        Kanelijo connects students, families, and tenants directly with verified owners with zero broker fees.
+                        Kanelijo connects students, families, and tenants directly with checked owners.
                     </p>
                     <div className="pt-1 flex flex-wrap items-center gap-3">
                         <Link
                             href="/rooms"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] hover:opacity-90 text-xs font-semibold transition-all shadow-sm"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white text-xs font-semibold transition-colors"
                         >
                             <Home className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Browse Verified Rooms</span>
                         </Link>
                         <Link
                             href="/properties"
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--bg-canvas)] hover:border-[#FF9F0A]/50 text-[var(--text-primary)] border border-[var(--border-strong)] text-xs font-semibold transition-all"
+                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[var(--bg-surface)] hover:border-[var(--text-primary)] text-[var(--text-primary)] border border-[var(--border-strong)] text-xs font-semibold transition-colors"
                         >
-                            <span>Browse Plots &amp; Properties</span>
+                            <span>Browse Properties</span>
                         </Link>
                     </div>
                 </div>
 
-                {/* 7. Bottom Navigation & Related Stories */}
+                {/* Bottom Navigation & Related Stories */}
                 <div className="pt-8 space-y-5">
-                    <div className="flex items-center justify-between">
+                    <div>
                         <Link
                             href="/blog"
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors shadow-[var(--shadow-bento)]"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                         >
-                            <ArrowLeft className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                            <ArrowLeft className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
                             <span>Back to Gazette</span>
                         </Link>
                     </div>
 
-                    {/* Related Stories Feed */}
                     {relatedPosts.length > 0 && (
                         <div className="space-y-3 pt-4 border-t border-[var(--border-subtle)]">
-                            <p className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)]">
-                                More From The Gazette
+                            <p className="text-xs font-semibold tracking-wider uppercase text-[var(--text-secondary)]">
+                                More from the Gazette
                             </p>
                             <div className="space-y-2.5">
                                 {relatedPosts.map(rp => (
                                     <article
                                         key={rp.slug}
-                                        className="bg-[var(--bg-surface)] rounded-xl p-3.5 border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all flex items-center justify-between gap-3 group"
+                                        className="bg-[var(--bg-surface)] rounded-2xl p-3.5 border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors flex items-center justify-between gap-3 group"
                                     >
                                         <div className="flex-1 space-y-1 min-w-0">
-                                            <span className="text-[10px] font-semibold tracking-wider uppercase text-[#FF9F0A]">
+                                            <span className="text-[11px] font-semibold text-[#B24B2B] dark:text-[#E07A5B]">
                                                 {rp.category || 'Guides'}
                                             </span>
-                                            <h4 className="text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#FF9F0A] transition-colors">
+                                            <h4 className="text-[15px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 group-hover:text-[#B24B2B] dark:group-hover:text-[#E07A5B] transition-colors">
                                                 <Link href={`/blog/${rp.slug}`}>
                                                     {rp.title}
                                                 </Link>
                                             </h4>
-                                            <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)] font-medium tabular-nums">
+                                            <div className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)] tabular-nums">
                                                 <span>{rp.authorName || 'Editorial'}</span>
                                                 <span>•</span>
                                                 <span>{rp.readTime}</span>
                                             </div>
                                         </div>
 
-                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-20 bg-[var(--bg-canvas)] rounded-lg overflow-hidden relative border border-[var(--border-subtle)]">
+                                        <Link href={`/blog/${rp.slug}`} className="shrink-0 w-24 h-20 bg-[var(--bg-canvas)] rounded-xl overflow-hidden border border-[var(--border-subtle)]">
                                             <img
                                                 src={rp.coverImage}
                                                 alt={rp.title}
-                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                                className="w-full h-full object-cover"
                                             />
                                         </Link>
                                     </article>

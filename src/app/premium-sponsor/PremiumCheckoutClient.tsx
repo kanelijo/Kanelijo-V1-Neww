@@ -22,7 +22,6 @@ export default function PremiumCheckoutClient({ type, amount, userId }: { type: 
         setError('')
 
         try {
-            // Step 1: Create order on server
             const orderRes = await fetch('/api/razorpay/create-order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -36,7 +35,6 @@ export default function PremiumCheckoutClient({ type, amount, userId }: { type: 
 
             const { orderId, keyId } = await orderRes.json()
 
-            // Step 2: Open Razorpay checkout popup
             const options = {
                 key: keyId,
                 amount: amount * 100,
@@ -45,7 +43,6 @@ export default function PremiumCheckoutClient({ type, amount, userId }: { type: 
                 description: `${label} Sponsorship — Lifetime`,
                 order_id: orderId,
                 handler: async function (response: any) {
-                    // Step 3: Verify payment on server
                     try {
                         const verifyRes = await fetch('/api/razorpay/verify-payment', {
                             method: 'POST',
@@ -79,7 +76,7 @@ export default function PremiumCheckoutClient({ type, amount, userId }: { type: 
                 },
                 prefill: {},
                 theme: {
-                    color: '#FF9F0A',
+                    color: '#B24B2B',
                 },
                 notes: {
                     paymentFor,
@@ -100,15 +97,15 @@ export default function PremiumCheckoutClient({ type, amount, userId }: { type: 
 
     if (paymentSuccess) {
         return (
-            <div className="bg-[var(--bg-surface)] p-8 sm:p-10 rounded-[24px] border border-[#30D158]/30 shadow-[var(--shadow-glass)] relative overflow-hidden text-center">
-                <div className="w-16 h-16 bg-[#30D158]/10 border border-[#30D158]/25 flex items-center justify-center rounded-2xl mx-auto mb-5">
-                    <CheckCircle2 className="w-8 h-8 text-[#30D158]" aria-hidden="true" />
+            <div className="bg-[var(--bg-surface)] p-8 rounded-2xl border border-[#B5C8B2]/45 text-center">
+                <div className="w-14 h-14 bg-[var(--tint-sage)] border border-[#B5C8B2]/45 flex items-center justify-center rounded-xl mx-auto mb-5">
+                    <CheckCircle2 className="w-7 h-7 text-[#4B6B46] dark:text-[#8FB888]" aria-hidden="true" />
                 </div>
                 <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">
-                    Payment Successful!
+                    Payment successful
                 </h2>
-                <p className="text-[var(--text-secondary)] text-sm font-normal mb-4 leading-relaxed">
-                    Your {label} has been upgraded to Premium Sponsored status. A confirmation email has been sent to you.
+                <p className="text-[var(--text-secondary)] text-sm mb-4 leading-relaxed">
+                    Your {label} is now sponsored. A confirmation email has been sent.
                 </p>
                 <p className="text-xs text-[var(--text-secondary)] font-medium">Refreshing page...</p>
             </div>
@@ -116,48 +113,46 @@ export default function PremiumCheckoutClient({ type, amount, userId }: { type: 
     }
 
     return (
-        <div className="mango-iridescent-ring bg-[var(--bg-surface)] p-8 sm:p-10 rounded-[24px] border border-transparent shadow-[var(--shadow-glass)] relative overflow-hidden">
-            <div className="relative z-10">
-                <div className="text-center mb-8">
-                    <p className="text-[var(--text-secondary)] font-semibold uppercase tracking-wider text-xs mb-3">
-                        One-Time Fee
-                    </p>
-                    <h2 className="text-5xl sm:text-6xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] flex items-center justify-center gap-0.5 tabular-nums">
-                        <IndianRupee className="w-10 h-10 sm:w-11 sm:h-11 text-[#FF9F0A]" aria-hidden="true" />
-                        <span>{amount}</span>
-                    </h2>
-                    <p className="text-xs text-[var(--text-secondary)] mt-2.5 font-medium">
-                        Pay securely via Razorpay
-                    </p>
-                </div>
+        <div className="bg-[var(--bg-surface)] p-7 sm:p-8 rounded-2xl border border-[var(--border-subtle)]">
+            <div className="rounded-xl bg-[var(--tint-peach)] border border-[#D99B84]/30 p-6 text-center mb-6">
+                <p className="text-[var(--text-secondary)] font-semibold uppercase tracking-wider text-[11px] mb-2">
+                    One-Time Fee
+                </p>
+                <h2 className="text-5xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] flex items-center justify-center gap-0.5 tabular-nums">
+                    <IndianRupee className="w-9 h-9 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                    <span>{amount}</span>
+                </h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-2">
+                    Checkout via Razorpay
+                </p>
+            </div>
 
-                {error && (
-                    <div className="mb-4 p-3 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl text-center">
-                        <p className="text-xs font-semibold text-[#FF375F]">{error}</p>
-                    </div>
+            {error && (
+                <div className="mb-4 p-3 bg-[#FDF2F2] dark:bg-[#2A1717] border border-[#E6B8B8] dark:border-[#633232] rounded-xl text-center">
+                    <p className="text-xs font-medium text-[#B43B3B] dark:text-[#F28B82]">{error}</p>
+                </div>
+            )}
+
+            <button
+                onClick={handlePayment}
+                disabled={isProcessing}
+                className="w-full rounded-full bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium py-3.5 px-6 transition-colors text-sm flex items-center justify-center gap-2 mb-5 disabled:opacity-60 disabled:cursor-not-allowed tabular-nums"
+            >
+                {isProcessing ? (
+                    <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Processing...</>
+                ) : (
+                    <><Zap className="w-4 h-4" aria-hidden="true" /> Pay ₹{amount} Now</>
                 )}
+            </button>
 
-                <button
-                    onClick={handlePayment}
-                    disabled={isProcessing}
-                    className="w-full rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold py-3.5 px-6 transition-all text-base flex items-center justify-center gap-2 mb-6 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed tabular-nums"
-                >
-                    {isProcessing ? (
-                        <><Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Processing...</>
-                    ) : (
-                        <><Zap className="w-5 h-5" aria-hidden="true" /> Pay ₹{amount} Now</>
-                    )}
-                </button>
+            <div className="flex items-center justify-center gap-2 text-[11px] text-[var(--text-secondary)] font-medium">
+                <ShieldCheck className="w-4 h-4 text-[#4B6B46] dark:text-[#8FB888]" aria-hidden="true" />
+                <span>UPI • Cards • Net Banking</span>
+            </div>
 
-                <div className="flex items-center justify-center gap-2 text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">
-                    <ShieldCheck className="w-4 h-4 text-[#30D158]" aria-hidden="true" />
-                    <span>UPI • Cards • Net Banking • Wallets</span>
-                </div>
-
-                <div className="mt-4 flex items-center justify-center gap-2 text-[var(--text-secondary)] opacity-75">
-                    <CreditCard className="w-4 h-4" aria-hidden="true" />
-                    <span className="text-[10px] uppercase tracking-wider font-semibold">Secured by Razorpay</span>
-                </div>
+            <div className="mt-3 flex items-center justify-center gap-1.5 text-[var(--text-secondary)] opacity-75">
+                <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
+                <span className="text-[10px] uppercase tracking-wider font-semibold">Secured by Razorpay</span>
             </div>
         </div>
     );

@@ -76,7 +76,7 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
 
     return (
         <div ref={wrapperRef} className={`relative w-full z-50 ${className}`}>
-            <div className="relative flex items-center bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-bento)] text-[var(--text-primary)] focus-within:ring-2 focus-within:ring-[#FF9F0A]/25 focus-within:border-[#FF9F0A] transition-all">
+            <div className="relative flex items-center bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-bento)] text-[var(--text-primary)] focus-within:ring-2 focus-within:ring-[#B24B2B]/20 focus-within:border-[#B24B2B] transition-all">
                 <Search className="w-5 h-5 text-[var(--text-secondary)] ml-3 flex-shrink-0" />
                 <input
                     type="text"
@@ -89,7 +89,7 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
                 
                 <div className="mr-3 flex-shrink-0 flex items-center justify-center w-5 h-5">
                     {isSearching ? (
-                        <Loader2 className="w-4 h-4 text-[#FF9F0A] animate-spin" />
+                        <Loader2 className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] animate-spin" />
                     ) : query.length > 0 ? (
                         <button onClick={clearSelection} type="button" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-canvas)] rounded-full p-0.5 transition-colors">
                             <X className="w-4 h-4" />
@@ -106,9 +106,9 @@ export default function AddressAutocomplete({ onLocationSelect, placeholder = "S
                             key={feature.id}
                             type="button"
                             onClick={() => handleSelect(feature)}
-                            className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#FF9F0A]/10 transition-colors focus:bg-[#FF9F0A]/10 focus:outline-none"
+                            className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-[#FAF0E9] dark:hover:bg-[#231B16] transition-colors focus:bg-[#FAF0E9] dark:focus:bg-[#231B16] focus:outline-none"
                         >
-                            <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-1.5 rounded-lg mt-0.5 text-[#FF9F0A]">
+                            <div className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-1.5 rounded-lg mt-0.5 text-[#B24B2B] dark:text-[#E07A5B]">
                                 <MapPin className="w-4 h-4" />
                             </div>
                             <div>

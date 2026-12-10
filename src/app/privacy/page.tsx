@@ -91,48 +91,47 @@ export default function PrivacyPolicyPage() {
     ]
 
     return (
-        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] py-12 sm:py-16 px-4 sm:px-6 selection:bg-[#FF6B4A] selection:text-white relative overflow-hidden">
-            {/* Subtle Mango ambient radial aura */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[320px] w-[720px] -translate-x-1/2 rounded-full opacity-25 blur-[100px] dark:opacity-20"
-                style={{
-                    background:
-                        'radial-gradient(circle, rgba(255,159,10,0.38) 0%, rgba(255,107,74,0.22) 50%, transparent 100%)',
-                }}
-            />
-
-            <div className="relative max-w-4xl mx-auto">
+        <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] py-12 sm:py-16 px-4 sm:px-6">
+            <div className="max-w-3xl mx-auto">
                 {/* Header */}
-                <div className="text-center mb-10 sm:mb-12">
-                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 text-[#FF9F0A] mb-4">
-                        <Shield className="w-6 h-6" aria-hidden="true" />
+                <div className="mb-8">
+                    <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[var(--tint-peach)] border border-[#D99B84]/30 text-[#B24B2B] dark:text-[#E07A5B] mb-4">
+                        <Shield className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#FF9F0A] mb-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B24B2B] dark:text-[#E07A5B] mb-1.5">
                         Legal &amp; Privacy
                     </p>
                     <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">
                         Privacy Policy
                     </h1>
-                    <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] tabular-nums">
+                    <p className="text-xs font-medium text-[var(--text-secondary)] tabular-nums">
                         Last Updated: {lastUpdated}
-                    </p>
-                    <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl mx-auto leading-relaxed">
-                        At Kanelijo, your privacy matters to us. This policy explains what data we collect, how we use it, and the choices you have.
                     </p>
                 </div>
 
-                {/* PolicyShell Content */}
-                <div className="rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-bento)] p-6 sm:p-10 space-y-8">
+                {/* Plain-language Summary */}
+                <div className="rounded-2xl bg-[var(--tint-peach)] border border-[#D99B84]/30 p-5 sm:p-6 mb-6">
+                    <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-2">
+                        Summary in plain language
+                    </h2>
+                    <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] leading-relaxed">
+                        <li>We only collect what is needed to list rooms, verify users, and pass inquiries.</li>
+                        <li>We never sell or rent your phone number or personal details.</li>
+                        <li>You can edit or request deletion of your account data anytime at kannelijo@gmail.com.</li>
+                    </ul>
+                </div>
+
+                {/* Full Terms */}
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 sm:p-9 space-y-7">
                     {sections.map((section, i) => (
-                        <div key={i} className={i > 0 ? 'pt-7 border-t border-[var(--border-subtle)]' : ''}>
-                            <h2 className="text-lg sm:text-xl font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-3.5">
+                        <div key={i} className={i > 0 ? 'pt-6 border-t border-[var(--border-subtle)]' : ''}>
+                            <h2 className="text-base sm:text-lg font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-3">
                                 {section.title}
                             </h2>
-                            <ul className="space-y-2.5">
+                            <ul className="space-y-2">
                                 {section.content.map((point, j) => (
-                                    <li key={j} className="flex gap-3 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF9F0A] flex-shrink-0 mt-2" />
+                                    <li key={j} className="flex gap-3 text-sm text-[var(--text-secondary)] leading-relaxed">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#B24B2B] dark:bg-[#E07A5B] flex-shrink-0 mt-2" />
                                         <span>{point}</span>
                                     </li>
                                 ))}
@@ -145,20 +144,20 @@ export default function PrivacyPolicyPage() {
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-xs font-medium text-[var(--text-secondary)]">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[var(--text-primary)] hover:border-[#FF9F0A]/40 transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                     >
-                        <MapPin className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                        <MapPin className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
                         <span>Back to Home</span>
                     </Link>
                     <Link
                         href="/terms"
-                        className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[var(--text-primary)] hover:border-[#FF9F0A]/40 transition-colors"
+                        className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                     >
                         Terms of Service
                     </Link>
                     <Link
                         href="/contact"
-                        className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[var(--text-primary)] hover:border-[#FF9F0A]/40 transition-colors"
+                        className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2 text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
                     >
                         Contact Us
                     </Link>

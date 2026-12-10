@@ -86,7 +86,7 @@ export default function NotificationBell({ userId }: { userId: string }) {
         >
             <Bell className="w-4 h-4" />
             {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-gradient-to-r from-[#FF9F0A] to-[#FF375F] text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow-sm tabular-nums">
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#B24B2B] text-white text-[9px] font-bold rounded-full flex items-center justify-center tabular-nums">
                     {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
             )}

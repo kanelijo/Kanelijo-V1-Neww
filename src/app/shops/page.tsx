@@ -74,37 +74,29 @@ export default async function ShopsPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(shopListJsonLd) }} />
 
             {/* Editorial Header Band */}
-            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-6 pb-8 sm:pt-8 sm:pb-10 mb-8">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-24 left-1/2 h-[260px] w-[620px] -translate-x-1/2 rounded-full opacity-25 blur-[95px] dark:opacity-20"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(255,159,10,0.45) 0%, rgba(255,107,74,0.28) 55%, transparent 100%)',
-                    }}
-                />
-                <div className="relative z-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-6 pb-8 sm:pt-8 sm:pb-9 mb-8">
+                <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
                     <div className="mb-4">
-                        <BackButton label="Home" className="!static !bg-[var(--bg-canvas)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[#FF9F0A]/50 hover:!text-[#FF6B4A] shadow-none rounded-full" />
+                        <BackButton label="Home" className="!static !bg-[var(--bg-canvas)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[var(--border-strong)] shadow-none rounded-full" />
                     </div>
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF6B4A] mb-2">
-                                Student Essentials &amp; Supplies
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B24B2B] dark:text-[#E07A5B] mb-2">
+                                Student Essentials
                             </p>
                             <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] mb-2 flex items-center gap-3">
-                                <Store className="w-8 h-8 sm:w-10 sm:h-10 text-[#FF9F0A]" aria-hidden="true" />
-                                <span>Stationary &amp; <span className="mango-text-gradient">Essentials</span></span>
+                                <Store className="w-8 h-8 sm:w-9 sm:h-9 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                                <span>Stationery &amp; <span className="text-[#B24B2B] dark:text-[#E07A5B]">Essentials</span></span>
                             </h1>
-                            <p className="text-[var(--text-secondary)] text-base sm:text-lg max-w-xl">
-                                Top-rated Stationary Shops and Student Utilities near you.
+                            <p className="text-[var(--text-secondary)] text-sm sm:text-base max-w-xl">
+                                Local bookstores, stationery shops, and student utilities near campus.
                             </p>
                         </div>
                         <Link
                             href="/list-shop"
-                            className="inline-flex shrink-0 items-center justify-center px-6 py-3 text-sm font-medium tracking-[-0.01em] text-white bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 rounded-full transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]"
+                            className="inline-flex shrink-0 items-center justify-center px-5 py-2.5 text-sm font-medium tracking-[-0.01em] bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white rounded-full transition-colors"
                         >
-                            List Your Shop
+                            List a shop
                         </Link>
                     </div>
                 </div>
@@ -114,15 +106,15 @@ export default async function ShopsPage() {
 
                 <div className="mb-8">
                     <Link href="/premium-sponsor?type=shop">
-                        <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] mango-iridescent-ring shadow-[var(--shadow-bento)] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[rgba(255,159,10,0.4)] transition-all group cursor-pointer">
+                        <div className="rounded-2xl border border-[#DFC68E]/60 dark:border-[#9A6B16]/40 bg-[#FBF6EA] dark:bg-[#221F18] p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:border-[#DFC68E] dark:hover:border-[#9A6B16] transition-colors cursor-pointer">
                             <div>
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FF6B4A] mb-1.5 inline-block">Business Growth</span>
-                                <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1">Supercharge your Shop Sales</h2>
-                                <p className="text-[var(--text-secondary)] text-sm max-w-xl tabular-nums">Get Sponsored on Kanelijo. Just ₹29 lifetime to rank your shop at the top for hundreds of daily students.</p>
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#9A6B16] dark:text-[#DEC07D] mb-1 inline-block">For shop owners</span>
+                                <h2 className="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1">Feature your shop at the top</h2>
+                                <p className="text-[var(--text-secondary)] text-sm max-w-xl tabular-nums">Get a sponsored placement for ₹29 once so nearby students find your store first.</p>
                             </div>
                             <div className="shrink-0">
-                                <span className="inline-flex items-center gap-2 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white font-medium px-5 py-2.5 rounded-full text-sm shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] group-hover:brightness-105 transition-all">
-                                    Upgrade to Premium
+                                <span className="inline-flex items-center gap-2 bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413] font-medium px-5 py-2.5 rounded-full text-sm transition-opacity hover:opacity-90">
+                                    Sponsor shop
                                 </span>
                             </div>
                         </div>
@@ -130,18 +122,18 @@ export default async function ShopsPage() {
                 </div>
 
                 {error && (
-                    <div className="p-4 bg-[#FF375F]/10 text-[#FF375F] rounded-xl border border-[#FF375F]/30 font-medium text-sm mb-6">
+                    <div className="p-4 bg-[#FDF1EF] dark:bg-[#2B1917] text-[#B93829] dark:text-[#EA7B6E] rounded-xl border border-[#E8B4AE] dark:border-[#B93829]/40 font-medium text-sm mb-6">
                         Failed to load shops: {error.message}
                     </div>
                 )}
 
                 {!error && (!shops || shops.length === 0) ? (
-                    <div className="text-center py-20 bg-[var(--bg-surface)] rounded-[24px] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] px-6">
-                        <Store className="w-14 h-14 text-[#FF9F0A] opacity-60 mx-auto mb-4" />
-                        <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">No Shops Listed Yet</h3>
-                        <p className="text-[var(--text-secondary)] text-sm max-w-sm mx-auto mb-6">Boost your student customer base by listing your local shop here.</p>
-                        <Link href="/list-shop" className="inline-flex items-center justify-center bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-medium px-6 py-3 rounded-full hover:opacity-90 transition-all">
-                            List Your Shop
+                    <div className="text-center py-16 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] px-6">
+                        <Store className="w-10 h-10 text-[#B24B2B] dark:text-[#E07A5B] opacity-70 mx-auto mb-3" />
+                        <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">No shops listed yet</h3>
+                        <p className="text-[var(--text-secondary)] text-sm max-w-sm mx-auto mb-6">Add your stationery or student supply shop to Kanelijo.</p>
+                        <Link href="/list-shop" className="inline-flex items-center justify-center bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413] font-medium px-6 py-2.5 rounded-full hover:opacity-90 transition-opacity text-sm">
+                            List a shop
                         </Link>
                     </div>
                 ) : (

@@ -79,23 +79,23 @@ export default function FeedbackWidget() {
   return (
     <div className="fixed bottom-[76px] md:bottom-6 right-4 sm:right-6 z-[500] flex flex-col items-end gap-3 feedback-widget-container transition-all duration-300">
       {isOpen && (
-        <div className="bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-glass)] border border-[var(--border-subtle)] w-[calc(100vw-2rem)] sm:w-80 overflow-hidden">
+        <div className="bg-[var(--bg-surface)] rounded-2xl shadow-[var(--shadow-glass)] border border-[var(--border-subtle)] w-[calc(100vw-2rem)] sm:w-80 overflow-hidden">
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] px-5 py-4 flex items-center justify-between">
+          <div className="bg-[#1A1A1A] dark:bg-[#F5F4F0] px-5 py-4 flex items-center justify-between">
             <div>
-              <p className="text-white font-semibold text-sm tracking-[-0.01em] flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <p className="text-white dark:text-[#121210] font-semibold text-sm flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-[#E89B82] dark:text-[#B24B2B]" aria-hidden="true" />
                 Share Feedback
               </p>
-              <p className="text-white/80 text-xs font-medium">
-                Your input shapes Kanelijo
+              <p className="text-white/70 dark:text-[#5C5C58] text-xs">
+                Tell us how we can improve
               </p>
             </div>
             <button
               type="button"
               onClick={handleClose}
               aria-label="Close feedback panel"
-              className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors"
+              className="w-7 h-7 rounded-full bg-white/15 dark:bg-black/10 flex items-center justify-center text-white dark:text-[#121210] transition-colors"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -128,7 +128,7 @@ export default function FeedbackWidget() {
                         onClick={() => setType(t.value)}
                         className={`flex flex-col items-center p-2 rounded-xl border text-xs font-medium transition-all ${
                           type === t.value
-                            ? "border-[#FF9F0A] bg-[#FF9F0A]/10 text-[#FF9F0A]"
+                            ? "border-[#B24B2B] bg-[#FAF0E9] dark:bg-[#231B16] text-[#B24B2B] dark:text-[#E07A5B]"
                             : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                         }`}
                       >
@@ -143,20 +143,20 @@ export default function FeedbackWidget() {
 
                 <div>
                   <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5 block">
-                    Message <span className="text-[#FF375F]">*</span>
+                    Message <span className="text-[#B93829]">*</span>
                   </label>
                   <textarea
                     rows={3}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell us what's on your mind..."
-                    className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#FF9F0A] transition-colors resize-none"
+                    className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#B24B2B] transition-colors resize-none"
                   />
                 </div>
 
                 <div>
                   <label className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5 block">
-                    Your Email <span className="text-[#FF375F]">*</span>
+                    Your Email <span className="text-[#B93829]">*</span>
                   </label>
                   <input
                     type="email"
@@ -164,18 +164,18 @@ export default function FeedbackWidget() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                    className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#B24B2B] transition-colors"
                   />
                 </div>
 
                 {error && (
-                  <p className="text-[#FF375F] text-xs font-medium">{error}</p>
+                  <p className="text-[#B93829] dark:text-[#F07A6A] text-xs font-medium">{error}</p>
                 )}
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white font-semibold rounded-full py-2.5 text-sm flex items-center justify-center gap-2 hover:brightness-105 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all disabled:opacity-60"
+                  className="w-full bg-[#B24B2B] hover:opacity-90 text-white font-semibold rounded-full py-2.5 text-sm flex items-center justify-center gap-2 transition-all disabled:opacity-60"
                 >
                   {isSubmitting ? "Sending..." : "Send Feedback"}
                 </button>
@@ -199,8 +199,8 @@ export default function FeedbackWidget() {
         aria-label="Give feedback"
         className={`group flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-all active:scale-95 ${
           isOpen
-            ? "bg-[#1D1D1F] text-white dark:bg-[#F5F5F7] dark:text-[#0B0B0F]"
-            : "bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] hover:brightness-105"
+            ? "bg-[#1A1A1A] text-white dark:bg-[#F5F4F0] dark:text-[#121210]"
+            : "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] shadow-sm hover:border-[#B24B2B]"
         }`}
       >
         {isOpen ? (

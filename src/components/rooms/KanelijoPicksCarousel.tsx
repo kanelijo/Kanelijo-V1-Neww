@@ -48,12 +48,12 @@ export default function KanelijoPicksCarousel({ rooms }: { rooms: FeaturedRoom[]
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] rounded-xl flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]">
-                        <Flame className="w-4 h-4 text-white" />
+                    <div className="w-9 h-9 bg-[#FAF0E9] dark:bg-[#231B16] border border-[#D99B84]/45 dark:border-[#B24B2B]/35 rounded-xl flex items-center justify-center">
+                        <Flame className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
                     </div>
                     <div>
-                        <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Kanelijo Picks</h2>
-                        <p className="text-xs text-[var(--text-secondary)] font-medium -mt-0.5">Hand-picked rooms with verified quality</p>
+                        <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Kanelijo picks</h2>
+                        <p className="text-xs text-[var(--text-secondary)] font-medium -mt-0.5">Verified rooms picked by our team</p>
                     </div>
                 </div>
                 <div className="hidden sm:flex items-center gap-1.5">
@@ -91,7 +91,7 @@ export default function KanelijoPicksCarousel({ rooms }: { rooms: FeaturedRoom[]
                         className="relative group flex-shrink-0 w-56 sm:w-64 snap-start"
                     >
                         {/* Card */}
-                        <div className="relative h-44 rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] group-hover:border-[rgba(255,159,10,0.4)] transition-all duration-300 bg-[var(--bg-surface)]">
+                        <div className="relative h-44 rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] group-hover:border-[var(--border-strong)] transition-colors duration-200 bg-[var(--bg-surface)]">
                             <Image
                                 src={room.imageUrl}
                                 alt={room.title}
@@ -99,17 +99,17 @@ export default function KanelijoPicksCarousel({ rooms }: { rooms: FeaturedRoom[]
                                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                                 sizes="256px"
                             />
-                            {/* Premium badge */}
-                            <div className="absolute top-2.5 left-2.5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] px-2.5 py-0.5 rounded-full shadow-sm">
+                            {/* Pick badge */}
+                            <div className="absolute top-2.5 left-2.5 bg-[#B24B2B] px-2.5 py-0.5 rounded-full">
                                 <span className="text-[10px] font-semibold text-white uppercase tracking-wider">Pick</span>
                             </div>
                             {/* Gradient overlay */}
-                            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0B0B0F]/85 via-[#0B0B0F]/45 to-transparent" />
+                            <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141413]/85 via-[#141413]/40 to-transparent" />
                             {/* Info */}
                             <div className="absolute bottom-0 left-0 right-0 p-3">
                                 <h3 className="text-white font-semibold tracking-[-0.01em] text-sm leading-tight mb-0.5 line-clamp-1">{room.title}</h3>
-                                <div className="flex items-center text-white/75 text-xs mb-1.5">
-                                    <MapPin className="w-3 h-3 mr-1 flex-shrink-0 text-[#FF9F0A]" />
+                                <div className="flex items-center text-white/80 text-xs mb-1.5">
+                                    <MapPin className="w-3 h-3 mr-1 flex-shrink-0 text-[#E07A5B]" />
                                     <span className="line-clamp-1">{room.location}</span>
                                 </div>
                                 <div className="flex items-center justify-between">
@@ -119,8 +119,8 @@ export default function KanelijoPicksCarousel({ rooms }: { rooms: FeaturedRoom[]
                                         <span className="text-[10px] font-medium text-white/70 ml-1">/mo</span>
                                     </div>
                                     {room.rating > 0 && (
-                                        <div className="flex items-center gap-0.5 bg-[#0B0B0F]/60 backdrop-blur-md border border-white/15 px-1.5 py-0.5 rounded-full text-[11px] font-semibold text-[#FF9F0A] tabular-nums">
-                                            <Star className="w-3 h-3 fill-current" />
+                                        <div className="flex items-center gap-0.5 bg-[#141413]/70 backdrop-blur-md border border-white/15 px-1.5 py-0.5 rounded-full text-[11px] font-semibold text-[#F5F4F0] tabular-nums">
+                                            <Star className="w-3 h-3 fill-[#D9822B] text-[#D9822B]" />
                                             {room.rating.toFixed(1)}
                                         </div>
                                     )}

@@ -80,7 +80,7 @@ export default function StarRating({
                             onMouseLeave={() => interactive && !isSubmitting && setHoverRating(null)}
                             onClick={() => handleRate(starValue)}
                         >
-                            <i className={`${starSize} transition-colors ${isFilled ? "fa-solid fa-star text-[#FF9F0A]" : "fa-regular fa-star text-[var(--border-strong)]"}`} />
+                            <i className={`${starSize} transition-colors ${isFilled ? "fa-solid fa-star text-[#D9822B]" : "fa-regular fa-star text-[var(--border-strong)]"}`} />
                         </button>
                     )
                 })}

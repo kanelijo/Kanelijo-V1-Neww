@@ -74,34 +74,34 @@ export default function SearchFilters() {
             <button
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full lg:hidden flex items-center justify-between bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-full px-5 py-3 shadow-[var(--shadow-bento)] font-semibold text-[var(--text-primary)] mb-4 transition-all hover:border-[var(--border-strong)] active:scale-[0.98]"
+                className="w-full lg:hidden flex items-center justify-between bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-full px-5 py-3 shadow-[var(--shadow-bento)] font-semibold text-[var(--text-primary)] mb-4 transition-colors hover:border-[var(--border-strong)]"
             >
                 <div className="flex items-center gap-2">
-                    <i className="fa-solid fa-sliders text-[#FF9F0A] text-sm" />
+                    <i className="fa-solid fa-sliders text-[#B24B2B] dark:text-[#E07A5B] text-sm" />
                     <span className="text-xs font-semibold uppercase tracking-wider">Filters &amp; Search</span>
                     {(roomType || tenantType || maxPrice !== '15000' || area || query || city) && (
-                        <span className="w-2 h-2 rounded-full bg-[#FF6B4A]" />
+                        <span className="w-2 h-2 rounded-full bg-[#B24B2B]" />
                     )}
                 </div>
-                <span className="text-[#FF6B4A] text-xs font-semibold">
+                <span className="text-[#B24B2B] dark:text-[#E07A5B] text-xs font-semibold">
                     {isOpen ? 'Hide' : 'Show'}
                 </span>
             </button>
 
             {/* Main Filters Panel */}
-            <div className={`bg-[var(--bg-surface)] p-6 rounded-[24px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] sticky top-24 transition-all duration-300
+            <div className={`bg-[var(--bg-surface)] p-6 rounded-2xl shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] sticky top-24 transition-all duration-200
                 ${isOpen ? 'block' : 'hidden lg:block'}
             `}>
-                <div className="flex items-center gap-2 mb-6 pb-4 border-b border-[var(--border-subtle)]">
-                    <i className="fa-solid fa-sliders text-[#FF9F0A] text-sm" />
-                    <h2 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Filter Rooms</h2>
-                    {isPending && <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-[#FF9F0A] animate-pulse">Updating...</span>}
+                <div className="flex items-center gap-2 mb-5 pb-3.5 border-b border-[var(--border-subtle)]">
+                    <i className="fa-solid fa-sliders text-[#B24B2B] dark:text-[#E07A5B] text-sm" />
+                    <h2 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Filters</h2>
+                    {isPending && <span className="ml-auto text-[11px] font-semibold uppercase tracking-wider text-[#B24B2B] dark:text-[#E07A5B] animate-pulse">Updating...</span>}
                 </div>
 
                 {/* Keyword Search */}
-                <div className="mb-6">
+                <div className="mb-5">
                     <label className="block text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-2">
-                        Search Keywords
+                        Search
                     </label>
                     <div className="relative">
                         <i className="fa-solid fa-magnifying-glass text-[var(--text-secondary)] text-xs absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -109,27 +109,27 @@ export default function SearchFilters() {
                             type="text"
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Search area, landmark..."
-                            className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                            placeholder="Area, landmark..."
+                            className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#B24B2B] transition-colors"
                         />
                     </div>
                 </div>
 
                 {/* Area Filter */}
-                <div className="mb-6">
+                <div className="mb-5">
                     <label className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-2.5 flex items-center gap-1.5">
-                        <i className="fa-solid fa-location-dot text-[#FF9F0A] text-xs" /> Popular Areas
+                        <i className="fa-solid fa-location-dot text-[#B24B2B] dark:text-[#E07A5B] text-xs" /> Popular areas
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                         {POPULAR_AREAS.map((areaName) => (
                             <button
                                 type="button"
                                 key={areaName}
                                 onClick={() => setArea(area === areaName ? '' : areaName)}
-                                className={`px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em] rounded-full transition-all border ${
+                                className={`px-3 py-1.5 text-xs font-medium tracking-[-0.01em] rounded-full transition-colors border ${
                                     area === areaName
-                                        ? 'bg-[#1D1D1F] border-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:border-[#F5F5F7] dark:text-[#0B0B0F] shadow-sm'
-                                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                                        ? 'bg-[#B24B2B] border-[#B24B2B] text-white'
+                                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                                 }`}
                             >
                                 {areaName}
@@ -139,20 +139,20 @@ export default function SearchFilters() {
                 </div>
 
                 {/* Room Type */}
-                <div className="mb-6">
+                <div className="mb-5">
                     <label className="block text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-2.5">
-                        Room Type
+                        Room type
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                         {['Single Room', 'Shared Room', 'PG / Hostel', 'Independent Flat'].map((type) => (
                             <button
                                 type="button"
                                 key={type}
                                 onClick={() => setRoomType(roomType === type ? '' : type)}
-                                className={`px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em] rounded-full transition-all border ${
+                                className={`px-3 py-1.5 text-xs font-medium tracking-[-0.01em] rounded-full transition-colors border ${
                                     roomType === type
-                                        ? 'bg-[#1D1D1F] border-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:border-[#F5F5F7] dark:text-[#0B0B0F] shadow-sm'
-                                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                                        ? 'bg-[#B24B2B] border-[#B24B2B] text-white'
+                                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                                 }`}
                             >
                                 {type}
@@ -162,20 +162,20 @@ export default function SearchFilters() {
                 </div>
 
                 {/* Tenant Type */}
-                <div className="mb-6">
+                <div className="mb-5">
                     <label className="block text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-2.5">
-                        Who is this for?
+                        Suitable for
                     </label>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                         {['Boys Only', 'Girls Only', 'Anyone (Co-ed)', 'Family'].map((type) => (
                             <button
                                 type="button"
                                 key={type}
                                 onClick={() => setTenantType(tenantType === type ? '' : type)}
-                                className={`px-3.5 py-1.5 text-xs font-medium tracking-[-0.01em] rounded-full transition-all border ${
+                                className={`px-3 py-1.5 text-xs font-medium tracking-[-0.01em] rounded-full transition-colors border ${
                                     tenantType === type
-                                        ? 'bg-[#1D1D1F] border-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:border-[#F5F5F7] dark:text-[#0B0B0F] shadow-sm'
-                                        : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                                        ? 'bg-[#B24B2B] border-[#B24B2B] text-white'
+                                        : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                                 }`}
                             >
                                 {type}
@@ -187,8 +187,8 @@ export default function SearchFilters() {
                 {/* Budget Range */}
                 <div className="mb-1">
                     <label className="flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-2.5">
-                        <span>Max Budget</span>
-                        <span className="text-[#FF6B4A] text-sm font-semibold tabular-nums">₹{Number(maxPrice).toLocaleString('en-IN')}</span>
+                        <span>Max budget</span>
+                        <span className="text-[#B24B2B] dark:text-[#E07A5B] text-sm font-semibold tabular-nums">₹{Number(maxPrice).toLocaleString('en-IN')}</span>
                     </label>
                     <input
                         type="range"
@@ -197,7 +197,7 @@ export default function SearchFilters() {
                         step="500"
                         value={maxPrice}
                         onChange={(e) => setMaxPrice(e.target.value)}
-                        className="w-full h-1.5 bg-[var(--border-subtle)] rounded-lg appearance-none cursor-pointer accent-[#FF9F0A]"
+                        className="w-full h-1.5 bg-[var(--border-subtle)] rounded-lg appearance-none cursor-pointer accent-[#B24B2B]"
                     />
                     <div className="flex justify-between text-[11px] font-medium text-[var(--text-secondary)] mt-2 tabular-nums">
                         <span>₹1,000</span>

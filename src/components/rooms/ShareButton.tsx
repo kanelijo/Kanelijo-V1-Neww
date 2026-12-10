@@ -99,7 +99,7 @@ export default function ShareButton({ title, text, url, className = "", variant 
                 aria-label="Share this room"
             >
                 {variant === 'icon' ? (
-                    <div className="w-9 h-9 flex items-center justify-center bg-[var(--bg-surface-elevated)] backdrop-blur-xl rounded-full shadow-sm border border-[var(--border-glass)] hover:bg-[var(--bg-surface)] hover:border-[#FF9F0A]/40 text-[var(--text-primary)] transition-colors">
+                    <div className="w-9 h-9 flex items-center justify-center bg-[var(--bg-surface-elevated)] backdrop-blur-xl rounded-full shadow-sm border border-[var(--border-glass)] hover:bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)] transition-colors">
                         <i className="fa-solid fa-share-nodes text-sm" />
                     </div>
                 ) : (
@@ -111,30 +111,30 @@ export default function ShareButton({ title, text, url, className = "", variant 
 
             {/* Custom Fallback Modal for Desktop */}
             {showFallback && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0B0F]/60 backdrop-blur-md animate-in fade-in" onClick={() => setShowFallback(false)}>
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141413]/60 backdrop-blur-sm animate-in fade-in" onClick={() => setShowFallback(false)}>
                     <div 
-                        className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] p-6 w-full max-w-sm shadow-[var(--shadow-glass)] animate-in zoom-in-95"
+                        className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl p-6 w-full max-w-sm shadow-[var(--shadow-glass)] animate-in zoom-in-95"
                         onClick={e => e.stopPropagation()}
                     >
-                        <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1.5">Share this listing</h3>
-                        <p className="text-sm text-[var(--text-secondary)] mb-6">Send this listing link to a friend</p>
+                        <h3 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1">Share listing</h3>
+                        <p className="text-sm text-[var(--text-secondary)] mb-5">Send this listing link to a friend</p>
                         
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                             <button 
                                 type="button"
                                 onClick={shareToWhatsApp}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#30D158] hover:brightness-95 text-white font-semibold rounded-full transition-all"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#4B6B46] hover:bg-[#3F5B3B] text-white font-medium rounded-full transition-colors text-sm"
                             >
-                                <i className="fa-brands fa-whatsapp text-lg" /> WhatsApp
+                                <i className="fa-brands fa-whatsapp text-base" /> WhatsApp
                             </button>
                             
                             <button 
                                 type="button"
                                 onClick={copyToClipboard}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--bg-canvas)] hover:border-[#FF9F0A]/40 text-[var(--text-primary)] border border-[var(--border-subtle)] font-medium rounded-full transition-colors"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-[var(--text-primary)] border border-[var(--border-subtle)] font-medium rounded-full transition-colors text-sm"
                             >
-                                {copied ? <i className="fa-solid fa-check text-[#30D158] text-base" /> : <i className="fa-solid fa-copy text-base text-[var(--text-secondary)]" />}
-                                {copied ? 'Copied to Clipboard!' : 'Copy Link'}
+                                {copied ? <i className="fa-solid fa-check text-[#4B6B46] dark:text-[#81A97B] text-sm" /> : <i className="fa-solid fa-copy text-sm text-[var(--text-secondary)]" />}
+                                {copied ? 'Copied' : 'Copy link'}
                             </button>
                         </div>
                         

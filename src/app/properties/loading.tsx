@@ -39,7 +39,7 @@ export default function PropertiesLoading() {
                 <div className="h-5 w-32 bg-[var(--border-subtle)] rounded animate-pulse mb-6" />
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     {[...Array(6)].map((_, i) => (
-                        <div key={i} className="bg-[var(--bg-surface)] rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
+                        <div key={i} className="bg-[var(--bg-surface)] rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
                             <div className="aspect-[4/3] bg-[var(--border-subtle)] animate-pulse" />
                             <div className="p-5 space-y-3">
                                 <div className="h-3 w-20 bg-[var(--border-subtle)] rounded animate-pulse" />

@@ -40,10 +40,10 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
     }
 
     return (
-        <div className="flex flex-col gap-3 rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:p-3 shadow-[var(--shadow-bento)]">
+        <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5 sm:p-3 shadow-[var(--shadow-bento)]">
             {/* Main Display Area */}
             <div 
-                className="relative w-full h-[300px] sm:h-[450px] rounded-[18px] overflow-hidden group bg-[var(--bg-canvas)]"
+                className="relative w-full h-[300px] sm:h-[450px] rounded-xl overflow-hidden group bg-[var(--bg-canvas)]"
                 onMouseEnter={() => setIsAutoPlaying(false)}
                 onMouseLeave={() => !isFullscreen && setIsAutoPlaying(true)}
             >
@@ -92,12 +92,12 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                     type="button"
                     onClick={() => setIsFullscreen(true)}
                     aria-label="Open fullscreen gallery"
-                    className="absolute top-4 right-4 w-10 h-10 bg-[#0B0B0F]/50 hover:bg-[#0B0B0F]/75 border border-white/15 rounded-full flex items-center justify-center text-white backdrop-blur-xl transition-colors"
+                    className="absolute top-4 right-4 w-10 h-10 bg-[#141413]/55 hover:bg-[#141413]/75 border border-white/15 rounded-full flex items-center justify-center text-white backdrop-blur-xl transition-colors"
                 >
                     <Maximize2 className="w-4 h-4" />
                 </button>
                 
-                <div className="absolute bottom-4 right-4 px-3 py-1 bg-[#0B0B0F]/65 border border-white/15 backdrop-blur-xl rounded-full text-white text-xs font-semibold tabular-nums">
+                <div className="absolute bottom-4 right-4 px-3 py-1 bg-[#141413]/65 border border-white/15 backdrop-blur-xl rounded-full text-white text-xs font-semibold tabular-nums">
                     {currentIndex + 1} / {images.length}
                 </div>
             </div>
@@ -110,8 +110,8 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
                             type="button"
                             key={idx}
                             onClick={() => handleThumbnailClick(idx)}
-                            className={`relative h-20 w-28 flex-shrink-0 rounded-xl overflow-hidden transition-all duration-300 ${
-                                currentIndex === idx ? 'ring-2 ring-[#FF9F0A] ring-offset-2 ring-offset-[var(--bg-surface)] opacity-100' : 'opacity-60 hover:opacity-100'
+                            className={`relative h-20 w-28 flex-shrink-0 rounded-xl overflow-hidden transition-all duration-200 ${
+                                currentIndex === idx ? 'ring-2 ring-[#B24B2B] ring-offset-2 ring-offset-[var(--bg-surface)] opacity-100' : 'opacity-60 hover:opacity-100'
                             }`}
                         >
                             <Image src={src} alt={`Thumb ${idx + 1}`} fill className="object-cover" sizes="150px" />
@@ -122,7 +122,7 @@ export default function RoomDetailGallery({ images }: RoomDetailGalleryProps) {
 
             {/* Fullscreen Modal (Lightbox) */}
             {isFullscreen && (
-                <div className="fixed inset-0 z-50 bg-[#0B0B0F]/95 flex flex-col items-center justify-center backdrop-blur-xl">
+                <div className="fixed inset-0 z-50 bg-[#141413]/95 flex flex-col items-center justify-center backdrop-blur-xl">
                     {/* Top Bar */}
                     <div className="absolute top-0 left-0 w-full p-4 flex justify-between items-center z-10 bg-gradient-to-b from-black/60 to-transparent">
                         <span className="text-white font-medium text-sm tabular-nums bg-white/10 border border-white/15 px-3.5 py-1.5 rounded-full backdrop-blur-md">

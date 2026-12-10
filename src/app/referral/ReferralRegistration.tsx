@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { ShieldCheck, ArrowRight, Upload, FileText, CheckCircle2, User, Landmark, Heart } from 'lucide-react'
+import { ShieldCheck, ArrowRight, Upload, CheckCircle2, User, Landmark } from 'lucide-react'
 import { registerReferrer } from './actions'
 import { createClient } from '@/utils/supabase/client'
 
@@ -19,7 +19,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
     const [profession, setProfession] = useState('Student')
     const [whatsappNumber, setWhatsappNumber] = useState('')
     const [contactNumber, setContactNumber] = useState('')
-    
+
     // File upload
     const [avatarFile, setAvatarFile] = useState<File | null>(null)
     const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
@@ -109,11 +109,10 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
         try {
             let uploadedImageUrl = avatarPreview
 
-            // 1. If referrer selected a new avatar file, upload to Cloudinary
             if (avatarFile) {
                 const signRes = await fetch('/api/cloudinary-sign?folder=referral-avatars')
                 if (!signRes.ok) throw new Error('Failed to get secure upload signature.')
-                
+
                 const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json()
                 setUploadProgress(40)
 
@@ -138,7 +137,6 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
 
             setUploadProgress(80)
 
-            // 2. Call server action to register the referrer
             const payload = {
                 fullName,
                 address,
@@ -157,8 +155,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
             }
 
             setUploadProgress(100)
-            
-            // 3. Callback to complete registration parent state
+
             onComplete({
                 user_id: user.id,
                 ...payload,
@@ -176,33 +173,45 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
         }
     }
 
+    const inputClass =
+        'w-full h-10 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-xl px-3.5 focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors'
+
     return (
-        <div className="min-h-[calc(100vh-3.5rem)] pt-4 sm:pt-8 pb-16 bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center">
+        <div className="min-h-[calc(100vh-3.5rem)] pt-6 sm:pt-10 pb-16 bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center">
             <div className="w-full max-w-xl px-4">
-                
+
+                {/* Clean Intro Card */}
+                <div className="rounded-2xl bg-[var(--tint-peach)] border border-[#D99B84]/30 p-5 mb-6">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B24B2B] dark:text-[#E07A5B] mb-1">
+                        Kanelijo referrals
+                    </p>
+                    <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                        Know an owner with a room to list? Earn ₹5 for your first verified referral and ₹100 total at ten.
+                    </p>
+                </div>
+
                 {/* Process Stepper */}
-                <div className="flex items-center justify-between mb-6 px-2 text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
-                    <span className={`pb-2 border-b-2 transition-colors duration-300 ${step >= 1 ? 'border-[#FF9F0A] text-[var(--text-primary)]' : 'border-transparent'}`}>
-                        1. Personal Details
+                <div className="flex items-center justify-between mb-5 px-2 text-xs font-semibold text-[var(--text-secondary)] tabular-nums">
+                    <span className={`pb-2 border-b-2 transition-colors ${step >= 1 ? 'border-[#B24B2B] text-[var(--text-primary)]' : 'border-transparent'}`}>
+                        1. Details
                     </span>
-                    <ArrowRight className="w-4 h-4 text-[var(--text-secondary)] opacity-50" />
-                    <span className={`pb-2 border-b-2 transition-colors duration-300 ${step >= 2 ? 'border-[#FF9F0A] text-[var(--text-primary)]' : 'border-transparent'}`}>
-                        2. Payout Details
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-secondary)] opacity-50" />
+                    <span className={`pb-2 border-b-2 transition-colors ${step >= 2 ? 'border-[#B24B2B] text-[var(--text-primary)]' : 'border-transparent'}`}>
+                        2. Payout
                     </span>
-                    <ArrowRight className="w-4 h-4 text-[var(--text-secondary)] opacity-50" />
-                    <span className={`pb-2 border-b-2 transition-colors duration-300 ${step >= 3 ? 'border-[#FF9F0A] text-[var(--text-primary)]' : 'border-transparent'}`}>
-                        3. Review &amp; Confirm
+                    <ArrowRight className="w-3.5 h-3.5 text-[var(--text-secondary)] opacity-50" />
+                    <span className={`pb-2 border-b-2 transition-colors ${step >= 3 ? 'border-[#B24B2B] text-[var(--text-primary)]' : 'border-transparent'}`}>
+                        3. Confirm
                     </span>
                 </div>
 
-                <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-6 md:p-8 relative overflow-hidden">
-                    
-                    {/* Error Alerts */}
+                <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-6 md:p-8">
+
                     {errors.length > 0 && (
-                        <div className="mb-5 bg-[#FF375F]/12 border border-[#FF375F]/25 rounded-xl p-3.5 flex flex-col gap-1 animate-in fade-in duration-200">
+                        <div className="mb-5 bg-[#FDF2F2] dark:bg-[#2A1717] border border-[#E6B8B8] dark:border-[#633232] rounded-xl p-3.5 flex flex-col gap-1">
                             {errors.map((err, idx) => (
-                                <p key={idx} className="text-[#FF375F] text-xs font-semibold flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF375F]"></span>
+                                <p key={idx} className="text-[#B43B3B] dark:text-[#F28B82] text-xs font-medium flex items-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#B43B3B] dark:bg-[#F28B82]"></span>
                                     {err}
                                 </p>
                             ))}
@@ -210,13 +219,13 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                     )}
 
                     {step === 1 && (
-                        <div className="space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3.5 mb-5">
-                                <User className="w-4 h-4 text-[#FF9F0A]" />
-                                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Personal Information</h2>
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3.5 mb-4">
+                                <User className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                <h2 className="text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Personal details</h2>
                             </div>
 
-                            <div className="flex flex-col items-center mb-4">
+                            <div className="flex flex-col items-center mb-3">
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -224,17 +233,17 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                     onChange={handleFileSelect}
                                     className="hidden"
                                 />
-                                <div 
+                                <div
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="relative w-20 h-20 rounded-full border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] flex items-center justify-center cursor-pointer group hover:border-[#FF9F0A] transition-colors overflow-hidden"
+                                    className="relative w-20 h-20 rounded-full border-2 border-dashed border-[var(--border-strong)] bg-[var(--bg-canvas)] flex items-center justify-center cursor-pointer group hover:border-[#B24B2B] transition-colors overflow-hidden"
                                 >
                                     {avatarPreview ? (
                                         <img src={avatarPreview} alt="Avatar" className="w-full h-full object-cover" />
                                     ) : (
-                                        <Upload className="w-5 h-5 text-[var(--text-secondary)] group-hover:text-[#FF9F0A] transition-colors" />
+                                        <Upload className="w-5 h-5 text-[var(--text-secondary)] group-hover:text-[#B24B2B] transition-colors" />
                                     )}
                                 </div>
-                                <span className="text-xs text-[var(--text-secondary)] font-medium mt-2">Upload Profile Photo</span>
+                                <span className="text-xs text-[var(--text-secondary)] font-medium mt-2">Upload photo</span>
                             </div>
 
                             <div>
@@ -243,17 +252,17 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                     type="text"
                                     value={fullName}
                                     onChange={(e) => setFullName(e.target.value)}
-                                    placeholder="Enter your registered name"
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                                    placeholder="Your full name"
+                                    className={inputClass}
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Current Profession</label>
+                                <label className="block text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">Profession</label>
                                 <select
                                     value={profession}
                                     onChange={(e) => setProfession(e.target.value)}
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm rounded-lg px-3 focus:outline-none focus:border-[#FF9F0A] transition-colors cursor-pointer"
+                                    className={`${inputClass} cursor-pointer`}
                                 >
                                     <option value="Student">Student</option>
                                     <option value="Working Professional">Working Professional</option>
@@ -268,8 +277,8 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                     rows={2}
                                     value={address}
                                     onChange={(e) => setAddress(e.target.value)}
-                                    placeholder="Your current residence address"
-                                    className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-[#FF9F0A] transition-colors resize-none"
+                                    placeholder="Current city and area"
+                                    className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors resize-none"
                                 />
                             </div>
 
@@ -282,7 +291,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                         value={contactNumber}
                                         onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
                                         placeholder="10-digit number"
-                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 tabular-nums focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                                        className={`${inputClass} tabular-nums`}
                                     />
                                 </div>
                                 <div>
@@ -293,31 +302,31 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                         value={whatsappNumber}
                                         onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
                                         placeholder="10-digit WhatsApp"
-                                        className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 tabular-nums focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                                        className={`${inputClass} tabular-nums`}
                                     />
                                 </div>
                             </div>
 
                             <button
                                 onClick={validateStep1}
-                                className="w-full h-10 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-all text-xs mt-4"
+                                className="w-full h-10 bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium rounded-full flex items-center justify-center gap-2 transition-colors text-xs mt-3"
                             >
-                                Continue to Payouts <ArrowRight className="w-4 h-4" />
+                                Continue to Payout <ArrowRight className="w-4 h-4" />
                             </button>
                         </div>
                     )}
 
                     {step === 2 && (
-                        <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
-                            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3.5 mb-5">
-                                <Landmark className="w-4 h-4 text-[#FF9F0A]" />
-                                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Payout Details</h2>
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3.5 mb-4">
+                                <Landmark className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                <h2 className="text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Payout details</h2>
                             </div>
 
-                            <div className="bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl p-3.5 text-xs text-[var(--text-primary)] flex items-start gap-3">
-                                <ShieldCheck className="w-4 h-4 text-[#FF9F0A] flex-shrink-0 mt-0.5" />
+                            <div className="bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl p-3.5 text-xs flex items-start gap-2.5">
+                                <ShieldCheck className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] flex-shrink-0 mt-0.5" />
                                 <p className="leading-relaxed text-[var(--text-secondary)]">
-                                    Double-check your UPI ID and payment details carefully. Payouts are made manually by the team directly to your account immediately after listing verification.
+                                    Double-check your UPI ID. Payouts are sent directly once your listing is verified.
                                 </p>
                             </div>
 
@@ -327,8 +336,8 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                     type="text"
                                     value={bankAccountName}
                                     onChange={(e) => setBankAccountName(e.target.value)}
-                                    placeholder="Enter exact name registered in bank"
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                                    placeholder="Exact name registered in bank"
+                                    className={inputClass}
                                 />
                             </div>
 
@@ -339,7 +348,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                     value={upiId}
                                     onChange={(e) => setUpiId(e.target.value)}
                                     placeholder="username@bank / upiid@upi"
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                                    className={inputClass}
                                 />
                             </div>
 
@@ -350,88 +359,88 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
                                     maxLength={10}
                                     value={phonepeNumber}
                                     onChange={(e) => setPhonepeNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
-                                    placeholder="10-digit mobile number linked to PhonePe"
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] text-sm rounded-lg px-3 tabular-nums focus:outline-none focus:border-[#FF9F0A] transition-colors"
+                                    placeholder="10-digit PhonePe number"
+                                    className={`${inputClass} tabular-nums`}
                                 />
                             </div>
 
-                            <div className="flex gap-3 pt-4">
+                            <div className="flex gap-3 pt-3">
                                 <button
                                     onClick={() => setStep(1)}
-                                    className="h-9 px-5 rounded-lg font-semibold border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors text-xs"
+                                    className="h-10 px-5 rounded-full font-medium border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors text-xs"
                                 >
                                     Back
                                 </button>
                                 <button
                                     onClick={validateStep2}
-                                    className="flex-1 h-9 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-all text-xs"
+                                    className="flex-1 h-10 bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium rounded-full flex items-center justify-center gap-2 transition-colors text-xs"
                                 >
-                                    Confirm Details <ArrowRight className="w-4 h-4" />
+                                    Review Details <ArrowRight className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
                     )}
 
                     {step === 3 && (
-                        <div className="space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
-                            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3.5 mb-5">
-                                <CheckCircle2 className="w-4 h-4 text-[#30D158]" />
-                                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Review &amp; Confirm</h2>
+                        <div className="space-y-4">
+                            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3.5 mb-4">
+                                <CheckCircle2 className="w-4 h-4 text-[#4B6B46] dark:text-[#8FB888]" />
+                                <h2 className="text-base font-semibold tracking-[-0.015em] text-[var(--text-primary)]">Review &amp; confirm</h2>
                             </div>
 
                             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                                Please double check and confirm your payout details below. Once confirmed, you will be taken to your dashboard to list rooms and claim payouts.
+                                Confirm your payout details below to open your referral dashboard.
                             </p>
 
-                            <div className="bg-[var(--bg-canvas)] rounded-xl border border-[var(--border-subtle)] p-4 space-y-3 text-xs">
+                            <div className="bg-[var(--bg-canvas)] rounded-xl border border-[var(--border-subtle)] p-4 space-y-2.5 text-xs">
                                 <div className="grid grid-cols-3 gap-2 border-b border-[var(--border-subtle)] pb-2">
                                     <span className="font-semibold text-[var(--text-secondary)] text-[11px] uppercase">Name</span>
-                                    <span className="col-span-2 font-semibold text-[var(--text-primary)]">{fullName}</span>
+                                    <span className="col-span-2 font-medium text-[var(--text-primary)]">{fullName}</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 border-b border-[var(--border-subtle)] pb-2">
                                     <span className="font-semibold text-[var(--text-secondary)] text-[11px] uppercase">Profession</span>
-                                    <span className="col-span-2 font-semibold text-[var(--text-primary)]">{profession}</span>
+                                    <span className="col-span-2 font-medium text-[var(--text-primary)]">{profession}</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 border-b border-[var(--border-subtle)] pb-2">
                                     <span className="font-semibold text-[var(--text-secondary)] text-[11px] uppercase">Contact</span>
-                                    <span className="col-span-2 font-semibold text-[var(--text-primary)] tabular-nums">{contactNumber}</span>
+                                    <span className="col-span-2 font-medium text-[var(--text-primary)] tabular-nums">{contactNumber}</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-2 border-b border-[var(--border-subtle)] pb-2">
                                     <span className="font-semibold text-[var(--text-secondary)] text-[11px] uppercase">Bank Name</span>
-                                    <span className="col-span-2 font-semibold text-[var(--text-primary)]">{bankAccountName}</span>
+                                    <span className="col-span-2 font-medium text-[var(--text-primary)]">{bankAccountName}</span>
                                 </div>
                                 <div className="grid grid-cols-3 gap-2">
                                     <span className="font-semibold text-[var(--text-secondary)] text-[11px] uppercase">UPI ID</span>
-                                    <span className="col-span-2 font-semibold text-[#FF9F0A] font-mono">{upiId}</span>
+                                    <span className="col-span-2 font-semibold text-[#B24B2B] dark:text-[#E07A5B] font-mono">{upiId}</span>
                                 </div>
                             </div>
 
                             {isSubmitting && uploadProgress > 0 && (
                                 <div className="space-y-2 pt-2">
-                                    <div className="flex justify-between text-xs font-semibold text-[#FF9F0A] tabular-nums">
-                                        <span>Saving referrers profile...</span>
+                                    <div className="flex justify-between text-xs font-medium text-[#B24B2B] dark:text-[#E07A5B] tabular-nums">
+                                        <span>Saving profile...</span>
                                         <span>{uploadProgress}%</span>
                                     </div>
                                     <div className="w-full bg-[var(--border-subtle)] rounded-full h-1.5 overflow-hidden">
-                                        <div className="bg-gradient-to-r from-[#FF9F0A] to-[#FF375F] h-1.5 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
+                                        <div className="bg-[#B24B2B] h-1.5 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
                                     </div>
                                 </div>
                             )}
 
-                            <div className="flex gap-3 pt-4">
+                            <div className="flex gap-3 pt-3">
                                 <button
                                     onClick={() => setStep(2)}
                                     disabled={isSubmitting}
-                                    className="h-9 px-5 rounded-lg font-semibold border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors disabled:opacity-50 text-xs"
+                                    className="h-10 px-5 rounded-full font-medium border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors disabled:opacity-50 text-xs"
                                 >
                                     Back
                                 </button>
                                 <button
                                     onClick={handleOnboardingSubmit}
                                     disabled={isSubmitting}
-                                    className="flex-1 h-9 bg-[#30D158] hover:brightness-105 text-white font-semibold rounded-lg flex items-center justify-center gap-2 transition-all disabled:opacity-50 text-xs"
+                                    className="flex-1 h-10 bg-[#B24B2B] hover:bg-[#9C3F23] text-white font-medium rounded-full flex items-center justify-center gap-2 transition-colors disabled:opacity-50 text-xs"
                                 >
-                                    {isSubmitting ? 'Registering...' : 'Confirm & Save'} <CheckCircle2 className="w-4 h-4" />
+                                    {isSubmitting ? 'Saving...' : 'Confirm & Save'} <CheckCircle2 className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>

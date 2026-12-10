@@ -3,50 +3,54 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #F5F5F7;
+  --bg-canvas: #FAF9F6;
   --bg-surface: #FFFFFF;
-  --bg-surface-elevated: rgba(255, 255, 255, 0.76);
-  --bg-glass: rgba(255, 255, 255, 0.68);
-  --text-primary: #1D1D1F;
-  --text-secondary: #86868B;
-  --border-subtle: rgba(29, 29, 31, 0.08);
-  --border-strong: rgba(29, 29, 31, 0.14);
-  --border-glass: rgba(255, 255, 255, 0.72);
-  --shadow-bento: 0 10px 30px -12px rgba(29, 29, 31, 0.08),
-    0 1px 2px rgba(29, 29, 31, 0.04);
-  --shadow-glass: 0 20px 50px -16px rgba(29, 29, 31, 0.12),
-    0 2px 6px rgba(29, 29, 31, 0.04);
+  --bg-surface-elevated: rgba(255, 255, 255, 0.88);
+  --bg-glass: rgba(250, 249, 246, 0.9);
+  --text-primary: #1A1A1A;
+  --text-secondary: #5C5C58;
+  --border-subtle: rgba(26, 26, 26, 0.08);
+  --border-strong: rgba(26, 26, 26, 0.16);
+  --border-glass: rgba(255, 255, 255, 0.78);
+  --shadow-bento: 0 2px 10px -4px rgba(26, 26, 26, 0.06);
+  --shadow-glass: 0 12px 32px -12px rgba(26, 26, 26, 0.1);
 
-  /* Mango Iridescent Palette */
-  --mango-gold: #FF9F0A;
-  --mango-amber: #FFB340;
-  --mango-coral: #FF6B4A;
-  --mango-rose: #FF375F;
-  --mango-plum: #AF52DE;
-  --mango-gradient: linear-gradient(
-    135deg,
-    #FF9F0A 0%,
-    #FFB340 28%,
-    #FF6B4A 58%,
-    #FF375F 84%,
-    #AF52DE 100%
-  );
+  /* Clean Warm Minimalist + Pastel Accents */
+  --tint-peach: #FAF0E9;
+  --tint-sage: #EEF3ED;
+  --tint-lavender: #F4F1FA;
+  --tint-amber: #FBF6EA;
+  --tint-sky: #EFF5F9;
+  --accent-terracotta: #B24B2B;
+  --accent-sage: #4B6B46;
+
+  /* Compatibility brand tokens */
+  --mango-gold: #B24B2B;
+  --mango-amber: #D9822B;
+  --mango-coral: #C45735;
+  --mango-rose: #D9385A;
+  --mango-plum: #6E56CF;
+  --mango-gradient: linear-gradient(135deg, #B24B2B 0%, #D96B43 100%);
 }
 
 .dark {
-  --bg-canvas: #0B0B0F;
-  --bg-surface: #15151A;
-  --bg-surface-elevated: rgba(21, 21, 26, 0.78);
-  --bg-glass: rgba(21, 21, 26, 0.72);
-  --text-primary: #F5F5F7;
-  --text-secondary: #98989F;
-  --border-subtle: rgba(245, 245, 247, 0.09);
-  --border-strong: rgba(245, 245, 247, 0.16);
+  --bg-canvas: #121210;
+  --bg-surface: #1A1A17;
+  --bg-surface-elevated: rgba(26, 26, 23, 0.88);
+  --bg-glass: rgba(18, 18, 16, 0.88);
+  --text-primary: #F5F4F0;
+  --text-secondary: #A3A199;
+  --border-subtle: rgba(245, 244, 240, 0.09);
+  --border-strong: rgba(245, 244, 240, 0.16);
   --border-glass: rgba(255, 255, 255, 0.12);
-  --shadow-bento: 0 18px 44px -18px rgba(0, 0, 0, 0.65),
-    0 1px 0 rgba(255, 255, 255, 0.04) inset;
-  --shadow-glass: 0 24px 60px -16px rgba(0, 0, 0, 0.72),
-    0 1px 0 rgba(255, 255, 255, 0.06) inset;
+  --shadow-bento: 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  --shadow-glass: 0 18px 40px -12px rgba(0, 0, 0, 0.65);
+
+  --tint-peach: #261D18;
+  --tint-sage: #1B231B;
+  --tint-lavender: #211E2B;
+  --tint-amber: #262115;
+  --tint-sky: #182229;
 }
 
 html {
@@ -58,7 +62,6 @@ html.dark {
   color-scheme: dark;
 }
 
-/* PWA & Mobile WebView Touch / Anti-Zoom Optimizations + Apple Rendering */
 html,
 body {
   background-color: var(--bg-canvas);
@@ -75,7 +78,6 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Block iOS Safari automatic zoom-in when tapping form inputs (enforce >=16px) */
 @media screen and (max-width: 768px) {
   input,
   select,
@@ -85,7 +87,7 @@ body {
 }
 
 ::selection {
-  background-color: #FF6B4A;
+  background-color: #B24B2B;
   color: #FFFFFF;
 }
 
@@ -95,12 +97,10 @@ body {
       "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   }
 
-  /* Tabular numbers for counters, dates, and workspace metrics */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
 
-  /* Safe area utility classes for notches and gesture navigation */
   .safe-area-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
@@ -109,7 +109,15 @@ body {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* Marquee animation for category ribbon and carousels */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .animate-marquee {
     animation: marquee 30s linear infinite;
   }
@@ -119,37 +127,12 @@ body {
   }
 }
 
-/* Mango gradient text & subtle iridescent surfaces */
 .mango-text-gradient {
-  background: var(--mango-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent-terracotta);
 }
 
 .mango-iridescent-ring {
   position: relative;
-}
-
-.mango-iridescent-ring::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 159, 10, 0.45),
-    rgba(255, 179, 64, 0.28),
-    rgba(255, 107, 74, 0.36),
-    rgba(255, 55, 95, 0.32),
-    rgba(175, 82, 222, 0.28)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 .section-card {
@@ -159,32 +142,21 @@ body {
   box-shadow: var(--shadow-bento);
 }
 
-/* Focus visibility */
 :focus-visible {
-  outline: 2px solid var(--mango-gold);
+  outline: 2px solid var(--accent-terracotta);
   outline-offset: 2px;
 }
 
 @keyframes marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
 }
 
 @keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
-/* App Promo Banner spacing helper */
 html.app-banner-visible body {
   padding-bottom: 70px;
 }
@@ -195,7 +167,6 @@ html.app-banner-visible body {
   }
 }
 
-/* Clean Apple-style scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -214,7 +185,6 @@ html.app-banner-visible body {
   background: var(--text-secondary);
 }
 
-/* Font Awesome compatibility styles */
 i[class*="fa-"] {
   display: inline-flex;
   align-items: center;

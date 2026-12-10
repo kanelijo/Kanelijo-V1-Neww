@@ -9,14 +9,13 @@ import {
     FileText,
     Plus,
     Minus,
-    HeartHandshake,
-    Coffee,
+    Heart,
     CheckCircle2,
     Loader2,
     IndianRupee,
     Sparkles,
-    Heart,
-    Search
+    Search,
+    Coffee
 } from 'lucide-react'
 import Link from 'next/link'
 
@@ -44,27 +43,27 @@ export default function HelpPage() {
         {
             topic: 'Owners' as const,
             q: "How do I list my property?",
-            a: "Simply click on 'List Room' in the top navigation bar. You'll need to create an account first, then you can fill out our 4-step form with your property details, pricing, and amenities."
+            a: "Tap 'List Room' in the navigation bar, sign in, and submit your property details, rent, and photos."
         },
         {
             topic: 'Students' as const,
             q: "Is Kanelijo free to use?",
-            a: "Yes! Kanelijo is 100% free for students and seekers to browse and contact owners, and 100% free for property owners to list rooms, PGs, flats, and properties with zero brokerage."
+            a: "Yes. Students browse and contact owners for free, and owners list rooms, PGs, and properties with zero brokerage."
         },
         {
             topic: 'Students' as const,
             q: "How do I contact an owner?",
-            a: "When viewing a room's details, you'll see a 'Contact Owner' button. Clicking this will reveal the owner's phone number or allow you to send them a direct message."
+            a: "Open any listing and tap 'Contact Owner' to view their phone number or message them directly."
         },
         {
             topic: 'Safety' as const,
             q: "What does 'Verified Listing' mean?",
-            a: "A verified listing means our team has manually checked the property details and the owner's identity to ensure the listing is legitimate, reducing the risk of scams."
+            a: "Our team manually checks owner identity and property details to reduce fake or misleading listings."
         },
         {
             topic: 'Students' as const,
             q: "Can I save rooms to view later?",
-            a: "Yes! Click the 'Heart' icon on any room card. You can view all your saved properties in your personal Dashboard after logging in."
+            a: "Yes. Tap the heart icon on any listing to save it to your Dashboard."
         }
     ], [])
 
@@ -111,7 +110,7 @@ export default function HelpPage() {
                     }
                 },
                 theme: {
-                    color: '#FF9F0A',
+                    color: '#B24B2B',
                 },
             }
 
@@ -120,185 +119,170 @@ export default function HelpPage() {
                 setIsDonating(false)
             })
             rzp.open()
-        } catch (err) {
+        } catch {
             setIsDonating(false)
             alert('Something went wrong. Please try again.')
         }
     }
 
     return (
-        <div className="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen py-10 sm:py-16 px-4 sm:px-6 relative overflow-hidden">
-            {/* Warm Mango ambient radial aura */}
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 h-[360px] w-[780px] -translate-x-1/2 rounded-full opacity-25 blur-[110px] dark:opacity-20"
-                style={{
-                    background:
-                        'radial-gradient(circle, rgba(255,159,10,0.4) 0%, rgba(255,107,74,0.24) 50%, transparent 100%)',
-                }}
-            />
+        <div className="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen py-10 sm:py-14 px-4 sm:px-6">
+            <div className="max-w-5xl mx-auto">
 
-            <div className="relative z-10 max-w-6xl mx-auto">
-
-                {/* Apple Support Portal Header */}
-                <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#FF9F0A] mb-2">
-                        Support Center
+                {/* Header */}
+                <div className="text-center max-w-2xl mx-auto mb-10">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#B24B2B] dark:text-[#E07A5B] mb-2">
+                        Help Center
                     </p>
-                    <h1 className="text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] tracking-[-0.035em] mb-4">
-                        Help &amp; <span className="mango-text-gradient">Support</span>
+                    <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.03em] mb-3">
+                        Help &amp; Support
                     </h1>
-                    <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-                        Everything you need to know about using Kanelijo. Find answers to common questions or support our mission.
+                    <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                        Quick answers, practical guides, and ways to keep Kanelijo free for students.
                     </p>
                 </div>
 
-                {/* ====== SECTION 1: Support Kanelijo (Obsidian Dark Hero Card) ====== */}
-                <div className="bg-[#0B0B0F] text-[#F5F5F7] rounded-[24px] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.72)] border border-white/10 p-7 sm:p-12 flex flex-col lg:flex-row items-center gap-8 lg:gap-10 mb-12 relative overflow-hidden">
-                    {/* Ambient Mango glow */}
-                    <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full opacity-30 blur-[110px]"
-                        style={{
-                            background: 'radial-gradient(circle, rgba(255,159,10,0.5) 0%, rgba(255,55,95,0.25) 60%, transparent 100%)',
-                        }}
-                    />
-
-                    <div className="flex-1 text-center lg:text-left relative z-10">
-                        <div className="inline-flex items-center gap-2 bg-white/10 text-[#FFB340] px-3.5 py-1.5 rounded-full font-semibold text-xs uppercase tracking-wider mb-5 border border-white/10 backdrop-blur-sm">
-                            <HeartHandshake className="w-4 h-4" aria-hidden="true" />
-                            <span>Support Our Mission</span>
+                {/* Support Kanelijo — Soft Sage Card */}
+                <section className="bg-[#EEF3ED] dark:bg-[#192018] border border-[var(--border-subtle)] rounded-2xl p-6 sm:p-9 flex flex-col lg:flex-row items-center gap-8 mb-10">
+                    <div className="flex-1 text-center lg:text-left">
+                        <div className="w-10 h-10 rounded-xl bg-white/85 dark:bg-white/10 inline-flex items-center justify-center mb-4 text-[#4B6B46] dark:text-[#81A97B]">
+                            <Heart className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
                         </div>
-                        <h2 className="text-3xl sm:text-4xl font-semibold text-white mb-3 tracking-[-0.03em]">
-                            Help Us Keep Kanelijo <span className="mango-text-gradient">Free.</span>
+                        <h2 className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)] tracking-[-0.025em] mb-2.5">
+                            Support Kanelijo
                         </h2>
-                        <p className="text-[#A1A1A6] text-sm sm:text-base leading-relaxed mb-7 max-w-xl mx-auto lg:mx-0">
-                            Kanelijo is built by a small team dedicated to making student housing easy and transparent. If our platform helped you, consider supporting us to keep the servers running!
+                        <p className="text-[var(--text-secondary)] text-sm sm:text-base leading-relaxed mb-6 max-w-xl mx-auto lg:mx-0">
+                            Help our student team cover hosting and in-person room checks. Contributions start at ₹29.
                         </p>
 
                         {donateSuccess ? (
-                            <div className="bg-[#30D158]/10 border border-[#30D158]/25 rounded-[20px] p-6 text-center">
-                                <CheckCircle2 className="w-9 h-9 text-[#30D158] mx-auto mb-2.5" aria-hidden="true" />
-                                <h3 className="text-lg font-semibold text-white mb-1">Thank You!</h3>
-                                <p className="text-[#A1A1A6] text-sm">Your support means the world to us.</p>
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 inline-flex items-center gap-3 text-left">
+                                <CheckCircle2 className="w-6 h-6 text-[#4B6B46] dark:text-[#81A97B] shrink-0" aria-hidden="true" />
+                                <div>
+                                    <h3 className="text-sm font-semibold text-[var(--text-primary)]">Thank you for supporting Kanelijo</h3>
+                                    <p className="text-xs text-[var(--text-secondary)] mt-0.5">Your contribution directly supports student verification and hosting.</p>
+                                </div>
                             </div>
                         ) : (
                             <>
-                                {/* Amount Selector */}
                                 <div className="flex flex-wrap justify-center lg:justify-start gap-2 mb-4">
-                                    {PRESET_AMOUNTS.map(amt => (
-                                        <button
-                                            key={amt}
-                                            onClick={() => { setDonateAmount(amt); setCustomAmount('') }}
-                                            className={`px-4 py-2 rounded-full font-semibold text-xs sm:text-sm tabular-nums transition-all ${
-                                                donateAmount === amt && !customAmount
-                                                    ? 'bg-[#F5F5F7] text-[#0B0B0F] shadow-sm'
-                                                    : 'bg-white/10 text-white border border-white/15 hover:bg-white/15'
-                                            }`}
-                                        >
-                                            ₹{amt}
-                                        </button>
-                                    ))}
+                                    {PRESET_AMOUNTS.map(amt => {
+                                        const isSelected = donateAmount === amt && !customAmount
+                                        return (
+                                            <button
+                                                key={amt}
+                                                type="button"
+                                                onClick={() => { setDonateAmount(amt); setCustomAmount('') }}
+                                                className={`px-4 py-2 rounded-full font-semibold text-xs sm:text-sm tabular-nums transition-colors ${
+                                                    isSelected
+                                                        ? 'bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413]'
+                                                        : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                                                }`}
+                                            >
+                                                ₹{amt}
+                                            </button>
+                                        )
+                                    })}
                                     <input
                                         type="number"
                                         placeholder="Custom ₹"
                                         value={customAmount}
                                         onChange={(e) => setCustomAmount(e.target.value)}
-                                        className="px-4 py-2 rounded-full bg-[#15151A] border border-white/15 text-white font-semibold text-xs sm:text-sm w-28 focus:outline-none focus:border-[#FF9F0A] placeholder:text-[#98989F] tabular-nums"
+                                        className="px-4 py-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-semibold text-xs sm:text-sm w-28 focus:outline-none focus:border-[#4B6B46] placeholder:text-[var(--text-secondary)] tabular-nums"
                                         min={1}
                                     />
                                 </div>
 
                                 <button
+                                    type="button"
                                     onClick={handleDonate}
                                     disabled={isDonating}
-                                    className="rounded-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-semibold py-3.5 px-7 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] flex items-center justify-center gap-2.5 w-full sm:w-auto mx-auto lg:mx-0 active:scale-[0.98] disabled:opacity-60 text-sm tabular-nums"
+                                    className="rounded-full bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white font-semibold py-2.5 px-6 transition-colors inline-flex items-center justify-center gap-2 w-full sm:w-auto disabled:opacity-60 text-sm tabular-nums"
                                 >
                                     {isDonating ? (
                                         <><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> Processing...</>
                                     ) : (
-                                        <><Coffee className="w-4 h-4" aria-hidden="true" /> Donate ₹{customAmount || donateAmount}</>
+                                        <><Coffee className="w-4 h-4" aria-hidden="true" /> Contribute ₹{customAmount || donateAmount}</>
                                     )}
                                 </button>
                             </>
                         )}
                     </div>
 
-                    {/* Right side — Stats Grid */}
-                    <div className="flex-shrink-0 relative z-10 grid grid-cols-2 gap-3.5 w-full lg:w-auto">
-                        <div className="bg-[#15151A]/90 border border-white/10 rounded-[20px] p-5 text-center min-w-[130px]">
-                            <Sparkles className="w-5 h-5 text-[#FFB340] mx-auto mb-2" aria-hidden="true" />
-                            <p className="text-2xl font-semibold text-white">Free</p>
-                            <p className="text-[11px] text-[#98989F] font-medium mt-1">For Students</p>
+                    {/* Factual commitments grid */}
+                    <div className="shrink-0 grid grid-cols-2 gap-3 w-full lg:w-auto">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 text-center min-w-[125px]">
+                            <Sparkles className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B] mx-auto mb-1.5" aria-hidden="true" />
+                            <p className="text-lg font-semibold text-[var(--text-primary)]">Free</p>
+                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">For students</p>
                         </div>
-                        <div className="bg-[#15151A]/90 border border-white/10 rounded-[20px] p-5 text-center min-w-[130px]">
-                            <Shield className="w-5 h-5 text-[#30D158] mx-auto mb-2" aria-hidden="true" />
-                            <p className="text-2xl font-semibold text-white tabular-nums">100%</p>
-                            <p className="text-[11px] text-[#98989F] font-medium mt-1">Secure</p>
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 text-center min-w-[125px]">
+                            <Shield className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B] mx-auto mb-1.5" aria-hidden="true" />
+                            <p className="text-lg font-semibold text-[var(--text-primary)]">Verified</p>
+                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Manual checks</p>
                         </div>
-                        <div className="bg-[#15151A]/90 border border-white/10 rounded-[20px] p-5 text-center min-w-[130px]">
-                            <Heart className="w-5 h-5 text-[#FF375F] mx-auto mb-2" aria-hidden="true" />
-                            <p className="text-2xl font-semibold text-white">No Ads</p>
-                            <p className="text-[11px] text-[#98989F] font-medium mt-1">Zero Spam</p>
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 text-center min-w-[125px]">
+                            <Heart className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] mx-auto mb-1.5" aria-hidden="true" />
+                            <p className="text-lg font-semibold text-[var(--text-primary)]">No Ads</p>
+                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Zero spam</p>
                         </div>
-                        <div className="bg-[#15151A]/90 border border-white/10 rounded-[20px] p-5 text-center min-w-[130px]">
-                            <IndianRupee className="w-5 h-5 text-[#FF9F0A] mx-auto mb-2" aria-hidden="true" />
-                            <p className="text-2xl font-semibold text-white tabular-nums">₹0</p>
-                            <p className="text-[11px] text-[#98989F] font-medium mt-1">Brokerage</p>
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 text-center min-w-[125px]">
+                            <IndianRupee className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] mx-auto mb-1.5" aria-hidden="true" />
+                            <p className="text-lg font-semibold text-[var(--text-primary)] tabular-nums">₹0</p>
+                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">Brokerage</p>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                {/* Resources Grid (rounded-[20px] cards) */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
-                    <div className="bg-[var(--bg-surface)] p-7 sm:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.34)] transition-all">
-                        <div className="w-11 h-11 bg-[#FF9F0A]/10 border border-[#FF9F0A]/20 text-[#FF9F0A] rounded-xl flex items-center justify-center mb-5">
+                {/* Guides Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-12">
+                    <div className="bg-[var(--bg-surface)] p-6 rounded-2xl border border-[var(--border-subtle)]">
+                        <div className="w-10 h-10 bg-[#FAF0E9] dark:bg-[#231B16] text-[#B24B2B] dark:text-[#E07A5B] rounded-xl flex items-center justify-center mb-4">
                             <BookOpen className="w-5 h-5" aria-hidden="true" />
                         </div>
-                        <h3 className="text-xl font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-2">
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">
                             Student Guide
                         </h3>
-                        <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-6">
-                            Master the art of finding PGs near you. Learn how to spot scams, negotiate rent, and find the best locations.
+                        <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-5">
+                            Spot scams early, negotiate rent fairly, and pick student-friendly neighborhoods.
                         </p>
                         <Link
                             href="/help/student-guide"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[#B24B2B] transition-colors"
                         >
-                            <span>Read Guide</span>
-                            <ArrowRight className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                            <span>Read guide</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
                         </Link>
                     </div>
 
-                    <div className="bg-[var(--bg-surface)] p-7 sm:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.34)] transition-all">
-                        <div className="w-11 h-11 bg-[#FF6B4A]/10 border border-[#FF6B4A]/20 text-[#FF6B4A] rounded-xl flex items-center justify-center mb-5">
+                    <div className="bg-[var(--bg-surface)] p-6 rounded-2xl border border-[var(--border-subtle)]">
+                        <div className="w-10 h-10 bg-[#F4F1FA] dark:bg-[#211D2C] text-[#634FA2] dark:text-[#B4A6E3] rounded-xl flex items-center justify-center mb-4">
                             <FileText className="w-5 h-5" aria-hidden="true" />
                         </div>
-                        <h3 className="text-xl font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-2">
+                        <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-1.5">
                             Owner Handbook
                         </h3>
-                        <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-6">
-                            Everything you need to know about managing your property, from taking great photos to managing tenants.
+                        <p className="text-[var(--text-secondary)] text-sm leading-relaxed mb-5">
+                            Take clear daylight photos, write honest listings, and set simple tenant rules.
                         </p>
                         <Link
                             href="/help/owner-handbook"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[#FF9F0A]/50 transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[#B24B2B] transition-colors"
                         >
-                            <span>Read Handbook</span>
-                            <ArrowRight className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                            <span>Read handbook</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
 
-                {/* ====== SECTION 2: FAQ (Interactive Search, Pills & Accordion) ====== */}
+                {/* FAQ Section */}
                 <div>
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                        <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] flex items-center gap-2.5">
-                            <FileQuestion className="w-6 h-6 text-[#FF9F0A]" aria-hidden="true" />
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                        <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] flex items-center gap-2">
+                            <FileQuestion className="w-5 h-5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
                             <span>Frequently Asked Questions</span>
                         </h2>
 
-                        {/* Topic Pills */}
                         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="FAQ topic filter">
                             {FAQ_TOPICS.map((topic) => {
                                 const active = activeTopic === topic
@@ -309,9 +293,9 @@ export default function HelpPage() {
                                         role="tab"
                                         aria-selected={active}
                                         onClick={() => { setActiveTopic(topic); setOpenFaq(0) }}
-                                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                                             active
-                                                ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F]'
+                                                ? 'bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413]'
                                                 : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                         }`}
                                     >
@@ -322,7 +306,6 @@ export default function HelpPage() {
                         </div>
                     </div>
 
-                    {/* Search Bar */}
                     <div className="relative mb-5">
                         <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
                         <input
@@ -330,15 +313,15 @@ export default function HelpPage() {
                             value={faqSearch}
                             onChange={(e) => setFaqSearch(e.target.value)}
                             placeholder="Search help topics, listings, verification..."
-                            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A] shadow-[var(--shadow-bento)] transition-colors"
+                            className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-11 pr-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#B24B2B] transition-colors"
                         />
                     </div>
 
                     <div className="space-y-3">
                         {filteredFaqs.length === 0 ? (
-                            <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
-                                <p className="text-sm font-medium text-[var(--text-secondary)]">
-                                    No matching questions found. Try clearing your search or checking another tab.
+                            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center">
+                                <p className="text-sm text-[var(--text-secondary)]">
+                                    No matching questions. Try clearing your search or switching topics.
                                 </p>
                             </div>
                         ) : (
@@ -347,40 +330,41 @@ export default function HelpPage() {
                                 return (
                                     <div
                                         key={faq.q}
-                                        className={`bg-[var(--bg-surface)] border rounded-[20px] overflow-hidden transition-all duration-300 shadow-[var(--shadow-bento)] ${
+                                        className={`bg-[var(--bg-surface)] border rounded-2xl overflow-hidden transition-colors ${
                                             isOpen
-                                                ? 'border-[#FF9F0A]/40'
-                                                : 'border-[var(--border-subtle)] hover:border-[rgba(255,159,10,0.3)]'
+                                                ? 'border-[var(--border-strong)]'
+                                                : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                                         }`}
                                     >
                                         <button
+                                            type="button"
                                             onClick={() => setOpenFaq(isOpen ? null : idx)}
                                             aria-expanded={isOpen}
-                                            className="w-full px-6 py-5 flex items-center justify-between text-left focus:outline-none"
+                                            className="w-full px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between text-left focus:outline-none"
                                         >
-                                            <span className="font-semibold text-[var(--text-primary)] text-base sm:text-lg pr-4 tracking-[-0.01em]">
+                                            <span className="font-semibold text-[var(--text-primary)] text-sm sm:text-base pr-4">
                                                 {faq.q}
                                             </span>
-                                            <div
-                                                className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                                            <span
+                                                className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
                                                     isOpen
-                                                        ? 'bg-[#FF9F0A]/15 text-[#FF9F0A]'
+                                                        ? 'bg-[#FAF0E9] dark:bg-[#231B16] text-[#B24B2B] dark:text-[#E07A5B]'
                                                         : 'bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)]'
                                                 }`}
                                             >
                                                 {isOpen ? (
-                                                    <Minus className="w-4 h-4" aria-hidden="true" />
+                                                    <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                                                 ) : (
-                                                    <Plus className="w-4 h-4" aria-hidden="true" />
+                                                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                                                 )}
-                                            </div>
+                                            </span>
                                         </button>
                                         <div
-                                            className={`px-6 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed overflow-hidden transition-all duration-300 ${
-                                                isOpen ? 'max-h-48 pb-6 opacity-100' : 'max-h-0 pb-0 opacity-0'
+                                            className={`px-5 sm:px-6 text-sm text-[var(--text-secondary)] leading-relaxed overflow-hidden transition-all duration-200 ${
+                                                isOpen ? 'max-h-48 pb-5 opacity-100' : 'max-h-0 pb-0 opacity-0'
                                             }`}
                                         >
-                                            <p className="border-t border-[var(--border-subtle)] pt-4">{faq.a}</p>
+                                            <p className="border-t border-[var(--border-subtle)] pt-3.5">{faq.a}</p>
                                         </div>
                                     </div>
                                 )
