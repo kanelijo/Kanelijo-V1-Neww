@@ -10,6 +10,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import PwaRegister from "@/components/pwa/PwaRegister";
 import { ThemeProvider } from "@/components/ui/ThemeProvider";
+import WebsiteTracker from "@/components/analytics/WebsiteTracker";
 
 const inter = Inter({
     subsets: ["latin"],
@@ -219,6 +220,7 @@ export default function RootLayout({
                     <NextTopLoader color="#FF9F0A" showSpinner={false} />
                     <ThemeProvider>
                         <PwaRegister />
+                        <WebsiteTracker />
                         <PostHogProvider>
                             <ProfileCompletionGate>
                                 <Navbar />

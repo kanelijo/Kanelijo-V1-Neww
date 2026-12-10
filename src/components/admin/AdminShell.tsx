@@ -17,6 +17,7 @@ import ToggleFeaturedButton from './ToggleFeaturedButton'
 import AdminRoomApproval from './AdminRoomApproval'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
+import WebsiteInsightsPanel from '@/components/analytics/WebsiteInsightsPanel'
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 interface AdminShellProps {
@@ -42,6 +43,7 @@ interface AdminShellProps {
 // ─── Sidebar Nav Items ────────────────────────────────────────────────────────
 const NAV_ITEMS = [
     { id: 'overview',     label: 'Overview',         icon: LayoutDashboard,  badge: null },
+    { id: 'insights',     label: 'Website Insights', icon: TrendingUp,       badge: null },
     { id: 'pending',      label: 'Pending Reviews',  icon: ShieldAlert,      badge: 'pending' },
     { id: 'listings',     label: 'All Listings',     icon: Home,             badge: null },
     { id: 'users',        label: 'User Directory',   icon: Users,            badge: null },
@@ -534,7 +536,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     <QuickAction icon={Users} label="Manage Users" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)]" onClick={() => setActiveView('users')} />
                                     <QuickAction icon={Home} label="All Listings" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#30D158]" onClick={() => setActiveView('listings')} />
                                     <QuickAction icon={CreditCard} label="Transactions" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#AF52DE]" onClick={() => setActiveView('transactions')} />
-                                    <QuickAction icon={BarChart3} label="Analytics" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]" onClick={() => window.open('https://vercel.com/kanelijo/kanelijo-v1-neww/analytics', '_blank')} />
+                                    <QuickAction icon={BarChart3} label="Website Insights" color="bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[#FF9F0A] hover:text-[var(--text-primary)]" onClick={() => setActiveView('insights')} />
                                 </div>
                             </div>
 
@@ -612,6 +614,11 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                 </div>
                             </div>
                         </div>
+                    )}
+
+                    {/* ═══ WEBSITE INSIGHTS ═══════════════════════════════ */}
+                    {activeView === 'insights' && (
+                        <WebsiteInsightsPanel />
                     )}
 
                     {/* ═══ PENDING REVIEWS ════════════════════════════════ */}

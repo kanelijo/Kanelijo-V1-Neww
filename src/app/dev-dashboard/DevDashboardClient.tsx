@@ -27,8 +27,10 @@ import {
     Home,
     Layers,
     BookOpen,
-    ShoppingBag
+    ShoppingBag,
+    TrendingUp
 } from 'lucide-react'
+import WebsiteInsightsPanel from '@/components/analytics/WebsiteInsightsPanel'
 import DevEditRoomModal from './DevEditRoomModal'
 import DevEditPropertyModal from './DevEditPropertyModal'
 import DevEditEntityModal from './DevEditEntityModal'
@@ -83,6 +85,7 @@ export default function DevDashboardClient({
     const [shops, setShops] = useState<any[]>(initialShops || [])
 
     // Filters & Tabs
+    const [devSection, setDevSection] = useState<'listings' | 'insights'>('listings')
     const [activeCategory, setActiveCategory] = useState<'ALL' | ListingCategory>('ALL')
     const [searchQuery, setSearchQuery] = useState('')
     const [selectedStatus, setSelectedStatus] = useState<string>('ALL')
@@ -386,7 +389,40 @@ export default function DevDashboardClient({
 
             {/* Main Container */}
             <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                
+                {/* Section Mode Switcher */}
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+                        <button
+                            type="button"
+                            onClick={() => setDevSection('listings')}
+                            className={`h-8 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-2 transition-all ${
+                                devSection === 'listings'
+                                    ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] shadow-2xs'
+                                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
+                        >
+                            <Layers className="w-3.5 h-3.5" />
+                            <span>Listings Control</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setDevSection('insights')}
+                            className={`h-8 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-2 transition-all ${
+                                devSection === 'insights'
+                                    ? 'bg-[#FF9F0A] text-white shadow-2xs'
+                                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            }`}
+                        >
+                            <TrendingUp className="w-3.5 h-3.5" />
+                            <span>Website Insights</span>
+                        </button>
+                    </div>
+                </div>
+
+                {devSection === 'insights' ? (
+                    <WebsiteInsightsPanel />
+                ) : (
+                    <>
                 {/* Metric Summary Cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-5">
                     <button 
@@ -731,6 +767,8 @@ export default function DevDashboardClient({
                             )
                         })}
                     </div>
+                )}
+                    </>
                 )}
             </main>
 
