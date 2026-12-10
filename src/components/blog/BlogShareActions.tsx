@@ -39,32 +39,33 @@ export default function BlogShareActions({ title, slug }: Props) {
 
     return (
         <div className="flex items-center gap-1.5 shrink-0">
+            {/* Real Official WhatsApp Icon */}
             <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center transition-colors"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center transition-all shadow-2xs hover:shadow-xs active:scale-95"
                 title="Share on WhatsApp"
                 aria-label="Share on WhatsApp"
             >
                 <i className="fa-brands fa-whatsapp text-white text-base" aria-hidden="true" />
             </a>
 
+            {/* Share / Copy Link Icon */}
             <button
-                type="button"
                 onClick={handleShare}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center transition-colors relative"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] flex items-center justify-center transition-all active:scale-95 relative"
                 title="Share or copy article link"
                 aria-label="Share or copy article link"
             >
                 {copied ? (
-                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#4B6B46] dark:text-[#81A97B] stroke-[2.5]" aria-hidden="true" />
+                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#30D158] stroke-[2.5]" aria-hidden="true" />
                 ) : (
                     <Share2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2]" aria-hidden="true" />
                 )}
                 {copied && (
-                    <span className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413] text-[10px] font-medium rounded whitespace-nowrap pointer-events-none">
-                        Copied
+                    <span className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] text-[9px] font-semibold rounded shadow-sm whitespace-nowrap pointer-events-none">
+                        Copied!
                     </span>
                 )}
             </button>

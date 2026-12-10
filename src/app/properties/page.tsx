@@ -59,10 +59,10 @@ function getTypeLabel(type: string): string {
 
 function getTypeIcon(type: string) {
   switch (type) {
-    case 'home': return <Home className="w-3.5 h-3.5 text-current opacity-80" aria-hidden="true" />
-    case 'plot': return <LandPlot className="w-3.5 h-3.5 text-current opacity-80" aria-hidden="true" />
-    case 'hall': return <Store className="w-3.5 h-3.5 text-current opacity-80" aria-hidden="true" />
-    default: return <Home className="w-3.5 h-3.5 text-current opacity-80" aria-hidden="true" />
+    case 'home': return <Home className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+    case 'plot': return <LandPlot className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+    case 'hall': return <Store className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+    default: return <Home className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
   }
 }
 
@@ -119,27 +119,35 @@ export default async function PropertiesPage({
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24">
 
       {/* ── Editorial Header ───────────────────────────────────────────────── */}
-      <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-8 pb-7 sm:pt-10 sm:pb-8">
-        <div className="max-w-6xl mx-auto px-4">
+      <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-8 pb-7 sm:pt-10 sm:pb-8">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 h-[260px] w-[600px] -translate-x-1/2 rounded-full opacity-25 blur-[90px] dark:opacity-20"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255,159,10,0.45) 0%, rgba(255,107,74,0.28) 55%, transparent 100%)',
+          }}
+        />
+        <div className="relative max-w-6xl mx-auto px-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold tracking-wider uppercase text-[#B24B2B] dark:text-[#E07A5B] mb-2">
+              <p className="text-[11px] font-semibold tracking-wider uppercase text-[#FF6B4A] mb-2">
                 Kanelijo Properties
               </p>
               <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-tight mb-2">
-                Real Estate &amp; <span className="text-[#B24B2B] dark:text-[#E07A5B]">Properties</span>
+                Real Estate &amp; <span className="mango-text-gradient">Properties</span>
               </h1>
               <p className="text-[var(--text-secondary)] text-sm sm:text-base max-w-xl">
-                Verified homes, plots, and commercial shops directly from owners. Zero brokerage.
+                Homes · Plots · Shops for Sale &amp; Rent · Zero brokerage. Direct owner contact.
               </p>
             </div>
 
             {/* Desktop CTA */}
             <Link
               href="/list-property"
-              className="hidden sm:inline-flex items-center gap-1.5 shrink-0 mt-2 px-5 py-2.5 rounded-full text-sm font-medium tracking-[-0.01em] bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 shrink-0 mt-2 px-5 py-2.5 rounded-full text-sm font-medium tracking-[-0.01em] text-white bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] hover:brightness-105 transition-all duration-200"
             >
-              <span>List property</span>
+              <span>List Your Property Free</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
@@ -148,16 +156,16 @@ export default async function PropertiesPage({
 
       {/* ── Sticky Filter Bar ──────────────────────────────────────────────── */}
       <div className="sticky top-[calc(4rem+env(safe-area-inset-top,0px))] z-30 bg-[var(--bg-glass)] backdrop-blur-2xl border-b border-[var(--border-subtle)]">
-        <div className="max-w-6xl mx-auto px-4 py-3 space-y-2.5">
+        <div className="max-w-6xl mx-auto px-4 py-3 space-y-3">
 
           {/* Row 1 — Intent toggle */}
           <div className="flex gap-2">
             <Link
               prefetch={true}
               href={buildUrl({ intent: 'sale', type, city, sort })}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors border ${
+              className={`px-5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200 border ${
                 intent === 'sale'
-                  ? 'bg-[#B24B2B] text-white border-[#B24B2B]'
+                  ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7] shadow-sm'
                   : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
               }`}
             >
@@ -166,9 +174,9 @@ export default async function PropertiesPage({
             <Link
               prefetch={true}
               href={buildUrl({ intent: 'rent', type, city, sort })}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors border ${
+              className={`px-5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-200 border ${
                 intent === 'rent'
-                  ? 'bg-[#B24B2B] text-white border-[#B24B2B]'
+                  ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7] shadow-sm'
                   : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
               }`}
             >
@@ -178,7 +186,7 @@ export default async function PropertiesPage({
               <Link
                 prefetch={true}
                 href={buildUrl({ intent: undefined, type, city, sort })}
-                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-colors"
+                className="px-4 py-1.5 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] transition-all duration-200"
               >
                 All
               </Link>
@@ -197,9 +205,9 @@ export default async function PropertiesPage({
                 key={chip.label}
                 prefetch={true}
                 href={buildUrl({ type: chip.value, intent, city, sort })}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium tracking-[-0.01em] transition-colors border ${
+                className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium tracking-[-0.01em] transition-all duration-200 border ${
                   type === chip.value || (chip.value === undefined && !type)
-                    ? 'bg-[#1A1A1A] text-[#FAF9F6] border-[#1A1A1A] dark:bg-[#F3F2EE] dark:text-[#141413] dark:border-[#F3F2EE]'
+                    ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7] shadow-sm'
                     : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -216,13 +224,13 @@ export default async function PropertiesPage({
               <input type="hidden" name="intent" value={intent || ''} />
               <input type="hidden" name="type" value={type || ''} />
               <input type="hidden" name="sort" value={sort || ''} />
-              <MapPin className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#B24B2B] dark:text-[#E07A5B] pointer-events-none" aria-hidden="true" />
+              <MapPin className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#FF9F0A] pointer-events-none" aria-hidden="true" />
               <input
                 type="text"
                 name="city"
                 defaultValue={city || ''}
                 placeholder="Search city..."
-                className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#B24B2B] transition-colors"
+                className="w-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl pl-9 pr-4 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-[#FF9F0A] transition-colors"
               />
             </form>
 
@@ -235,7 +243,7 @@ export default async function PropertiesPage({
                 name="sort"
                 defaultValue={sort || ''}
                 onChange={undefined}
-                className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[#B24B2B] cursor-pointer transition-colors"
+                className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] cursor-pointer transition-colors"
               >
                 <option value="">Newest First</option>
                 <option value="price_asc">Price: Low to High</option>
@@ -254,7 +262,7 @@ export default async function PropertiesPage({
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <p className="text-sm text-[var(--text-secondary)] tabular-nums">
             <span className="font-semibold text-[var(--text-primary)]">{properties?.length ?? 0}</span>{' '}
-            {(properties?.length ?? 0) === 1 ? 'property' : 'properties'}
+            {(properties?.length ?? 0) === 1 ? 'property' : 'properties'} found
           </p>
 
           {hasFilters && filterParts.length > 0 && (
@@ -265,9 +273,9 @@ export default async function PropertiesPage({
               </span>
               <Link
                 href="/properties"
-                className="text-xs font-semibold text-[#B24B2B] dark:text-[#E07A5B] hover:underline"
+                className="text-xs font-semibold text-[#FF6B4A] hover:underline"
               >
-                × Clear
+                × Clear all
               </Link>
             </div>
           )}
@@ -282,30 +290,30 @@ export default async function PropertiesPage({
           </div>
         ) : (
           /* ── Empty State ──────────────────────────────────────────────── */
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-[var(--shadow-bento)] flex flex-col items-center justify-center py-16 px-6 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-[#FAF0E9] dark:bg-[#231B16] border border-[#D99B84]/45 dark:border-[#B24B2B]/35 flex items-center justify-center mb-4 text-[#B24B2B] dark:text-[#E07A5B]">
-              <Home className="w-6 h-6" aria-hidden="true" />
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] shadow-[var(--shadow-bento)] flex flex-col items-center justify-center py-20 px-6 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-[#FF9F0A]/15 border border-[#FF9F0A]/25 flex items-center justify-center mb-5 text-[#FF9F0A]">
+              <Home className="w-7 h-7" aria-hidden="true" />
             </div>
             <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">No properties found</h2>
             <p className="text-[var(--text-secondary)] text-sm mb-6 max-w-xs">
               {hasFilters
-                ? `No matches for ${filterParts.join(', ')}. Try clearing a filter.`
-                : 'No active listings yet. Add your home, plot, or shop.'}
+                ? `We couldn't find any properties matching ${filterParts.join(', ')}. Try adjusting your filters.`
+                : 'No active property listings at the moment. Be the first to list yours!'}
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 href="/list-property"
-                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-sm font-medium text-white bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] hover:brightness-105 transition-all duration-200"
               >
-                <span>List property</span>
+                <span>List Your Property Free</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
               {hasFilters && (
                 <Link
                   href="/properties"
-                  className="inline-flex items-center justify-center px-6 py-2.5 rounded-full text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors"
+                  className="inline-flex items-center justify-center px-6 py-3 rounded-full text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-all duration-200"
                 >
-                  Clear filters
+                  Clear filters →
                 </Link>
               )}
             </div>
@@ -316,10 +324,10 @@ export default async function PropertiesPage({
       {/* ── Mobile Floating CTA ────────────────────────────────────────────── */}
       <Link
         href="/list-property"
-        className="sm:hidden fixed bottom-24 right-5 z-40 p-3.5 rounded-full bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413] flex items-center justify-center shadow-[var(--shadow-glass)] hover:scale-105 transition-transform duration-200"
+        className="sm:hidden fixed bottom-24 right-5 z-40 w-13 h-13 p-3.5 rounded-full text-white flex items-center justify-center bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] hover:scale-105 transition-transform duration-200"
         aria-label="List Your Property"
       >
-        <Plus className="w-5 h-5" />
+        <Plus className="w-6 h-6" />
       </Link>
     </div>
   )
@@ -334,7 +342,7 @@ function PropertyCard({ property }: { property: any }) {
     <Link
       prefetch={true}
       href={`/properties/${property.id}`}
-      className="group bg-[var(--bg-surface)] rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[var(--border-strong)] transition-colors duration-200 flex flex-col"
+      className="group bg-[var(--bg-surface)] rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all duration-300 flex flex-col"
     >
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-[var(--bg-canvas)]">
@@ -355,20 +363,20 @@ function PropertyCard({ property }: { property: any }) {
 
         {/* Type badge — top left */}
         <div className="absolute top-3 left-3 bg-[var(--bg-surface-elevated)] backdrop-blur-xl px-3 py-1 rounded-full text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5 shadow-sm border border-[var(--border-glass)]">
-          {property.property_type === 'home' && <Home className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />}
-          {property.property_type === 'plot' && <LandPlot className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />}
-          {property.property_type === 'hall' && <Store className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />}
+          {property.property_type === 'home' && <Home className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />}
+          {property.property_type === 'plot' && <LandPlot className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />}
+          {property.property_type === 'hall' && <Store className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />}
           <span>{typeLabel}</span>
         </div>
 
         {/* Sale / Rent badge — top right */}
-        <div className="absolute top-3 right-3 bg-[#1A1A1A]/90 text-[#FAF9F6] dark:bg-[#F3F2EE]/90 dark:text-[#141413] backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
+        <div className="absolute top-3 right-3 bg-[#1D1D1F]/90 text-[#F5F5F7] dark:bg-[#F5F5F7]/90 dark:text-[#0B0B0F] backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider">
           For {property.listing_type === 'sale' ? 'Sale' : 'Rent'}
         </div>
 
         {/* Image count — bottom right */}
         {property.images?.length > 1 && (
-          <div className="absolute bottom-3 right-3 bg-[#141413]/65 backdrop-blur-md border border-white/15 text-white text-xs font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1 tabular-nums">
+          <div className="absolute bottom-3 right-3 bg-[#0B0B0F]/65 backdrop-blur-md border border-white/15 text-white text-xs font-medium px-2.5 py-0.5 rounded-full flex items-center gap-1 tabular-nums">
             <Camera className="w-3 h-3" aria-hidden="true" />
             <span>{property.images.length}</span>
           </div>
@@ -376,16 +384,16 @@ function PropertyCard({ property }: { property: any }) {
       </div>
 
       {/* Card body */}
-      <div className="p-4 sm:p-5 flex-1 flex flex-col">
+      <div className="p-5 flex-1 flex flex-col">
 
         {/* City */}
         <p className="text-xs text-[var(--text-secondary)] mb-1 flex items-center gap-1 font-medium">
-          <MapPin className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B] shrink-0" aria-hidden="true" />
+          <MapPin className="w-3.5 h-3.5 text-[#FF9F0A] shrink-0" aria-hidden="true" />
           <span>{property.city}</span>
         </p>
 
         {/* Title */}
-        <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-base mb-3 line-clamp-2 leading-snug group-hover:text-[#B24B2B] dark:group-hover:text-[#E07A5B] transition-colors">
+        <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-base mb-3 line-clamp-2 leading-snug group-hover:text-[#FF6B4A] transition-colors">
           {property.title}
         </h3>
 
@@ -396,13 +404,13 @@ function PropertyCard({ property }: { property: any }) {
             <>
               {property.metadata?.bhk_type && (
                 <span className="inline-flex items-center gap-1 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
-                  <Bed className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                  <Bed className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                   {property.metadata.bhk_type}
                 </span>
               )}
               {property.metadata?.total_area && (
                 <span className="inline-flex items-center gap-1 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
-                  <Ruler className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                  <Ruler className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                   {Number(property.metadata.total_area).toLocaleString('en-IN')}{' '}
                   {property.metadata.area_unit || 'Sq Ft'}
                 </span>
@@ -420,14 +428,14 @@ function PropertyCard({ property }: { property: any }) {
             <>
               {property.metadata?.area && (
                 <span className="inline-flex items-center gap-1 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
-                  <Ruler className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                  <Ruler className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                   {Number(property.metadata.area).toLocaleString('en-IN')}{' '}
                   {property.metadata.area_unit || 'Sq Ft'}
                 </span>
               )}
               {property.metadata?.facing && (
                 <span className="inline-flex items-center gap-1 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-medium px-2.5 py-1 rounded-full">
-                  <Compass className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                  <Compass className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                   {property.metadata.facing} Facing
                 </span>
               )}
@@ -439,7 +447,7 @@ function PropertyCard({ property }: { property: any }) {
             <>
               {property.metadata?.carpet_area && (
                 <span className="inline-flex items-center gap-1 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)] text-xs font-medium px-2.5 py-1 rounded-full tabular-nums">
-                  <Ruler className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" aria-hidden="true" />
+                  <Ruler className="w-3 h-3 text-[#FF9F0A]" aria-hidden="true" />
                   {Number(property.metadata.carpet_area).toLocaleString('en-IN')}{' '}
                   {property.metadata.area_unit || 'Sq Ft'}
                 </span>
@@ -454,17 +462,17 @@ function PropertyCard({ property }: { property: any }) {
         </div>
 
         {/* Price */}
-        <div className="mt-auto pt-3.5 border-t border-[var(--border-subtle)] flex items-center justify-between">
+        <div className="mt-auto pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
           <div>
-            <span className="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
+            <span className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] tabular-nums">
               ₹{formatPrice(property.price)}
             </span>
             {property.listing_type === 'rent' && (
               <span className="text-xs text-[var(--text-secondary)] ml-1 font-medium">/mo</span>
             )}
           </div>
-          <span className="text-xs font-medium bg-[var(--bg-canvas)] border border-[var(--border-subtle)] group-hover:bg-[#1A1A1A] group-hover:text-[#FAF9F6] dark:group-hover:bg-[#F3F2EE] dark:group-hover:text-[#141413] text-[var(--text-primary)] px-3.5 py-1.5 rounded-full transition-colors">
-            View
+          <span className="text-xs font-medium bg-[var(--bg-canvas)] border border-[var(--border-subtle)] group-hover:bg-[#1D1D1F] group-hover:text-[#F5F5F7] dark:group-hover:bg-[#F5F5F7] dark:group-hover:text-[#0B0B0F] text-[var(--text-primary)] px-3.5 py-1.5 rounded-full transition-all">
+            View →
           </span>
         </div>
       </div>

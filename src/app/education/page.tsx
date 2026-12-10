@@ -79,34 +79,42 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24">
             {submitted && (
-                <div className="bg-[#EEF3ED] dark:bg-[#192018] border-b border-[#B5C8B2]/60 dark:border-[#4B6B46]/40 px-4 py-3 text-center">
-                    <p className="text-[#4B6B46] dark:text-[#81A97B] font-semibold text-xs uppercase tracking-wider">Listing submitted. It will go live after review.</p>
+                <div className="bg-[#30D158]/10 border-b border-[#30D158]/30 px-4 py-3 text-center">
+                    <p className="text-[#30D158] font-semibold text-xs uppercase tracking-wider">🎉 Your listing has been submitted successfully! It will go live after review.</p>
                 </div>
             )}
 
             {/* Editorial Header */}
-            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-6 pb-8 sm:pt-8 sm:pb-9">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-6 pb-8 sm:pt-8 sm:pb-10">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-24 left-1/2 h-[260px] w-[620px] -translate-x-1/2 rounded-full opacity-25 blur-[95px] dark:opacity-20"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(255,159,10,0.45) 0%, rgba(255,107,74,0.28) 55%, transparent 100%)',
+                    }}
+                />
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="mb-4">
-                        <BackButton label="Home" className="!static !bg-[var(--bg-canvas)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[var(--border-strong)] shadow-none rounded-full" />
+                        <BackButton label="Home" className="!static !bg-[var(--bg-canvas)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[#FF9F0A]/50 hover:!text-[#FF6B4A] shadow-none rounded-full" />
                     </div>
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <p className="text-[11px] font-semibold tracking-wider uppercase text-[#B24B2B] dark:text-[#E07A5B] mb-2">
+                            <p className="text-[11px] font-semibold tracking-wider uppercase text-[#FF6B4A] mb-2">
                                 Libraries &amp; Education
                             </p>
                             <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-tight mb-2">
-                                Education <span className="text-[#B24B2B] dark:text-[#E07A5B]">Hub</span>
+                                Education <span className="mango-text-gradient">Hub</span>
                             </h1>
-                            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-                                Study libraries, coaching centers, schools, and student supply stores near you.
+                            <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
+                                Explore top study libraries, coaching institutes, and verified student essentials.
                             </p>
                         </div>
                         <Link 
                             href="/list-education" 
-                            className="inline-flex shrink-0 items-center justify-center px-5 py-2.5 rounded-full text-sm font-medium tracking-[-0.01em] bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white transition-colors"
+                            className="inline-flex shrink-0 items-center justify-center px-6 py-3 rounded-full text-sm font-medium tracking-[-0.01em] text-white bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-95"
                         >
-                            List a business
+                            List Your Business
                         </Link>
                     </div>
                 </div>
@@ -114,7 +122,7 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
                 {/* Category Pills */}
-                <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
+                <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 scrollbar-hide">
                     {CATEGORIES.map((cat) => {
                         const isActive = activeCategory === cat.id;
                         const Icon = cat.icon;
@@ -122,9 +130,9 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
                             <Link 
                                 key={cat.id} 
                                 href={`/education?category=${cat.id}`}
-                                className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium tracking-[-0.01em] whitespace-nowrap transition-colors border ${
+                                className={`flex items-center gap-2 px-5 py-2 rounded-full text-xs font-medium tracking-[-0.01em] whitespace-nowrap transition-all border ${
                                     isActive 
-                                    ? 'bg-[#1A1A1A] text-[#FAF9F6] border-[#1A1A1A] dark:bg-[#F3F2EE] dark:text-[#141413] dark:border-[#F3F2EE]' 
+                                    ? 'bg-[#1D1D1F] text-[#F5F5F7] border-[#1D1D1F] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:border-[#F5F5F7] shadow-sm' 
                                     : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
@@ -136,32 +144,32 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
                 </div>
 
                 {error && (
-                    <div className="p-4 bg-[#FDF1EF] dark:bg-[#2B1917] text-[#B93829] dark:text-[#EA7B6E] rounded-xl border border-[#E8B4AE] dark:border-[#B93829]/40 text-sm font-medium mb-6">
+                    <div className="p-4 bg-[#FF375F]/10 text-[#FF375F] rounded-xl border border-[#FF375F]/30 text-sm font-medium mb-6">
                         Failed to load services: {error.message}
                     </div>
                 )}
 
                 {!error && (!services || services.length === 0) ? (
-                    <div className="text-center py-16 px-6 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] max-w-lg mx-auto">
-                        <div className="w-14 h-14 bg-[#FAF0E9] dark:bg-[#231B16] border border-[#D99B84]/45 dark:border-[#B24B2B]/35 text-[#B24B2B] dark:text-[#E07A5B] rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <GraduationCap className="w-7 h-7 stroke-[1.75]" />
+                    <div className="text-center py-16 px-6 bg-[var(--bg-surface)] rounded-[24px] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] max-w-lg mx-auto">
+                        <div className="w-16 h-16 bg-[#FF9F0A]/15 border border-[#FF9F0A]/25 text-[#FF9F0A] rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <GraduationCap className="w-8 h-8 stroke-[2]" />
                         </div>
                         <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">
-                            No {CATEGORIES.find(c => c.id === activeCategory)?.label || 'Services'} listed yet
+                            No {CATEGORIES.find(c => c.id === activeCategory)?.label || 'Services'} Listed Yet
                         </h3>
-                        <p className="text-[var(--text-secondary)] text-sm max-w-sm mx-auto mb-6">Add your institute, school, or store on Kanelijo.</p>
+                        <p className="text-[var(--text-secondary)] text-sm max-w-sm mx-auto mb-6">Be the first to list your institution or store on Kanelijo.</p>
                         <Link
                             href={`/list-education?category=${activeCategory}`}
-                            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413] font-medium text-sm hover:opacity-90 transition-opacity"
+                            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-medium text-sm hover:opacity-90 transition-all shadow-sm"
                         >
-                            Add listing
+                            Add Listing Free
                         </Link>
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {services?.map((service) => (
                             <Link key={service.id} href={`/education/${service.id}`} className="group block h-full">
-                                <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-bento)] hover:border-[var(--border-strong)] transition-colors duration-200 h-full flex flex-col">
+                                <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] overflow-hidden shadow-[var(--shadow-bento)] hover:border-[rgba(255,159,10,0.34)] transition-all duration-300 h-full flex flex-col">
                                     <div className="relative w-full aspect-[4/3] bg-[var(--bg-canvas)] overflow-hidden">
                                         {service.images && service.images.length > 0 ? (
                                             <Image 
@@ -180,12 +188,12 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
                                         </div>
                                     </div>
                                     
-                                    <div className="p-4 sm:p-5 flex flex-col flex-grow">
-                                        <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-base leading-tight mb-1.5 group-hover:text-[#B24B2B] dark:group-hover:text-[#E07A5B] transition-colors line-clamp-1">
+                                    <div className="p-5 flex flex-col flex-grow">
+                                        <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-base leading-tight mb-1.5 group-hover:text-[#FF6B4A] transition-colors line-clamp-1">
                                             {service.name}
                                         </h3>
                                         <div className="flex items-start gap-1.5 text-[var(--text-secondary)] mb-4">
-                                            <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                            <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#FF9F0A]" />
                                             <p className="text-xs font-medium line-clamp-2">{service.address}</p>
                                         </div>
                                         

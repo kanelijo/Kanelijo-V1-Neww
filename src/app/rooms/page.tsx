@@ -172,16 +172,24 @@ export default async function RoomsPage({
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
             {/* Editorial Header */}
-            <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-8 pb-7 sm:pt-10 sm:pb-9">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <p className="text-[11px] font-semibold tracking-wider uppercase text-[#B24B2B] dark:text-[#E07A5B] mb-2">
-                        Student Stays
+            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-8 pb-8 sm:pt-10 sm:pb-10">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-24 left-1/2 h-[280px] w-[620px] -translate-x-1/2 rounded-full opacity-25 blur-[95px] dark:opacity-20"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(255,159,10,0.45) 0%, rgba(255,107,74,0.28) 55%, transparent 100%)',
+                    }}
+                />
+                <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <p className="text-[11px] font-semibold tracking-wider uppercase text-[#FF6B4A] mb-2">
+                        Verified Student Accommodations
                     </p>
-                    <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-tight mb-2.5">
-                        Find your <span className="text-[#B24B2B] dark:text-[#E07A5B]">room.</span>
+                    <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-tight mb-3">
+                        Find your perfect <span className="mango-text-gradient">room.</span>
                     </h1>
-                    <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-                        Verified student rooms, PGs, and shared flats directly from owners. Zero brokerage.
+                    <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl">
+                        Verified student rooms, PGs, and shared flats directly from owners across India. Zero brokerage, 100% genuine.
                     </p>
                 </div>
             </div>
@@ -193,7 +201,7 @@ export default async function RoomsPage({
                     {/* Left Sidebar: Filters */}
                     <aside className="w-full lg:w-80 flex-shrink-0 z-10">
                         <Suspense fallback={
-                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl w-full lg:w-80 h-96 animate-pulse p-6 shadow-[var(--shadow-bento)]">
+                            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] w-full lg:w-80 h-96 animate-pulse p-6 shadow-[var(--shadow-bento)]">
                                 <div className="h-5 w-24 bg-[var(--border-subtle)] rounded mb-6" />
                                 <div className="space-y-3">
                                     {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-[var(--border-subtle)] rounded-xl" />)}
@@ -207,10 +215,10 @@ export default async function RoomsPage({
                     {/* Right Side: Results */}
                     <main className="flex-1 w-full pt-2 lg:pt-0">
                         {searchContext && (
-                            <div className="mb-6 flex items-center gap-2.5 bg-[#FBF6EA] dark:bg-[#221F18] border border-[#DFC68E]/60 dark:border-[#9A6B16]/40 rounded-xl px-4 py-3">
-                                <MapPin className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] flex-shrink-0" />
+                            <div className="mb-6 flex items-center gap-2.5 bg-[#FF9F0A]/15 border border-[#FF9F0A]/30 rounded-xl px-4 py-3">
+                                <MapPin className="w-4 h-4 text-[#FF6B4A] flex-shrink-0" />
                                 <p className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">
-                                    Showing rooms near <span className="text-[#B24B2B] dark:text-[#E07A5B]">{searchContext.landmark}</span>
+                                    Showing rooms near <span className="text-[#FF6B4A]">{searchContext.landmark}</span>
                                     <span className="text-[var(--text-secondary)] font-medium ml-1">· sorted by distance</span>
                                 </p>
                             </div>
@@ -223,7 +231,7 @@ export default async function RoomsPage({
                         )}
 
                         {formattedRooms.length === 0 ? (
-                            <div className="bg-[var(--bg-surface)] rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
+                            <div className="bg-[var(--bg-surface)] rounded-[24px] overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)]">
                                 <div className="relative w-full h-52">
                                     <Image
                                         src="/dashboard-empty.webp"
@@ -235,10 +243,10 @@ export default async function RoomsPage({
                                 </div>
                                 <div className="p-8 text-center">
                                     <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-2">
-                                        No matching rooms
+                                        No matching rooms found
                                     </h3>
                                     <p className="text-[var(--text-secondary)] text-sm max-w-md mx-auto">
-                                        Try raising your budget, switching room types, or clearing a few filters.
+                                        We couldn&apos;t find any properties matching your current filters. Try adjusting your budget, changing the room type, or resetting filters.
                                     </p>
                                 </div>
                             </div>

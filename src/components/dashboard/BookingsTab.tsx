@@ -55,9 +55,9 @@ export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, use
     }
 
     const statusBadge: Record<string, { label: string; icon: any; cls: string }> = {
-        pending: { label: 'Pending', icon: Clock, cls: 'text-[#8C6D1F] dark:text-[#E8C56E] bg-[#FBF6EA] dark:bg-[#221F18] border border-[#D9822B]/25' },
-        approved: { label: 'Approved', icon: CheckCircle2, cls: 'text-[#4B6B46] dark:text-[#81A97B] bg-[#EEF3ED] dark:bg-[#192018] border border-[#4B6B46]/25' },
-        rejected: { label: 'Declined', icon: XCircle, cls: 'text-[#B93829] dark:text-[#F07A6A] bg-[#FDF1EF] dark:bg-[#2B1816] border border-[#B93829]/25' },
+        pending: { label: 'Pending', icon: Clock, cls: 'text-[#FFB340] bg-[#FFB340]/12 border border-[#FFB340]/25' },
+        approved: { label: 'Approved', icon: CheckCircle2, cls: 'text-[#30D158] bg-[#30D158]/12 border border-[#30D158]/25' },
+        rejected: { label: 'Declined', icon: XCircle, cls: 'text-[#FF375F] bg-[#FF375F]/12 border border-[#FF375F]/25' },
         cancelled: { label: 'Cancelled', icon: XCircle, cls: 'text-[var(--text-secondary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)]' },
     }
 
@@ -96,11 +96,11 @@ export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, use
                             <div className="flex gap-1.5 flex-shrink-0">
                                 <button
                                     onClick={() => updateStatus(booking.id, 'rejected')}
-                                    className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[#FDF1EF] dark:bg-[#2B1816] text-[#B93829] dark:text-[#F07A6A] hover:brightness-95 border border-[#B93829]/25 transition-colors"
+                                    className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[#FF375F]/12 text-[#FF375F] hover:bg-[#FF375F]/20 border border-[#FF375F]/25 transition-colors"
                                 >Decline</button>
                                 <button
                                     onClick={() => updateStatus(booking.id, 'approved')}
-                                    className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[#4B6B46] text-white hover:bg-[#3D5839] transition-all"
+                                    className="h-8 px-2.5 text-xs font-semibold rounded-lg bg-[#30D158] text-white hover:brightness-105 transition-all"
                                 >Approve</button>
                             </div>
                         )}

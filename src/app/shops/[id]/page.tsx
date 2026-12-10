@@ -32,60 +32,60 @@ export default async function ShopDetailPage({ params }: { params: { id: string 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24">
             {/* Hero Gallery */}
-            <div className="relative h-[44vh] min-h-[320px] max-h-[500px] w-full bg-[#141413] overflow-hidden">
+            <div className="relative h-[46vh] min-h-[340px] max-h-[540px] w-full bg-[#0B0B0F] overflow-hidden">
                 <Image
                     src={images[0]}
                     alt={shop.title}
                     fill
                     priority
-                    className="object-cover opacity-80"
+                    className="object-cover opacity-75"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[#141413]/30 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-canvas)] via-[#0B0B0F]/35 to-transparent" />
                 <div className="absolute top-6 left-4 sm:left-8 z-20">
-                    <BackButton label="Back to Shops" className="!static !bg-[var(--bg-surface-elevated)] !backdrop-blur-xl !border-[var(--border-glass)] !text-[var(--text-primary)] hover:!border-[var(--border-strong)] rounded-full shadow-sm" />
+                    <BackButton label="Back to Shops" className="!static !bg-[var(--bg-surface-elevated)] !backdrop-blur-xl !border-[var(--border-glass)] !text-[var(--text-primary)] hover:!border-[#FF9F0A]/50 hover:!text-[#FF6B4A] rounded-full shadow-sm" />
                 </div>
             </div>
 
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-24 relative z-10">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-28 relative z-10">
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     
                     {/* Left Content Column */}
                     <div className="lg:col-span-2 space-y-6">
                         {/* Title Card */}
-                        <div className="bg-[var(--bg-surface)] rounded-2xl p-6 sm:p-7 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
+                        <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-8 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
                             <div className="flex flex-wrap gap-2 mb-4">
-                                <span className="bg-[#FAF0E9] dark:bg-[#231B16] text-[#B24B2B] dark:text-[#E07A5B] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 border border-[#D99B84]/45 dark:border-[#B24B2B]/35">
+                                <span className="bg-[#FF9F0A]/15 text-[#FF6B4A] px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 border border-[#FF9F0A]/30">
                                     <Store className="w-3.5 h-3.5" /> {shop.shop_type}
                                 </span>
                                 {owner?.is_premium_shop && (
-                                    <span className="bg-[#FBF6EA] dark:bg-[#221F18] text-[#9A6B16] dark:text-[#DEC07D] border border-[#DFC68E]/60 dark:border-[#9A6B16]/40 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                                        Sponsored
+                                    <span className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                                        Premium Shop
                                     </span>
                                 )}
                             </div>
                             
-                            <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] leading-tight mb-3">
+                            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] leading-tight mb-3">
                                 {shop.title}
                             </h1>
                             
                             <p className="flex items-center text-[var(--text-secondary)] font-medium text-sm sm:text-base mb-6">
-                                <MapPin className="w-4 h-4 mr-2 text-[#B24B2B] dark:text-[#E07A5B] shrink-0" />
+                                <MapPin className="w-4 h-4 mr-2 text-[#FF9F0A] shrink-0" />
                                 <span>{shop.landmark ? `${shop.landmark}, ` : ''}{shop.address}</span>
                             </p>
 
-                            <div className="flex flex-wrap gap-3 pt-5 border-t border-[var(--border-subtle)]">
+                            <div className="flex flex-wrap gap-4 pt-6 border-t border-[var(--border-subtle)]">
                                 <div className="flex items-center gap-3 bg-[var(--bg-canvas)] px-4 py-3 rounded-xl border border-[var(--border-subtle)]">
-                                    <Tag className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                    <Tag className="w-5 h-5 text-[#AF52DE]" />
                                     <div>
-                                        <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">Pricing</p>
+                                        <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">Pricing Category</p>
                                         <p className="text-[var(--text-primary)] font-semibold text-sm tabular-nums">{shop.price_range || "Standard"}</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3 bg-[var(--bg-canvas)] px-4 py-3 rounded-xl border border-[var(--border-subtle)]">
-                                    <ShieldCheck className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B]" />
+                                    <ShieldCheck className="w-5 h-5 text-[#30D158]" />
                                     <div>
-                                        <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">Status</p>
-                                        <p className="text-[var(--text-primary)] font-semibold text-sm">Verified Local Shop</p>
+                                        <p className="text-[11px] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">Verification</p>
+                                        <p className="text-[var(--text-primary)] font-semibold text-sm">Verified Local Business</p>
                                     </div>
                                 </div>
                             </div>
@@ -93,9 +93,9 @@ export default async function ShopDetailPage({ params }: { params: { id: string 
 
                         {/* Description */}
                         {shop.description && (
-                            <div className="bg-[var(--bg-surface)] rounded-2xl p-6 sm:p-7 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
-                                <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-3 flex items-center gap-2">
-                                    <Info className="w-5 h-5 text-[#B24B2B] dark:text-[#E07A5B]" /> About this shop
+                            <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-8 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
+                                <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-4 flex items-center gap-2">
+                                    <Info className="w-5 h-5 text-[#FF9F0A]" /> About this Shop
                                 </h2>
                                 <p className="text-[var(--text-secondary)] leading-relaxed max-w-3xl whitespace-pre-line text-sm sm:text-base">
                                     {shop.description}
@@ -114,32 +114,32 @@ export default async function ShopDetailPage({ params }: { params: { id: string 
 
                     {/* Right Sticky Sidebar (Pricing & Action) */}
                     <div className="lg:col-span-1">
-                        <div className="sticky top-24 space-y-5">
-                            <div className="bg-[var(--bg-surface)] rounded-2xl p-6 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
-                                <div className="mb-5">
-                                    <p className="text-[var(--text-secondary)] font-semibold uppercase tracking-wider text-[11px] mb-1.5">Verification</p>
-                                    <div className="flex items-center gap-2">
-                                        <ShieldCheck className="w-6 h-6 text-[#4B6B46] dark:text-[#81A97B]" />
-                                        <span className="text-xl font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
-                                            Verified Shop
+                        <div className="sticky top-24 space-y-6">
+                            <div className="bg-[var(--bg-surface)] rounded-[24px] p-6 sm:p-7 shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
+                                <div className="mb-6">
+                                    <p className="text-[var(--text-secondary)] font-semibold uppercase tracking-wider text-[11px] mb-2">Kanelijo Trust Level</p>
+                                    <div className="flex items-center gap-2.5">
+                                        <ShieldCheck className="w-8 h-8 text-[#30D158]" />
+                                        <span className="text-2xl font-semibold text-[var(--text-primary)] tracking-[-0.02em]">
+                                            Excellent
                                         </span>
                                     </div>
                                 </div>
 
-                                <div className="space-y-4 pt-5 border-t border-[var(--border-subtle)]">
-                                    <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] text-sm">Shop owner</h3>
+                                <div className="space-y-4 pt-6 border-t border-[var(--border-subtle)]">
+                                    <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)]">Shop Owner</h3>
                                     <div className="flex items-center gap-3.5 bg-[var(--bg-canvas)] p-3.5 rounded-xl border border-[var(--border-subtle)]">
-                                        <div className="w-11 h-11 bg-[#FAF0E9] dark:bg-[#231B16] border border-[#D99B84]/45 dark:border-[#B24B2B]/35 rounded-full flex items-center justify-center text-[#B24B2B] dark:text-[#E07A5B] font-semibold text-lg shrink-0">
+                                        <div className="w-12 h-12 bg-[#FF9F0A]/15 border border-[#FF9F0A]/25 rounded-full flex items-center justify-center text-[#FF6B4A] font-semibold text-xl shrink-0">
                                             {owner?.full_name?.charAt(0) || 'S'}
                                         </div>
                                         <div className="min-w-0">
                                             <p className="font-semibold text-[var(--text-primary)] text-sm truncate">{owner?.full_name || 'Host'}</p>
-                                            <p className="text-xs text-[#4B6B46] dark:text-[#81A97B] font-medium">Business Verified</p>
+                                            <p className="text-xs text-[#30D158] font-medium">Business Verified</p>
                                         </div>
                                     </div>
 
                                     {/* Using ContactOwnerButton for WhatsApp Action */}
-                                    <div className="pt-1">
+                                    <div className="pt-2">
                                         <ContactOwnerButton 
                                             roomId={shop.id}
                                             ownerId={shop.owner_id}
@@ -147,8 +147,8 @@ export default async function ShopDetailPage({ params }: { params: { id: string 
                                             ownerName={owner?.full_name || 'Owner'}
                                             ownerPhone={owner?.phone || ''}
                                         />
-                                        <p className="text-center text-xs text-[var(--text-secondary)] mt-3">
-                                            Direct contact with the shop owner.
+                                        <p className="text-center text-xs text-[var(--text-secondary)] mt-3 font-medium">
+                                            Always mention Kanelijo when contacting!
                                         </p>
                                     </div>
                                 </div>

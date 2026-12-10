@@ -4,7 +4,7 @@ import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import { Building2, Compass, Plus, Search, User } from "lucide-react";
+import { Building2, Home, Plus, Search, User } from "lucide-react";
 
 export default function BottomNav() {
   const pathname = usePathname();
@@ -33,7 +33,7 @@ export default function BottomNav() {
     ? user.role === "owner" || user.role === "referrer"
       ? "/list-room"
       : "/become-a-host"
-    : "/quick-list";
+    : "/login";
 
   const profileHref = user ? "/dashboard" : "/login";
 
@@ -68,16 +68,16 @@ export default function BottomNav() {
   const activeTab = getActive();
 
   const tabs = [
-    { key: "home", label: "Discover", Icon: Compass, href: "/" },
-    { key: "explore", label: "Rooms", Icon: Search, href: "/rooms" },
+    { key: "home", label: "Home", Icon: Home, href: "/" },
+    { key: "explore", label: "Explore", Icon: Search, href: "/rooms" },
     { key: "add", label: "List", Icon: Plus, href: addHref },
-    { key: "property", label: "Properties", Icon: Building2, href: "/properties" },
-    { key: "profile", label: "Saved", Icon: User, href: profileHref },
+    { key: "property", label: "Property", Icon: Building2, href: "/properties" },
+    { key: "profile", label: "Profile", Icon: User, href: profileHref },
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[var(--bg-surface)]/95 backdrop-blur-md border-t border-[var(--border-subtle)] safe-area-bottom">
-      <div className="flex items-stretch h-[58px]">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[var(--bg-glass)] backdrop-blur-2xl border-t border-[var(--border-subtle)] safe-area-bottom">
+      <div className="flex items-stretch h-[60px]">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.key;
           const isAddButton = tab.key === "add";
@@ -91,23 +91,39 @@ export default function BottomNav() {
                 isAddButton
                   ? ""
                   : isActive
-                  ? "text-[#B24B2B]"
+                  ? "text-[#FF9F0A]"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               {isAddButton ? (
                 <>
-                  <div className="w-9 h-9 rounded-full bg-[#B24B2B] text-white flex items-center justify-center shadow-sm active:scale-95 transition-transform">
-                    <Plus className="h-4 w-4" strokeWidth={2.25} aria-hidden="true" />
+                  <div
+                    className="absolute -top-4 w-12 h-12 rounded-full bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] border-[3px] border-[var(--bg-canvas)] active:scale-95 transition-transform"
+                  >
+                    <Plus className="h-5 w-5 text-white" strokeWidth={2.5} aria-hidden="true" />
                   </div>
-                  <span className="text-[10px] font-medium text-[var(--text-secondary)]">
+                  <span className="absolute bottom-1 text-[10px] font-semibold text-[var(--text-secondary)]">
                     List
                   </span>
                 </>
               ) : (
                 <>
-                  <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-                  <span className={`text-[10px] ${isActive ? "font-semibold text-[#B24B2B]" : "font-medium"}`}>
+                  {isActive && (
+                    <span className="w-1 h-1 rounded-full bg-[#FF9F0A] absolute top-1.5" />
+                  )}
+                  <Icon
+                    className={`h-[18px] w-[18px] transition-transform ${
+                      isActive ? "scale-110 text-[#FF9F0A]" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`text-[10px] ${
+                      isActive
+                        ? "font-semibold text-[#FF9F0A]"
+                        : "font-medium text-[var(--text-secondary)]"
+                    }`}
+                  >
                     {tab.label}
                   </span>
                 </>

@@ -75,20 +75,21 @@ function unsubscribePageHtml(success: boolean, errorMessage?: string) {
       text-align: center;
       box-shadow: 0 20px 50px -16px rgba(29, 29, 31, 0.12);
     }
-    .accent { height: 4px; background: #B24B2B; border-radius: 16px 16px 0 0; margin: -48px -40px 32px; }
+    .accent { height: 5px; background: linear-gradient(135deg, #FF9F0A, #FFB340, #FF6B4A, #FF375F, #AF52DE); border-radius: 24px 24px 0 0; margin: -48px -40px 32px; }
     .emoji { font-size: 48px; margin-bottom: 16px; }
-    h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #1A1A1A; margin-bottom: 8px; }
-    p { font-size: 14px; color: #6B6964; line-height: 1.6; }
+    h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #1D1D1F; margin-bottom: 8px; }
+    p { font-size: 14px; color: #86868B; line-height: 1.6; }
     .home-link {
       display: inline-block;
       margin-top: 24px;
-      background: #1A1A1A;
-      color: #FAF9F6;
+      background: linear-gradient(135deg, #FF9F0A, #FF6B4A, #FF375F);
+      color: #fff;
       font-weight: 600;
       font-size: 14px;
       padding: 12px 32px;
       border-radius: 9999px;
       text-decoration: none;
+      box-shadow: 0 10px 28px -10px rgba(255, 107, 74, 0.65);
     }
   </style>
 </head>

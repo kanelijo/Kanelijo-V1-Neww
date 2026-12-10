@@ -16,8 +16,8 @@ export default function DashboardError({
 
     return (
         <div className="min-h-[70vh] bg-[var(--bg-canvas)] flex items-center justify-center px-4">
-            <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-8 max-w-md w-full text-center space-y-4">
-                <div className="w-12 h-12 rounded-xl bg-[#FDF1EF] dark:bg-[#2B1816] border border-[#B93829]/25 text-[#B93829] dark:text-[#F07A6A] flex items-center justify-center mx-auto text-xl">
+            <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-8 max-w-md w-full text-center space-y-4">
+                <div className="w-12 h-12 rounded-xl bg-[#FF375F]/12 border border-[#FF375F]/25 text-[#FF375F] flex items-center justify-center mx-auto text-xl">
                     <i className="fa-solid fa-triangle-exclamation" />
                 </div>
                 <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Couldn&apos;t load dashboard</h2>
@@ -27,7 +27,7 @@ export default function DashboardError({
                 <div className="flex gap-3 justify-center pt-2">
                     <button
                         onClick={() => reset()}
-                        className="h-9 px-5 rounded-full bg-[#1A1A1A] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] text-[#FAF9F6] text-xs font-semibold transition-colors"
+                        className="h-9 px-5 rounded-lg bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 text-white text-xs font-semibold transition-colors"
                     >
                         Retry
                     </button>

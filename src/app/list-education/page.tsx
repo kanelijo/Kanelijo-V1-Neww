@@ -33,23 +33,21 @@ export default async function ListEducationPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[var(--bg-canvas)] pt-6 sm:pt-10 pb-16">
+        <div className="min-h-screen bg-[var(--bg-canvas)] pt-4 sm:pt-8 pb-16 relative">
             <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="mb-4">
                     <BackButton className="static" label="Back to Education Hub" />
                 </div>
                 <div className="mb-6 text-center">
-                    <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[var(--tint-lavender)] border border-[#C6BCE2]/40 text-[#634FA2] dark:text-[#B4A6E3] mb-3">
-                        <GraduationCap className="w-5 h-5" />
-                    </div>
-                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-                        List an education service
+                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] flex items-center justify-center gap-3">
+                        <GraduationCap className="w-8 h-8 text-[#FF9F0A]" />
+                        List Your Education Service
                     </h1>
-                    <p className="text-[var(--text-secondary)] text-sm mt-1.5">
-                        Add your library, coaching center, school, or student shop.
+                    <p className="text-[var(--text-secondary)] text-sm mt-2 font-medium">
+                        Join the Kanelijo ecosystem and attract thousands of students.
                     </p>
                 </div>
-                <div className="bg-[var(--bg-surface)] p-5 md:p-8 rounded-2xl border border-[var(--border-subtle)]">
+                <div className="bg-[var(--bg-surface)] p-5 md:p-8 rounded-[20px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)]">
                     <ListEducationForm />
                 </div>
             </div>

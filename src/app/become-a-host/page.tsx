@@ -11,13 +11,15 @@ export default function BecomeAHostPage() {
     const [errors, setErrors] = useState<string[]>([])
     const [step, setStep] = useState(1)
 
+    // Form Details
     const [phoneNumber, setPhoneNumber] = useState('')
     const [documentType, setDocumentType] = useState('Aadhar Card')
-
+    
+    // File
     const [documentFile, setDocumentFile] = useState<File | null>(null)
     const [documentPreview, setDocumentPreview] = useState<string | null>(null)
     const [uploadProgress, setUploadProgress] = useState(0)
-
+    
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,34 +61,37 @@ export default function BecomeAHostPage() {
 
         try {
             setUploadProgress(10)
-
-            const signRes = await fetch('/api/cloudinary-sign?folder=host-documents')
+            
+            // 1. Fetch Cloudinary Signature explicitly for host-documents folder
+            const signRes = await fetch('/api/cloudinary-sign?folder=host-documents');
             if (!signRes.ok) throw new Error('Failed to get secure upload signature.')
-
-            const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json()
+            
+            const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
             setUploadProgress(30)
 
-            const uploadData = new FormData()
-            uploadData.append('file', documentFile)
-            uploadData.append('api_key', apiKey)
-            uploadData.append('timestamp', timestamp)
-            uploadData.append('signature', signature)
-            uploadData.append('folder', folder)
+            // 2. Upload to Cloudinary
+            const uploadData = new FormData();
+            uploadData.append('file', documentFile);
+            uploadData.append('api_key', apiKey);
+            uploadData.append('timestamp', timestamp);
+            uploadData.append('signature', signature);
+            uploadData.append('folder', folder);
 
             const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
                 method: 'POST',
                 body: uploadData,
-            })
+            });
 
-            const uploadResult = await res.json()
-
+            const uploadResult = await res.json();
+            
             if (!res.ok) {
-                throw new Error(uploadResult.error?.message || 'Document upload failed. Try again.')
+                throw new Error(uploadResult.error?.message || 'Document upload failed. Try again.');
             }
-
-            const documentUrl = uploadResult.secure_url
+            
+            const documentUrl = uploadResult.secure_url;
             setUploadProgress(80)
 
+            // 3. Save to Supabase and upgrade standard user to Owner User
             const actionResult = await upgradeToHost({
                 phoneNumber,
                 documentType,
@@ -98,7 +103,10 @@ export default function BecomeAHostPage() {
             }
 
             setUploadProgress(100)
+            
+            // 4. Success -> Redirect them smoothly to listing a room!
             router.push('/list-room')
+            
         } catch (err: any) {
             setErrors([err.message || 'An unexpected error occurred.'])
             setIsSubmitting(false)
@@ -107,99 +115,91 @@ export default function BecomeAHostPage() {
     }
 
     return (
-        <main className="min-h-screen pt-10 pb-16 bg-[var(--bg-canvas)] text-[var(--text-primary)] flex flex-col items-center">
-            <div className="w-full max-w-xl px-4">
-
+        <main className="min-h-screen pt-8 pb-16 bg-[var(--bg-canvas)] flex flex-col items-center">
+            
+            <div className="w-full max-w-2xl px-4">
                 {/* Header */}
-                <div className="text-center mb-8">
-                    <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[#EEF3ED] dark:bg-[#192018] text-[#4B6B46] dark:text-[#81A97B] mb-4">
-                        <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                <div className="text-center mb-10">
+                    <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white mb-4 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]">
+                        <ShieldCheck className="w-6 h-6" />
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">
-                        Become a verified host
-                    </h1>
-                    <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
-                        Complete a quick one-time ID check to list rooms and properties on Kanelijo.
+                    <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-3">Become a Verified Host</h1>
+                    <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl mx-auto leading-relaxed">
+                        To maintain a trusted community on Kanelijo, we require a quick one-time ID verification. You will be able to list unlimited rooms instantly.
                     </p>
                 </div>
 
-                <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8">
+                <div className="bg-[var(--bg-surface)] rounded-[20px] border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] p-6 md:p-10 overflow-hidden relative">
+                    
+                    {/* Error Box */}
                     {errors.length > 0 && (
-                        <div className="mb-5 bg-[#FAF0E9] dark:bg-[#231B16] border border-[#B24B2B]/25 rounded-xl p-3.5 space-y-1">
+                        <div className="mb-6 bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl p-4 flex flex-col gap-1">
                             {errors.map((err, idx) => (
-                                <p key={idx} className="text-[#B24B2B] dark:text-[#E07A5B] text-xs font-medium flex items-center gap-2">
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#B24B2B] shrink-0" />
-                                    <span>{err}</span>
+                                <p key={idx} className="text-[#FF375F] text-sm font-medium flex items-center gap-2">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF375F]"></span>
+                                    {err}
                                 </p>
                             ))}
                         </div>
                     )}
 
                     {step === 1 ? (
-                        <div className="space-y-5">
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                             <div>
-                                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                    Phone Number
-                                </label>
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Your Phone Number</label>
                                 <input
                                     type="tel"
                                     maxLength={10}
                                     pattern="[0-9]{10}"
                                     value={phoneNumber}
                                     onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').substring(0, 10))}
-                                    placeholder="10-digit mobile number"
-                                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-3 focus:outline-none focus:border-[#B24B2B] text-sm font-medium tabular-nums transition-colors"
+                                    placeholder="Enter 10-digit mobile number"
+                                    className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-all text-base font-medium tabular-nums"
                                 />
                                 <p className="text-xs text-[var(--text-secondary)] mt-2 flex items-center gap-1.5">
-                                    <ShieldCheck className="w-3.5 h-3.5 text-[#4B6B46] dark:text-[#81A97B] shrink-0" aria-hidden="true" />
-                                    <span>Used only for verification and student inquiries you accept.</span>
+                                    <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" /> We do not share your number with anyone until a booking is confirmed.
                                 </p>
                             </div>
-
+                            
                             <button
                                 type="button"
                                 onClick={validateStep1}
                                 disabled={phoneNumber.length < 10}
-                                className="w-full bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white font-semibold rounded-full px-6 py-3 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
+                                className="w-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full px-6 py-3.5 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
                             >
-                                <span>Continue</span>
-                                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                                Continue to Verification <ArrowRight className="w-4 h-4" />
                             </button>
                         </div>
                     ) : (
-                        <div className="space-y-6">
-                            <div className="bg-[#EEF3ED] dark:bg-[#192018] border border-[var(--border-subtle)] p-4 rounded-xl">
-                                <h2 className="font-semibold text-[var(--text-primary)] flex items-center gap-2 text-sm">
-                                    <ShieldCheck className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B]" aria-hidden="true" />
-                                    <span>Private ID check</span>
-                                </h2>
+                        <div className="space-y-8 animate-in fade-in-10 slide-in-from-right-4 duration-500">
+                            
+                            <div className="bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 p-4 rounded-xl">
+                                <h3 className="font-semibold text-[var(--text-primary)] flex items-center gap-2 text-sm">
+                                    <ShieldCheck className="w-4 h-4 text-[#FF9F0A]" /> Secure Upload
+                                </h3>
                                 <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-                                    Your ID is used solely for host verification and never shown publicly.
+                                    Your documents are encrypted and instantly verified. Kanelijo deletes local copies after cloud storage.
                                 </p>
                             </div>
 
                             <div>
-                                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                    Document Type
-                                </label>
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Select Identity Document</label>
                                 <div className="relative">
                                     <select
                                         value={documentType}
                                         onChange={(e) => setDocumentType(e.target.value)}
-                                        className="w-full appearance-none bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-xl px-4 py-3 focus:outline-none focus:border-[#B24B2B] font-medium text-sm pr-10 cursor-pointer"
+                                        className="w-full appearance-none bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3.5 focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-all font-medium text-sm pr-12 cursor-pointer"
                                     >
                                         <option value="Aadhar Card">Aadhar Card</option>
                                         <option value="PAN Card">PAN Card</option>
                                     </select>
-                                    <FileText className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)] pointer-events-none" aria-hidden="true" />
+                                    <FileText className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-secondary)] pointer-events-none" />
                                 </div>
                             </div>
-
+                            
                             <div>
-                                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1.5">
-                                    Upload Front Side
-                                </label>
-
+                                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Upload Front Side</label>
+                                
                                 <input
                                     ref={fileInputRef}
                                     type="file"
@@ -209,13 +209,13 @@ export default function BecomeAHostPage() {
                                 />
 
                                 {documentPreview ? (
-                                    <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-canvas)] group">
+                                    <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-[var(--border-subtle)] bg-[#0B0B0F] group">
                                         <img src={documentPreview} alt="Document Preview" className="w-full h-full object-contain" />
-                                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                            <button
+                                        <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center backdrop-blur-sm">
+                                            <button 
                                                 type="button"
                                                 onClick={() => fileInputRef.current?.click()}
-                                                className="bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-xs px-4 py-2 rounded-full border border-[var(--border-subtle)]"
+                                                className="bg-[var(--bg-surface)] text-[var(--text-primary)] font-medium text-sm px-6 py-2.5 rounded-full shadow-lg hover:scale-105 transition-transform"
                                             >
                                                 Change Photo
                                             </button>
@@ -225,39 +225,38 @@ export default function BecomeAHostPage() {
                                     <button
                                         type="button"
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="w-full flex flex-col items-center justify-center gap-3 py-10 border border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] hover:border-[#B24B2B] transition-colors cursor-pointer"
+                                        className="w-full flex flex-col items-center justify-center gap-4 py-12 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] hover:bg-[#FF9F0A]/5 hover:border-[#FF9F0A] hover:text-[#FF9F0A] transition-all group cursor-pointer"
                                     >
-                                        <div className="w-11 h-11 rounded-full bg-[var(--bg-surface)] flex items-center justify-center border border-[var(--border-subtle)]">
-                                            <Upload className="w-5 h-5 text-[var(--text-secondary)]" aria-hidden="true" />
+                                        <div className="w-14 h-14 rounded-full bg-[var(--bg-surface)] shadow-xs flex items-center justify-center border border-[var(--border-subtle)] group-hover:scale-110 transition-all">
+                                            <Upload className="w-6 h-6 text-[var(--text-secondary)] group-hover:text-[#FF9F0A] transition-colors" />
                                         </div>
                                         <div className="text-center">
-                                            <p className="font-medium text-sm text-[var(--text-primary)]">
-                                                Tap to upload {documentType}
-                                            </p>
-                                            <p className="text-xs text-[var(--text-secondary)] mt-0.5">JPEG or PNG up to 5MB</p>
+                                            <p className="font-semibold text-sm text-[var(--text-primary)] group-hover:text-[#FF9F0A]">Tap to upload {documentType}</p>
+                                            <p className="text-xs text-[var(--text-secondary)] mt-1">JPEG, PNG up to 5MB</p>
                                         </div>
                                     </button>
                                 )}
                             </div>
 
+                            {/* Progress bar */}
                             {isSubmitting && uploadProgress > 0 && (
-                                <div className="space-y-1.5">
-                                    <div className="flex justify-between text-xs font-medium text-[#B24B2B] dark:text-[#E07A5B] tabular-nums">
-                                        <span>Uploading &amp; verifying...</span>
+                                <div className="space-y-2">
+                                    <div className="flex justify-between text-xs font-semibold text-[#FF9F0A] tabular-nums">
+                                        <span>Securing &amp; Verifying...</span>
                                         <span>{uploadProgress}%</span>
                                     </div>
-                                    <div className="w-full bg-[var(--border-subtle)] rounded-full h-1.5 overflow-hidden">
-                                        <div className="bg-[#B24B2B] h-1.5 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }} />
+                                    <div className="w-full bg-[var(--border-subtle)] rounded-full h-2 overflow-hidden">
+                                        <div className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] h-2 rounded-full transition-all duration-300 ease-out" style={{ width: `${uploadProgress}%` }}></div>
                                     </div>
                                 </div>
                             )}
 
-                            <div className="flex items-center gap-3 pt-3 border-t border-[var(--border-subtle)]">
+                            <div className="flex items-center gap-3 pt-4 border-t border-[var(--border-subtle)]">
                                 <button
                                     type="button"
                                     onClick={() => setStep(1)}
                                     disabled={isSubmitting}
-                                    className="px-5 py-2.5 rounded-full font-medium text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
+                                    className="px-6 py-3 rounded-full font-medium text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-canvas)] transition-colors disabled:opacity-50"
                                 >
                                     Back
                                 </button>
@@ -265,16 +264,14 @@ export default function BecomeAHostPage() {
                                     type="button"
                                     onClick={handleSubmit}
                                     disabled={isSubmitting || !documentFile}
-                                    className="flex-1 bg-[#B24B2B] hover:bg-[#9C3F23] text-white font-semibold rounded-full px-6 py-2.5 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
+                                    className="flex-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full px-6 py-3.5 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all disabled:opacity-50 disabled:grayscale disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm active:scale-[0.98]"
                                 >
-                                    <span>{isSubmitting ? 'Verifying...' : 'Submit & become a host'}</span>
-                                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                                    {isSubmitting ? 'Verifying...' : 'Submit & Become a Host'} <CheckCircle2 className="w-4 h-4" />
                                 </button>
                             </div>
                         </div>
                     )}
                 </div>
-
             </div>
         </main>
     )

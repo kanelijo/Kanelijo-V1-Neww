@@ -13,6 +13,7 @@ export default function BlogViewTracker({ slug }: Props) {
     const maxScrollRef = useRef(0)
 
     useEffect(() => {
+        // 1. Log view once per post per session
         const sessionKey = `kanelijo_blog_view_${slug}`
         const alreadyLogged = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey)
 
@@ -20,6 +21,7 @@ export default function BlogViewTracker({ slug }: Props) {
             viewLoggedRef.current = true
             sessionStorage.setItem(sessionKey, 'true')
 
+            // Generate or fetch anonymous session identifier
             let sessionId = localStorage.getItem('kanelijo_anon_sid')
             if (!sessionId) {
                 sessionId = 'knl_' + Math.random().toString(36).substring(2, 12) + '_' + Date.now().toString(36)
@@ -37,6 +39,7 @@ export default function BlogViewTracker({ slug }: Props) {
             }).catch(() => null)
         }
 
+        // 2. Scroll depth & reading progress calculation
         const handleScroll = () => {
             const docElement = document.documentElement
             const docBody = document.body
@@ -54,6 +57,7 @@ export default function BlogViewTracker({ slug }: Props) {
 
         window.addEventListener('scroll', handleScroll, { passive: true })
 
+        // 3. Send final reading metrics on exit
         const sendMetrics = () => {
             const timeSpentSeconds = Math.round((Date.now() - startTimeRef.current) / 1000)
             if (timeSpentSeconds > 5 && maxScrollRef.current > 20) {
@@ -80,8 +84,8 @@ export default function BlogViewTracker({ slug }: Props) {
     }, [slug])
 
     return (
-        <div
-            className="fixed top-0 left-0 h-[3px] bg-[#B24B2B] dark:bg-[#E07A5B] z-50 transition-all duration-150 ease-out"
+        <div 
+            className="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] z-50 transition-all duration-150 ease-out"
             style={{ width: `${progress}%` }}
         />
     )

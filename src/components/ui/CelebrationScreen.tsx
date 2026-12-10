@@ -21,30 +21,30 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
     }, [])
 
     // Generate confetti particles
-    const confettiPieces = Array.from({ length: 48 }, (_, i) => ({
+    const confettiPieces = Array.from({ length: 60 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
         delay: Math.random() * 3,
         duration: 2 + Math.random() * 3,
-        size: 6 + Math.random() * 8,
-        color: ['#B24B2B', '#D9822B', '#4B6B46', '#E07A5B', '#81A97B', '#C68B59'][Math.floor(Math.random() * 6)],
+        size: 6 + Math.random() * 10,
+        color: ['#FF9F0A', '#FFB340', '#FF6B4A', '#FF375F', '#AF52DE', '#30D158', '#0A84FF'][Math.floor(Math.random() * 7)],
         rotation: Math.random() * 360,
         type: Math.random() > 0.5 ? 'circle' : 'rect',
     }))
 
-    const ribbonPieces = Array.from({ length: 16 }, (_, i) => ({
+    const ribbonPieces = Array.from({ length: 20 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
         delay: Math.random() * 2,
         duration: 3 + Math.random() * 4,
-        color: ['#B24B2B', '#D9822B', '#4B6B46'][Math.floor(Math.random() * 3)],
-        width: 8 + Math.random() * 12,
+        color: ['#FF9F0A', '#FF6B4A', '#FF375F'][Math.floor(Math.random() * 3)],
+        width: 8 + Math.random() * 15,
     }))
 
     const viewUrl = listingType === 'room' ? `/rooms/${listingId}` : `/libraries/${listingId}`
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#141413]/70 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0B0F]/70 backdrop-blur-md">
             {/* Confetti */}
             {confettiPieces.map((piece) => (
                 <div
@@ -84,55 +84,58 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
 
             {/* Main Card */}
             <div
-                className={`relative bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-2xl shadow-[var(--shadow-glass)] max-w-md w-full mx-4 overflow-hidden transition-all duration-500 ${showContent ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+                className={`relative bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] shadow-[var(--shadow-glass)] max-w-md w-full mx-4 overflow-hidden transition-all duration-700 ${showContent ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
                     }`}
             >
-                <div className="h-1 bg-[#B24B2B]" />
+                {/* Top gradient bar */}
+                <div className="h-1.5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F]" />
 
                 <div className="p-8 text-center">
-                    {/* Calm icon */}
-                    <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#FAF0E9] dark:bg-[#231B16] border border-[#D99B84]/45 dark:border-[#B24B2B]/35 text-[#B24B2B] dark:text-[#E07A5B] mb-5">
-                        <PartyPopper className="w-7 h-7" />
+                    {/* Animated icon */}
+                    <div className="relative inline-flex items-center justify-center mb-6">
+                        <div className="absolute w-24 h-24 bg-[#FF9F0A]/12 rounded-full animate-ping" style={{ animationDuration: '2s' }} />
+                        <div className="absolute w-20 h-20 bg-[#FF6B4A]/20 rounded-full animate-pulse" />
+                        <div className="relative w-16 h-16 bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] rounded-full flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]">
+                            <PartyPopper className="w-8 h-8 text-white" />
+                        </div>
                     </div>
 
                     {/* Success badge */}
-                    <div className="block mb-4">
-                        <span className="inline-flex items-center gap-1.5 bg-[#EEF3ED] dark:bg-[#192018] border border-[#B5C8B2]/60 dark:border-[#4B6B46]/40 text-[#4B6B46] dark:text-[#81A97B] px-3 py-1 rounded-full text-xs font-semibold">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Published
-                        </span>
+                    <div className="inline-flex items-center gap-1.5 bg-[#30D158]/12 border border-[#30D158]/25 text-[#30D158] px-3 py-1 rounded-full text-xs font-semibold mb-4">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        Successfully Published
                     </div>
 
                     {/* Title */}
-                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">
-                        Your listing is live
+                    <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">
+                        Congratulations!
                     </h1>
                     <p className="text-[var(--text-secondary)] text-sm mb-6 leading-relaxed">
                         Your {listingType === 'room' ? 'room' : 'library'}{' '}
-                        <span className="font-semibold text-[var(--text-primary)]">&ldquo;{title}&rdquo;</span> is now visible to students on Kanelijo.
+                        <span className="font-semibold text-[var(--text-primary)]">&ldquo;{title}&rdquo;</span> is now live on Kanelijo!
                     </p>
 
-                    {/* Notice */}
-                    <div className="bg-[var(--bg-canvas)] rounded-xl p-3.5 mb-6 border border-[var(--border-subtle)]">
+                    {/* Stats */}
+                    <div className="bg-[var(--bg-canvas)] rounded-xl p-4 mb-6 border border-[var(--border-subtle)]">
                         <div className="flex items-center justify-center gap-2 text-xs sm:text-sm">
-                            <Sparkles className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] shrink-0" />
+                            <Sparkles className="w-4 h-4 text-[#FF9F0A] shrink-0" />
                             <span className="font-medium text-[var(--text-primary)]">
-                                Students searching nearby can view and contact you.
+                                Students near you will be notified instantly
                             </span>
                         </div>
                     </div>
 
                     {/* CTA buttons */}
-                    <div className="flex flex-col gap-2.5">
+                    <div className="flex flex-col gap-3">
                         <Link
                             href={viewUrl}
-                            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white font-medium tracking-[-0.01em] rounded-full transition-colors text-sm"
+                            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] rounded-full shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all active:scale-95 text-sm"
                         >
-                            View Listing <ArrowRight className="w-4 h-4" />
+                            View Your Listing <ArrowRight className="w-4 h-4" />
                         </Link>
                         <Link
                             href="/dashboard"
-                            className="w-full px-6 py-3 text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] rounded-full transition-colors"
+                            className="w-full px-6 py-3 text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-full transition-colors"
                         >
                             Go to Dashboard
                         </Link>
@@ -140,7 +143,7 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
 
                     {/* Kanelijo branding */}
                     <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)]">
-                        <span>Listed on</span>
+                        <span>Powered by</span>
                         <KanelijoLogo size="sm" />
                     </div>
                 </div>

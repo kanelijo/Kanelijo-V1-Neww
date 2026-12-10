@@ -39,7 +39,7 @@ function MapCore({
     activeCityConfig,
 }: any) {
     return (
-        <div className={isFullscreen ? 'fixed inset-0 z-[9999] bg-[var(--bg-canvas)]' : 'relative w-full h-full'}>
+        <div className={isFullscreen ? 'fixed inset-0 z-[9999] bg-[#0B0B0F]' : 'relative w-full h-full'}>
             {/* Top-LEFT: Fullscreen + Locate buttons */}
             <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
                 <button
@@ -48,7 +48,7 @@ function MapCore({
                         setIsFullscreen(!isFullscreen)
                         setTimeout(() => mapRef.current?.getMap()?.resize(), 150)
                     }}
-                    className="bg-[var(--bg-surface)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--text-primary)] p-2 rounded-xl shadow-[var(--shadow-bento)] transition-colors flex items-center justify-center cursor-pointer"
+                    className="bg-[var(--bg-surface-elevated)] backdrop-blur-xl hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] p-2 rounded-xl shadow-[var(--shadow-bento)] transition-all hover:scale-105 flex items-center justify-center cursor-pointer"
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
                 >
                     {isFullscreen
@@ -61,20 +61,20 @@ function MapCore({
                     type="button"
                     onClick={handleManualLocate}
                     disabled={isLocating}
-                    className="bg-[var(--bg-surface)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] p-2 rounded-xl shadow-[var(--shadow-bento)] transition-colors flex items-center justify-center disabled:opacity-60 cursor-pointer"
+                    className="bg-[var(--bg-surface-elevated)] backdrop-blur-xl hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2 rounded-xl shadow-[var(--shadow-bento)] transition-all hover:scale-105 flex items-center justify-center disabled:opacity-60 cursor-pointer"
                     title="Use My Current Location"
                 >
                     {isLocating
-                        ? <div className="w-5 h-5 border-2 border-[#B24B2B] border-t-transparent rounded-full animate-spin" />
-                        : <LocateFixed className="w-5 h-5 text-[#B24B2B] dark:text-[#E07A5B]" />
+                        ? <div className="w-5 h-5 border-2 border-[#FF9F0A] border-t-transparent rounded-full animate-spin" />
+                        : <LocateFixed className="w-5 h-5 text-[#FF9F0A]" />
                     }
                 </button>
             </div>
 
             {/* City Boundary Indicator Badge */}
             {activeCityConfig && (
-                <div className="absolute top-3 right-14 z-20 bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-3 py-1.5 rounded-full shadow-[var(--shadow-bento)] flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] pointer-events-none">
-                    <span className="w-2 h-2 rounded-full bg-[#B24B2B] inline-block"></span>
+                <div className="absolute top-3 right-14 z-20 bg-[var(--bg-surface-elevated)] backdrop-blur-xl border border-[var(--border-subtle)] px-3 py-1.5 rounded-full shadow-[var(--shadow-bento)] flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] pointer-events-none">
+                    <span className="w-2 h-2 rounded-full bg-[#FF9F0A] inline-block animate-pulse"></span>
                     <span>{activeCityConfig.name} Boundary</span>
                 </div>
             )}
@@ -84,7 +84,7 @@ function MapCore({
                 <button
                     type="button"
                     onClick={() => { setIsFullscreen(false); setTimeout(() => mapRef.current?.getMap()?.resize(), 150) }}
-                    className="absolute top-3 right-3 z-30 bg-[var(--bg-surface)] hover:border-[var(--border-strong)] border border-[var(--border-subtle)] text-[var(--text-primary)] p-2 rounded-xl shadow-[var(--shadow-bento)] cursor-pointer"
+                    className="absolute top-3 right-3 z-30 bg-[var(--bg-surface-elevated)] backdrop-blur-xl hover:bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] p-2 rounded-xl shadow-[var(--shadow-bento)] cursor-pointer"
                     title="Exit Fullscreen"
                 >
                     <X className="w-5 h-5" />
@@ -114,7 +114,7 @@ function MapCore({
                 {existingLocations.map((loc: any) => (
                     <Marker key={`${loc.type}-${loc.id}`} longitude={loc.lng} latitude={loc.lat}>
                         <div
-                            className={`w-3.5 h-3.5 rounded-full border-2 border-white shadow-md cursor-help opacity-85 hover:opacity-100 hover:scale-125 transition-all ${loc.type === 'room' ? 'bg-[#1A1A1A]' : 'bg-[#B24B2B]'}`}
+                            className={`w-3.5 h-3.5 rounded-full border-2 border-white shadow-md cursor-help opacity-85 hover:opacity-100 hover:scale-125 transition-all ${loc.type === 'room' ? 'bg-[#0A84FF]' : 'bg-[#FF9F0A]'}`}
                             title={`${loc.title} (${loc.type})`}
                         />
                     </Marker>
@@ -124,38 +124,38 @@ function MapCore({
             {/* Fixed Center Pin */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full z-10 pointer-events-none">
                 <div className="relative">
-                    <div className="w-10 h-10 flex items-center justify-center drop-shadow-md" style={{ animation: hasLocationSet ? 'none' : 'bounce 2s infinite' }}>
-                        <MapPin className="w-9 h-9 text-[#B24B2B] fill-[#B24B2B]/25 stroke-[2.4]" aria-hidden="true" />
+                    <div className="w-10 h-10 flex items-center justify-center drop-shadow-lg" style={{ animation: hasLocationSet ? 'none' : 'bounce 2s infinite' }}>
+                        <MapPin className="w-9 h-9 text-[#FF6B4A] fill-[#FF9F0A]/30 stroke-[2.4]" aria-hidden="true" />
                     </div>
-                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/30 rounded-full" />
+                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-3 h-1 bg-black/30 rounded-full blur-[2px]" />
                 </div>
             </div>
 
             {/* Location error */}
             {locateError && (
-                <div className="absolute inset-x-4 top-16 z-20 bg-[#FDF2F2] dark:bg-[#2A1717] border border-[#E6B8B8] dark:border-[#633232] rounded-xl px-4 py-3 shadow-sm">
-                    <p className="text-sm text-[#B43B3B] dark:text-[#F28B82] font-medium">{locateError}</p>
-                    <button type="button" onClick={() => setLocateError('')} className="text-xs text-[#B43B3B] dark:text-[#F28B82] font-semibold mt-1 underline">Dismiss</button>
+                <div className="absolute inset-x-4 top-16 z-20 bg-[#FF375F]/15 backdrop-blur-xl border border-[#FF375F]/30 rounded-xl px-4 py-3 shadow-lg">
+                    <p className="text-sm text-[#FF375F] font-medium">{locateError}</p>
+                    <button type="button" onClick={() => setLocateError('')} className="text-xs text-[#FF375F] font-semibold mt-1 underline">Dismiss</button>
                 </div>
             )}
 
             {/* Instruction overlays */}
             {!hasLocationSet && !locateError && (
-                <div className="absolute inset-x-0 top-14 mx-auto w-11/12 max-w-sm bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-[13px] leading-snug font-medium rounded-xl p-3 shadow-[var(--shadow-glass)] flex items-start gap-3 z-10">
-                    <div className="bg-[#B24B2B] p-1.5 rounded-full mt-0.5 text-white shrink-0">
+                <div className="absolute inset-x-0 top-14 mx-auto w-11/12 max-w-sm bg-[#15151A]/88 backdrop-blur-xl border border-white/15 text-[#F5F5F7] text-[13px] leading-snug font-medium rounded-xl p-3 shadow-2xl flex items-start gap-3 z-10">
+                    <div className="bg-gradient-to-br from-[#FF9F0A] to-[#FF6B4A] p-1.5 rounded-full mt-0.5 text-white shrink-0">
                         <MapPin className="w-4 h-4" />
                     </div>
                     <div>
                         <p className="font-semibold mb-0.5">Place pin within {activeCityConfig?.name || 'city'}</p>
-                        <p className="text-[var(--text-secondary)] text-xs">Move the map to place the pin on your building.</p>
+                        <p className="text-[#98989F] text-xs">The amber dashed line marks the accurate boundary. Move map to pinpoint your building.</p>
                     </div>
                 </div>
             )}
 
             {hasLocationSet && (
                 <div className="absolute bottom-3 inset-x-0 mx-auto w-max z-10 pointer-events-none">
-                    <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-medium px-4 py-2 rounded-full shadow-[var(--shadow-bento)] flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#4B6B46] dark:text-[#8FB888]" />
+                    <div className="bg-[#15151A]/85 backdrop-blur-xl border border-white/10 text-[#F5F5F7] text-xs font-medium px-4 py-2 rounded-full shadow-lg flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#30D158]" />
                         <span>Move map to adjust exact pin position</span>
                     </div>
                 </div>
@@ -216,18 +216,18 @@ export default function LocationPickerMap({
                     type: 'fill',
                     source: 'city-boundary',
                     paint: {
-                        'fill-color': '#B24B2B',
+                        'fill-color': '#FF9F0A',
                         'fill-opacity': 0.08
                     }
                 })
 
-                // Dashed boundary stroke
+                // High-visibility dashed boundary stroke
                 mapInstance.addLayer({
                     id: 'city-boundary-line',
                     type: 'line',
                     source: 'city-boundary',
                     paint: {
-                        'line-color': '#B24B2B',
+                        'line-color': '#FF9F0A',
                         'line-width': 2.5,
                         'line-dasharray': [3, 2]
                     }
@@ -345,9 +345,9 @@ export default function LocationPickerMap({
 
     if (!MAPBOX_TOKEN) {
         return (
-            <div className={`rounded-xl border border-[#E6B8B8] dark:border-[#633232] bg-[#FDF2F2] dark:bg-[#2A1717] flex flex-col items-center justify-center p-6 text-center ${className}`}>
-                <MapPin className="w-10 h-10 text-[#B43B3B] dark:text-[#F28B82] mb-2" />
-                <h3 className="font-semibold text-[#B43B3B] dark:text-[#F28B82]">Mapbox Setup Required</h3>
+            <div className={`rounded-xl border border-[#FF375F]/30 bg-[#FF375F]/10 flex flex-col items-center justify-center p-6 text-center ${className}`}>
+                <MapPin className="w-10 h-10 text-[#FF375F] mb-2" />
+                <h3 className="font-semibold text-[#FF375F]">Mapbox Setup Required</h3>
                 <p className="text-sm text-[var(--text-secondary)] mt-1">Add NEXT_PUBLIC_MAPBOX_TOKEN to your .env.local file.</p>
             </div>
         )

@@ -8,9 +8,9 @@ import RoomCard from '@/components/rooms/RoomCard'
 const InnerMap = dynamic(() => import('@/components/maps/InnerMap'), {
     ssr: false,
     loading: () => (
-        <div className="h-full w-full flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] font-medium text-sm">
-            <div className="w-6 h-6 rounded-full border-2 border-[#B24B2B] border-t-transparent animate-spin mr-3"></div>
-            Loading map...
+        <div className="h-full w-full flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] font-semibold">
+            <div className="w-7 h-7 rounded-full border-[3px] border-[#FF9F0A] border-t-transparent animate-spin mr-3"></div>
+            Loading interactive map...
         </div>
     )
 })
@@ -92,9 +92,9 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                     <button
                         type="button"
                         onClick={() => setVisibleCount((prev) => prev + ROOMS_PER_PAGE)}
-                        className="bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white font-medium tracking-[-0.01em] py-3 px-8 rounded-full transition-colors text-sm"
+                        className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] py-3.5 px-9 rounded-full transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] active:scale-[0.98]"
                     >
-                        Show more rooms
+                        View More Rooms
                     </button>
                     <p className="text-sm text-[var(--text-secondary)] mt-3 tabular-nums">
                         {rooms.length - visibleCount} more {rooms.length - visibleCount === 1 ? 'room' : 'rooms'} available
@@ -107,12 +107,12 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                 <button
                     type="button"
                     onClick={() => setShowMap(!showMap)}
-                    className="bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413] px-5 py-2.5 rounded-full font-medium tracking-[-0.01em] shadow-[var(--shadow-glass)] flex items-center gap-2 hover:opacity-90 transition-all text-sm border border-[var(--border-subtle)]"
+                    className="bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] px-6 py-3 rounded-full font-medium tracking-[-0.01em] shadow-[var(--shadow-glass)] flex items-center gap-2 hover:scale-105 transition-all text-sm border border-[var(--border-glass)] backdrop-blur-xl"
                 >
                     {showMap ? (
-                        <><i className="fa-solid fa-list text-sm" /> Show list</>
+                        <><i className="fa-solid fa-list text-sm" /> Show List</>
                     ) : (
-                        <><i className="fa-solid fa-map text-sm" /> Show map</>
+                        <><i className="fa-solid fa-map text-sm" /> Show Map</>
                     )}
                 </button>
             </div>

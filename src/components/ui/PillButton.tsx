@@ -15,9 +15,9 @@ export type PillButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<PillButtonVariant, string> = {
   primary:
-    "bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-white shadow-sm",
+    "bg-[#1D1D1F] text-[#F5F5F7] hover:bg-[#2C2C30] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:hover:bg-white shadow-sm",
   mango:
-    "bg-[#B24B2B] text-white hover:bg-[#9C3F23] shadow-sm",
+    "text-white bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]",
   glass:
     "bg-[var(--bg-glass)] text-[var(--text-primary)] border border-[var(--border-subtle)] backdrop-blur-xl hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]",
   outline:

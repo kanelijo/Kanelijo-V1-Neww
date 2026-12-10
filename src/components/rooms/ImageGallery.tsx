@@ -40,7 +40,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
     }
 
     return (
-        <div className="relative h-52 w-full bg-[var(--bg-canvas)] overflow-hidden group/gallery rounded-t-2xl">
+        <div className="relative h-52 w-full bg-[var(--bg-canvas)] overflow-hidden group/gallery rounded-t-xl">
             {/* Image Slider */}
             <div 
                 className="flex w-full h-full transition-transform duration-300 ease-out"
@@ -83,7 +83,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
 
             {/* Dot Indicators */}
             {images.length > 1 && (
-                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20 px-2 py-1 rounded-full bg-[#141413]/40 backdrop-blur-md">
+                <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-20 px-2 py-1 rounded-full bg-[#0B0B0F]/35 backdrop-blur-md">
                     {images.map((_, idx) => (
                         <button
                             type="button"

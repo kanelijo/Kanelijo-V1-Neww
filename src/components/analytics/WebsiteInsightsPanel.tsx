@@ -61,11 +61,13 @@ CREATE POLICY "Service role can manage website visits" ON public.website_visits 
 
 function channelBadgeColor(channel: string): string {
     const lower = channel.toLowerCase()
-    if (lower.includes('google') || lower.includes('search') || lower.includes('whatsapp')) return '#4B6B46'
-    if (lower.includes('instagram') || lower.includes('youtube')) return '#B24B2B'
-    if (lower.includes('facebook') || lower.includes('linkedin') || lower.includes('twitter')) return '#634FA2'
-    if (lower.includes('direct')) return '#9A6B16'
-    return '#B24B2B'
+    if (lower.includes('google') || lower.includes('search')) return '#30D158'
+    if (lower.includes('instagram')) return '#FF375F'
+    if (lower.includes('whatsapp')) return '#30D158'
+    if (lower.includes('youtube')) return '#FF375F'
+    if (lower.includes('facebook') || lower.includes('linkedin') || lower.includes('twitter')) return '#AF52DE'
+    if (lower.includes('direct')) return '#FF9F0A'
+    return '#FF6B4A'
 }
 
 function formatIstDateTime(iso: string): string {
@@ -187,36 +189,36 @@ export default function WebsiteInsightsPanel() {
     return (
         <div className="space-y-5">
             {/* Header & Controls Bar */}
-            <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2.5 flex-wrap">
-                        <div className="w-8 h-8 rounded-xl bg-[var(--tint-peach)] flex items-center justify-center text-[#B24B2B] dark:text-[#E07A5B]">
+                        <div className="w-8 h-8 rounded-lg bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 flex items-center justify-center text-[#FF9F0A]">
                             <TrendingUp className="w-4 h-4" />
                         </div>
                         <h2 className="text-lg sm:text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
                             Website Insights
                         </h2>
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--tint-sage)] text-[#4B6B46] dark:text-[#81A97B] border border-[#4B6B46]/25 text-[10px] font-semibold uppercase tracking-wider">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#4B6B46] dark:bg-[#81A97B]" />
-                            IST Live
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#30D158]/12 text-[#30D158] border border-[#30D158]/25 text-[10px] font-semibold uppercase tracking-wider">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#30D158] animate-pulse" />
+                            IST Live Telemetry
                         </span>
                     </div>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">
-                        Visitors, page views, peak hours (IST), and traffic sources.
+                        How many users visit, when traffic peaks in India (IST), and where visitors come from.
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                     {/* Range Selector Pills */}
-                    <div className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                    <div className="inline-flex items-center p-1 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
                         {RANGE_OPTIONS.map((opt) => (
                             <button
                                 key={opt.id}
                                 type="button"
                                 onClick={() => setRange(opt.id)}
-                                className={`h-7 px-2.5 sm:px-3 rounded-lg text-xs font-semibold transition-colors ${
+                                className={`h-7 px-2.5 sm:px-3 rounded-md text-xs font-semibold transition-all ${
                                     range === opt.id
-                                        ? 'bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413]'
+                                        ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] shadow-2xs'
                                         : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                 }`}
                             >
@@ -229,9 +231,9 @@ export default function WebsiteInsightsPanel() {
                         type="button"
                         onClick={() => fetchInsights(range)}
                         disabled={loading}
-                        className="h-9 px-3.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                        className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50"
                     >
-                        <RefreshCw className={`w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B] ${loading ? 'animate-spin' : ''}`} />
+                        <RefreshCw className={`w-3.5 h-3.5 text-[#FF9F0A] ${loading ? 'animate-spin' : ''}`} />
                         <span>Refresh</span>
                     </button>
 
@@ -239,7 +241,7 @@ export default function WebsiteInsightsPanel() {
                         <button
                             type="button"
                             onClick={handleExportCsv}
-                            className="h-9 px-4 rounded-full bg-[#B24B2B] hover:bg-[#9C3F23] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                            className="h-9 px-3 rounded-lg bg-[#FF9F0A] hover:brightness-105 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all"
                         >
                             <Download className="w-3.5 h-3.5" />
                             <span>Export CSV</span>
@@ -250,16 +252,16 @@ export default function WebsiteInsightsPanel() {
 
             {/* Optional SQL Table Upgrade Banner when running via fallback blog_views store */}
             {data?.trackingMode === 'fallback_blog_views' && (
-                <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-4 sm:p-5">
+                <div className="bg-[var(--bg-surface)] border border-[#FF9F0A]/30 rounded-xl p-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="flex items-start gap-2.5">
-                            <Database className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B] mt-0.5 flex-shrink-0" />
+                            <Database className="w-4 h-4 text-[#FF9F0A] mt-0.5 flex-shrink-0" />
                             <div>
                                 <p className="text-xs font-semibold text-[var(--text-primary)]">
-                                    Using fallback visit store (blog_views)
+                                    Active via Zero-Downtime Fallback Store (`blog_views`)
                                 </p>
                                 <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                                    Visits are recorded live. Create the <code className="font-mono text-[#B24B2B] dark:text-[#E07A5B]">website_visits</code> table in Supabase for faster indexing.
+                                    Visitor counts, timestamps, referrers, cities, and devices are already being recorded live. Create the dedicated <code className="font-mono text-[#FF9F0A]">website_visits</code> table in Supabase for faster standalone indexing.
                                 </p>
                             </div>
                         </div>
@@ -267,22 +269,22 @@ export default function WebsiteInsightsPanel() {
                             <button
                                 type="button"
                                 onClick={handleCopySql}
-                                className="h-8 px-3.5 rounded-full bg-[var(--tint-peach)] border border-[#B24B2B]/25 text-[#B24B2B] dark:text-[#E07A5B] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#B24B2B]/15 transition-colors"
+                                className="h-8 px-3 rounded-lg bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[#FF9F0A]/20 transition-colors"
                             >
                                 {copiedSql ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                                <span>{copiedSql ? 'Copied' : 'Copy SQL'}</span>
+                                <span>{copiedSql ? 'SQL Copied!' : 'Copy Setup SQL'}</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setShowSql((s) => !s)}
-                                className="h-8 px-3.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium transition-colors"
+                                className="h-8 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-medium"
                             >
                                 {showSql ? 'Hide' : 'View SQL'}
                             </button>
                         </div>
                     </div>
                     {showSql && (
-                        <pre className="mt-3 p-3.5 rounded-xl bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] text-[11px] font-mono overflow-x-auto leading-relaxed">
+                        <pre className="mt-3 p-3 rounded-lg bg-[#0B0B0F] text-[#30D158] border border-white/10 text-[11px] font-mono overflow-x-auto leading-relaxed">
                             {UPGRADE_SQL}
                         </pre>
                     )}
@@ -291,7 +293,7 @@ export default function WebsiteInsightsPanel() {
 
             {/* Loading / Error State */}
             {error && (
-                <div className="bg-[#B42318]/10 border border-[#B42318]/25 rounded-2xl p-4 text-xs font-medium text-[#B42318] dark:text-[#F08C82]">
+                <div className="bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl p-4 text-xs font-medium text-[#FF375F]">
                     {error}
                 </div>
             )}
@@ -301,7 +303,7 @@ export default function WebsiteInsightsPanel() {
                     {Array.from({ length: 5 }).map((_, i) => (
                         <div
                             key={i}
-                            className="h-24 rounded-2xl bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] animate-pulse"
+                            className="h-24 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] animate-pulse"
                         />
                     ))}
                 </div>
@@ -309,27 +311,27 @@ export default function WebsiteInsightsPanel() {
                 <>
                     {/* ═══ 1. HOW MANY USERS COME (KPI ROW) ═════════════════════ */}
                     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                                    Views
+                                    Site Views
                                 </span>
-                                <Activity className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                <Activity className="w-4 h-4 text-[#FF9F0A]" />
                             </div>
                             <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums mt-1.5">
                                 {data.summary.sitePageViews.toLocaleString('en-IN')}
                             </p>
                             <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
-                                Today (30m): <span className="text-[#4B6B46] dark:text-[#81A97B] font-semibold">{data.summary.activeLast30m}</span>
+                                Active 30m: <span className="text-[#30D158] font-semibold">{data.summary.activeLast30m}</span>
                             </p>
                         </div>
 
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                                    Visitors
+                                    Unique Visitors
                                 </span>
-                                <Users className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B]" />
+                                <Users className="w-4 h-4 text-[#FF6B4A]" />
                             </div>
                             <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums mt-1.5">
                                 {data.summary.uniqueVisitors.toLocaleString('en-IN')}
@@ -339,12 +341,12 @@ export default function WebsiteInsightsPanel() {
                             </p>
                         </div>
 
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                                     Room Views ({range})
                                 </span>
-                                <Home className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B]" />
+                                <Home className="w-4 h-4 text-[#30D158]" />
                             </div>
                             <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums mt-1.5">
                                 {data.summary.roomViewsInRange.toLocaleString('en-IN')}
@@ -354,12 +356,12 @@ export default function WebsiteInsightsPanel() {
                             </p>
                         </div>
 
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-4">
                             <div className="flex items-center justify-between">
                                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                                     New Signups
                                 </span>
-                                <UserPlus className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                <UserPlus className="w-4 h-4 text-[#AF52DE]" />
                             </div>
                             <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums mt-1.5">
                                 {data.summary.signupsInRange.toLocaleString('en-IN')}
@@ -369,18 +371,18 @@ export default function WebsiteInsightsPanel() {
                             </p>
                         </div>
 
-                        <div className="bg-[var(--tint-peach)] border border-[#D99B84]/35 rounded-2xl p-4 col-span-2 md:col-span-2 xl:col-span-1">
+                        <div className="bg-[#15151A] text-[#F5F5F7] border border-white/10 rounded-xl p-4 col-span-2 md:col-span-2 xl:col-span-1">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#98989F]">
                                     Peak Window (IST)
                                 </span>
-                                <Clock className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                <Clock className="w-4 h-4 text-[#FF9F0A]" />
                             </div>
-                            <p className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums mt-1.5">
+                            <p className="text-2xl font-semibold text-white tabular-nums mt-1.5">
                                 {peakHour ? peakHour.label : '—'}
                             </p>
-                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 tabular-nums">
-                                Top day: <span className="text-[#B24B2B] dark:text-[#E07A5B] font-semibold">{peakWeekday?.label || '—'}</span>
+                            <p className="text-[11px] text-[#A1A1A6] mt-0.5 tabular-nums">
+                                Top day: <span className="text-[#FF9F0A] font-semibold">{peakWeekday?.label || '—'}</span>
                             </p>
                         </div>
                     </div>
@@ -388,18 +390,18 @@ export default function WebsiteInsightsPanel() {
                     {/* ═══ 2. WHEN USERS COME (DAILY + HOURLY + WEEKDAY) ═══════════ */}
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
                         {/* Daily Trend */}
-                        <div className="lg:col-span-7 bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-5">
+                        <div className="lg:col-span-7 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                                 <div>
                                     <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                                        <Calendar className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                        <Calendar className="w-4 h-4 text-[#FF9F0A]" />
                                         <span>Daily Traffic Timeline</span>
                                     </h3>
                                     <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
-                                        Site visits and room views per day (IST)
+                                        Combined site visits and room views per day (IST)
                                     </p>
                                 </div>
-                                <div className="inline-flex p-0.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] self-start">
+                                <div className="inline-flex p-0.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] self-start">
                                     {(
                                         [
                                             { id: 'all', label: 'Combined' },
@@ -411,10 +413,10 @@ export default function WebsiteInsightsPanel() {
                                             key={m.id}
                                             type="button"
                                             onClick={() => setChartMetric(m.id)}
-                                            className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                                            className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${
                                                 chartMetric === m.id
-                                                    ? 'bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413]'
-                                                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                                                    ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-2xs'
+                                                    : 'text-[var(--text-secondary)]'
                                             }`}
                                         >
                                             {m.label}
@@ -433,21 +435,17 @@ export default function WebsiteInsightsPanel() {
                                                 ? bucket.roomViews
                                                 : bucket.siteViews + bucket.roomViews
                                         const pct = Math.max(4, Math.round((val / maxDaily) * 100))
-                                        const barColor =
-                                            chartMetric === 'roomViews'
-                                                ? 'bg-[#4B6B46] dark:bg-[#81A97B]'
-                                                : 'bg-[#B24B2B] dark:bg-[#E07A5B]'
                                         return (
                                             <div
                                                 key={bucket.date}
                                                 className="flex-1 flex flex-col items-center justify-end h-full group relative min-w-[10px]"
                                             >
                                                 <div
-                                                    className={`w-full max-w-[26px] rounded-t-md ${barColor} opacity-85 group-hover:opacity-100 transition-opacity`}
+                                                    className="w-full max-w-[26px] rounded-t-md bg-gradient-to-t from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] opacity-85 group-hover:opacity-100 transition-all"
                                                     style={{ height: `${pct}%` }}
                                                 />
-                                                <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute -top-2 left-1/2 -translate-x-1/2 z-20 bg-[#1A1A1A] dark:bg-[#2A2926] text-[#FAF9F6] text-[10px] px-2.5 py-1.5 rounded-xl border border-[var(--border-subtle)] shadow-md whitespace-nowrap tabular-nums">
-                                                    <p className="font-semibold text-[#E07A5B]">{bucket.label}</p>
+                                                <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute -top-2 left-1/2 -translate-x-1/2 z-20 bg-[#0B0B0F] text-white text-[10px] px-2.5 py-1.5 rounded-lg border border-white/10 shadow-lg whitespace-nowrap tabular-nums">
+                                                    <p className="font-semibold text-[#FF9F0A]">{bucket.label}</p>
                                                     <p>Site Views: {bucket.siteViews} ({bucket.uniqueVisitors} uniq)</p>
                                                     <p>Room Views: {bucket.roomViews}</p>
                                                     <p>Signups: {bucket.signups} · Inq: {bucket.inquiries}</p>
@@ -471,14 +469,14 @@ export default function WebsiteInsightsPanel() {
                         </div>
 
                         {/* Peak Hours & Weekday Distribution */}
-                        <div className="lg:col-span-5 bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div className="lg:col-span-5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 flex flex-col justify-between gap-4">
                             <div>
                                 <div className="flex items-center justify-between mb-3">
                                     <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                                        <Clock className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B]" />
+                                        <Clock className="w-4 h-4 text-[#FF6B4A]" />
                                         <span>By Hour of Day (IST)</span>
                                     </h3>
-                                    <span className="text-[11px] font-semibold text-[#B24B2B] dark:text-[#E07A5B] tabular-nums">
+                                    <span className="text-[11px] font-semibold text-[#FF9F0A] tabular-nums">
                                         00:00 – 23:00
                                     </span>
                                 </div>
@@ -495,10 +493,10 @@ export default function WebsiteInsightsPanel() {
                                                 title={`${h.label} IST — ${h.siteViews} site views, ${h.roomViews} room views`}
                                             >
                                                 <div
-                                                    className={`w-full rounded-t-sm transition-colors ${
+                                                    className={`w-full rounded-t-sm transition-all ${
                                                         isPeak
-                                                            ? 'bg-[#B24B2B] dark:bg-[#E07A5B]'
-                                                            : 'bg-[#4B6B46]/45 dark:bg-[#81A97B]/45 group-hover:bg-[#4B6B46] dark:group-hover:bg-[#81A97B]'
+                                                            ? 'bg-[#FF375F]'
+                                                            : 'bg-[#FF9F0A]/75 group-hover:bg-[#FF9F0A]'
                                                     }`}
                                                     style={{ height: `${pct}%` }}
                                                 />
@@ -527,7 +525,7 @@ export default function WebsiteInsightsPanel() {
                                         return (
                                             <div
                                                 key={w.day}
-                                                className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl p-2 text-center"
+                                                className="bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg p-2 text-center"
                                                 title={`${w.label}: ${w.siteViews} site views + ${w.roomViews} room views`}
                                             >
                                                 <span className="text-[10px] font-semibold text-[var(--text-secondary)] block">
@@ -535,7 +533,7 @@ export default function WebsiteInsightsPanel() {
                                                 </span>
                                                 <div className="h-1.5 w-full bg-[var(--border-subtle)] rounded-full overflow-hidden my-1.5">
                                                     <div
-                                                        className="h-full bg-[#4B6B46] dark:bg-[#81A97B] rounded-full"
+                                                        className="h-full bg-[#FF9F0A] rounded-full"
                                                         style={{ width: `${pct}%` }}
                                                     />
                                                 </div>
@@ -553,11 +551,11 @@ export default function WebsiteInsightsPanel() {
                     {/* ═══ 3. WHERE USERS COME FROM (SOURCES, CITIES, PAGES, DEVICES) ═══ */}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                         {/* Acquisition Channels & Referrers */}
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-5 space-y-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-4">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                                    <Share2 className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
-                                    <span>Sources</span>
+                                    <Share2 className="w-4 h-4 text-[#FF9F0A]" />
+                                    <span>Traffic Sources</span>
                                 </h3>
                                 <span className="text-[11px] text-[var(--text-secondary)]">By Session</span>
                             </div>
@@ -591,7 +589,7 @@ export default function WebsiteInsightsPanel() {
                                 </div>
                             ) : (
                                 <p className="text-xs text-[var(--text-secondary)] py-6 text-center">
-                                    Traffic sources appear as visits arrive.
+                                    Visit source telemetry will appear as site traffic arrives.
                                 </p>
                             )}
 
@@ -607,7 +605,7 @@ export default function WebsiteInsightsPanel() {
                                                 className="flex items-center justify-between text-xs"
                                             >
                                                 <span className="text-[var(--text-secondary)] truncate flex items-center gap-1.5">
-                                                    <ArrowUpRight className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B] flex-shrink-0" />
+                                                    <ArrowUpRight className="w-3 h-3 text-[#FF6B4A] flex-shrink-0" />
                                                     {r.host}
                                                 </span>
                                                 <span className="font-semibold text-[var(--text-primary)] tabular-nums">
@@ -621,11 +619,11 @@ export default function WebsiteInsightsPanel() {
                         </div>
 
                         {/* Geographic Cities + Most Viewed Room Areas */}
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-5 space-y-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-4">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                                    <MapPin className="w-4 h-4 text-[#4B6B46] dark:text-[#81A97B]" />
-                                    <span>Cities &amp; Areas</span>
+                                    <MapPin className="w-4 h-4 text-[#30D158]" />
+                                    <span>Cities &amp; Locations</span>
                                 </h3>
                                 <span className="text-[11px] text-[var(--text-secondary)]">Geo + Demand</span>
                             </div>
@@ -633,12 +631,12 @@ export default function WebsiteInsightsPanel() {
                             {data.whereFrom.cities.length > 0 && (
                                 <div className="space-y-2">
                                     <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                                        Visitor Cities
+                                        Visitor Cities (Vercel / IP)
                                     </p>
                                     {data.whereFrom.cities.slice(0, 6).map((c) => (
                                         <div
                                             key={`${c.city}-${c.region}`}
-                                            className="flex items-center justify-between text-xs bg-[var(--bg-canvas)] px-3 py-2 rounded-xl border border-[var(--border-subtle)]"
+                                            className="flex items-center justify-between text-xs bg-[var(--bg-canvas)] px-3 py-2 rounded-lg border border-[var(--border-subtle)]"
                                         >
                                             <span className="font-medium text-[var(--text-primary)] truncate">
                                                 {c.city}
@@ -648,7 +646,7 @@ export default function WebsiteInsightsPanel() {
                                                     </span>
                                                 )}
                                             </span>
-                                            <span className="font-semibold text-[#4B6B46] dark:text-[#81A97B] tabular-nums ml-2">
+                                            <span className="font-semibold text-[#30D158] tabular-nums ml-2">
                                                 {c.count}
                                             </span>
                                         </div>
@@ -658,7 +656,7 @@ export default function WebsiteInsightsPanel() {
 
                             <div className={data.whereFrom.cities.length > 0 ? 'pt-3 border-t border-[var(--border-subtle)]' : ''}>
                                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
-                                    Most Viewed Areas ({range})
+                                    Most Searched Room Areas ({range})
                                 </p>
                                 {data.whereFrom.roomAreas.length > 0 ? (
                                     <div className="space-y-1.5">
@@ -675,7 +673,7 @@ export default function WebsiteInsightsPanel() {
                                                         Top: {area.topRoom}
                                                     </p>
                                                 </div>
-                                                <span className="px-2 py-0.5 rounded-full bg-[var(--tint-peach)] text-[#B24B2B] dark:text-[#E07A5B] text-[11px] font-semibold tabular-nums flex-shrink-0">
+                                                <span className="px-2 py-0.5 rounded-full bg-[#FF9F0A]/12 text-[#FF9F0A] text-[11px] font-semibold tabular-nums flex-shrink-0">
                                                     {area.views.toLocaleString('en-IN')}
                                                 </span>
                                             </div>
@@ -688,12 +686,12 @@ export default function WebsiteInsightsPanel() {
                         </div>
 
                         {/* Top Pages + Devices / OS / Browsers */}
-                        <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl p-5 space-y-4">
+                        <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-4">
                             <div>
                                 <div className="flex items-center justify-between mb-3">
                                     <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
-                                        <Globe className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
-                                        <span>Top Pages</span>
+                                        <Globe className="w-4 h-4 text-[#AF52DE]" />
+                                        <span>Top Pages Visited</span>
                                     </h3>
                                     <span className="text-[11px] text-[var(--text-secondary)]">Views / Uniq</span>
                                 </div>
@@ -703,7 +701,7 @@ export default function WebsiteInsightsPanel() {
                                         {data.whereFrom.topPages.slice(0, 6).map((p) => (
                                             <div
                                                 key={p.path}
-                                                className="flex items-center justify-between text-xs bg-[var(--bg-canvas)] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)]"
+                                                className="flex items-center justify-between text-xs bg-[var(--bg-canvas)] px-3 py-1.5 rounded-lg border border-[var(--border-subtle)]"
                                             >
                                                 <span className="font-mono text-[11px] text-[var(--text-primary)] truncate pr-2">
                                                     {p.path}
@@ -719,7 +717,7 @@ export default function WebsiteInsightsPanel() {
                                     </div>
                                 ) : (
                                     <p className="text-xs text-[var(--text-secondary)] py-3">
-                                        Top pages appear as traffic loads.
+                                        Page visit distribution starts populating as pages load.
                                     </p>
                                 )}
                             </div>
@@ -727,8 +725,8 @@ export default function WebsiteInsightsPanel() {
                             <div className="pt-3 border-t border-[var(--border-subtle)] space-y-3">
                                 <div className="flex items-center justify-between">
                                     <h4 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
-                                        <Smartphone className="w-3.5 h-3.5 text-[#4B6B46] dark:text-[#81A97B]" />
-                                        <span>Devices</span>
+                                        <Smartphone className="w-3.5 h-3.5 text-[#FF9F0A]" />
+                                        <span>Devices &amp; Platforms</span>
                                     </h4>
                                 </div>
 
@@ -741,9 +739,9 @@ export default function WebsiteInsightsPanel() {
                                                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[11px] font-medium text-[var(--text-primary)] tabular-nums"
                                                 >
                                                     {d.label === 'Desktop' ? (
-                                                        <Monitor className="w-3 h-3 text-[#4B6B46] dark:text-[#81A97B]" />
+                                                        <Monitor className="w-3 h-3 text-[#FF9F0A]" />
                                                     ) : (
-                                                        <Smartphone className="w-3 h-3 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                                        <Smartphone className="w-3 h-3 text-[#FF6B4A]" />
                                                     )}
                                                     {d.label}: <strong>{d.share}%</strong>
                                                 </span>
@@ -751,7 +749,7 @@ export default function WebsiteInsightsPanel() {
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-2 text-[11px]">
-                                            <div className="bg-[var(--bg-canvas)] p-2.5 rounded-xl border border-[var(--border-subtle)]">
+                                            <div className="bg-[var(--bg-canvas)] p-2.5 rounded-lg border border-[var(--border-subtle)]">
                                                 <p className="font-semibold text-[var(--text-secondary)] uppercase tracking-wider text-[10px] mb-1">
                                                     OS
                                                 </p>
@@ -762,7 +760,7 @@ export default function WebsiteInsightsPanel() {
                                                     </div>
                                                 ))}
                                             </div>
-                                            <div className="bg-[var(--bg-canvas)] p-2.5 rounded-xl border border-[var(--border-subtle)]">
+                                            <div className="bg-[var(--bg-canvas)] p-2.5 rounded-lg border border-[var(--border-subtle)]">
                                                 <p className="font-semibold text-[var(--text-secondary)] uppercase tracking-wider text-[10px] mb-1">
                                                     Browser
                                                 </p>
@@ -777,7 +775,7 @@ export default function WebsiteInsightsPanel() {
                                     </>
                                 ) : (
                                     <p className="text-xs text-[var(--text-secondary)]">
-                                        Device breakdown appears with tracked visits.
+                                        Device &amp; OS breakdown appears with tracked visits.
                                     </p>
                                 )}
                             </div>
@@ -785,22 +783,22 @@ export default function WebsiteInsightsPanel() {
                     </div>
 
                     {/* ═══ 4. LIVE ACTIVITY STREAM ═══════════════════════════════════ */}
-                    <div className="bg-[#FFFFFF] dark:bg-[#1D1C1A] border border-[var(--border-subtle)] rounded-2xl overflow-hidden">
+                    <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl overflow-hidden">
                         <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                                <BarChart3 className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                <BarChart3 className="w-4 h-4 text-[#FF9F0A]" />
                                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-                                    Recent Events
+                                    Recent Activity Log
                                 </h3>
                             </div>
 
-                            <div className="inline-flex p-0.5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] self-start">
+                            <div className="inline-flex p-0.5 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-subtle)] self-start">
                                 <button
                                     type="button"
                                     onClick={() => setRecentTab('visits')}
-                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors tabular-nums ${
+                                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors tabular-nums ${
                                         recentTab === 'visits'
-                                            ? 'bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413]'
+                                            ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F]'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
@@ -809,9 +807,9 @@ export default function WebsiteInsightsPanel() {
                                 <button
                                     type="button"
                                     onClick={() => setRecentTab('rooms')}
-                                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors tabular-nums ${
+                                    className={`px-3 py-1 rounded-md text-xs font-semibold transition-colors tabular-nums ${
                                         recentTab === 'rooms'
-                                            ? 'bg-[#1A1A1A] text-[#FAF9F6] dark:bg-[#F3F2EE] dark:text-[#141413]'
+                                            ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F]'
                                             : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                                     }`}
                                 >
@@ -856,7 +854,7 @@ export default function WebsiteInsightsPanel() {
                                                         <span
                                                             className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold"
                                                             style={{
-                                                                backgroundColor: `${channelBadgeColor(v.sourceChannel)}1A`,
+                                                                backgroundColor: `${channelBadgeColor(v.sourceChannel)}1F`,
                                                                 color: channelBadgeColor(v.sourceChannel),
                                                             }}
                                                         >
@@ -881,10 +879,10 @@ export default function WebsiteInsightsPanel() {
                                     </table>
                                 ) : (
                                     <div className="py-12 text-center text-xs text-[var(--text-secondary)]">
-                                        No site visits captured yet.
+                                        No site visits captured yet — browse `/` or `/rooms` to test live beacon capture.
                                     </div>
                                 )
-                            ) : data.recentRoomViews.length > 0 ? (
+                            ) : (
                                 <table className="w-full text-left">
                                     <thead className="sticky top-0 bg-[var(--bg-canvas)] border-b border-[var(--border-subtle)] z-10">
                                         <tr>
@@ -915,10 +913,6 @@ export default function WebsiteInsightsPanel() {
                                         ))}
                                     </tbody>
                                 </table>
-                            ) : (
-                                <div className="py-12 text-center text-xs text-[var(--text-secondary)]">
-                                    No room views recorded yet.
-                                </div>
                             )}
                         </div>
                     </div>

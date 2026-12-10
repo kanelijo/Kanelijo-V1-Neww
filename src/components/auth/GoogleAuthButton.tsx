@@ -28,7 +28,7 @@ export default function GoogleAuthButton({ text = "Continue with Google", next =
         <button 
             type="button" 
             onClick={handleGoogleLogin}
-            className="w-full flex items-center justify-center gap-3 bg-[var(--bg-canvas)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:border-[#B24B2B]/45 dark:hover:border-[#E07A5B]/45 text-[var(--text-primary)] text-sm font-medium rounded-full px-5 py-3 transition-all shadow-xs active:scale-[0.98] cursor-pointer"
+            className="w-full flex items-center justify-center gap-3 bg-[var(--bg-canvas)] border border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:border-[#FF9F0A]/45 text-[var(--text-primary)] text-sm font-medium rounded-full px-5 py-3 transition-all shadow-xs active:scale-[0.98] cursor-pointer"
         >
             <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path

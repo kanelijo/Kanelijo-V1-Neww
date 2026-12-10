@@ -62,7 +62,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
     return (
         <>
             {/* Main Slider */}
-            <div className="bg-[var(--bg-surface)] rounded-2xl shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] overflow-hidden">
+            <div className="bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-bento)] border border-[var(--border-subtle)] overflow-hidden">
                 {/* Hero Image */}
                 <div
                     className="relative aspect-[16/10] md:aspect-video w-full overflow-hidden cursor-pointer group bg-[var(--bg-canvas)]"
@@ -83,12 +83,12 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
 
                     {/* Zoom hint */}
-                    <div className="absolute top-4 right-4 bg-[#141413]/65 border border-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="absolute top-4 right-4 bg-[#0B0B0F]/60 border border-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                         <i className="fa-solid fa-magnifying-glass-plus text-xs" /> View Full
                     </div>
 
                     {/* Counter */}
-                    <div className="absolute bottom-4 right-4 bg-[#141413]/65 border border-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full tabular-nums">
+                    <div className="absolute bottom-4 right-4 bg-[#0B0B0F]/65 border border-white/15 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-full tabular-nums">
                         {currentIndex + 1} / {images.length}
                     </div>
 
@@ -125,7 +125,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                                 onClick={() => setCurrentIndex(idx)}
                                 className={`relative flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-xl overflow-hidden transition-all ${
                                     currentIndex === idx
-                                        ? 'ring-2 ring-[#B24B2B] ring-offset-2 ring-offset-[var(--bg-surface)] opacity-100'
+                                        ? 'ring-2 ring-[#FF9F0A] ring-offset-2 ring-offset-[var(--bg-surface)] opacity-100'
                                         : 'opacity-60 hover:opacity-95'
                                 }`}
                             >
@@ -145,7 +145,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
             {/* Fullscreen Lightbox */}
             {isFullscreen && (
                 <div
-                    className="fixed inset-0 z-[9999] bg-[#141413]/95 backdrop-blur-xl flex items-center justify-center"
+                    className="fixed inset-0 z-[9999] bg-[#0B0B0F]/95 backdrop-blur-xl flex items-center justify-center"
                     onClick={() => setIsFullscreen(false)}
                 >
                     {/* Close */}

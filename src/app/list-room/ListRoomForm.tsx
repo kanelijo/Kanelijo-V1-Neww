@@ -23,8 +23,8 @@ const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPicker
     ssr: false,
     loading: () => (
         <div className="w-full h-[400px] flex items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] text-sm font-medium border border-[var(--border-subtle)] rounded-xl">
-            <div className="w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[#B24B2B] animate-spin mr-3"></div>
-            Loading location picker...
+            <div className="w-7 h-7 rounded-full border-2 border-[var(--border-subtle)] border-t-[#FF9F0A] animate-spin mr-3"></div>
+            Loading interactive location picker...
         </div>
     )
 })
@@ -671,32 +671,32 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
             {/* Referrer Pending Verification Screen Overlay */}
             {showReferrerSuccess && (
-                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="max-w-md w-full bg-[var(--bg-surface)] rounded-2xl p-6 sm:p-8 border border-[var(--border-subtle)] text-center">
-                        <div className="w-12 h-12 rounded-xl bg-[var(--tint-peach)] border border-[#D99B84]/30 text-[#B24B2B] dark:text-[#E07A5B] flex items-center justify-center mx-auto mb-4">
-                            <Clock className="w-6 h-6" />
+                <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-[#0B0B0F]/70 backdrop-blur-md animate-in fade-in duration-300">
+                    <div className="max-w-md w-full bg-[var(--bg-surface)] rounded-[24px] shadow-[var(--shadow-glass)] p-8 border border-[var(--border-subtle)] text-center animate-in scale-in duration-300">
+                        <div className="w-16 h-16 rounded-2xl bg-[#FF9F0A]/12 border border-[#FF9F0A]/25 text-[#FF9F0A] flex items-center justify-center mx-auto mb-5">
+                            <Clock className="w-8 h-8" />
                         </div>
-                        <h2 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Verification pending</h2>
-                        <p className="text-[var(--text-secondary)] text-sm mt-2 leading-relaxed">
-                            Our team reviews submitted rooms within <strong className="text-[var(--text-primary)]">1 hour</strong>.
+                        <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Verification Pending!</h2>
+                        <p className="text-[var(--text-secondary)] text-sm mt-3 leading-relaxed">
+                            Our team is currently verifying your submitted room data. Verification is guaranteed to complete in under <strong className="text-[var(--text-primary)]">1 hour</strong>.
                         </p>
 
-                        <div className="bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl p-4 text-xs text-[var(--text-secondary)] text-left space-y-1.5 mt-5">
+                        <div className="bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl p-4 text-xs text-[var(--text-secondary)] text-left space-y-2 mt-6">
                             <p className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
-                                <ShieldCheck className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
-                                Next step
+                                <ShieldCheck className="w-4 h-4 text-[#FF9F0A]" />
+                                Claim Your Payout Now:
                             </p>
                             <p className="leading-relaxed">
-                                Check your UPI details on the referral dashboard. Your payout unlocks once verification finishes.
+                                You can go to your Payout details page, double check your bank/UPI information, and request your withdrawal of ₹5 immediately. Your payout will be approved as soon as the listing verification completes!
                             </p>
                         </div>
 
                         <button
                             type="button"
                             onClick={() => router.push('/referral')}
-                            className="w-full bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium rounded-full py-3 mt-5 transition-colors text-sm flex items-center justify-center gap-2"
+                            className="w-full bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full py-3.5 mt-6 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] text-sm active:scale-95 flex items-center justify-center gap-2"
                         >
-                            Go to Referral Dashboard <ArrowRight className="w-4 h-4" />
+                            Go to Payout Dashboard &amp; Withdraw <ArrowRight className="w-4 h-4" />
                         </button>
                     </div>
                 </div>
@@ -705,10 +705,10 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             {/* Step Indicators */}
             <div className="flex items-center justify-between mb-4 sm:mb-6 px-4 relative">
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-[var(--border-subtle)] -z-10 rounded-full"></div>
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#B24B2B] -z-10 rounded-full transition-all duration-500" style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] -z-10 rounded-full transition-all duration-500" style={{ width: `${((step - 1) / 3) * 100}%` }}></div>
 
                 {[1, 2, 3, 4].map((i) => (
-                    <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm tabular-nums transition-colors duration-300 ${step >= i ? 'bg-[#B24B2B] text-white' : 'bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-secondary)]'}`}>
+                    <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm tabular-nums transition-colors duration-300 ${step >= i ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] text-white shadow-[0_6px_18px_-6px_rgba(255,107,74,0.6)]' : 'bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-secondary)]'}`}>
                         {step > i ? <CheckCircle2 className="w-4 h-4 text-white" /> : i}
                     </div>
                 ))}
@@ -716,9 +716,9 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
             {/* Validation Errors */}
             {errors.length > 0 && (
-                <div className="bg-[#FDF2F2] dark:bg-[#2A1717] border border-[#E6B8B8] dark:border-[#633232] rounded-xl p-4">
+                <div className="bg-[#FF375F]/10 border border-[#FF375F]/25 rounded-xl p-4">
                     {errors.map((err, idx) => (
-                        <p key={idx} className="text-[#B43B3B] dark:text-[#F28B82] text-sm font-medium">{err}</p>
+                        <p key={idx} className="text-[#FF375F] text-sm font-medium">{err}</p>
                     ))}
                 </div>
             )}
@@ -727,47 +727,47 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             <div className={step === 1 ? "space-y-4" : "hidden"}>
 
                 {/* Property Owner / Landlord Contact Info */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-5 bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl mb-5">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl mb-6">
                     <div className="col-span-1 md:col-span-2">
                         <h3 className="font-semibold tracking-[-0.01em] text-[var(--text-primary)] flex items-center gap-2 text-sm">
-                            <User className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" /> Owner details
+                            <User className="w-4 h-4 text-[#FF9F0A]" /> Property Owner / Landlord Details
                         </h3>
-                        <p className="text-xs text-[var(--text-secondary)] mt-1">Enter the room owner&apos;s name and contact number for verification and student inquiries.</p>
+                        <p className="text-xs text-[var(--text-secondary)] mt-1">Please enter the actual Room Owner&apos;s name and contact number for verification and student contact.</p>
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Owner Name <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Room Owner Name <span className="text-[#FF375F]">*</span></label>
                         <input
                             value={ownerName}
                             onChange={(e) => setOwnerName(e.target.value)}
-                            placeholder="e.g. Ramesh Kumar"
-                            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 transition-colors"
+                            placeholder="e.g. Ramesh Kumar (Property Owner)"
+                            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] transition-colors"
                         />
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Owner Phone / WhatsApp <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Owner WhatsApp / Call Number <span className="text-[#FF375F]">*</span></label>
                         <input
                             type="tel"
                             value={ownerPhone}
                             onChange={(e) => setOwnerPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                            placeholder="10-digit number"
-                            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm tabular-nums focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 transition-colors"
+                            placeholder="10 digit contact number"
+                            className="w-full bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] transition-colors"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Property Title <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Property Title <span className="text-[#FF375F]">*</span></label>
                     <input
                         value={title}
                         onChange={(e) => setTitle(e.target.value)}
-                        placeholder="e.g., Single Room near MP Nagar"
-                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors"
+                        placeholder="e.g., Premium Single Room near MP Nagar"
+                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors"
                     />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Property Type <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Property Type <span className="text-[#FF375F]">*</span></label>
                         <select
                             value={roomType}
                             onChange={(e) => {
@@ -778,7 +778,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                     setTenantType('')
                                 }
                             }}
-                            className={`w-full bg-[var(--bg-canvas)] border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors ${!roomType ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
+                            className={`w-full bg-[var(--bg-canvas)] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors ${!roomType ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
                             required
                         >
                             <option value="" disabled hidden>Select Room Type</option>
@@ -789,11 +789,11 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         </select>
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Who is this for? <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Who is this for? <span className="text-[#FF375F]">*</span></label>
                         <select
                             value={tenantType}
                             onChange={(e) => setTenantType(e.target.value)}
-                            className={`w-full bg-[var(--bg-canvas)] border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors ${!tenantType ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
+                            className={`w-full bg-[var(--bg-canvas)] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors ${!tenantType ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
                             required
                         >
                             <option value="" disabled hidden>Select Target Tenant</option>
@@ -811,9 +811,9 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
                 {/* Independent Flat: BHK Configuration in Step 1 */}
                 {roomType === 'Independent Flat' && (
-                    <div className="p-4 bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl">
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)] mb-2.5">
-                            Flat Configuration (BHK) <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span>
+                    <div className="p-4 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl animate-in fade-in duration-200">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)] mb-2.5">
+                            Flat Configuration (BHK) <span className="text-[#FF375F]">*</span>
                         </label>
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
                             {['1 RK', '1 BHK', '2 BHK', '3 BHK', '4+ BHK'].map((bhk) => (
@@ -826,10 +826,10 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                             setTitle(`${bhk} Independent Flat`)
                                         }
                                     }}
-                                    className={`py-2.5 px-3 border rounded-xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-1.5 ${
+                                    className={`py-2.5 px-3 border rounded-xl text-sm font-semibold transition-all text-center flex items-center justify-center gap-1.5 ${
                                         bhkType === bhk
-                                            ? 'bg-[#B24B2B] border-[#B24B2B] text-white'
-                                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#B24B2B]/50'
+                                            ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] border-[#FF9F0A] text-white shadow-sm scale-[1.02]'
+                                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[#FF9F0A]/50'
                                     }`}
                                 >
                                     <Building2 className="w-3.5 h-3.5" />
@@ -837,8 +837,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 </button>
                             ))}
                         </div>
-                        <p className="text-xs text-[var(--text-secondary)] mt-2">
-                            Choose the flat layout.
+                        <p className="text-xs text-[var(--text-secondary)] mt-2 font-medium">
+                            Select the room layout for your flat (e.g. 1 RK studio, 1 BHK, 2 BHK, 3 BHK).
                         </p>
                     </div>
                 )}
@@ -848,38 +848,38 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             <div className={step === 2 ? "space-y-5" : "hidden"}>
 
                 {/* City Boundary & Localized Search Indicator */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-white/85 dark:bg-white/10 text-[#B24B2B] dark:text-[#E07A5B] flex items-center justify-center flex-shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9F0A] to-[#FF6B4A] text-white flex items-center justify-center shadow-xs flex-shrink-0">
                             <MapPin className="w-4 h-4" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
                                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                                    City Search
+                                    Local Search Active
                                 </span>
-                                <span className="text-[10px] font-semibold text-[#4B6B46] dark:text-[#8FB888] bg-[var(--tint-sage)] border border-[#B5C8B2]/45 px-2 py-0.5 rounded-full">
-                                    {selectedCity}
+                                <span className="text-[10px] font-semibold text-[#30D158] bg-[#30D158]/12 border border-[#30D158]/25 px-2 py-0.5 rounded-full">
+                                    Accurate City Limits
                                 </span>
                             </div>
-                            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                                Showing locations inside {selectedCity}
+                            <p className="text-xs font-medium text-[var(--text-secondary)] mt-0.5">
+                                Showing deep verified locations strictly in <span className="font-semibold text-[#FF9F0A]">{selectedCity}</span>
                             </p>
                         </div>
                     </div>
 
                     {/* Quick City Switcher */}
                     <div className="flex items-center gap-1.5 self-start sm:self-auto">
-                        <span className="text-[11px] font-medium text-[var(--text-secondary)] mr-1 hidden sm:inline">City:</span>
+                        <span className="text-[11px] font-medium text-[var(--text-secondary)] mr-1 hidden sm:inline">Switch:</span>
                         {['Bhopal', 'Sehore', 'Indore'].map((cName) => (
                             <button
                                 key={cName}
                                 type="button"
                                 onClick={() => handleCitySwitch(cName)}
-                                className={`px-3 h-8 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                                className={`px-3 h-8 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                                     selectedCity === cName
-                                        ? 'bg-[#B24B2B] text-white'
-                                        : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]'
+                                        ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] text-white shadow-xs'
+                                        : 'bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[#FF9F0A]/40 hover:text-[var(--text-primary)]'
                                 }`}
                             >
                                 {cName}
@@ -890,13 +890,13 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
                 {/* Full Address with Mapbox Live Suggestions */}
                 <div className="relative" ref={addressWrapperRef}>
-                    <div className="flex items-center justify-between mb-1.5">
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                            Full Address in {selectedCity} <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span>
+                    <div className="flex items-center justify-between mb-2">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                            Full Address in {selectedCity} <span className="text-[#FF375F]">*</span>
                         </label>
                         {isSearchingAddress && (
                             <span className="text-xs text-[var(--text-secondary)] flex items-center gap-1 font-medium">
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B24B2B]" /> Searching {selectedCity}...
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FF9F0A]" /> Searching {selectedCity}...
                             </span>
                         )}
                     </div>
@@ -920,12 +920,12 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                     ? "e.g. Near Crescent Water Park, Englishpura or House 8, Chanakyapuri, Sehore..."
                                     : "Type street, colony, house number, or market in " + selectedCity + "..."
                             }
-                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors resize-none"
+                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors resize-none"
                         ></textarea>
 
                         {isSearchingAddress && (
                             <div className="absolute right-3 top-3">
-                                <Loader2 className="w-4 h-4 text-[#B24B2B] animate-spin" />
+                                <Loader2 className="w-4 h-4 text-[#FF9F0A] animate-spin" />
                             </div>
                         )}
                     </div>
@@ -933,11 +933,11 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     {/* Mapbox Live Address Dropdown with Precise Locations */}
                     {showAddressDropdown && addressSuggestions.length > 0 && (
                         <div className="absolute left-0 right-0 top-full mt-1.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-[var(--shadow-glass)] z-50 overflow-hidden divide-y divide-[var(--border-subtle)] max-h-72 overflow-y-auto">
-                            <div className="px-3 py-1.5 bg-[var(--tint-peach)] border-b border-[var(--border-subtle)] text-[11px] font-semibold text-[#B24B2B] dark:text-[#E07A5B] flex items-center justify-between">
+                            <div className="px-3 py-1.5 bg-[#FF9F0A]/10 border-b border-[var(--border-subtle)] text-[11px] font-semibold text-[#FF9F0A] flex items-center justify-between">
                                 <span className="flex items-center gap-1.5">
                                     <MapPin className="w-3.5 h-3.5" /> {selectedCity} Locations
                                 </span>
-                                <span className="text-[10px] text-[var(--text-secondary)] font-medium">Auto-pins map &amp; landmarks</span>
+                                <span className="text-[10px] text-[var(--text-secondary)] font-medium">Auto-pins boundary &amp; landmarks</span>
                             </div>
                             {addressSuggestions.map((item, idx) => (
                                 <button
@@ -947,9 +947,9 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                         e.preventDefault()
                                         handleSelectAddressSuggestion(item)
                                     }}
-                                    className="w-full text-left p-3 hover:bg-[var(--tint-peach)]/60 transition-colors flex items-start gap-2.5 text-xs group cursor-pointer"
+                                    className="w-full text-left p-3 hover:bg-[#FF9F0A]/10 transition-colors flex items-start gap-2.5 text-xs group cursor-pointer"
                                 >
-                                    <div className="p-1.5 bg-[var(--bg-canvas)] rounded-lg text-[#B24B2B] dark:text-[#E07A5B] flex-shrink-0 mt-0.5">
+                                    <div className="p-1.5 bg-[var(--bg-canvas)] rounded-lg group-hover:bg-[#FF9F0A]/15 text-[#FF9F0A] flex-shrink-0 mt-0.5">
                                         <MapPin className="w-3.5 h-3.5" />
                                     </div>
                                     <div className="min-w-0 flex-1">
@@ -967,18 +967,18 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 </div>
 
                 {/* Area / Locality and Nearby Landmark Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    
                     {/* Area / Locality */}
                     <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                                Area / Locality <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span>
+                        <div className="flex items-center justify-between mb-2">
+                            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                Area / Locality <span className="text-[#FF375F]">*</span>
                             </label>
                             <button
                                 type="button"
                                 onClick={() => setCustomAreaMode(!customAreaMode)}
-                                className="text-xs text-[#B24B2B] dark:text-[#E07A5B] hover:underline font-medium"
+                                className="text-xs text-[#FF9F0A] hover:underline font-medium"
                             >
                                 {customAreaMode ? 'Select from list' : '+ Enter custom'}
                             </button>
@@ -988,8 +988,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             <input
                                 value={area}
                                 onChange={(e) => setArea(e.target.value)}
-                                placeholder="Enter area name..."
-                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors"
+                                placeholder="Enter area / mohalla name..."
+                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors"
                             />
                         ) : (
                             <select
@@ -1002,27 +1002,27 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                         setArea(e.target.value)
                                     }
                                 }}
-                                className={`w-full bg-[var(--bg-canvas)] border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors ${!area ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
+                                className={`w-full bg-[var(--bg-canvas)] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors ${!area ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
                                 required
                             >
                                 <option value="" disabled hidden>Select Area / Locality</option>
                                 {knownAreas.map((loc) => (
                                     <option key={loc} value={loc}>{loc}</option>
                                 ))}
-                                <option value="__custom__" className="text-[#B24B2B] font-semibold">+ Other / Custom area...</option>
+                                <option value="__custom__" className="text-[#FF9F0A] font-semibold">+ Other / Custom area...</option>
                             </select>
                         )}
                     </div>
 
                     {/* Nearby Landmark with Mapbox Suggestions */}
                     <div>
-                        <div className="flex items-center justify-between mb-1.5">
-                            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        <div className="flex items-center justify-between mb-2">
+                            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                                 Nearby Landmark <span className="font-normal normal-case">(Optional)</span>
                             </label>
                             {isDetectingLandmarks && (
                                 <span className="text-xs text-[var(--text-secondary)] flex items-center gap-1 font-medium">
-                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B24B2B]" /> Detecting...
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FF9F0A]" /> Detecting...
                                 </span>
                             )}
                         </div>
@@ -1031,21 +1031,22 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             value={landmark}
                             onChange={(e) => setLandmark(e.target.value)}
                             placeholder="e.g., Near BSS College, Behind City Library"
-                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors"
+                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors"
                         />
 
+                        {/* Mapbox Suggested Landmark Chips */}
                         {suggestedLandmarks.length > 0 && (
                             <div className="flex items-center gap-1.5 flex-wrap mt-2">
-                                <span className="text-[11px] font-medium text-[var(--text-secondary)]">Suggested:</span>
+                                <span className="text-[11px] font-medium text-[var(--text-secondary)]">Suggested Landmarks:</span>
                                 {suggestedLandmarks.map((sLandmark, idx) => (
                                     <button
                                         key={idx}
                                         type="button"
                                         onClick={() => setLandmark(sLandmark)}
-                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-colors flex items-center gap-1 ${
+                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition-all flex items-center gap-1 ${
                                             landmark === sLandmark
-                                                ? 'bg-[var(--tint-sage)] text-[#4B6B46] dark:text-[#8FB888] border-[#B5C8B2]/45'
-                                                : 'bg-[var(--bg-canvas)] hover:bg-[var(--tint-peach)] text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[#D99B84]/40'
+                                                ? 'bg-[#30D158]/12 text-[#30D158] border-[#30D158]/30'
+                                                : 'bg-[var(--bg-canvas)] hover:bg-[#FF9F0A]/10 text-[var(--text-primary)] border-[var(--border-subtle)] hover:border-[#FF9F0A]/40'
                                         }`}
                                     >
                                         <span>+ {sLandmark}</span>
@@ -1059,30 +1060,31 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 {/* Mapbox Pinpoint Location */}
                 <div className="flex flex-col gap-3 pt-2">
                     <div className="flex items-center justify-between">
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                            Pinpoint Exact Location <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                            Pinpoint Exact Location <span className="text-[#FF375F]">*</span>
                         </label>
                         {latitude && longitude ? (
-                            <span className="text-[#4B6B46] dark:text-[#8FB888] text-xs font-semibold flex items-center gap-1 bg-[var(--tint-sage)] px-2.5 py-1 rounded-full border border-[#B5C8B2]/45">
+                            <span className="text-[#30D158] text-xs font-semibold flex items-center gap-1 bg-[#30D158]/12 px-2.5 py-1 rounded-full border border-[#30D158]/25">
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Coordinates Saved
                             </span>
                         ) : (
-                            <span className="text-[#B24B2B] dark:text-[#E07A5B] text-xs font-semibold flex items-center gap-1 bg-[var(--tint-peach)] px-2.5 py-1 rounded-full border border-[#D99B84]/30">
+                            <span className="text-[#FF9F0A] text-xs font-semibold flex items-center gap-1 bg-[#FF9F0A]/12 px-2.5 py-1 rounded-full border border-[#FF9F0A]/25">
                                 <MapPin className="w-3.5 h-3.5" /> Needs Location
                             </span>
                         )}
                     </div>
-
+                    
                     <div className="w-full -mx-5 sm:mx-0 sm:w-auto h-[400px]">
-                        <LocationPickerMap
-                            latitude={latitude}
-                            longitude={longitude}
+                        <LocationPickerMap 
+                            latitude={latitude} 
+                            longitude={longitude} 
                             city={selectedCity}
                             onLocationSelect={async (latStr, lngStr) => {
                                 setLatitude(latStr)
                                 setLongitude(lngStr)
                                 setLocationStatus('success')
 
+                                // Reverse geocode the new pin location to keep area & landmarks synced
                                 const lat = parseFloat(latStr)
                                 const lng = parseFloat(lngStr)
                                 if (!isNaN(lat) && !isNaN(lng)) {
@@ -1109,46 +1111,46 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                         setIsDetectingLandmarks(false)
                                     }
                                 }
-                            }}
+                            }} 
                             className="w-full h-full"
                         />
                     </div>
-                    <p className="text-xs text-[var(--text-secondary)]">Move the map to place the pin on your building.</p>
+                    <p className="text-xs text-[var(--text-secondary)] font-medium">Move the map to position the pin on your building.</p>
                 </div>
 
                     <div className="pt-6 border-t border-[var(--border-subtle)]">
-                        <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-1">Nearby places <span className="text-[var(--text-secondary)] font-normal text-xs">(Optional)</span></h3>
-                        <p className="text-xs text-[var(--text-secondary)] mb-4">Add nearby libraries, coaching centers, or shops.</p>
+                        <h3 className="text-base font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-1">Nearby Ecosystem <span className="text-[var(--text-secondary)] font-normal text-xs">(Optional)</span></h3>
+                        <p className="text-xs text-[var(--text-secondary)] mb-4">Help students find you by adding nearby verified Kanelijo libraries or shops.</p>
 
-                        {/* Auto-detected Ecosystem Discovery */}
+                        {/* Kanelijo Auto-Magic Ecosystem Discovery */}
                         {isDetectingPlaces && (
-                            <div className="flex items-center gap-2 mb-4 p-3.5 bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl text-[#B24B2B] dark:text-[#E07A5B] text-xs font-medium">
-                                <Sparkles className="w-4 h-4" /> Checking for nearby places...
+                            <div className="flex items-center gap-2 mb-4 p-4 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-xl text-[#FF9F0A] text-sm font-medium animate-pulse">
+                                <Sparkles className="w-4 h-4" /> Scanning Kanelijo Database for nearby Verified Ecosystems...
                             </div>
                         )}
 
                         {!isDetectingPlaces && autoDetectedPlaces.length > 0 && (
-                            <div className="mb-6 p-4 bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl">
+                            <div className="mb-6 p-4 bg-[#FF9F0A]/8 border border-[#FF9F0A]/25 rounded-xl">
                                 <div className="flex items-center gap-2 mb-3 text-[var(--text-primary)] font-semibold text-xs">
-                                    <Sparkles className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
-                                    Nearby places found near your pin
+                                    <Sparkles className="w-4 h-4 text-[#FF9F0A]" />
+                                    We found verified businesses near your pinned location!
                                 </div>
                                 <div className="flex flex-col gap-2">
                                     {autoDetectedPlaces.map((place) => (
-                                        <div key={place.id} className="flex items-center justify-between bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 rounded-xl hover:border-[#D99B84]/50 transition-colors">
+                                        <div key={place.id} className="flex items-center justify-between bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-2.5 rounded-lg hover:border-[#FF9F0A]/40 transition-colors">
                                             <div className="flex items-center gap-2.5">
-                                                <div className="bg-[var(--tint-peach)] p-1.5 rounded-lg">
-                                                    <MapPin className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                                <div className="bg-[#FF9F0A]/12 p-1.5 rounded-md">
+                                                    <MapPin className="w-3.5 h-3.5 text-[#FF9F0A]" />
                                                 </div>
                                                 <div>
                                                     <p className="font-semibold text-[var(--text-primary)] text-sm leading-tight">{place.name}</p>
                                                     <p className="text-[11px] text-[var(--text-secondary)] capitalize leading-none mt-0.5 tabular-nums">{place.category} • {place.distance}</p>
                                                 </div>
                                             </div>
-                                            <button
-                                                type="button"
+                                            <button 
+                                                type="button" 
                                                 onClick={() => addAutoDetectedPlace(place)}
-                                                className="text-[#B24B2B] dark:text-[#E07A5B] hover:bg-[var(--tint-peach)] px-3 h-8 rounded-full transition-colors font-semibold text-xs flex items-center gap-1 border border-[#D99B84]/40 bg-[var(--bg-canvas)]"
+                                                className="text-[#FF9F0A] hover:bg-[#FF9F0A]/10 px-2.5 h-8 rounded-lg transition-colors font-semibold text-xs flex items-center gap-1 active:scale-95 border border-[#FF9F0A]/25 bg-[var(--bg-canvas)]"
                                             >
                                                 <PlusCircle className="w-3.5 h-3.5" /> Add
                                             </button>
@@ -1163,15 +1165,15 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 {nearbyPlaces.map((place, idx) => (
                                 <div key={idx} className="flex items-center justify-between bg-[var(--bg-canvas)] border border-[var(--border-subtle)] p-3 rounded-xl">
                                     <div className="flex items-center gap-3">
-                                        <div className="bg-[var(--tint-peach)] p-2 rounded-lg">
-                                            <MapPin className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" />
+                                        <div className="bg-[#FF9F0A]/12 p-2 rounded-lg">
+                                            <MapPin className="w-4 h-4 text-[#FF9F0A]" />
                                         </div>
                                         <div>
                                             <p className="font-semibold text-[var(--text-primary)] text-sm">{place.name}</p>
                                             <p className="text-xs text-[var(--text-secondary)] capitalize tabular-nums">{place.category} • {place.distance}</p>
                                         </div>
                                     </div>
-                                    <button type="button" onClick={() => removeNearbyPlace(idx)} className="text-[#B43B3B] dark:text-[#F28B82] hover:bg-[#FDF2F2] dark:hover:bg-[#2A1717] p-2 rounded-lg transition-colors">
+                                    <button type="button" onClick={() => removeNearbyPlace(idx)} className="text-[#FF375F] hover:bg-[#FF375F]/10 p-2 rounded-lg transition-colors">
                                         <X className="w-4 h-4" />
                                     </button>
                                 </div>
@@ -1184,7 +1186,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             <select
                                 value={newPlaceCategory}
                                 onChange={(e) => setNewPlaceCategory(e.target.value)}
-                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)]"
+                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)]"
                             >
                                 <option value="library">Library</option>
                                 <option value="school">School / College</option>
@@ -1200,31 +1202,31 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 value={newPlaceName}
                                 onChange={(e) => setNewPlaceName(e.target.value)}
                                 placeholder="e.g., Central Library"
-                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)]"
+                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)]"
                             />
                         </div>
                         <div className="sm:col-span-3">
                             <input
                                 value={newPlaceDistance}
                                 onChange={(e) => setNewPlaceDistance(e.target.value)}
-                                placeholder="e.g., 500m"
-                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm tabular-nums focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)]"
+                                placeholder="e.g., 500m or 5 min"
+                                className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)]"
                             />
                         </div>
                     </div>
 
                     <div className="flex items-center justify-between mt-3 mb-2">
-                        <button type="button" onClick={() => setShowNearbyMap(!showNearbyMap)} className="text-xs font-semibold flex items-center gap-1.5 transition-colors text-[#B24B2B] dark:text-[#E07A5B] hover:underline">
-                            <MapPin className="w-3.5 h-3.5" />
-                            {showNearbyMap ? 'Hide Map' : 'Pin on Map to Calculate Distance'}
+                        <button type="button" onClick={() => setShowNearbyMap(!showNearbyMap)} className="text-xs font-semibold flex items-center gap-1.5 transition-colors text-[#FF9F0A] hover:underline">
+                            <MapPin className="w-3.5 h-3.5" /> 
+                            {showNearbyMap ? 'Hide Map' : 'Pin on Map to Auto-Calculate Distance'}
                         </button>
                     </div>
 
                     {showNearbyMap && (
                         <div className="w-full h-[300px] mb-4 rounded-xl overflow-hidden border border-[var(--border-subtle)]">
-                            <LocationPickerMap
-                                latitude={latitude}
-                                longitude={longitude}
+                            <LocationPickerMap 
+                                latitude={latitude} 
+                                longitude={longitude} 
                                 onLocationSelect={(lat, lng) => {
                                     setNewPlaceLat(lat);
                                     setNewPlaceLng(lng);
@@ -1236,7 +1238,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                             setNewPlaceDistance(`${distKm.toFixed(1)} km away`);
                                         }
                                     }
-                                }}
+                                }} 
                                 className="w-full h-full"
                             />
                         </div>
@@ -1246,7 +1248,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         type="button"
                         onClick={addNearbyPlace}
                         disabled={!newPlaceName.trim() || !newPlaceDistance.trim()}
-                        className="mt-3 w-full sm:w-auto bg-[var(--tint-peach)] text-[#B24B2B] dark:text-[#E07A5B] font-semibold px-4 h-9 rounded-full border border-[#D99B84]/40 hover:opacity-90 transition-opacity text-xs disabled:opacity-50"
+                        className="mt-3 w-full sm:w-auto bg-[#FF9F0A]/12 text-[#FF9F0A] font-semibold px-4 h-9 rounded-lg border border-[#FF9F0A]/30 hover:bg-[#FF9F0A]/20 transition-colors text-xs disabled:opacity-50"
                     >
                         + Add Place
                     </button>
@@ -1256,54 +1258,54 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             {/* STEP 3: Pricing & Description */}
             <div className={step === 3 ? "space-y-4" : "hidden"}>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Monthly Rent (₹) <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Monthly Rent (₹) <span className="text-[#FF375F]">*</span></label>
                         <input
                             type="number"
                             value={rentMonthly}
                             onChange={(e) => setRentMonthly(e.target.value)}
                             min="500"
                             placeholder="e.g., 4000"
-                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm tabular-nums font-semibold focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors"
+                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums font-semibold focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors"
                         />
                     </div>
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Security Deposit (₹) <span className="font-normal normal-case">(Optional)</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Security Deposit (₹) <span className="font-normal normal-case">(Optional)</span></label>
                         <input
                             type="number"
                             value={securityDeposit}
                             onChange={(e) => setSecurityDeposit(e.target.value)}
                             placeholder="e.g., 4000"
-                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm tabular-nums font-semibold focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors"
+                            className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm tabular-nums font-semibold focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors"
                         />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Description <span className="font-normal normal-case">(Optional)</span></label>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Detailed Description <span className="font-normal normal-case">(Optional)</span></label>
                     <textarea
                         value={description}
                         onChange={(e) => setDescription(e.target.value)}
                         rows={4}
-                        placeholder="Describe the room, neighborhood, and house rules..."
-                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors resize-none"
+                        placeholder="Describe the room, building, neighborhood, and any strict rules..."
+                        className="w-full bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] border border-[var(--border-subtle)] rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors resize-none"
                     ></textarea>
                 </div>
 
                 {/* PG/Hostel: Seater Type */}
                 {roomType === 'PG / Hostel' && (
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Seater Type <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Seater Type <span className="text-[#FF375F]">*</span></label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             {['Single Seater', 'Double Seater', 'Triple Seater'].map((type) => (
                                 <button
                                     key={type}
                                     type="button"
                                     onClick={() => setSeaterType(type)}
-                                    className={`p-3 border rounded-xl text-sm font-medium transition-colors ${
+                                    className={`p-3 border rounded-xl text-sm font-semibold transition-all ${
                                         seaterType === type
-                                            ? 'bg-[#B24B2B] border-[#B24B2B] text-white'
+                                            ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] border-[#FF9F0A] text-white shadow-xs'
                                             : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                                     }`}
                                 >
@@ -1318,11 +1320,11 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 {/* Single Room: Capacity */}
                 {roomType === 'Single Room' && (
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">Occupant limit <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">How many people will stay? <span className="text-[#FF375F]">*</span></label>
                         <select
                             value={capacity}
                             onChange={(e) => setCapacity(e.target.value)}
-                            className={`w-full bg-[var(--bg-canvas)] border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors ${!capacity ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
+                            className={`w-full bg-[var(--bg-canvas)] border rounded-lg px-4 py-3 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-colors ${!capacity ? 'text-[var(--text-secondary)] border-[var(--border-strong)]' : 'text-[var(--text-primary)] border-[var(--border-subtle)]'}`}
                             required
                         >
                             <option value="" disabled hidden>Select Capacity</option>
@@ -1331,23 +1333,23 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                             <option value="3">3 People</option>
                             <option value="4+">4+ People</option>
                         </select>
-                        <p className="text-xs text-[var(--text-secondary)] mt-1.5">Maximum residents allowed.</p>
+                        <p className="text-xs text-[var(--text-secondary)] mt-2">Specify the occupant limit for this single unit.</p>
                     </div>
                 )}
 
                 {/* Independent Flat: BHK Configuration */}
                 {roomType === 'Independent Flat' && (
                     <div>
-                        <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Flat Configuration (BHK) <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">Flat Configuration (BHK) <span className="text-[#FF375F]">*</span></label>
                         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
                             {['1 RK', '1 BHK', '2 BHK', '3 BHK', '4+ BHK'].map((bhk) => (
                                 <button
                                     key={bhk}
                                     type="button"
                                     onClick={() => setBhkType(bhk)}
-                                    className={`p-3 border rounded-xl text-sm font-medium transition-colors text-center flex items-center justify-center gap-1.5 ${
+                                    className={`p-3 border rounded-xl text-sm font-semibold transition-all text-center flex items-center justify-center gap-1.5 ${
                                         bhkType === bhk
-                                            ? 'bg-[#B24B2B] border-[#B24B2B] text-white'
+                                            ? 'bg-gradient-to-r from-[#FF9F0A] to-[#FF6B4A] border-[#FF9F0A] text-white shadow-xs'
                                             : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                                     }`}
                                 >
@@ -1356,7 +1358,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 </button>
                             ))}
                         </div>
-                        <p className="text-xs text-[var(--text-secondary)] mt-2">Selected layout: {bhkType || 'None selected'}</p>
+                        <p className="text-xs text-[var(--text-secondary)] mt-2">Selected flat layout: {bhkType || 'None selected'}</p>
                     </div>
                 )}
             </div>
@@ -1366,8 +1368,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
                 {/* Amenities Checkboxes */}
                 <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">Facilities Included <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span></label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">Facilities Included <span className="text-[#FF375F]">*</span></label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {[
                             'Wi-Fi', 'AC', 'Fan', 'Cooler', 'Geyser', 'RO Water',
                             'Food Included', 'Attached Bath', 'Study Table', 'Parking',
@@ -1381,13 +1383,13 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                 key={amenity}
                                 type="button"
                                 onClick={() => toggleAmenity(amenity)}
-                                className={`flex items-center gap-2.5 p-3 border rounded-xl text-sm font-medium transition-colors text-left ${
+                                className={`flex items-center gap-2.5 p-3 border rounded-xl text-sm font-medium transition-all text-left ${
                                     amenities.includes(amenity)
-                                        ? 'bg-[var(--tint-peach)] border-[#B24B2B] text-[#B24B2B] dark:text-[#E07A5B]'
+                                        ? 'bg-[#FF9F0A]/12 border-[#FF9F0A] text-[#FF9F0A]'
                                         : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                                 }`}
                             >
-                                <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${amenities.includes(amenity) ? 'bg-[#B24B2B] border-[#B24B2B]' : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'}`}>
+                                <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${amenities.includes(amenity) ? 'bg-[#FF9F0A] border-[#FF9F0A]' : 'border-[var(--border-strong)] bg-[var(--bg-surface)]'}`}>
                                     {amenities.includes(amenity) && <Check className="w-3 h-3 text-white stroke-[3]" />}
                                 </div>
                                 <span>{amenity}</span>
@@ -1398,9 +1400,9 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
 
                 {/* Image Upload */}
                 <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
-                        Room Photos <span className="text-[#B43B3B] dark:text-[#F28B82]">*</span>{' '}
-                        <span className="font-normal normal-case">(5 photos required)</span>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-3">
+                        Room Photos <span className="text-[#FF375F]">*</span>{' '}
+                        <span className="font-normal normal-case">(Exactly 5 photos required)</span>
                     </label>
 
                     {/* Image Previews */}
@@ -1412,12 +1414,12 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                                     <button
                                         type="button"
                                         onClick={() => removeImage(idx)}
-                                        className="absolute top-1 right-1 w-6 h-6 bg-[#B43B3B] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                                        className="absolute top-1 right-1 w-6 h-6 bg-[#FF375F] text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm"
                                     >
                                         <X className="w-3 h-3" />
                                     </button>
                                     {idx === 0 && (
-                                        <span className="absolute bottom-1 left-1 bg-[#1A1A1A]/80 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Cover</span>
+                                        <span className="absolute bottom-1 left-1 bg-[#0B0B0F]/75 backdrop-blur-sm text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Cover</span>
                                     )}
                                 </div>
                             ))}
@@ -1427,24 +1429,27 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     {/* Upload Buttons */}
                     {imageFiles.length < 5 && (
                         <div className="flex gap-3">
+                            {/* Upload from Gallery */}
                             <button
                                 type="button"
                                 onClick={() => fileInputRef.current?.click()}
-                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[#B24B2B] hover:text-[#B24B2B] dark:hover:text-[#E07A5B] hover:bg-[var(--tint-peach)]/50 transition-colors cursor-pointer"
+                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all cursor-pointer"
                             >
-                                <Upload className="w-6 h-6" />
+                                <Upload className="w-7 h-7" />
                                 <span className="text-sm font-medium">Upload Photos</span>
                             </button>
 
+                            {/* Capture from Camera */}
                             <button
                                 type="button"
                                 onClick={() => cameraInputRef.current?.click()}
-                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[#B24B2B] hover:text-[#B24B2B] dark:hover:text-[#E07A5B] hover:bg-[var(--tint-peach)]/50 transition-colors cursor-pointer"
+                                className="flex-1 flex flex-col items-center justify-center gap-2 p-6 border-2 border-dashed border-[var(--border-strong)] rounded-xl bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[#FF9F0A] hover:text-[#FF9F0A] hover:bg-[#FF9F0A]/5 transition-all cursor-pointer"
                             >
-                                <Camera className="w-6 h-6" />
+                                <Camera className="w-7 h-7" />
                                 <span className="text-sm font-medium">Take Photo</span>
                             </button>
 
+                            {/* Hidden file inputs */}
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -1465,18 +1470,18 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     )}
 
                     <p className="text-xs text-[var(--text-secondary)] mt-2 tabular-nums">
-                        {imageFiles.length}/5 photos added. First photo is the cover image.
+                        {imageFiles.length}/5 photos added. First photo will be the cover image.
                     </p>
                 </div>
 
                 {/* Upload Progress */}
                 {isSubmitting && uploadProgress > 0 && uploadProgress < 100 && (
-                    <div className="bg-[var(--tint-peach)] p-4 rounded-xl border border-[#D99B84]/30">
-                        <p className="text-sm font-medium text-[#B24B2B] dark:text-[#E07A5B] mb-2 tabular-nums">
+                    <div className="bg-[#FF9F0A]/10 p-4 rounded-xl border border-[#FF9F0A]/25">
+                        <p className="text-sm font-medium text-[#FF9F0A] mb-2 tabular-nums">
                             {uploadProgress < 50 ? 'Compressing photos...' : 'Uploading photos...'} {Math.round(uploadProgress)}%
                         </p>
                         <div className="w-full bg-[var(--border-subtle)] rounded-full h-2 overflow-hidden">
-                            <div className="bg-[#B24B2B] h-2 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
+                            <div className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] h-2 rounded-full transition-all duration-300" style={{ width: `${uploadProgress}%` }}></div>
                         </div>
                     </div>
                 )}
@@ -1497,7 +1502,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     <button
                         type="button"
                         onClick={nextStep}
-                        className="bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium text-sm rounded-full px-6 py-3 transition-colors flex items-center gap-1.5"
+                        className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm rounded-full px-6 py-3 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] flex items-center gap-1.5"
                     >
                         Next Step <ChevronRight className="w-4 h-4" />
                     </button>
@@ -1506,7 +1511,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium text-sm rounded-full px-8 py-3 transition-colors disabled:opacity-50 flex items-center gap-2"
+                        className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium text-sm rounded-full px-8 py-3 transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] disabled:opacity-50 flex items-center gap-2"
                     >
                         {isSubmitting ? 'Publishing...' : 'Publish Listing'}
                     </button>

@@ -7,6 +7,7 @@ import { Eye, EyeOff, Gift, Lock, Mail, Zap } from 'lucide-react'
 import { signInAction } from './actions'
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton'
 import SubmitButton from '@/components/ui/SubmitButton'
+import { GlassCard } from '@/components/ui/GlassCard'
 
 export default function LoginForm() {
     const searchParams = useSearchParams()
@@ -16,24 +17,24 @@ export default function LoginForm() {
     const [showPassword, setShowPassword] = useState(false)
 
     return (
-        <div className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-6 sm:p-8">
+        <GlassCard variant="elevated" radius="lg" padding="md" className="sm:p-8">
             {isReferralIntent && (
-                <div className="mb-5 p-3.5 bg-[var(--tint-peach)] border border-[#D99B84]/30 rounded-xl flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-white/85 dark:bg-white/10 flex items-center justify-center text-[#B24B2B] dark:text-[#E07A5B] flex-shrink-0">
+                <div className="mb-5 p-3.5 bg-[#FF9F0A]/10 border border-[#FF9F0A]/25 rounded-2xl flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] flex items-center justify-center text-white flex-shrink-0 shadow-xs">
                         <Gift className="w-4 h-4" />
                     </div>
                     <div className="text-xs">
-                        <p className="font-semibold text-[var(--text-primary)]">Kanelijo referrals</p>
+                        <p className="font-semibold text-[var(--text-primary)] uppercase tracking-wider text-[11px]">Kanelijo Referral Program</p>
                         <p className="text-[var(--text-secondary)] mt-0.5 leading-relaxed">
-                            Log in to track your verified referrals and UPI payouts.
+                            Log in to activate your Ambassador perks and earn guaranteed UPI payouts.
                         </p>
                     </div>
                 </div>
             )}
 
             <div className="text-center mb-6">
-                <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Welcome back</h1>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">Sign in to manage your listings and inquiries</p>
+                <h2 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Welcome back</h2>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">Log in to manage your rooms, properties &amp; saved listings</p>
             </div>
 
             <div className="w-full flex flex-col gap-5">
@@ -44,7 +45,7 @@ export default function LoginForm() {
                         <div className="w-full border-t border-[var(--border-subtle)]" />
                     </div>
                     <div className="relative flex justify-center text-[11px]">
-                        <span className="px-3 bg-[var(--bg-surface)] text-[var(--text-secondary)] font-medium uppercase tracking-wider">Or with email</span>
+                        <span className="px-3 bg-[var(--bg-surface)] text-[var(--text-secondary)] font-semibold uppercase tracking-wider">Or with email</span>
                     </div>
                 </div>
 
@@ -59,7 +60,7 @@ export default function LoginForm() {
                             <Mail className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                                 id="email"
-                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium"
                                 name="email"
                                 type="email"
                                 placeholder="you@example.com"
@@ -76,7 +77,7 @@ export default function LoginForm() {
                             <Lock className="w-4 h-4 text-[var(--text-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                                 id="password"
-                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-xl pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:border-[#B24B2B] focus:ring-2 focus:ring-[#B24B2B]/15 focus:bg-[var(--bg-surface)] transition-colors text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
+                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg pl-10 pr-10 py-2.5 text-sm focus:outline-none focus:border-[#FF9F0A] focus:bg-[var(--bg-surface)] transition-all text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] font-medium"
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
                                 placeholder="••••••••"
@@ -94,38 +95,38 @@ export default function LoginForm() {
                     </div>
 
                     <SubmitButton
-                        className="bg-[#1A1A1A] text-[#FAF9F6] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] dark:hover:bg-[#E5E4DF] font-medium text-sm rounded-full px-5 py-3 mt-1 w-full transition-colors"
+                        className="bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] text-sm rounded-full px-5 py-3 mt-1 w-full transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]"
                         pendingText="Signing in..."
                     >
                         Sign In
                     </SubmitButton>
 
                     {message && (
-                        <p className="p-3 bg-[#FDF2F2] dark:bg-[#2A1717] text-[#B43B3B] dark:text-[#F28B82] border border-[#E6B8B8] dark:border-[#633232] text-center rounded-xl text-xs font-medium">
+                        <p className="p-3 bg-[#FF375F]/10 text-[#FF375F] border border-[#FF375F]/25 text-center rounded-xl text-xs font-medium">
                             {message}
                         </p>
                     )}
                 </form>
 
-                <div className="text-center text-xs text-[var(--text-secondary)]">
+                <div className="text-center text-xs text-[var(--text-secondary)] font-medium">
                     Don&apos;t have an account?{' '}
                     <Link
                         href={`/signup${nextUrl !== '/dashboard' ? `?next=${encodeURIComponent(nextUrl)}` : ''}`}
-                        className="text-[#B24B2B] dark:text-[#E07A5B] font-semibold hover:underline"
+                        className="text-[#FF9F0A] font-semibold hover:underline"
                     >
-                        Sign up
+                        Sign up free
                     </Link>
                 </div>
 
                 <div className="pt-4 border-t border-[var(--border-subtle)] text-center">
                     <Link
                         href="/quick-list"
-                        className="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-full transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 w-full px-4 py-2.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] border border-[var(--border-subtle)] hover:border-[#FF9F0A]/40 hover:bg-[var(--bg-surface-elevated)] rounded-full transition-all"
                     >
-                        <Zap className="w-3.5 h-3.5 text-[#B24B2B] dark:text-[#E07A5B]" /> List a room without an account
+                        <Zap className="w-3.5 h-3.5 text-[#FF9F0A]" /> Quick List Without Account
                     </Link>
                 </div>
             </div>
-        </div>
+        </GlassCard>
     )
 }

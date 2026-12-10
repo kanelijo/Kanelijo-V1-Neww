@@ -61,7 +61,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                 
                 <div className="px-6 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between sticky top-0 bg-[var(--bg-surface)] z-10">
                     <h2 className="text-lg font-semibold tracking-[-0.02em] text-[var(--text-primary)] flex items-center gap-2">
-                        <Edit3 className="w-4 h-4 text-[#B24B2B] dark:text-[#E07A5B]" /> Edit Property
+                        <Edit3 className="w-4 h-4 text-[#FF9F0A]" /> Edit Property
                     </h2>
                     <button 
                         onClick={onClose}
@@ -74,7 +74,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
 
                 <div className="p-6 overflow-y-auto w-full">
                     {error && (
-                        <div className="mb-5 p-3.5 bg-[#FDF1EF] dark:bg-[#2B1816] text-[#B93829] dark:text-[#F07A6A] border border-[#B93829]/25 rounded-xl text-xs font-semibold">
+                        <div className="mb-5 p-3.5 bg-[#FF375F]/12 text-[#FF375F] border border-[#FF375F]/25 rounded-xl text-xs font-semibold">
                             {error}
                         </div>
                     )}
@@ -87,7 +87,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#B24B2B] dark:focus:border-[#E07A5B] font-medium transition-colors"
+                                className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium transition-colors"
                             />
                         </div>
 
@@ -99,7 +99,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                                     value={price}
                                     onChange={(e) => setPrice(e.target.value)}
                                     min="1000"
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#B24B2B] dark:focus:border-[#E07A5B] font-medium tabular-nums transition-colors"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium tabular-nums transition-colors"
                                 />
                             </div>
                             <div>
@@ -107,7 +107,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                                 <select
                                     value={status}
                                     onChange={(e) => setStatus(e.target.value)}
-                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#B24B2B] dark:focus:border-[#E07A5B] font-medium transition-colors"
+                                    className="w-full h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium transition-colors"
                                 >
                                     <option value="Available">Available</option>
                                     <option value="Sold">Sold</option>
@@ -122,7 +122,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                                 value={description}
                                 onChange={(e) => setDescription(e.target.value)}
                                 rows={6}
-                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#B24B2B] dark:focus:border-[#E07A5B] font-medium resize-none transition-colors"
+                                className="w-full bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 py-2.5 text-sm text-[var(--text-primary)] focus:outline-none focus:border-[#FF9F0A] font-medium resize-none transition-colors"
                             ></textarea>
                         </div>
                     </form>
@@ -140,7 +140,7 @@ export default function EditPropertyModal({ property, onClose, onUpdate }: EditP
                     <button 
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="h-9 px-5 text-xs font-semibold text-[#FAF9F6] bg-[#1A1A1A] hover:bg-[#2E2D2B] dark:bg-[#F3F2EE] dark:text-[#141413] rounded-full transition-colors disabled:opacity-50 flex items-center gap-2"
+                        className="h-9 px-5 text-xs font-semibold text-white bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
                     >
                         {isSubmitting ? 'Saving...' : 'Save Changes'}
                     </button>
