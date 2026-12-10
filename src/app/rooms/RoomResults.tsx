@@ -66,7 +66,7 @@ export default function RoomResults({ rooms }: { rooms: RoomData[] }) {
                     />
                 </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-4">
                     {visibleRooms.map((room) => (
                         <RoomCard
                             key={room.id}

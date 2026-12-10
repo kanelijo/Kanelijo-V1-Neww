@@ -9,25 +9,25 @@ export default function FeaturesHighlight() {
             icon: Building2,
             color: "#FF9F0A",
             title: "Real Estate & Properties",
-            desc: "Buy, sell, or rent verified homes, flats, plots, and commercial halls with zero brokerage and direct owner contact.",
+            desc: "Buy, sell, or rent verified homes and plots with zero brokerage.",
         },
         {
             icon: BedDouble,
             color: "#FF6B4A",
-            title: "Verified Stay (Initial Stage)",
-            desc: "Room finding is where Kanelijo started — discover verified rooms, PGs, and hostels completely free with direct calls to owners.",
+            title: "Verified Stay",
+            desc: "Owner-verified student rooms and PGs with direct phone contact.",
         },
         {
             icon: Wallet,
             color: "#FF375F",
             title: "Personal Financing",
-            desc: "Expanding wide into accessible personal financing solutions built to support students, property buyers, and everyday milestones.",
+            desc: "Simple personal financing built for students and property buyers.",
         },
         {
             icon: Users,
             color: "#AF52DE",
             title: "Students & Communities",
-            desc: "An India-wide student ecosystem linking libraries, coachings, study essentials, and peer rewards.",
+            desc: "Libraries, coachings, study essentials, and student referral rewards.",
         },
     ];
 
@@ -42,7 +42,7 @@ export default function FeaturesHighlight() {
                     <span className="mango-text-gradient">Four core pillars.</span>
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-                    Room finding services were stage one. Today, Kanelijo powers Properties, Verified Stay, Personal Financing, and Student Services across India.
+                    Starting with rooms, now powering properties, stays, financing, and student services across India.
                 </p>
             </div>
 
