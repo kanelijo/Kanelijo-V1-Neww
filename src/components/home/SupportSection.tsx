@@ -63,7 +63,7 @@ export default function SupportSection() {
                     </h2>
 
                     <p className="text-[#A1A1A6] text-sm md:text-base leading-relaxed mb-6 max-w-xl">
-                        Our student engineering team works around the clock to keep listing and browsing free with zero brokerage. A small contribution helps maintain fast servers and verified property tours.
+                        Help our student team cover hosting and in-person room checks. Contributions start at ₹29.
                     </p>
 
                     {donateSuccess ? (
