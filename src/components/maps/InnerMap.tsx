@@ -108,7 +108,7 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
         if (mapRef.current && !loading && resolvedRooms.length > 0) {
             mapRef.current.flyTo({ center: [mapCenter[1], mapCenter[0]], zoom: mapZoom, duration: 1000 })
         }
-    }, [mapCenter, mapZoom, loading])
+    }, [mapCenter, mapZoom, loading, resolvedRooms.length])
 
     // --- Navigation / Directions ---
     const handleGetDirections = useCallback(async () => {

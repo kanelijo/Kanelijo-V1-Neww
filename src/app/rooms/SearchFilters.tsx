@@ -23,27 +23,36 @@ export default function SearchFilters() {
     // City filter state
     const [city, setCity] = useState(searchParams.get('city') || '')
 
-    // Debounce the search input
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            updateFilters({ q: query, type: roomType, tenant: tenantType, price: maxPrice, area, city })
-        }, 500)
-        return () => clearTimeout(timeout)
-    }, [query, roomType, tenantType, maxPrice, area, city])
+    // Track current search params string so debounced updates never push redundant history entries
+    const searchParamsString = searchParams.toString()
+    const isInitialMountRef = useRef(true)
 
-    // Silently save user's preferred area for personalized email alerts
+    // Keep local filter state synchronized with browser Back/Forward navigation
     useEffect(() => {
-        if (area) {
-            fetch('/api/user/preferred-area', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ area }),
-            }).catch(() => {}) // Silent — ignore errors
-        }
-    }, [area])
+        const urlQ = searchParams.get('q') || ''
+        const urlType = searchParams.get('type') || ''
+        const urlTenant = searchParams.get('tenant') || ''
+        const urlPrice = searchParams.get('price') || '15000'
+        const urlArea = searchParams.get('area') || ''
+        const urlCity = searchParams.get('city') || ''
 
-    const updateFilters = (updates: any) => {
-        const params = new URLSearchParams(searchParams.toString())
+        setQuery(prev => (prev === urlQ ? prev : urlQ))
+        setRoomType(prev => (prev === urlType ? prev : urlType))
+        setTenantType(prev => (prev === urlTenant ? prev : urlTenant))
+        setMaxPrice(prev => (prev === urlPrice ? prev : urlPrice))
+        setArea(prev => (prev === urlArea ? prev : urlArea))
+        setCity(prev => (prev === urlCity ? prev : urlCity))
+    }, [searchParams])
+
+    const updateFilters = useCallback((updates: {
+        q: string
+        type: string
+        tenant: string
+        price: string
+        area: string
+        city: string
+    }) => {
+        const params = new URLSearchParams(searchParamsString)
 
         if (updates.q) params.set('q', updates.q)
         else params.delete('q')
@@ -63,10 +72,37 @@ export default function SearchFilters() {
         if (updates.city) params.set('city', updates.city)
         else params.delete('city')
 
+        const nextQuery = params.toString()
+        if (nextQuery === searchParamsString) return
+
+        const nextUrl = nextQuery ? `/rooms?${nextQuery}` : '/rooms'
         startTransition(() => {
-            router.push(`/rooms?${params.toString()}`, { scroll: false })
+            router.replace(nextUrl, { scroll: false })
         })
-    }
+    }, [router, searchParamsString])
+
+    // Debounce the search & filter updates (skip initial mount)
+    useEffect(() => {
+        if (isInitialMountRef.current) {
+            isInitialMountRef.current = false
+            return
+        }
+        const timeout = setTimeout(() => {
+            updateFilters({ q: query, type: roomType, tenant: tenantType, price: maxPrice, area, city })
+        }, 500)
+        return () => clearTimeout(timeout)
+    }, [query, roomType, tenantType, maxPrice, area, city, updateFilters])
+
+    // Silently save user's preferred area for personalized email alerts
+    useEffect(() => {
+        if (area) {
+            fetch('/api/user/preferred-area', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ area }),
+            }).catch(() => {}) // Silent — ignore errors
+        }
+    }, [area])
 
     return (
         <div className="w-full">

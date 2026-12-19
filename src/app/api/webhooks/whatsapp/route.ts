@@ -1,60 +1,176 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@/utils/supabase/server';
+import { NextResponse } from 'next/server'
+import { createClient } from '@supabase/supabase-js'
+import {
+    normalizeIndianPhone,
+    parseBookingButtonPayload,
+    resolveBookingTransition,
+} from '@/lib/whatsapp-booking-action'
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-dynamic'
 
-// GET is strictly used by Meta to Verify the Webhook URL during setup
-export async function GET(request: Request) {
-    const url = new URL(request.url);
-    const mode = url.searchParams.get('hub.mode');
-    const token = url.searchParams.get('hub.verify_token');
-    const challenge = url.searchParams.get('hub.challenge');
+function getAdminSupabase() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-    const VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || 'kanelijo_team43_webhook_secret';
-
-    if (mode === 'subscribe' && token === VERIFY_TOKEN) {
-        console.log('✅ [WEBHOOK VERIFIED] Meta successfully connected to Kanelijo.');
-        return new NextResponse(challenge, { status: 200 });
+    if (!supabaseUrl || !serviceRoleKey) {
+        throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY')
     }
 
-    console.error('🚨 [WEBHOOK FAILED] Token mismatch or invalid mode.', { mode, token });
-    return NextResponse.json({ error: 'Invalid token' }, { status: 403 });
+    return createClient(supabaseUrl, serviceRoleKey, {
+        auth: { persistSession: false },
+    })
 }
 
-// POST is used to receive live messages and button clicks from the Owner/User
+// GET is strictly used by Meta to verify the Webhook URL during setup
+export async function GET(request: Request) {
+    const url = new URL(request.url)
+    const mode = url.searchParams.get('hub.mode')
+    const token = url.searchParams.get('hub.verify_token')
+    const challenge = url.searchParams.get('hub.challenge')
+
+    const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN
+    if (!verifyToken) {
+        console.error('WHATSAPP_VERIFY_TOKEN is not configured')
+        return NextResponse.json({ error: 'Webhook verification token not configured' }, { status: 500 })
+    }
+
+    if (mode === 'subscribe' && token === verifyToken) {
+        return new NextResponse(challenge, { status: 200 })
+    }
+
+    return NextResponse.json({ error: 'Invalid token' }, { status: 403 })
+}
+
+// POST receives live messages and interactive button clicks from WhatsApp
 export async function POST(request: Request) {
     try {
-        const body = await request.json();
-        
-        // WhatsApp payloads are deeply nested
-        if (body.object) {
-            if (
-                body.entry && 
-                body.entry[0].changes && 
-                body.entry[0].changes[0] && 
-                body.entry[0].changes[0].value.messages && 
-                body.entry[0].changes[0].value.messages[0]
-            ) {
-                const message = body.entry[0].changes[0].value.messages[0];
-                const from = message.from; // Phone number
-                
-                console.log(`\n\n🟢 [WEBHOOK RECEIVED] Incoming message from: ${from}`);
+        const body = await request.json()
 
-                // Actionable Routing Logic
-                if (message.type === 'interactive' && message.interactive.button_reply) {
-                    const payloadId = message.interactive.button_reply.id; // e.g., 'approve_booking_123'
-                    console.log(`👉 Action Button Clicked: ${payloadId}`);
-                    
-                    // TODO: Supabase Update Logic here
-                    // e.g if (payloadId.startsWith('approve_')) supabase.from('bookings').update(...)
-                }
-            }
-            return NextResponse.json({ status: 'ok' }, { status: 200 });
-        } else {
-            return NextResponse.json({ status: 'not a whatsapp payload' }, { status: 404 });
+        if (!body?.object) {
+            return NextResponse.json({ status: 'not a whatsapp payload' }, { status: 404 })
         }
+
+        const message = body.entry?.[0]?.changes?.[0]?.value?.messages?.[0]
+        if (!message) {
+            return NextResponse.json({ status: 'ok', handled: false }, { status: 200 })
+        }
+
+        if (message.type !== 'interactive' || !message.interactive?.button_reply?.id) {
+            return NextResponse.json({ status: 'ok', handled: false }, { status: 200 })
+        }
+
+        const payloadId = String(message.interactive.button_reply.id)
+        const parsed = parseBookingButtonPayload(payloadId)
+
+        if (!parsed) {
+            console.warn('Unrecognized WhatsApp interactive payload:', payloadId)
+            return NextResponse.json({ status: 'ignored', reason: 'unrecognized_payload' }, { status: 200 })
+        }
+
+        let supabase: ReturnType<typeof getAdminSupabase>
+        try {
+            supabase = getAdminSupabase()
+        } catch (configError) {
+            const msg = configError instanceof Error ? configError.message : 'Missing Supabase configuration'
+            console.error('WhatsApp webhook config error:', msg)
+            return NextResponse.json({ error: msg }, { status: 500 })
+        }
+
+        // Fetch the booking and owner's phone number for verification & idempotency
+        const { data: booking, error: fetchError } = await supabase
+            .from('bookings')
+            .select('id, status, owner_id, owner:profiles!owner_id(phone)')
+            .eq('id', parsed.bookingId)
+            .maybeSingle()
+
+        if (fetchError) {
+            console.error('WhatsApp webhook failed to fetch booking:', { bookingId: parsed.bookingId, error: fetchError.message })
+            return NextResponse.json({ error: 'Failed to load booking' }, { status: 500 })
+        }
+
+        if (!booking) {
+            return NextResponse.json({ status: 'not_found', bookingId: parsed.bookingId }, { status: 404 })
+        }
+
+        // Verify sender matches the booking owner's phone when both are present
+        const senderPhone = normalizeIndianPhone(message.from)
+        const ownerRelation = Array.isArray(booking.owner) ? booking.owner[0] : booking.owner
+        const ownerPhone = normalizeIndianPhone(ownerRelation?.phone)
+
+        if (senderPhone && ownerPhone && senderPhone !== ownerPhone) {
+            console.warn('WhatsApp booking action rejected: sender phone mismatch', { bookingId: parsed.bookingId })
+            return NextResponse.json({ error: 'Unauthorized sender for booking' }, { status: 403 })
+        }
+
+        const transition = resolveBookingTransition(booking.status, parsed.action)
+
+        if (!transition.allowed) {
+            return NextResponse.json(
+                {
+                    status: 'skipped',
+                    reason: transition.reason,
+                    bookingId: booking.id,
+                    currentStatus: transition.currentStatus,
+                },
+                { status: 409 }
+            )
+        }
+
+        if (transition.idempotent) {
+            return NextResponse.json(
+                {
+                    status: 'ok',
+                    idempotent: true,
+                    bookingId: booking.id,
+                    bookingStatus: transition.nextStatus,
+                },
+                { status: 200 }
+            )
+        }
+
+        const { data: updated, error: updateError } = await supabase
+            .from('bookings')
+            .update({
+                status: transition.nextStatus,
+                updated_at: new Date().toISOString(),
+            })
+            .eq('id', booking.id)
+            .eq('status', 'pending')
+            .select('id, status')
+            .maybeSingle()
+
+        if (updateError) {
+            console.error('WhatsApp webhook failed to update booking:', {
+                bookingId: booking.id,
+                requested: transition.nextStatus,
+                error: updateError.message,
+            })
+            return NextResponse.json({ error: 'Failed to update booking' }, { status: 500 })
+        }
+
+        if (!updated) {
+            // Concurrent update changed status between read and write
+            return NextResponse.json(
+                {
+                    status: 'skipped',
+                    reason: 'concurrent_update',
+                    bookingId: booking.id,
+                },
+                { status: 409 }
+            )
+        }
+
+        return NextResponse.json(
+            {
+                status: 'ok',
+                idempotent: false,
+                bookingId: updated.id,
+                bookingStatus: updated.status,
+            },
+            { status: 200 }
+        )
     } catch (error) {
-        console.error('🚨 Webhook parsing error:', error);
-        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+        console.error('Webhook processing error:', error)
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
     }
 }

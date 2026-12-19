@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef, useEffect } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 // Icons powered by Font Awesome Kit
 import Image from 'next/image'
 
@@ -15,8 +15,12 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
     const [touchStart, setTouchStart] = useState(0)
     const [touchEnd, setTouchEnd] = useState(0)
 
-    const goLeft = () => setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
-    const goRight = () => setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+    const goLeft = useCallback(() => {
+        setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
+    }, [images.length])
+    const goRight = useCallback(() => {
+        setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
+    }, [images.length])
 
     // Swipe support
     const handleTouchStart = (e: React.TouchEvent) => setTouchStart(e.targetTouches[0].clientX)
@@ -42,7 +46,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
         }
         window.addEventListener('keydown', handleKey)
         return () => window.removeEventListener('keydown', handleKey)
-    }, [isFullscreen])
+    }, [isFullscreen, goLeft, goRight])
 
     // Lock body scroll when fullscreen
     useEffect(() => {

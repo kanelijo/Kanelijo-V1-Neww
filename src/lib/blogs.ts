@@ -65,6 +65,8 @@ export function formatTimeAgo(dateString?: string): string {
     if (!dateString) return 'Just now'
     try {
         const date = new Date(dateString)
+        if (Number.isNaN(date.getTime())) return 'Recently'
+
         const now = new Date()
         const diffMs = now.getTime() - date.getTime()
         
@@ -75,8 +77,6 @@ export function formatTimeAgo(dateString?: string): string {
         const diffMinutes = Math.floor(diffSeconds / 60)
         const diffHours = Math.floor(diffMinutes / 60)
         const diffDays = Math.floor(diffHours / 24)
-        const diffMonths = Math.floor(diffDays / 30)
-        const diffYears = Math.floor(diffDays / 365)
 
         if (diffMinutes <= 1) return '1 minute ago'
         if (diffMinutes < 60) return `${diffMinutes} minutes ago`
@@ -84,10 +84,14 @@ export function formatTimeAgo(dateString?: string): string {
         if (diffHours < 24) return `${diffHours} hours ago`
         if (diffDays === 1) return 'Yesterday'
         if (diffDays < 30) return `${diffDays} days ago`
-        if (diffMonths === 1) return '1 month ago'
-        if (diffMonths < 12) return `${diffMonths} months ago`
-        if (diffYears === 1) return '1 year ago'
-        return `${diffYears} years ago`
+
+        if (diffDays < 365) {
+            const diffMonths = Math.min(11, Math.floor(diffDays / 30))
+            return diffMonths <= 1 ? '1 month ago' : `${diffMonths} months ago`
+        }
+
+        const diffYears = Math.floor(diffDays / 365)
+        return diffYears === 1 ? '1 year ago' : `${diffYears} years ago`
     } catch {
         return 'Recently'
     }

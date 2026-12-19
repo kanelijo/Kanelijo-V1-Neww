@@ -1,25 +1,47 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 
-// Use service role to bypass RLS — bot listings are pre-verified
-const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+function getAdminSupabase() {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-const BOT_SECRET = process.env.BOT_LISTING_SECRET || 'knlj_bot_secret_2026'
+    if (!supabaseUrl) {
+        throw new Error('Missing NEXT_PUBLIC_SUPABASE_URL environment variable')
+    }
+    if (!serviceRoleKey) {
+        throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY environment variable')
+    }
+
+    // Use service role to bypass RLS — bot listings are pre-verified
+    return createClient(supabaseUrl, serviceRoleKey, {
+        auth: { persistSession: false },
+    })
+}
 
 export async function POST(req: NextRequest) {
     try {
-        // 0. Guard: make sure env vars are configured
-        if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-            console.error('SUPABASE_SERVICE_ROLE_KEY not set in Vercel environment variables!')
-            return NextResponse.json({ error: 'Server misconfigured — SUPABASE_SERVICE_ROLE_KEY missing' }, { status: 500 })
+        // 0. Guard: validate required environment variables lazily per request
+        const botSecret = process.env.BOT_LISTING_SECRET
+        if (!botSecret) {
+            console.error('BOT_LISTING_SECRET not set in environment variables')
+            return NextResponse.json(
+                { error: 'Server misconfigured — BOT_LISTING_SECRET missing' },
+                { status: 500 }
+            )
+        }
+
+        let supabase: ReturnType<typeof getAdminSupabase>
+        try {
+            supabase = getAdminSupabase()
+        } catch (configError) {
+            const message = configError instanceof Error ? configError.message : 'Supabase configuration missing'
+            console.error('bot-listing configuration error:', message)
+            return NextResponse.json({ error: `Server misconfigured — ${message}` }, { status: 500 })
         }
 
         // 1. Authenticate the bot request
         const authHeader = req.headers.get('x-bot-secret')
-        if (authHeader !== BOT_SECRET) {
+        if (authHeader !== botSecret) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -38,7 +60,6 @@ export async function POST(req: NextRequest) {
             landmark,
             amenities,
             images,
-            contactPhone,
             claimCode,
             latitude = null,
             longitude = null
@@ -49,7 +70,7 @@ export async function POST(req: NextRequest) {
         }
 
         // 2. Find owner by phone number in profiles table
-        const cleanPhone = ownerPhone.replace(/\D/g, '').replace(/^91/, '') // normalize to 10-digit
+        const cleanPhone = String(ownerPhone).replace(/\D/g, '').replace(/^91/, '')
         const { data: profile } = await supabase
             .from('profiles')
             .select('id, full_name, email')
@@ -63,8 +84,6 @@ export async function POST(req: NextRequest) {
             ownerId = profile.id
             ownerName = profile.full_name || 'Owner'
         } else {
-            // No account found — assign listing to the first existing user (usually Admin)
-            // They can claim their listing later or Admin can reassign
             const { data: fallbackProfile } = await supabase
                 .from('profiles')
                 .select('id')
@@ -80,7 +99,8 @@ export async function POST(req: NextRequest) {
         }
 
         // 3. Build title if not provided
-        const autoTitle = title || `${roomType} in ${area || 'Sehore'}`
+        const resolvedArea = area || landmark || 'Sehore'
+        const autoTitle = title || `${roomType} in ${resolvedArea}`
 
         // 4. Build amenities — include seater type if PG/Hostel
         const finalAmenities = [...(amenities || [])]
@@ -95,10 +115,10 @@ export async function POST(req: NextRequest) {
                 description: description || `Listed via WhatsApp by ${ownerName}`,
                 room_type: roomType,
                 tenant_type: tenantType || 'Anyone (Co-ed)',
-                rent_monthly: parseInt(rentMonthly),
-                security_deposit: parseInt(securityDeposit) || 0,
+                rent_monthly: parseInt(rentMonthly, 10),
+                security_deposit: parseInt(securityDeposit, 10) || 0,
                 address: address,
-                landmark: area || 'Sehore',
+                landmark: resolvedArea,
                 images: images,
                 amenities: finalAmenities,
                 nearby_places: [],
@@ -115,9 +135,7 @@ export async function POST(req: NextRequest) {
         }
 
         const listingUrl = `https://kanelijo.com/rooms/${room.id}`
-
-        // 6. Send a confirmation notification to admin
-        console.log(`✅ WhatsApp listing created: ${room.id} by ${ownerPhone}`)
+        console.log(`WhatsApp listing created: ${room.id}`)
 
         return NextResponse.json({
             success: true,
@@ -125,9 +143,8 @@ export async function POST(req: NextRequest) {
             listingUrl,
             ownerFound: !!profile,
         })
-
-    } catch (err: any) {
-        console.error('Bot listing API error:', err)
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    } catch (error) {
+        console.error('bot-listing unhandled error:', error)
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
     }
 }

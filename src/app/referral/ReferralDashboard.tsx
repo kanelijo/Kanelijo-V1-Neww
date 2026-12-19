@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState, useMemo } from 'react'
+import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import { 
     ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, 
     Copy, Check, ExternalLink, RefreshCw, Plus, MapPin, ArrowRight
@@ -69,13 +69,16 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
         return prof?.profile_image || profile?.profile_image || user?.user_metadata?.avatar_url || user?.photoURL || ''
     }, [profile, user])
 
-    const fetchDashboardData = async () => {
+    const userId = user?.id ?? null
+
+    const fetchDashboardData = useCallback(async () => {
+        if (!userId) return
         try {
             // 1. Fetch user's listings
             const { data: userRooms } = await supabase
                 .from('rooms')
                 .select('*')
-                .eq('owner_id', user.id)
+                .eq('owner_id', userId)
                 .order('created_at', { ascending: false })
             
             const roomsList = userRooms || []
@@ -85,7 +88,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
             const { data: txs } = await supabase
                 .from('wallet_transactions')
                 .select('*')
-                .eq('user_id', user.id)
+                .eq('user_id', userId)
                 .order('created_at', { ascending: false })
 
             const txList = txs || []
@@ -183,13 +186,13 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
             setLoading(false)
             setIsRefreshing(false)
         }
-    }
+    }, [supabase, userId])
 
     useEffect(() => {
-        if (user) {
+        if (userId) {
             fetchDashboardData()
         }
-    }, [user?.id])
+    }, [userId, fetchDashboardData])
 
     const handleRefresh = async () => {
         setIsRefreshing(true)

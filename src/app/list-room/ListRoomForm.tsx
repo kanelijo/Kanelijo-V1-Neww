@@ -380,6 +380,12 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
         }
     }
 
+    // Keep a ref to latest nearbyPlaces so the geospatial effect filters duplicates without re-fetching on every add
+    const nearbyPlacesRef = useRef(nearbyPlaces)
+    useEffect(() => {
+        nearbyPlacesRef.current = nearbyPlaces
+    }, [nearbyPlaces])
+
     // ---- AUTO-DETECT SHARED KANELIJO MAP ----
     useEffect(() => {
         if (latitude && longitude && step === 2) {
@@ -390,7 +396,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     
                     // Filter out places already in `nearbyPlaces` list
                     const filteredPlaces = places.filter(
-                        (p: any) => !nearbyPlaces.some(existing => existing.name === p.name)
+                        (p: any) => !nearbyPlacesRef.current.some(existing => existing.name === p.name)
                     );
                     
                     setAutoDetectedPlaces(filteredPlaces);
@@ -405,7 +411,7 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
             const timer = setTimeout(() => detectGeospatial(), 1200);
             return () => clearTimeout(timer);
         }
-    }, [latitude, longitude, step, nearbyPlaces.length]);
+    }, [latitude, longitude, step]);
 
     const addAutoDetectedPlace = (place: any) => {
         if (nearbyPlaces.some(p => p.name === place.name)) return;

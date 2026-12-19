@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import { ShieldCheck, ArrowRight, Upload, FileText, CheckCircle2, User, Landmark, Heart } from 'lucide-react'
 import { registerReferrer } from './actions'
@@ -8,7 +8,8 @@ import { createClient } from '@/utils/supabase/client'
 
 export default function ReferralRegistration({ user, onComplete }: { user: any; onComplete: (profile: any) => void }) {
     const router = useRouter()
-    const supabase = createClient()
+    const supabase = useMemo(() => createClient(), [])
+    const userId = user?.id ?? null
     const [step, setStep] = useState(1)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [errors, setErrors] = useState<string[]>([])
@@ -33,11 +34,12 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
 
     // Fetch existing profile name if available
     useEffect(() => {
+        if (!userId) return
         const fetchProfileName = async () => {
             const { data } = await supabase
                 .from('profiles')
                 .select('full_name, phone, profile_image')
-                .eq('id', user.id)
+                .eq('id', userId)
                 .single()
             if (data) {
                 if (data.full_name) setFullName(data.full_name)
@@ -49,7 +51,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
             }
         }
         fetchProfileName()
-    }, [user])
+    }, [userId, supabase])
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]

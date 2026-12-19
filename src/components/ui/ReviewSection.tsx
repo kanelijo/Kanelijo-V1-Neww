@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useCallback, useMemo, useState, useEffect } from 'react'
 import { Star, MessageSquareQuote } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -22,7 +22,7 @@ interface ReviewSectionProps {
 }
 
 export default function ReviewSection({ entityId, entityType, currentUserId, ownerId }: ReviewSectionProps) {
-    const supabase = createClient()
+    const supabase = useMemo(() => createClient(), [])
     const router = useRouter()
     const [reviews, setReviews] = useState<Review[]>([])
     const [loading, setLoading] = useState(true)
@@ -34,11 +34,7 @@ export default function ReviewSection({ entityId, entityType, currentUserId, own
     const tableName = entityType === 'library' ? 'library_ratings' : 'shop_ratings'
     const fkColumn = entityType === 'library' ? 'library_id' : 'shop_id'
 
-    useEffect(() => {
-        fetchReviews()
-    }, [entityId])
-
-    async function fetchReviews() {
+    const fetchReviews = useCallback(async () => {
         const { data } = await supabase
             .from(tableName as any)
             .select('id, rating, review_text, created_at, student_id, profiles(full_name)')
@@ -47,7 +43,11 @@ export default function ReviewSection({ entityId, entityType, currentUserId, own
 
         if (data) setReviews(data)
         setLoading(false)
-    }
+    }, [supabase, tableName, fkColumn, entityId])
+
+    useEffect(() => {
+        fetchReviews()
+    }, [fetchReviews])
 
     const hasReviewed = reviews.some(r => r.student_id === currentUserId)
     const canReview = currentUserId && currentUserId !== ownerId && !hasReviewed

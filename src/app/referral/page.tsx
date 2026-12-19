@@ -16,12 +16,14 @@ export default function ReferralPage() {
     const [profileChecked, setProfileChecked] = useState(false)
     const supabase = useMemo(() => createClient(), [])
 
+    const userId = user?.id ?? null
+
     useEffect(() => {
         // Only run once auth is fully resolved
         if (authLoading) return
 
         // If no user after auth resolves, redirect to login with referral target
-        if (!user) {
+        if (!userId) {
             setProfileChecked(true)
             router.push('/login?next=' + encodeURIComponent('/dashboard?tab=referral'))
             return
@@ -33,14 +35,14 @@ export default function ReferralPage() {
                 const { data: refData } = await supabase
                     .from('referrer_profiles')
                     .select('*')
-                    .eq('user_id', user.id)
+                    .eq('user_id', userId)
                     .maybeSingle()
 
                 if (refData) {
                     const { data: profData } = await supabase
                         .from('profiles')
                         .select('full_name, profile_image, phone')
-                        .eq('id', user.id)
+                        .eq('id', userId)
                         .maybeSingle()
 
                     setReferrerProfile({
@@ -60,7 +62,7 @@ export default function ReferralPage() {
         }
 
         fetchReferrerProfile()
-    }, [authLoading, user?.id, supabase, router])
+    }, [authLoading, userId, supabase, router])
 
     const handleGoogleLogin = async () => {
         const origin = window.location.origin

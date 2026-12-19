@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { Calendar, Clock, CheckCircle2, XCircle } from 'lucide-react'
 
 export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, userId: string }) {
-    const supabase = createClient()
+    const supabase = useMemo(() => createClient(), [])
     const [bookings, setBookings] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
 
@@ -27,7 +27,7 @@ export default function BookingsTab({ isOwner, userId }: { isOwner: boolean, use
             setLoading(false)
         }
         fetchBookings()
-    }, [isOwner, userId])
+    }, [isOwner, userId, supabase])
 
     const updateStatus = async (bookingId: string, newStatus: string) => {
         const { error } = await supabase
