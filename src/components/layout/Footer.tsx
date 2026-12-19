@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { Users } from "lucide-react";
 import { KanelijoLogo } from "@/components/ui/KanelijoLogo";
 
 export default function Footer() {
@@ -49,6 +50,13 @@ export default function Footer() {
                 <i className="fa-brands fa-whatsapp text-[#30D158] text-sm" />
                 <span>WhatsApp</span>
               </a>
+              <Link
+                href="/communities"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-[#F5F5F7] hover:bg-[#2C2C30] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] dark:hover:bg-white transition-all text-xs font-medium shadow-2xs whitespace-nowrap"
+              >
+                <Users className="w-3.5 h-3.5 text-[#FF9F0A]" aria-hidden="true" />
+                <span>Communities</span>
+              </Link>
             </div>
           </div>
 
