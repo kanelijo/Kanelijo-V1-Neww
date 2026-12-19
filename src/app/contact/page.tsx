@@ -71,11 +71,8 @@ export default function ContactPage() {
             />
 
             {/* Header */}
-            <div className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 backdrop-blur-xl pt-10 pb-10">
+            <div className="relative z-10 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 backdrop-blur-xl pt-4 pb-6 sm:pt-5 sm:pb-7">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6">
-                    <p className="text-xs font-semibold tracking-wider uppercase text-[#FF9F0A] mb-2.5">
-                        We Are Here To Help
-                    </p>
                     <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-[1.08] mb-3">
                         Get in <span className="mango-text-gradient">touch.</span>
                     </h1>

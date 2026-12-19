@@ -119,7 +119,7 @@ export default async function PropertiesPage({
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24">
 
       {/* ── Editorial Header ───────────────────────────────────────────────── */}
-      <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-8 pb-7 sm:pt-10 sm:pb-8">
+      <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-4 pb-5 sm:pt-5 sm:pb-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 left-1/2 h-[260px] w-[600px] -translate-x-1/2 rounded-full opacity-25 blur-[90px] dark:opacity-20"
@@ -131,9 +131,6 @@ export default async function PropertiesPage({
         <div className="relative max-w-6xl mx-auto px-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold tracking-wider uppercase text-[#FF6B4A] mb-2">
-                Kanelijo Properties
-              </p>
               <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-tight mb-2">
                 Real Estate &amp; <span className="mango-text-gradient">Properties</span>
               </h1>

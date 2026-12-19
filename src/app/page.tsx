@@ -1,4 +1,6 @@
 import dynamic from 'next/dynamic';
+import { unstable_cache } from 'next/cache';
+import { createClient as createPublicClient } from '@supabase/supabase-js';
 import HeroSection from "@/components/home/HeroSection";
 
 const FeaturedSlideshow = dynamic(() => import('@/components/home/FeaturedSlideshow'));
@@ -12,6 +14,26 @@ export const revalidate = 300;
 import FeedbackWidget from "@/components/layout/FeedbackWidget";
 import { Metadata } from "next";
 
+const getHomeCounts = unstable_cache(
+    async () => {
+        const supabase = createPublicClient(
+            process.env.NEXT_PUBLIC_SUPABASE_URL!,
+            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+            { auth: { persistSession: false } }
+        );
+        const [roomsRes, propsRes] = await Promise.all([
+            supabase.from('rooms').select('id', { count: 'exact', head: true }).eq('status', 'Available'),
+            supabase.from('properties').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+        ]);
+        return {
+            roomsCount: roomsRes.count ?? 0,
+            propertiesCount: propsRes.count ?? 0,
+        };
+    },
+    ['home-stats-counts'],
+    { revalidate: 120 }
+);
+
 export const metadata: Metadata = {
     title: "Kanelijo — Real Estate, Stay, Personal Financing & Student Services",
     description: "Starting with room finding services, Kanelijo has opened wide into Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities across India.",
@@ -19,6 +41,11 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
+    const { roomsCount, propertiesCount } = await getHomeCounts().catch(() => ({
+        roomsCount: 0,
+        propertiesCount: 0,
+    }));
+    const totalSpaces = roomsCount + propertiesCount;
 
     const localBusinessJsonLd = {
         '@context': 'https://schema.org',
@@ -72,7 +99,7 @@ export default async function Home() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(referralProgramJsonLd) }} />
 
             <main className="flex-1">
-                <HeroSection />
+                <HeroSection totalSpaces={totalSpaces} />
 
                 <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 space-y-16 py-16 sm:py-24">
                     <FeaturedSlideshow />

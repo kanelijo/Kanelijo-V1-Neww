@@ -8,7 +8,14 @@ import { TypewriterAnimation } from "./Typewriter";
 import { DetectedCityText, DetailedCityFooter } from "./DetectedCity";
 import { PillLink } from "@/components/ui/PillButton";
 
-export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
+export default function HeroSection({
+    isLoggedIn,
+    totalSpaces = 0,
+}: {
+    isLoggedIn?: boolean;
+    totalSpaces?: number;
+}) {
+    const formattedSpaces = totalSpaces.toLocaleString("en-IN");
     const focusItems = [
         { icon: "fa-bed", label: "Rooms" },
         { icon: "fa-door-open", label: "PG Rooms" },
@@ -150,7 +157,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                             </p>
                             <div className="mt-3 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
                                 <span className="h-5 w-5 rounded-full bg-gradient-to-br from-[#FF9F0A] to-[#FF375F]" />
-                                <span className="tabular-nums">200+ active spaces</span>
+                                <span className="tabular-nums">{formattedSpaces} active spaces</span>
                             </div>
                         </div>
 
@@ -257,7 +264,7 @@ export default function HeroSection({ isLoggedIn }: { isLoggedIn?: boolean }) {
                 <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-4xl mx-auto">
                     {[
                         { value: "0%", label: "brokerage fee" },
-                        { value: "200+", label: "stays & properties" },
+                        { value: formattedSpaces, label: "stays & properties" },
                         { value: "100%", label: "free listings" },
                         { value: "4", label: "core pillars" },
                     ].map((stat) => (

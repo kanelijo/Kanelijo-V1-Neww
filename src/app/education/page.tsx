@@ -2,7 +2,6 @@ import { createClient } from '@/utils/supabase/server';
 import { Metadata } from 'next';
 import { BookOpen, Book, GraduationCap, PenTool, ShoppingBag, MapPin } from 'lucide-react';
 import Link from 'next/link';
-import BackButton from '@/components/ui/BackButton';
 import Image from 'next/image';
 
 const CATEGORY_SEO: Record<string, { title: string; desc: string; keywords: string[] }> = {
@@ -85,7 +84,7 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
             )}
 
             {/* Editorial Header */}
-            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-6 pb-8 sm:pt-8 sm:pb-10">
+            <div className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] pt-4 pb-5 sm:pt-5 sm:pb-6">
                 <div
                     aria-hidden="true"
                     className="pointer-events-none absolute -top-24 left-1/2 h-[260px] w-[620px] -translate-x-1/2 rounded-full opacity-25 blur-[95px] dark:opacity-20"
@@ -95,14 +94,8 @@ export default async function EducationPage({ searchParams }: { searchParams: { 
                     }}
                 />
                 <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="mb-4">
-                        <BackButton label="Home" className="!static !bg-[var(--bg-canvas)] !border-[var(--border-subtle)] !text-[var(--text-primary)] hover:!border-[#FF9F0A]/50 hover:!text-[#FF6B4A] shadow-none rounded-full" />
-                    </div>
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
-                            <p className="text-[11px] font-semibold tracking-wider uppercase text-[#FF6B4A] mb-2">
-                                Libraries &amp; Education
-                            </p>
                             <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-tight mb-2">
                                 Education <span className="mango-text-gradient">Hub</span>
                             </h1>
