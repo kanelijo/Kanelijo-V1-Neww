@@ -4,17 +4,12 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 import { usePathname } from "next/navigation";
-import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { KanelijoLogo } from "@/components/ui/KanelijoLogo";
 import { PillLink } from "@/components/ui/PillButton";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
-
-const NotificationBell = dynamic(() => import("./NotificationBell"), {
-  ssr: false,
-});
 
 const NAV_LINKS = [
   { href: "/rooms", label: "Find Rooms", match: (p: string) => p === "/rooms" || p.startsWith("/rooms/") },
@@ -94,7 +89,6 @@ export default function Navbar() {
 
             {!loading && user ? (
               <>
-                <NotificationBell userId={user.id} />
                 <PillLink
                   href="/dashboard"
                   variant="ghost"

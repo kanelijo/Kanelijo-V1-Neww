@@ -50,7 +50,6 @@ export default async function AdminDashboard() {
         { count: libraryCount },
         { count: shopCount },
         { data: payments },
-        { count: unlockCount, data: unlocks },
         { data: recentUsers },
         { data: recentRooms },
         { data: recentLibraries },
@@ -63,7 +62,6 @@ export default async function AdminDashboard() {
         supabase.from('libraries').select('*', { count: 'exact', head: true }),
         supabase.from('shops').select('*', { count: 'exact', head: true }),
         supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false }),
-        supabase.from('unlocked_contacts').select('*', { count: 'exact' }).order('created_at', { ascending: false }),
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
         supabase.from('rooms').select('id, title, landmark, created_at, is_featured, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(30),
         supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
@@ -73,32 +71,20 @@ export default async function AdminDashboard() {
 
     // Revenue calculations
     const paymentRevenue = payments?.reduce((sum, p) => sum + (p.amount || 0), 0) || 0
-    const unlockRevenue = unlocks?.reduce((sum, u) => sum + (u.amount_paid || 9), 0) || 0
-    const totalRevenue = paymentRevenue + unlockRevenue
+    const unlockRevenue = 0
+    const totalRevenue = paymentRevenue
 
     // Build unified transactions ledger
-    const allTransactions = [
-        ...(payments || []).map(p => ({
-            id: p.id,
-            amount: p.amount,
-            type: p.payment_type || 'Host Subscription',
-            user_id: p.user_id,
-            user_name: 'Host',
-            created_at: p.created_at,
-            status: p.status,
-            color: 'bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25'
-        })),
-        ...(unlocks || []).map(u => ({
-            id: u.id,
-            amount: u.amount_paid || 9,
-            type: 'Contact Unlock',
-            user_id: u.student_id,
-            user_name: (recentUsers as any[])?.find(p => p.id === u.student_id)?.full_name || (u.profiles as any)?.full_name || 'Student',
-            created_at: u.created_at,
-            status: 'success',
-            color: 'bg-[#30D158]/12 text-[#30D158] border border-[#30D158]/25'
-        }))
-    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    const allTransactions = (payments || []).map(p => ({
+        id: p.id,
+        amount: p.amount,
+        type: p.payment_type || 'Host Subscription',
+        user_id: p.user_id,
+        user_name: 'Host',
+        created_at: p.created_at,
+        status: p.status,
+        color: 'bg-[#FF9F0A]/12 text-[#FF9F0A] border border-[#FF9F0A]/25'
+    })).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 
     // Build unified listings ledger
     const allListings = [
@@ -113,7 +99,7 @@ export default async function AdminDashboard() {
         roomCount: roomCount || 0,
         libraryCount: libraryCount || 0,
         shopCount: shopCount || 0,
-        unlockCount: unlockCount || 0,
+        unlockCount: 0,
         totalRevenue,
         paymentRevenue,
         unlockRevenue,
