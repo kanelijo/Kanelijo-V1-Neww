@@ -19,7 +19,9 @@ export const metadata: Metadata = {
 export default function CommunitiesPage() {
   return (
     <div className="flex flex-col min-h-screen bg-[var(--bg-canvas)]">
-      <CommunitiesClient />
+      <div className="flex-1">
+        <CommunitiesClient />
+      </div>
       <Footer />
     </div>
   );
