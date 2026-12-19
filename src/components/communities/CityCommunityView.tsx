@@ -153,9 +153,11 @@ export default function CityCommunityView({
                           {group.name}
                         </h3>
 
-                        <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-4">
-                          {group.focus}
-                        </p>
+                        {group.focus && (
+                          <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-4 line-clamp-2">
+                            {group.focus}
+                          </p>
+                        )}
                       </div>
 
                       <a
