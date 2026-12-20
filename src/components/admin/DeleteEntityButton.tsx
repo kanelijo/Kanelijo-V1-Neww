@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Trash2, Loader2 } from 'lucide-react'
 import { deleteSystemEntity } from '@/app/admin/actions'
 
-export default function DeleteEntityButton({ entityId, entityName, table }: { entityId: string, entityName: string, table: 'rooms' | 'libraries' | 'shops' }) {
+export default function DeleteEntityButton({ entityId, entityName, table }: { entityId: string, entityName: string, table: 'rooms' | 'properties' | 'libraries' | 'shops' }) {
     const [isDeleting, setIsDeleting] = useState(false)
     const [confirmPhase, setConfirmPhase] = useState(false)
 

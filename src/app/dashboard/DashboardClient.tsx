@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin, Gift, Wallet, X } from 'lucide-react'
+import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin, Gift, Wallet, X, Lock } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
 import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership, deleteProperty, updatePropertyStatus } from './actions'
 import { registerReferrer } from '@/app/referral/actions'
@@ -322,6 +322,21 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     )}
                 </button>
 
+                {/* Real Estate Properties Tab (Unified for all Users) */}
+                <button 
+                    onClick={() => setActiveTab('real-estate')}
+                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'real-estate' ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
+                >
+                    <span className="flex items-center gap-2.5">
+                        <Building2 className="w-4 h-4" /> My Properties
+                    </span>
+                    {properties.length > 0 && (
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${activeTab === 'real-estate' ? 'bg-white/20 dark:bg-black/15 text-current' : 'bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]'}`}>
+                            {properties.length}
+                        </span>
+                    )}
+                </button>
+
                 <button 
                     onClick={() => setActiveTab('inquiries')}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'inquiries' ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'}`}
@@ -359,16 +374,21 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                     </button>
                 )}
 
-                {/* Refer & Earn (KRP) Tab - Available to both Students & Owners */}
+                {/* Refer & Earn (KRP) Tab - Locked until user joins Referral Program */}
                 <button 
                     onClick={() => setActiveTab('referral')}
                     className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all border ${activeTab === 'referral' ? 'bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] text-white border-transparent font-semibold' : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[rgba(255,159,10,0.28)] hover:border-[#FF9F0A]'}`}
                 >
                     <span className="flex items-center gap-2.5">
-                        <Gift className={`w-4 h-4 ${activeTab === 'referral' ? 'text-white' : 'text-[#FF9F0A]'}`} /> Refer &amp; Earn
+                        {hasReferrerProfile ? (
+                            <Gift className={`w-4 h-4 ${activeTab === 'referral' ? 'text-white' : 'text-[#FF9F0A]'}`} />
+                        ) : (
+                            <Lock className={`w-4 h-4 ${activeTab === 'referral' ? 'text-white' : 'text-[var(--text-secondary)]'}`} />
+                        )}
+                        <span>Refer &amp; Earn</span>
                     </span>
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider tabular-nums ${activeTab === 'referral' ? 'bg-white/20 text-white' : 'bg-[#FF9F0A]/12 text-[#FF9F0A]'}`}>
-                        {hasReferrerProfile ? 'Active' : 'Earn ₹100+'}
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider tabular-nums ${activeTab === 'referral' ? 'bg-white/20 text-white' : hasReferrerProfile ? 'bg-[#30D158]/12 text-[#30D158]' : 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'}`}>
+                        {hasReferrerProfile ? 'Active' : 'Locked'}
                     </span>
                 </button>
 
@@ -669,12 +689,20 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                                     className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                                                         property.status === 'active'
                                                             ? 'bg-[#30D158]/12 text-[#30D158] border-[#30D158]/25'
+                                                            : property.status === 'rejected'
+                                                            ? 'bg-[#FF375F]/12 text-[#FF375F] border-[#FF375F]/25'
                                                             : property.status === 'sold' || property.status === 'rented'
                                                             ? 'bg-[var(--bg-canvas)] text-[var(--text-secondary)] border-[var(--border-subtle)]'
                                                             : 'bg-[#FFB340]/12 text-[#FFB340] border-[#FFB340]/25'
                                                     }`}
                                                 >
-                                                    {property.status === 'active' ? 'Active' : property.status}
+                                                    {property.status === 'active'
+                                                        ? 'Active'
+                                                        : property.status === 'pending'
+                                                        ? 'Pending Review'
+                                                        : property.status === 'rejected'
+                                                        ? 'Rejected'
+                                                        : property.status}
                                                 </span>
                                             </div>
 

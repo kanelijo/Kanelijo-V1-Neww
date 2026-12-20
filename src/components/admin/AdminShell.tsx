@@ -15,6 +15,7 @@ import DeleteEntityButton from './DeleteEntityButton'
 import GenerateCodeButton from './GenerateCodeButton'
 import ToggleFeaturedButton from './ToggleFeaturedButton'
 import AdminRoomApproval from './AdminRoomApproval'
+import AdminPropertyApproval from './AdminPropertyApproval'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
 import WebsiteInsightsPanel from '@/components/analytics/WebsiteInsightsPanel'
@@ -37,6 +38,7 @@ interface AdminShellProps {
     allListings: any[]
     recentUsers: any[]
     pendingRooms: any[]
+    pendingProperties?: any[]
     adminUser: { email?: string; id: string }
 }
 
@@ -117,7 +119,7 @@ function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string;
 }
 
 // ─── Main Shell ───────────────────────────────────────────────────────────────
-export default function AdminShell({ stats, allTransactions, allListings, recentUsers, pendingRooms, adminUser }: AdminShellProps) {
+export default function AdminShell({ stats, allTransactions, allListings, recentUsers, pendingRooms, pendingProperties = [], adminUser }: AdminShellProps) {
     const [activeView, setActiveView] = useState('overview')
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -136,13 +138,18 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
     }
 
     const [pendingList, setPendingList] = useState<any[]>(pendingRooms || [])
+    const [pendingPropertyList, setPendingPropertyList] = useState<any[]>(pendingProperties || [])
     const [liveAlert, setLiveAlert] = useState<{ title: string; id: string } | null>(null)
     const [isLiveActive, setIsLiveActive] = useState(true)
 
-    const pendingCount = pendingList.length
+    const pendingCount = pendingList.length + pendingPropertyList.length
 
     const handleRoomStatusUpdate = (roomId: string, newStatus: 'Available' | 'Rejected') => {
         setPendingList(prev => prev.filter(r => r.id !== roomId))
+    }
+
+    const handlePropertyStatusUpdate = (propertyId: string, newStatus: 'active' | 'rejected') => {
+        setPendingPropertyList(prev => prev.filter(p => p.id !== propertyId))
     }
 
     // Real-time Supabase Subscription for live referral room submissions
@@ -185,6 +192,43 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                         }
                     } else if (payload.eventType === 'DELETE') {
                         setPendingList(prev => prev.filter(r => r.id !== (payload.old as any).id))
+                    }
+                }
+            )
+            .on(
+                'postgres_changes',
+                {
+                    event: '*',
+                    schema: 'public',
+                    table: 'properties'
+                },
+                async (payload) => {
+                    if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
+                        const row = payload.new as any
+                        const isPending = ['pending', 'pending review'].includes((row.status || '').toLowerCase())
+
+                        if (isPending) {
+                            const { data: fullProperty } = await supabase
+                                .from('properties')
+                                .select('id, title, description, property_type, listing_type, price, address, city, images, contact_name, contact_phone, contact_whatsapp, created_at, user_id, profiles:profiles!user_id(full_name, phone, email)')
+                                .eq('id', row.id)
+                                .single()
+
+                            if (fullProperty) {
+                                setPendingPropertyList(prev => {
+                                    const exists = prev.some(p => p.id === fullProperty.id)
+                                    if (exists) {
+                                        return prev.map(p => p.id === fullProperty.id ? fullProperty : p)
+                                    }
+                                    return [fullProperty, ...prev]
+                                })
+                                setLiveAlert({ title: fullProperty.title, id: fullProperty.id })
+                            }
+                        } else {
+                            setPendingPropertyList(prev => prev.filter(p => p.id !== row.id))
+                        }
+                    } else if (payload.eventType === 'DELETE') {
+                        setPendingPropertyList(prev => prev.filter(p => p.id !== (payload.old as any).id))
                     }
                 }
             )
@@ -545,7 +589,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[var(--border-subtle)]">
                                     <div className="flex items-center gap-2.5">
                                         <h3 className="font-semibold text-[var(--text-primary)] text-sm">
-                                            Referral Room Review Requests
+                                            Pending Listing Review Requests
                                         </h3>
                                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFB340]/14 text-[#FFB340] border border-[#FFB340]/25 tabular-nums">
                                             {pendingCount} Awaiting Review
@@ -559,8 +603,15 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     </button>
                                 </div>
 
-                                {pendingList.length > 0 ? (
+                                {pendingCount > 0 ? (
                                     <div className="space-y-3">
+                                        {pendingPropertyList.slice(0, 2).map((property) => (
+                                            <AdminPropertyApproval
+                                                key={property.id}
+                                                property={property as any}
+                                                onStatusChange={handlePropertyStatusUpdate}
+                                            />
+                                        ))}
                                         {pendingList.slice(0, 3).map((room) => (
                                             <AdminRoomApproval
                                                 key={room.id}
@@ -568,19 +619,19 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                                 onStatusChange={handleRoomStatusUpdate}
                                             />
                                         ))}
-                                        {pendingList.length > 3 && (
+                                        {(pendingList.length > 3 || pendingPropertyList.length > 2) && (
                                             <button
                                                 onClick={() => setActiveView('pending')}
                                                 className="w-full h-9 text-center text-xs font-semibold text-[var(--text-primary)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] rounded-lg transition-colors border border-[var(--border-subtle)] tabular-nums"
                                             >
-                                                View all {pendingList.length} pending referral rooms in Review Deck →
+                                                View all {pendingCount} pending listings in Review Deck →
                                             </button>
                                         )}
                                     </div>
                                 ) : (
                                     <div className="py-8 text-center text-[var(--text-secondary)] text-xs font-medium flex items-center justify-center gap-2">
                                         <CheckCircle2 className="w-4 h-4 text-[#30D158]" />
-                                        All caught up! Live sync is active and listening for new referral room submissions.
+                                        All caught up! Live sync is active and listening for new room &amp; property submissions.
                                     </div>
                                 )}
                             </div>
@@ -623,13 +674,31 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
 
                     {/* ═══ PENDING REVIEWS ════════════════════════════════ */}
                     {activeView === 'pending' && (
-                        <div className="space-y-4">
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                                <SectionHeader icon={ShieldAlert} title="Pending Referrer Listings & Payouts" count={pendingCount} />
+                        <div className="space-y-6">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <SectionHeader icon={ShieldAlert} title="Pending Listings & Approvals" count={pendingCount} />
                             </div>
 
-                            {pendingList && pendingList.length > 0 ? (
+                            {pendingPropertyList.length > 0 && (
                                 <div className="space-y-3">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] tabular-nums">
+                                        Pending Properties ({pendingPropertyList.length})
+                                    </h4>
+                                    {pendingPropertyList.map((property) => (
+                                        <AdminPropertyApproval
+                                            key={property.id}
+                                            property={property as any}
+                                            onStatusChange={handlePropertyStatusUpdate}
+                                        />
+                                    ))}
+                                </div>
+                            )}
+
+                            {pendingList.length > 0 && (
+                                <div className="space-y-3">
+                                    <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] tabular-nums">
+                                        Pending Rooms ({pendingList.length})
+                                    </h4>
                                     {pendingList.map((room) => (
                                         <AdminRoomApproval
                                             key={room.id}
@@ -638,11 +707,13 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                         />
                                     ))}
                                 </div>
-                            ) : (
+                            )}
+
+                            {pendingCount === 0 && (
                                 <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-14 text-center">
                                     <CheckCircle2 className="w-10 h-10 text-[#30D158] mx-auto mb-3" />
-                                    <h4 className="text-[var(--text-primary)] font-semibold text-base mb-1">All Clear! No Pending Referral Listings</h4>
-                                    <p className="text-[var(--text-secondary)] text-xs">New rooms submitted by students/referrers will appear here live in real-time.</p>
+                                    <h4 className="text-[var(--text-primary)] font-semibold text-base mb-1">All Clear! No Pending Listings</h4>
+                                    <p className="text-[var(--text-secondary)] text-xs">New rooms and properties submitted by users will appear here for approval.</p>
                                 </div>
                             )}
                         </div>
@@ -695,7 +766,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                                             <DeleteEntityButton
                                                                 entityId={entity.id}
                                                                 entityName={entity.title}
-                                                                table={entity.type === 'Room' ? 'rooms' : entity.type === 'Library' ? 'libraries' : 'shops'}
+                                                                table={entity.type === 'Room' ? 'rooms' : entity.type === 'Property' ? 'properties' : entity.type === 'Library' ? 'libraries' : 'shops'}
                                                             />
                                                         </div>
                                                     </td>

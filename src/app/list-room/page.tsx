@@ -21,26 +21,14 @@ export default async function ListRoomPage() {
         .single();
 
     // If no profile exists (first time login edge case), insert a basic one
+    // Ensure the user has a profile record initialized (unified 'user' role)
     if (!profile) {
         await supabase.from('profiles').insert([
-            { id: user.id, role: 'owner', full_name: user.email?.split('@')[0] || 'User' }
+            { id: user.id, role: 'user', full_name: user.email?.split('@')[0] || 'User' }
         ]);
     }
 
-    // Check if user is an active referrer (has a referrer_profiles record)
-    const { data: refProfile } = await supabase
-        .from('referrer_profiles')
-        .select('id')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-    const isReferrer = !!refProfile || profile?.role === 'referrer';
-
-    // Role check — students who are NOT active referrers must complete identity verification first
-    // Owners and active referrers are allowed to list properties.
-    if (profile && profile.role !== 'owner' && !isReferrer) {
-        redirect('/become-a-host');
-    }
+    // Any logged-in user can submit a room directly — listings are gated by admin approval.
 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] pt-4 sm:pt-8 pb-16 relative">

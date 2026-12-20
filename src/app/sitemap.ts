@@ -106,7 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             supabase.from('libraries').select('id, created_at'),
             supabase.from('shops').select('id, created_at'),
             supabase.from('education_services').select('id, created_at'),
-            supabase.from('properties').select('id, created_at'),
+            supabase.from('properties').select('id, created_at').eq('status', 'active'),
         ])
 
         const roomRoutes = (roomsReq.data || []).map(room => ({

@@ -25,14 +25,14 @@ export async function saveMobileNumberAction(phone: string) {
         client = supabase
     }
 
-    // 1. Fetch existing profile to preserve any elevated roles (owner, referrer, admin)
+    // 1. Fetch existing profile — keep only internal 'admin' role; everyone else is unified 'user'
     const { data: existingProfile } = await client
         .from('profiles')
         .select('id, role, phone, full_name')
         .eq('id', user.id)
         .maybeSingle()
 
-    const role = existingProfile?.role || 'student'
+    const role = existingProfile?.role === 'admin' ? 'admin' : 'user'
     const fullName = existingProfile?.full_name || user.user_metadata?.full_name || user.email?.split('@')[0] || 'User'
 
     // 2. Upsert profile with mobile number

@@ -21,17 +21,14 @@ export default async function ListPropertyPage() {
         .eq('id', user.id)
         .single();
 
-    // If no profile exists (first time login edge case), insert a basic one
+    // If no profile exists (first time login edge case), insert a basic unified 'user' profile
     if (!profile) {
         await supabase.from('profiles').insert([
-            { id: user.id, role: 'owner', full_name: user.email?.split('@')[0] || 'User' }
+            { id: user.id, role: 'user', full_name: user.email?.split('@')[0] || 'User' }
         ]);
     }
 
-    // Role check — students must complete identity verification first
-    if (profile && profile.role !== 'owner') {
-        redirect('/become-a-host');
-    }
+    // Any logged-in user can submit a property — listings enter as 'pending' for admin approval.
 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] pt-4 sm:pt-8 pb-16 relative">

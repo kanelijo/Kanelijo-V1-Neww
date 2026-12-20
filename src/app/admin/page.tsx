@@ -44,29 +44,41 @@ export default async function AdminDashboard() {
 
     // ── Parallel data fetching ─────────────────────────────────────────────
     const [
-        { count: studentCount },
-        { count: ownerCount },
+        { count: userCount },
         { count: roomCount },
         { count: libraryCount },
         { count: shopCount },
         { data: payments },
         { data: recentUsers },
         { data: recentRooms },
+        { data: recentProperties },
         { data: recentLibraries },
         { data: recentShops },
-        { data: pendingRooms }
+        { data: pendingRooms },
+        { data: pendingProperties },
+        { data: roomOwners },
+        { data: propertyOwners },
     ] = await Promise.all([
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).in('role', ['student']),
-        supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'owner'),
+        supabase.from('profiles').select('*', { count: 'exact', head: true }).neq('role', 'admin'),
         supabase.from('rooms').select('*', { count: 'exact', head: true }),
         supabase.from('libraries').select('*', { count: 'exact', head: true }),
         supabase.from('shops').select('*', { count: 'exact', head: true }),
         supabase.from('payments').select('*').eq('status', 'success').order('created_at', { ascending: false }),
         supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(2000),
         supabase.from('rooms').select('id, title, landmark, created_at, is_featured, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(30),
+        supabase.from('properties').select('id, title, city, created_at, status, profiles:profiles!user_id(full_name)').order('created_at', { ascending: false }).limit(30),
         supabase.from('libraries').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
         supabase.from('shops').select('id, title, landmark, created_at, profiles!owner_id(full_name)').order('created_at', { ascending: false }).limit(20),
-        supabase.from('rooms').select('id, title, description, rent_monthly, security_deposit, room_type, tenant_type, address, landmark, amenities, images, owner_name, owner_phone, created_at, owner_id, profiles!owner_id(full_name, phone, email), referrer_profiles!owner_id(upi_id, phonepe_number, bank_account_name)').in('status', ['Pending', 'pending', 'Pending Review', 'pending_review']).order('created_at', { ascending: false })
+        supabase.from('rooms').select('id, title, description, rent_monthly, security_deposit, room_type, tenant_type, address, landmark, amenities, images, owner_name, owner_phone, created_at, owner_id, profiles!owner_id(full_name, phone, email), referrer_profiles!owner_id(upi_id, phonepe_number, bank_account_name)').in('status', ['Pending', 'pending', 'Pending Review', 'pending_review']).order('created_at', { ascending: false }),
+        supabase.from('properties').select('id, title, description, property_type, listing_type, price, address, city, images, contact_name, contact_phone, contact_whatsapp, created_at, user_id, profiles:profiles!user_id(full_name, phone, email)').in('status', ['Pending', 'pending', 'Pending Review', 'pending_review']).order('created_at', { ascending: false }),
+        supabase.from('rooms').select('owner_id'),
+        supabase.from('properties').select('user_id'),
+    ])
+
+    // Compute distinct active hosts (users who have listed at least 1 room or property)
+    const activeHostIds = new Set<string>([
+        ...(roomOwners || []).map((r: any) => r.owner_id).filter(Boolean),
+        ...(propertyOwners || []).map((p: any) => p.user_id).filter(Boolean),
     ])
 
     // Revenue calculations
@@ -89,13 +101,14 @@ export default async function AdminDashboard() {
     // Build unified listings ledger
     const allListings = [
         ...(recentRooms || []).map(r => ({ ...r, type: 'Room' })),
+        ...(recentProperties || []).map(p => ({ ...p, landmark: p.city, type: 'Property' })),
         ...(recentLibraries || []).map(l => ({ ...l, type: 'Library' })),
         ...(recentShops || []).map(s => ({ ...s, type: 'Shop' }))
     ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 
     const stats = {
-        studentCount: studentCount || 0,
-        ownerCount: ownerCount || 0,
+        studentCount: userCount || 0,
+        ownerCount: activeHostIds.size,
         roomCount: roomCount || 0,
         libraryCount: libraryCount || 0,
         shopCount: shopCount || 0,
@@ -113,6 +126,7 @@ export default async function AdminDashboard() {
             allListings={allListings}
             recentUsers={recentUsers || []}
             pendingRooms={(pendingRooms || []) as any[]}
+            pendingProperties={(pendingProperties || []) as any[]}
             adminUser={{ email: user.email, id: user.id }}
         />
     )

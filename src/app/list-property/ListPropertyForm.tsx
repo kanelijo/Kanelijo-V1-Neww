@@ -320,23 +320,23 @@ export default function ListPropertyForm() {
                 <div className="w-20 h-20 bg-[#30D158]/12 border border-[#30D158]/25 text-[#30D158] rounded-full flex items-center justify-center mx-auto mb-6 shadow-xs">
                     <CheckCircle2 className="w-11 h-11 stroke-[2.2]" />
                 </div>
-                <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">Your Property is Live!</h2>
+                <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">Submitted for Review!</h2>
                 <p className="text-[var(--text-secondary)] text-sm sm:text-base max-w-md mx-auto mb-8 font-medium leading-relaxed">
-                    Buyers and renters can now view your listing directly on Kanelijo with zero brokerage.
+                    Thank you! Our team has been notified and will review your property shortly. Once approved, it will go live on Kanelijo with zero brokerage.
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-3 justify-center max-w-sm mx-auto">
                     <a
-                        href="/properties"
+                        href="/dashboard?tab=real-estate"
                         className="w-full sm:w-auto px-7 py-3 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium rounded-full transition-all shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] text-sm"
                     >
-                        View in Marketplace
+                        Track in Dashboard
                     </a>
                     <a
-                        href="/dashboard?tab=properties"
+                        href="/properties"
                         className="w-full sm:w-auto px-7 py-3 bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] text-[var(--text-primary)] font-medium rounded-full transition-all text-sm"
                     >
-                        My Dashboard
+                        Browse Properties
                     </a>
                 </div>
             </div>
@@ -1049,7 +1049,7 @@ export default function ListPropertyForm() {
                     {isSubmitting && (
                         <div className="p-4 bg-[#FF9F0A]/10 rounded-xl border border-[#FF9F0A]/25">
                             <div className="flex justify-between text-xs font-semibold text-[#FF9F0A] mb-1.5 tabular-nums">
-                                <span>Publishing Property &amp; Uploading Photos...</span>
+                                <span>Submitting Property &amp; Uploading Photos...</span>
                                 <span>{uploadProgress}%</span>
                             </div>
                             <div className="w-full h-2 bg-[var(--border-subtle)] rounded-full overflow-hidden">
@@ -1079,11 +1079,11 @@ export default function ListPropertyForm() {
                         >
                             {isSubmitting ? (
                                 <>
-                                    <Loader2 className="w-4 h-4 animate-spin" /> Publishing...
+                                    <Loader2 className="w-4 h-4 animate-spin" /> Submitting...
                                 </>
                             ) : (
                                 <>
-                                    Publish Property Now
+                                    Submit Property for Review
                                 </>
                             )}
                         </button>

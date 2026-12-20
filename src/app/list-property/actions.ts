@@ -3,6 +3,8 @@
 import { createClient } from '@/utils/supabase/server'
 import { createAdminClient } from '@/utils/supabase/admin'
 import { revalidatePath } from 'next/cache'
+import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
+import { newListingEmailHtml } from '@/lib/emails/new-listing'
 
 export async function submitPropertyListing(formData: FormData, imageUrls: string[]) {
     const supabase = createClient()
@@ -54,42 +56,58 @@ export async function submitPropertyListing(formData: FormData, imageUrls: strin
     }
 
     try {
+        const propertyTitle = String(formData.get('title') || '').trim()
+        const propertyAddress = String(formData.get('address') || '').trim()
+        const propertyCity = String(formData.get('city') || '').trim()
+        const propertyPrice = parseFloat(String(formData.get('price') || '0'))
+        const contactName = String(formData.get('contactName') || '').trim()
+
         const { data, error } = await adminSupabase.from('properties').insert({
             user_id: user.id,
             property_type: propertyType,
             listing_type: formData.get('listingType') as string,
-            title: formData.get('title') as string,
+            title: propertyTitle,
             description: formData.get('description') as string,
-            price: parseFloat(formData.get('price') as string),
-            address: formData.get('address') as string,
-            city: formData.get('city') as string,
+            price: propertyPrice,
+            address: propertyAddress,
+            city: propertyCity,
             latitude: parseFloat(formData.get('latitude') as string) || null,
             longitude: parseFloat(formData.get('longitude') as string) || null,
             images: imageUrls,
             metadata: metadata,
-            contact_name: formData.get('contactName') as string,
+            contact_name: contactName,
             contact_phone: formData.get('contactPhone') as string,
             contact_whatsapp: formData.get('contactWhatsapp') as string,
-            status: 'active'
-        }).select()
+            status: 'pending'
+        }).select().single()
 
         if (error) throw error
 
-        // Fire instant alert to all subscribed users
-        fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                listingId: data?.[0]?.id || 'recent',
-                listingTitle: formData.get('title') as string,
-                listingType: 'property',
-                location: formData.get('address') as string,
-                ownerId: user.id,
-            }),
-        }).catch(console.error)
+        // Notify Kanelijo team (and submitter) via email for admin review
+        const recipients = [TEAM_EMAIL, user.email].filter((e): e is string => Boolean(e && e.trim()))
+        if (process.env.RESEND_API_KEY && recipients.length > 0) {
+            const uniqueRecipients = Array.from(new Set(recipients))
+            await resend.emails.send({
+                from: FROM_EMAIL,
+                to: uniqueRecipients,
+                subject: `[Approval Required] New Property "${propertyTitle}" submitted on Kanelijo`,
+                html: newListingEmailHtml({
+                    type: 'property',
+                    title: propertyTitle,
+                    ownerName: contactName || user.user_metadata?.full_name || 'User',
+                    ownerEmail: user.email || 'Unknown',
+                    listingId: data.id,
+                    location: [propertyAddress, propertyCity].filter(Boolean).join(', '),
+                    price: Number.isFinite(propertyPrice) ? propertyPrice.toLocaleString('en-IN') : undefined,
+                    adminReview: true,
+                }),
+            }).catch((emailErr) => console.error('Property approval email error:', emailErr))
+        }
 
         revalidatePath('/properties')
-        return { success: true }
+        revalidatePath('/admin')
+        revalidatePath('/dashboard')
+        return { success: true, propertyId: data.id }
     } catch (error: any) {
         console.error('Error listing property:', error)
         return { success: false, error: error.message }

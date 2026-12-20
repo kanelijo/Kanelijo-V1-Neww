@@ -72,8 +72,9 @@ export async function submitRoomListing(formData: {
         .eq('user_id', user.id)
         .maybeSingle()
 
-    const isReferrer = profile?.role === 'referrer' || (profile?.role !== 'owner' && !!refProfile)
-    const roomStatus = isReferrer ? 'Pending' : 'Available'
+    const isReferrer = !!refProfile
+    const isAdmin = profile?.role === 'admin'
+    const roomStatus = isAdmin ? 'Available' : 'Pending'
 
     // Helper for Haversine distance
     // Proximity check removed to allow multiple rooms in same building
@@ -143,23 +144,27 @@ export async function submitRoomListing(formData: {
     // 7. Send Notifications & Rewards
 
     // Send a confirmation email to the Kanelijo team AND the user
-    if (user.email) {
-        resend.emails.send({
-            from: FROM_EMAIL,
-            to: [user.email, TEAM_EMAIL],
-            subject: isReferrer 
-                ? `[KRP] New Room "${formData.title}" listed by Referrer`
-                : `[New Room] "${formData.title}" just listed on Kanelijo`,
-            html: newListingEmailHtml({
-                type: 'room',
-                title: formData.title,
-                ownerName: fullName,
-                ownerEmail: user.email || '',
-                listingId: data.id,
-                location: formData.landmark || formData.address,
-                price: `${formData.rentMonthly}/month`,
-            }),
-        }).catch(console.error)
+    if (process.env.RESEND_API_KEY) {
+        const recipients = Array.from(new Set([TEAM_EMAIL, user.email].filter((e): e is string => Boolean(e && e.trim()))))
+        if (recipients.length > 0) {
+            resend.emails.send({
+                from: FROM_EMAIL,
+                to: recipients,
+                subject: roomStatus === 'Pending'
+                    ? `[Approval Required] New Room "${formData.title}" submitted on Kanelijo`
+                    : `[New Room] "${formData.title}" just listed on Kanelijo`,
+                html: newListingEmailHtml({
+                    type: 'room',
+                    title: formData.title,
+                    ownerName: fullName,
+                    ownerEmail: user.email || '',
+                    listingId: data.id,
+                    location: formData.landmark || formData.address,
+                    price: `${formData.rentMonthly}/month`,
+                    adminReview: roomStatus === 'Pending',
+                }),
+            }).catch(console.error)
+        }
     }
 
     if (isReferrer) {
@@ -176,8 +181,10 @@ export async function submitRoomListing(formData: {
         if (walletError) {
             console.error('Error inserting wallet credit:', walletError)
         }
-    } else {
-        // Fire instant alert to all subscribed students
+    }
+
+    if (roomStatus === 'Available') {
+        // Fire instant alert to all subscribed users only when published directly
         fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

@@ -1,8 +1,9 @@
 // New listing notification email for Kanelijo team
-export type ListingType = 'room' | 'library' | 'shop'
+export type ListingType = 'room' | 'property' | 'library' | 'shop'
 
 const listingMeta: Record<ListingType, { icon: string; label: string; color: string }> = {
     room: { icon: '🏠', label: 'Room', color: '#E83A30' },
+    property: { icon: '🏡', label: 'Property', color: '#FF9F0A' },
     library: { icon: '📚', label: 'Library', color: '#F0994E' },
     shop: { icon: '🛒', label: 'Shop', color: '#16a34a' },
 }
@@ -15,6 +16,7 @@ export function newListingEmailHtml({
     listingId,
     location,
     price,
+    adminReview = false,
 }: {
     type: ListingType
     title: string
@@ -23,9 +25,14 @@ export function newListingEmailHtml({
     listingId: string
     location?: string
     price?: string
+    adminReview?: boolean
 }) {
     const meta = listingMeta[type]
-    const viewUrl = `https://kanelijo.com/${type}s/${listingId}`
+    const pluralPath = type === 'property' ? 'properties' : type === 'library' ? 'libraries' : `${type}s`
+    const viewUrl = adminReview
+        ? 'https://www.kanelijo.com/admin'
+        : `https://www.kanelijo.com/${pluralPath}/${listingId}`
+    const ctaLabel = adminReview ? 'Review & Approve in Admin Panel →' : 'View Listing →'
 
     return `
 <!DOCTYPE html>
@@ -92,7 +99,7 @@ export function newListingEmailHtml({
               </table>
 
               <a href="${viewUrl}" style="display:block;text-align:center;background:${meta.color};color:#ffffff;font-weight:700;font-size:15px;padding:14px 24px;border-radius:8px;text-decoration:none;">
-                View Listing →
+                ${ctaLabel}
               </a>
             </td>
           </tr>

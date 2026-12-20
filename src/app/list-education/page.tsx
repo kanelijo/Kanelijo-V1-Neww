@@ -23,14 +23,11 @@ export default async function ListEducationPage() {
 
     if (!profile) {
         await supabase.from('profiles').insert([
-            { id: user.id, role: 'owner', full_name: user.email?.split('@')[0] || 'User' }
+            { id: user.id, role: 'user', full_name: user.email?.split('@')[0] || 'User' }
         ]);
     }
 
-    // Students must become hosts first
-    if (profile && profile.role !== 'owner') {
-        redirect('/become-a-host');
-    }
+    // Any logged-in user can submit an education service listing directly.
 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] pt-4 sm:pt-8 pb-16 relative">

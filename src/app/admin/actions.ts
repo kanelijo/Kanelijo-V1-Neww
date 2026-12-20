@@ -44,7 +44,7 @@ export async function deleteSystemUser(targetUserId: string) {
     return { success: true }
 }
 
-export async function deleteSystemEntity(entityId: string, table: 'rooms' | 'libraries' | 'shops') {
+export async function deleteSystemEntity(entityId: string, table: 'rooms' | 'properties' | 'libraries' | 'shops') {
     if (!entityId || !table) throw new Error('Invalid arguments.')
 
     const supabase = createClient()
@@ -105,10 +105,12 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
     const admin = createAdminClient()
 
     // 2. Update Room Status to 'Available'
-    const { error: roomError } = await admin
+    const { data: approvedRoom, error: roomError } = await admin
         .from('rooms')
         .update({ status: 'Available', denial_reason: null })
         .eq('id', roomId)
+        .select('id, title, landmark, address, owner_id')
+        .maybeSingle()
 
     if (roomError) {
         console.error("Error updating room status:", roomError)
@@ -136,9 +138,26 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
         }
     }
 
+    // Fire instant alert to subscribed users now that the room is approved & live
+    if (approvedRoom) {
+        fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                listingId: approvedRoom.id,
+                listingTitle: approvedRoom.title,
+                listingType: 'room',
+                location: approvedRoom.landmark || approvedRoom.address,
+                ownerId: approvedRoom.owner_id,
+            }),
+        }).catch(console.error)
+    }
+
     revalidatePath('/admin')
     revalidatePath('/referral')
     revalidatePath('/rooms')
+    revalidatePath('/dashboard')
+    revalidatePath('/')
     
     return { success: true }
 }
@@ -252,5 +271,83 @@ export async function denyWithdrawalRequest(transactionId: string, reason: strin
     revalidatePath('/admin')
     revalidatePath('/referral')
     
+    return { success: true }
+}
+
+export async function approvePendingProperty(propertyId: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (profile?.role !== 'admin') throw new Error("Unauthorized: Admin only")
+
+    const admin = createAdminClient()
+
+    const { data: approvedProperty, error } = await admin
+        .from('properties')
+        .update({ status: 'active' })
+        .eq('id', propertyId)
+        .select('id, title, address, city, user_id')
+        .maybeSingle()
+
+    if (error) {
+        console.error("Error approving property:", error)
+        return { error: error.message }
+    }
+
+    if (approvedProperty) {
+        fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                listingId: approvedProperty.id,
+                listingTitle: approvedProperty.title,
+                listingType: 'property',
+                location: [approvedProperty.address, approvedProperty.city].filter(Boolean).join(', '),
+                ownerId: approvedProperty.user_id,
+            }),
+        }).catch(console.error)
+    }
+
+    revalidatePath('/admin')
+    revalidatePath('/properties')
+    revalidatePath(`/properties/${propertyId}`)
+    revalidatePath('/dashboard')
+    revalidatePath('/')
+
+    return { success: true }
+}
+
+export async function denyPendingProperty(propertyId: string, reason: string) {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error("Unauthorized")
+
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (profile?.role !== 'admin') throw new Error("Unauthorized: Admin only")
+
+    const admin = createAdminClient()
+
+    const { error } = await admin
+        .from('properties')
+        .update({ status: 'rejected' })
+        .eq('id', propertyId)
+
+    if (error) {
+        console.error("Error rejecting property:", error)
+        return { error: error.message }
+    }
+
+    if (reason) {
+        console.log('Property rejected by admin:', { propertyId, reason })
+    }
+
+    revalidatePath('/admin')
+    revalidatePath('/properties')
+    revalidatePath(`/properties/${propertyId}`)
+    revalidatePath('/dashboard')
+    revalidatePath('/')
+
     return { success: true }
 }
