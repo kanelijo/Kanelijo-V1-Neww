@@ -68,11 +68,6 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     const [editingProperty, setEditingProperty] = useState<any>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    // Claim Room State
-    const [claimCodeVal, setClaimCodeVal] = useState('')
-    const [isClaiming, setIsClaiming] = useState(false)
-    const [claimMessage, setClaimMessage] = useState('')
-
     // Transfer Ownership State
     const [transferringRoomId, setTransferringRoomId] = useState<string | null>(null)
     const [transferOwnerId, setTransferOwnerId] = useState('')
@@ -231,33 +226,6 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
             // page will refresh from server action revalidatePath
         } catch (error: any) {
             alert('Failed to delete property.')
-        }
-    }
-
-    const handleClaimRoom = async (e: React.FormEvent) => {
-        e.preventDefault()
-        if (!claimCodeVal.trim()) return
-
-        setIsClaiming(true)
-        setClaimMessage('')
-        try {
-            const res = await fetch('/api/claim-room', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ claim_code: claimCodeVal }),
-            })
-            const data = await res.json()
-            if (data.error) {
-                setClaimMessage(`❌ ${data.error}`)
-            } else {
-                setClaimMessage(`✅ ${data.message || 'Room successfully claimed!'}`)
-                setClaimCodeVal('')
-                setTimeout(() => window.location.reload(), 2000)
-            }
-        } catch (err: any) {
-            setClaimMessage('❌ Network error while claiming room.')
-        } finally {
-            setIsClaiming(false)
         }
     }
 
@@ -564,37 +532,6 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                 {/* --- PROPERTIES / SAVED TAB --- */}
                 {activeTab === 'properties' && (
                     <div className="animate-in fade-in duration-300 space-y-4">
-                        {/* Claim WhatsApp Room Box */}
-                        <div className="bg-[var(--bg-surface)] border border-[rgba(255,159,10,0.3)] p-5 rounded-xl">
-                            <h3 className="text-sm font-semibold tracking-[-0.01em] text-[var(--text-primary)] mb-1 flex items-center gap-2">
-                                <MapPin className="text-[#FF9F0A] w-4 h-4" /> Got a WhatsApp Secret Code?
-                            </h3>
-                            <p className="text-xs text-[var(--text-secondary)] mb-3">If you listed your room using our WhatsApp Bot, paste your secret ownership code below to instantly link the room to your account.</p>
-                            
-                            <form onSubmit={handleClaimRoom} className="flex flex-col sm:flex-row gap-2.5">
-                                <input 
-                                    className="flex-1 h-9 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] rounded-lg px-3 focus:outline-none focus:border-[#FF9F0A] text-sm font-semibold text-[var(--text-primary)] tracking-wider uppercase placeholder:tracking-normal placeholder:text-[var(--text-secondary)]"
-                                    placeholder="e.g. KAN-XYZ1"
-                                    value={claimCodeVal}
-                                    onChange={(e) => setClaimCodeVal(e.target.value.toUpperCase())}
-                                    maxLength={10}
-                                    required
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={isClaiming || !claimCodeVal.trim()}
-                                    className="h-9 px-5 bg-[#FF9F0A] hover:bg-[#FF9F0A]/90 disabled:opacity-50 text-white text-xs font-semibold rounded-lg whitespace-nowrap transition-colors"
-                                >
-                                    {isClaiming ? 'Claiming...' : 'Claim Room'}
-                                </button>
-                            </form>
-                            {claimMessage && (
-                                <p className={`mt-2.5 text-xs font-semibold ${claimMessage.startsWith('✅') ? 'text-[#30D158]' : 'text-[#FF375F]'}`}>
-                                    {claimMessage}
-                                </p>
-                            )}
-                        </div>
-
                         {rooms.length === 0 ? (
                             <div className="bg-[var(--bg-surface)] p-10 rounded-xl border border-[var(--border-subtle)] text-center">
                                 <Building2 className="w-12 h-12 text-[var(--text-secondary)] opacity-40 mx-auto mb-3" />

@@ -12,7 +12,6 @@ import {
 } from 'lucide-react'
 import DeleteUserButton from './DeleteUserButton'
 import DeleteEntityButton from './DeleteEntityButton'
-import GenerateCodeButton from './GenerateCodeButton'
 import ToggleFeaturedButton from './ToggleFeaturedButton'
 import AdminRoomApproval from './AdminRoomApproval'
 import AdminPropertyApproval from './AdminPropertyApproval'
@@ -50,7 +49,6 @@ const NAV_ITEMS = [
     { id: 'listings',     label: 'All Listings',     icon: Home,             badge: null },
     { id: 'users',        label: 'User Directory',   icon: Users,            badge: null },
     { id: 'transactions', label: 'Transactions',     icon: CreditCard,       badge: null },
-    { id: 'bot-docs',     label: 'Bot & Passcodes',  icon: Flame,            badge: null },
 ]
 
 // ─── Quick Action Cards for Overview ─────────────────────────────────────────
@@ -762,7 +760,6 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                                     </td>
                                                     <td className="px-5 py-3.5 text-right">
                                                         <div className="flex items-center justify-end gap-1">
-                                                            {entity.type === 'Room' && <GenerateCodeButton roomId={entity.id} />}
                                                             <DeleteEntityButton
                                                                 entityId={entity.id}
                                                                 entityName={entity.title}
@@ -873,54 +870,6 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     {allTransactions.length === 0 && (
                                         <div className="py-14 text-center text-[var(--text-secondary)] text-xs font-medium">No transactions yet</div>
                                     )}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* ═══ BOT & PASSCODES ════════════════════════════════ */}
-                    {activeView === 'bot-docs' && (
-                        <div className="space-y-5 max-w-4xl">
-                            <SectionHeader icon={Flame} title="WhatsApp Bot & Passcode Operations" />
-                            
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                {/* Passcode creation */}
-                                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-3">
-                                    <h3 className="text-[var(--text-primary)] text-base font-semibold tracking-[-0.01em]">🔑 Secret Passcodes (Claim Codes)</h3>
-                                    <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
-                                        Claim codes are unique keys generated for rooms that were listed on behalf of landlords or parsed automatically by the bot. They allow property owners to securely link a room to their account.
-                                    </p>
-                                    <div className="bg-[var(--bg-canvas)] p-4 rounded-lg border border-[var(--border-subtle)] space-y-2.5">
-                                        <p className="text-xs text-[var(--text-primary)] font-semibold">How it works:</p>
-                                        <ol className="list-decimal pl-4 text-xs text-[var(--text-secondary)] space-y-1.5">
-                                            <li>Admin generates a code using the key button in <strong className="text-[var(--text-primary)]">All Listings</strong> table.</li>
-                                            <li>The generated code (e.g. <strong className="text-[#FF9F0A] font-mono">ROOM-A1B2</strong>) is stored in the database.</li>
-                                            <li>Give this code to the real property owner via WhatsApp or Call.</li>
-                                            <li>When the owner completes their profile, they input this code, and ownership is instantly transferred to them.</li>
-                                        </ol>
-                                    </div>
-                                </div>
-
-                                {/* WhatsApp Bot */}
-                                <div className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl p-5 space-y-3">
-                                    <h3 className="text-[var(--text-primary)] text-base font-semibold tracking-[-0.01em]">💬 WhatsApp Bot Listing Schedule</h3>
-                                    <p className="text-[var(--text-secondary)] text-xs leading-relaxed">
-                                        Our WhatsApp chatbot handles student/owner queries, room requirements, and automatic room listings directly from the phone.
-                                    </p>
-                                    <div className="bg-[var(--bg-canvas)] p-4 rounded-lg border border-[var(--border-subtle)] space-y-2.5">
-                                        <p className="text-xs text-[var(--text-primary)] font-semibold">Timelines &amp; Listing Process:</p>
-                                        <ul className="list-disc pl-4 text-xs text-[var(--text-secondary)] space-y-1.5">
-                                            <li>
-                                                <strong className="text-[var(--text-primary)]">Instant Sync:</strong> As soon as an owner finishes listing a room via the WhatsApp chatbot, the details are immediately inserted into the database in real-time.
-                                            </li>
-                                            <li>
-                                                <strong className="text-[var(--text-primary)]">Verification Tag:</strong> Listings submitted via the WhatsApp bot appear as <strong className="text-[#FFB340]">Pending</strong> in the admin panel and require manual review.
-                                            </li>
-                                            <li>
-                                                <strong className="text-[var(--text-primary)]">Automated Notifications:</strong> The bot alerts the student group instantly when a new area gets verified.
-                                            </li>
-                                        </ul>
-                                    </div>
                                 </div>
                             </div>
                         </div>
