@@ -38,11 +38,7 @@ export default function Navbar() {
     return null;
   }
 
-  const listHref = !user
-    ? "/signup"
-    : user.role === "owner" || user.role === "referrer"
-    ? "/list-room"
-    : "/become-a-host";
+  const listHref = user ? "/list-room" : "/signup";
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full pt-[env(safe-area-inset-top,0px)]">

@@ -29,11 +29,7 @@ export default function BottomNav() {
   ];
   if (hiddenPaths.includes(pathname)) return null;
 
-  const addHref = user
-    ? user.role === "owner" || user.role === "referrer"
-      ? "/list-room"
-      : "/become-a-host"
-    : "/login";
+  const addHref = user ? "/list-room" : "/login";
 
   const profileHref = user ? "/dashboard" : "/login";
 

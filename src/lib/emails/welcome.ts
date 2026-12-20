@@ -50,7 +50,7 @@ export function welcomeEmailHtml({
                   </td>
                 </tr>
               </table>
-              <a href="https://kanelijo.com/become-a-host" style="display:block;text-align:center;background:#E83A30;color:#ffffff;font-weight:700;font-size:15px;padding:14px 24px;border-radius:8px;text-decoration:none;margin-bottom:16px;">
+              <a href="https://kanelijo.com/list-room" style="display:block;text-align:center;background:#E83A30;color:#ffffff;font-weight:700;font-size:15px;padding:14px 24px;border-radius:8px;text-decoration:none;margin-bottom:16px;">
                 Start Listing →
               </a>
               ` : `
