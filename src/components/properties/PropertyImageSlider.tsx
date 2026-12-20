@@ -1,8 +1,7 @@
 'use client'
 
-import { useCallback, useState, useEffect } from 'react'
-// Icons powered by Font Awesome Kit
-import Image from 'next/image'
+import { useCallback, useState, useEffect, useMemo } from 'react'
+import { getOptimizedImageUrl } from '@/lib/cloudinary-url'
 
 interface PropertyImageSliderProps {
     images: string[]
@@ -54,12 +53,24 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
         return () => { document.body.style.overflow = '' }
     }, [isFullscreen])
 
-    const getOptimizedUrl = (url: string, width: number) => {
-        if (url.includes('cloudinary.com')) {
-            return url.replace(/\/upload\/(v\d+|[^\/]+)\//, `/upload/f_auto,q_auto,w_${width}/`)
-        }
-        return url
-    }
+    const heroUrls = useMemo(
+        () => (images || []).map((url) => getOptimizedImageUrl(url, 1000, 'auto')),
+        [images]
+    )
+    const thumbUrls = useMemo(
+        () => (images || []).map((url) => getOptimizedImageUrl(url, 200, 'auto:eco')),
+        [images]
+    )
+
+    // Preload all hero images eagerly so Next/Prev/Fullscreen switch instantly
+    useEffect(() => {
+        if (heroUrls.length <= 1) return
+        heroUrls.forEach((url) => {
+            const img = new window.Image()
+            img.decoding = 'async'
+            img.src = url
+        })
+    }, [heroUrls])
 
     if (!images || images.length === 0) return null
 
@@ -75,13 +86,23 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
                 >
-                    <img
-                        src={getOptimizedUrl(images[currentIndex], 1200)}
-                        alt={`${title} - Image ${currentIndex + 1}`}
-                        fetchPriority="high"
-                        decoding="async"
-                        className="w-full h-full object-cover transition-transform duration-500"
-                    />
+                    <div
+                        className="flex h-full transition-transform duration-300 ease-out"
+                        style={{ transform: `translateX(-${currentIndex * 100}%)` }}
+                    >
+                        {heroUrls.map((src, idx) => (
+                            <div key={`${src}-${idx}`} className="w-full h-full flex-shrink-0">
+                                <img
+                                    src={src}
+                                    alt={`${title} - Image ${idx + 1}`}
+                                    loading="eager"
+                                    fetchPriority={idx === 0 ? 'high' : 'low'}
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                        ))}
+                    </div>
 
                     {/* Gradient overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
@@ -134,9 +155,9 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                                 }`}
                             >
                                 <img
-                                    src={getOptimizedUrl(img, 200)}
+                                    src={thumbUrls[idx]}
                                     alt={`Thumbnail ${idx + 1}`}
-                                    loading="lazy"
+                                    loading="eager"
                                     decoding="async"
                                     className="w-full h-full object-cover"
                                 />
@@ -176,7 +197,7 @@ export default function PropertyImageSlider({ images, title }: PropertyImageSlid
                         onTouchEnd={handleTouchEnd}
                     >
                         <img
-                            src={getOptimizedUrl(images[currentIndex], 1920)}
+                            src={heroUrls[currentIndex]}
                             alt={`${title} - Image ${currentIndex + 1}`}
                             className="max-w-full max-h-[85vh] object-contain rounded-xl"
                         />

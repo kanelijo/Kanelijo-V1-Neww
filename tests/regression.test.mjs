@@ -29,6 +29,7 @@ const blogs = loadTsModule('src/lib/blogs.ts')
 const waBooking = loadTsModule('src/lib/whatsapp-booking-action.ts')
 const waCommunities = loadTsModule('src/lib/whatsapp-communities.ts')
 const referralConstants = loadTsModule('src/lib/referral-constants.ts')
+const cloudinaryUrl = loadTsModule('src/lib/cloudinary-url.ts')
 
 test('formatTimeAgo handles boundary ages cleanly (no "0 years ago")', () => {
     const daysAgoIso = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -110,6 +111,21 @@ test('referral milestone ladder computes exact ₹5–₹100 incremental credits
     assert.equal(referralConstants.getMilestoneCumulativeTotal(3), 12)
     assert.equal(referralConstants.getMilestoneCumulativeTotal(5), 25)
     assert.equal(referralConstants.getMilestoneCumulativeTotal(10), 100)
+})
+
+test('getOptimizedImageUrl rewrites Cloudinary transforms cleanly without double-wrapping', () => {
+    const src = 'https://res.cloudinary.com/dbfhzoeid/image/upload/f_auto,q_auto,w_1200/v1777986892/kanelijo-rooms/test.jpg'
+    assert.equal(
+        cloudinaryUrl.getOptimizedImageUrl(src, 1000, 'auto'),
+        'https://res.cloudinary.com/dbfhzoeid/image/upload/f_auto,q_auto,w_1000/v1777986892/kanelijo-rooms/test.jpg'
+    )
+    const raw = 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1777986892/kanelijo-rooms/test.jpg'
+    assert.equal(
+        cloudinaryUrl.getOptimizedImageUrl(raw, 600, 'auto:eco'),
+        'https://res.cloudinary.com/dbfhzoeid/image/upload/f_auto,q_auto:eco,w_600/v1777986892/kanelijo-rooms/test.jpg'
+    )
+    const external = 'https://example.com/image.jpg'
+    assert.equal(cloudinaryUrl.getOptimizedImageUrl(external, 600, 'auto'), external)
 })
 
 test('getCommunityJoinLink uses direct invite URLs when configured and wa.me fallback otherwise', () => {

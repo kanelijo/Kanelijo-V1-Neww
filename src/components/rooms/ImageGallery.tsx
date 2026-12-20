@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useMemo, useRef, useCallback } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import Image from 'next/image'
+import { getOptimizedImageUrl } from '@/lib/cloudinary-url'
 
 interface ImageGalleryProps {
     images: string[]
@@ -11,62 +11,87 @@ interface ImageGalleryProps {
 
 export default function ImageGallery({ images, alt }: ImageGalleryProps) {
     const [currentIndex, setCurrentIndex] = useState(0)
+    const [hasInteracted, setHasInteracted] = useState(false)
+    const preloadedRef = useRef(false)
+
+    const optimizedUrls = useMemo(
+        () => images.map((img) => getOptimizedImageUrl(img, 600, 'auto:eco')),
+        [images]
+    )
+
+    // Preload all slides the moment the user hovers or touches this card so clicking Next is instant
+    const preloadAll = useCallback(() => {
+        if (preloadedRef.current || optimizedUrls.length <= 1) return
+        preloadedRef.current = true
+        setHasInteracted(true)
+        optimizedUrls.slice(1).forEach((url) => {
+            const img = new window.Image()
+            img.decoding = 'async'
+            img.src = url
+        })
+    }, [optimizedUrls])
 
     const goLeft = (e: React.MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
+        preloadAll()
         setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1))
     }
 
     const goRight = (e: React.MouseEvent) => {
         e.preventDefault()
         e.stopPropagation()
+        preloadAll()
         setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
     }
 
     const goToSlide = (e: React.MouseEvent, idx: number) => {
         e.preventDefault()
         e.stopPropagation()
+        preloadAll()
         setCurrentIndex(idx)
     }
 
-    // Helper to force aggressive compression on Cloudinary URLs for the grid
-    const getOptimizedUrl = (url: string) => {
-        if (url.includes('cloudinary.com')) {
-            // Replace any existing transformations with our aggressive grid transformations
-            return url.replace(/\/upload\/(v\d+|[^\/]+)\//, '/upload/f_auto,q_auto:low,w_600/')
-        }
-        return url
-    }
+    const nextIdx = images.length > 1 ? (currentIndex + 1) % images.length : 0
+    const prevIdx = images.length > 1 ? (currentIndex - 1 + images.length) % images.length : 0
 
     return (
-        <div className="relative h-52 w-full bg-[var(--bg-canvas)] overflow-hidden group/gallery rounded-t-xl">
+        <div
+            className="relative h-52 w-full bg-[var(--bg-canvas)] overflow-hidden group/gallery rounded-t-xl"
+            onMouseEnter={preloadAll}
+            onTouchStart={preloadAll}
+        >
             {/* Image Slider */}
-            <div 
+            <div
                 className="flex w-full h-full transition-transform duration-300 ease-out"
                 style={{ transform: `translateX(-${currentIndex * 100}%)` }}
             >
-                {images.map((img, idx) => (
-                    <div key={idx} className="w-full h-full flex-shrink-0 relative overflow-hidden">
-                        <img
-                            src={getOptimizedUrl(img)}
-                            alt={`${alt} - Image ${idx + 1}`}
-                            loading={idx === 0 ? "eager" : "lazy"}
-                            decoding="async"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover/gallery:scale-105"
-                        />
-                    </div>
-                ))}
+                {optimizedUrls.map((src, idx) => {
+                    const shouldEagerLoad =
+                        hasInteracted || idx === currentIndex || idx === nextIdx || idx === prevIdx
+                    return (
+                        <div key={`${src}-${idx}`} className="w-full h-full flex-shrink-0 relative overflow-hidden">
+                            <img
+                                src={src}
+                                alt={`${alt} - Image ${idx + 1}`}
+                                loading={shouldEagerLoad ? 'eager' : 'lazy'}
+                                decoding="async"
+                                fetchPriority={idx === 0 ? 'high' : 'low'}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover/gallery:scale-105"
+                            />
+                        </div>
+                    )
+                })}
             </div>
 
-            {/* Navigation Arrows (visible on hover) */}
+            {/* Navigation Arrows (always visible on mobile, reveal on desktop hover) */}
             {images.length > 1 && (
                 <>
                     <button
                         type="button"
                         onClick={goLeft}
                         aria-label="Previous image"
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] backdrop-blur-xl shadow-sm flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-all z-20 hover:bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] backdrop-blur-xl shadow-sm flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all z-20 hover:bg-[var(--bg-surface)] text-[var(--text-primary)]"
                     >
                         <ChevronLeft className="w-4 h-4" />
                     </button>
@@ -74,7 +99,7 @@ export default function ImageGallery({ images, alt }: ImageGalleryProps) {
                         type="button"
                         onClick={goRight}
                         aria-label="Next image"
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] backdrop-blur-xl shadow-sm flex items-center justify-center opacity-0 group-hover/gallery:opacity-100 transition-all z-20 hover:bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[var(--bg-surface-elevated)] border border-[var(--border-glass)] backdrop-blur-xl shadow-sm flex items-center justify-center opacity-100 sm:opacity-0 sm:group-hover/gallery:opacity-100 transition-all z-20 hover:bg-[var(--bg-surface)] text-[var(--text-primary)]"
                     >
                         <ChevronRight className="w-4 h-4" />
                     </button>
