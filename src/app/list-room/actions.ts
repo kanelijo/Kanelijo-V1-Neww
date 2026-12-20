@@ -8,6 +8,7 @@ import { sendWhatsAppMessage } from '@/utils/sendWhatsApp'
 import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
 import { newListingEmailHtml } from '@/lib/emails/new-listing'
 import { sendAdminListingAlert } from '@/lib/emails/admin-notifications'
+import { getNextListingCreditAmount } from '@/lib/referral-constants'
 
 /**
  * Check if the current user needs to pay to list another room.
@@ -168,18 +169,29 @@ export async function submitRoomListing(formData: {
     }
 
     if (isReferrer) {
-        // Automatically credit ₹50 (pending verification) to the referrer's wallet
-        const { error: walletError } = await adminSupabase
-            .from('wallet_transactions')
-            .insert({
-                user_id: user.id,
-                amount: 50,
-                type: 'listing_credit',
-                status: 'pending'
-            })
-            
-        if (walletError) {
-            console.error('Error inserting wallet credit:', walletError)
+        // Credit incremental reward based on the ₹5–₹100 cumulative milestone ladder
+        const { count: priorCount } = await adminSupabase
+            .from('rooms')
+            .select('id', { count: 'exact', head: true })
+            .eq('owner_id', user.id)
+            .neq('id', data.id)
+            .neq('status', 'Rejected')
+
+        const creditAmount = getNextListingCreditAmount(priorCount || 0)
+
+        if (creditAmount > 0) {
+            const { error: walletError } = await adminSupabase
+                .from('wallet_transactions')
+                .insert({
+                    user_id: user.id,
+                    amount: creditAmount,
+                    type: 'listing_credit',
+                    status: 'pending'
+                })
+
+            if (walletError) {
+                console.error('Error inserting wallet credit:', walletError)
+            }
         }
     }
 

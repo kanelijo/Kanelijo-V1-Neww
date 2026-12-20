@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { User, Home, MessageSquare, Shield, Upload, Camera, Building2, Trash2, Edit3, ChevronDown, CheckCircle2, Calendar, LogOut, Heart, Plus, Search, BarChart3, Eye, TrendingUp, ArrowUpRight, MapPin, Gift, Wallet, X, Lock } from 'lucide-react'
 import { createClient } from '@/utils/supabase/client'
-import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership, deleteProperty, updatePropertyStatus } from './actions'
+import { updateProfile, deleteRoom, updateRoomStatus, transferOwnership, deleteProperty, updatePropertyStatus, getOwnerAnalytics } from './actions'
 import { registerReferrer } from '@/app/referral/actions'
 import PayoutDetailsCard from '@/components/referral/PayoutDetailsCard'
 import { REFERRAL_MILESTONES, normalizePhone10, validateUpiId } from '@/lib/referral-constants'
@@ -36,6 +36,27 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
     const initialTab = (validTabs.includes(urlTab || '') ? urlTab : searchParams.get('activate_referral') === 'true' ? 'referral' : 'profile') as 'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'referral' | 'analytics'
     
     const [activeTab, setActiveTab] = useState<'profile' | 'properties' | 'real-estate' | 'inquiries' | 'bookings' | 'referral' | 'analytics'>(initialTab)
+    const [analyticsData, setAnalyticsData] = useState<any>(analytics || null)
+    const [analyticsLoading, setAnalyticsLoading] = useState(false)
+
+    useEffect(() => {
+        if (activeTab !== 'analytics' || !isOwner || analyticsData || analyticsLoading) return
+        let cancelled = false
+        setAnalyticsLoading(true)
+        getOwnerAnalytics()
+            .then((data) => {
+                if (!cancelled) setAnalyticsData(data || { totalViews: 0, weeklyViews: 0, totalSaves: 0, weeklySaves: 0, totalInquiries: 0, weeklyInquiries: 0, perRoomStats: [] })
+            })
+            .catch(() => {
+                if (!cancelled) setAnalyticsData({ totalViews: 0, weeklyViews: 0, totalSaves: 0, weeklySaves: 0, totalInquiries: 0, weeklyInquiries: 0, perRoomStats: [] })
+            })
+            .finally(() => {
+                if (!cancelled) setAnalyticsLoading(false)
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [activeTab, isOwner, analyticsData, analyticsLoading])
     
     // Profile State
     const [fullName, setFullName] = useState(profile?.full_name || '')
@@ -384,7 +405,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                         <span className="flex items-center gap-2.5">
                             <BarChart3 className="w-4 h-4" /> Analytics
                         </span>
-                        {analytics && (
+                        {(analyticsData || isOwner) && (
                             <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${activeTab === 'analytics' ? 'bg-white/20 text-white' : 'bg-[#30D158]/12 text-[#30D158]'}`}>
                                 Live
                             </span>
@@ -859,7 +880,17 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                             <p className="relative z-10 text-[#98989F] text-xs">Real-time analytics for all your listings</p>
                         </div>
 
-                        {analytics ? (
+                        {analyticsLoading ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 animate-pulse">
+                                {[0, 1, 2].map((i) => (
+                                    <div key={i} className="bg-[var(--bg-surface)] p-5 rounded-xl border border-[var(--border-subtle)] space-y-3">
+                                        <div className="h-9 w-9 bg-[var(--border-subtle)] rounded-lg" />
+                                        <div className="h-7 w-16 bg-[var(--border-subtle)] rounded-lg" />
+                                        <div className="h-3 w-24 bg-[var(--border-subtle)] rounded-lg" />
+                                    </div>
+                                ))}
+                            </div>
+                        ) : analyticsData ? (
                             <>
                                 {/* KPI Cards */}
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -869,18 +900,18 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                             <div className="bg-[#FF9F0A]/12 p-2.5 rounded-lg">
                                                 <Eye className="w-4 h-4 text-[#FF9F0A]" />
                                             </div>
-                                            {analytics.weeklyViews > 0 && (
+                                            {analyticsData.weeklyViews > 0 && (
                                                 <span className="flex items-center gap-1 text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 px-2 py-0.5 rounded-full tabular-nums">
                                                     <ArrowUpRight className="w-3 h-3" />
-                                                    +{analytics.weeklyViews}
+                                                    +{analyticsData.weeklyViews}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{analytics.totalViews.toLocaleString()}</div>
+                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{(analyticsData.totalViews || 0).toLocaleString()}</div>
                                         <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mt-1">Total Views</div>
                                         <div className="text-xs text-[var(--text-secondary)] mt-1.5 flex items-center gap-1 tabular-nums">
                                             <TrendingUp className="w-3 h-3 text-[#FF9F0A]" />
-                                            {analytics.weeklyViews} this week
+                                            {analyticsData.weeklyViews || 0} this week
                                         </div>
                                     </div>
 
@@ -890,18 +921,18 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                             <div className="bg-[#FF375F]/12 p-2.5 rounded-lg">
                                                 <Heart className="w-4 h-4 text-[#FF375F]" />
                                             </div>
-                                            {analytics.weeklySaves > 0 && (
+                                            {analyticsData.weeklySaves > 0 && (
                                                 <span className="flex items-center gap-1 text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 px-2 py-0.5 rounded-full tabular-nums">
                                                     <ArrowUpRight className="w-3 h-3" />
-                                                    +{analytics.weeklySaves}
+                                                    +{analyticsData.weeklySaves}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{analytics.totalSaves.toLocaleString()}</div>
+                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{(analyticsData.totalSaves || 0).toLocaleString()}</div>
                                         <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mt-1">Total Saves</div>
                                         <div className="text-xs text-[var(--text-secondary)] mt-1.5 flex items-center gap-1 tabular-nums">
                                             <TrendingUp className="w-3 h-3 text-[#FF375F]" />
-                                            {analytics.weeklySaves} this week
+                                            {analyticsData.weeklySaves || 0} this week
                                         </div>
                                     </div>
 
@@ -911,24 +942,24 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                             <div className="bg-[#FF6B4A]/12 p-2.5 rounded-lg">
                                                 <MessageSquare className="w-4 h-4 text-[#FF6B4A]" />
                                             </div>
-                                            {analytics.weeklyInquiries > 0 && (
+                                            {analyticsData.weeklyInquiries > 0 && (
                                                 <span className="flex items-center gap-1 text-[11px] font-semibold text-[#30D158] bg-[#30D158]/12 px-2 py-0.5 rounded-full tabular-nums">
                                                     <ArrowUpRight className="w-3 h-3" />
-                                                    +{analytics.weeklyInquiries}
+                                                    +{analyticsData.weeklyInquiries}
                                                 </span>
                                             )}
                                         </div>
-                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{analytics.totalInquiries.toLocaleString()}</div>
+                                        <div className="text-2xl font-semibold text-[var(--text-primary)] tabular-nums">{(analyticsData.totalInquiries || 0).toLocaleString()}</div>
                                         <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mt-1">Total Inquiries</div>
                                         <div className="text-xs text-[var(--text-secondary)] mt-1.5 flex items-center gap-1 tabular-nums">
                                             <TrendingUp className="w-3 h-3 text-[#FF6B4A]" />
-                                            {analytics.weeklyInquiries} this week
+                                            {analyticsData.weeklyInquiries || 0} this week
                                         </div>
                                     </div>
                                 </div>
 
                                 {/* Per-Room Breakdown */}
-                                {analytics.perRoomStats && analytics.perRoomStats.length > 0 && (
+                                {analyticsData.perRoomStats && analyticsData.perRoomStats.length > 0 && (
                                     <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
                                         <div className="px-5 py-4 border-b border-[var(--border-subtle)]">
                                             <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-2">
@@ -938,7 +969,7 @@ export default function DashboardClient({ userEmail, profile, rooms, properties 
                                             <p className="text-xs text-[var(--text-secondary)] mt-0.5">How each listing is performing</p>
                                         </div>
                                         <div className="divide-y divide-[var(--border-subtle)]">
-                                            {analytics.perRoomStats.map((stat: any) => (
+                                            {analyticsData.perRoomStats.map((stat: any) => (
                                                 <div key={stat.id} className="flex items-center justify-between px-5 py-3.5 hover:bg-[var(--bg-canvas)]/60 transition-colors">
                                                     <div className="flex-1 min-w-0 pr-3">
                                                         <p className="text-sm font-medium text-[var(--text-primary)] truncate">{stat.title}</p>

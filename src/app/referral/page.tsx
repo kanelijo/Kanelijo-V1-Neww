@@ -15,10 +15,15 @@ export default async function ReferralPage() {
         redirect('/login?next=' + encodeURIComponent('/referral'))
     }
 
-    // Fetch core profile + referrer profile in parallel
+    // Fetch ALL referral page data in ONE parallel round-trip
     const [
         { data: profile },
         { data: refData },
+        { data: userRooms },
+        { data: txs },
+        { data: allReferrers },
+        { data: allCredits },
+        { data: allVerifiedRooms },
     ] = await Promise.all([
         supabase
             .from('profiles')
@@ -30,36 +35,6 @@ export default async function ReferralPage() {
             .select('*')
             .eq('user_id', user.id)
             .maybeSingle(),
-    ])
-
-    const safeUser = {
-        id: user.id,
-        email: user.email,
-        user_metadata: user.user_metadata || {},
-    }
-
-    if (!refData) {
-        return (
-            <ReferralClientShell
-                user={safeUser}
-                initialProfile={profile || null}
-                initialReferrerProfile={null}
-                initialRooms={[]}
-                initialPayouts={[]}
-                initialLeaderboard={[]}
-                hasInitialData={false}
-            />
-        )
-    }
-
-    // Fetch all referral dashboard datasets in parallel with minimal columns
-    const [
-        { data: userRooms },
-        { data: txs },
-        { data: allReferrers },
-        { data: allCredits },
-        { data: allVerifiedRooms },
-    ] = await Promise.all([
         supabase
             .from('rooms')
             .select('id, title, rent_monthly, security_deposit, room_type, landmark, address, description, images, status, denial_reason, created_at')
@@ -83,6 +58,26 @@ export default async function ReferralPage() {
             .select('owner_id')
             .eq('status', 'Available'),
     ])
+
+    const safeUser = {
+        id: user.id,
+        email: user.email,
+        user_metadata: user.user_metadata || {},
+    }
+
+    if (!refData) {
+        return (
+            <ReferralClientShell
+                user={safeUser}
+                initialProfile={profile || null}
+                initialReferrerProfile={null}
+                initialRooms={[]}
+                initialPayouts={[]}
+                initialLeaderboard={[]}
+                hasInitialData={false}
+            />
+        )
+    }
 
     const earnedMap = new Map<string, number>()
     for (const c of allCredits || []) {

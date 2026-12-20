@@ -24,7 +24,7 @@ export default async function Dashboard({
 
     const message = searchParams.message as string
 
-    // 2. Fetch Profile + Referrer Profile + Unified User Data in parallel
+    // 2. Fetch core dashboard data in ONE parallel round-trip (minimal columns; analytics loads lazily)
     const [
         { data: profile },
         { data: referrerProfile },
@@ -34,19 +34,38 @@ export default async function Dashboard({
         { data: receivedInquiries },
         { data: sentInquiries },
     ] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-        supabase.from('referrer_profiles').select('*').eq('user_id', user.id).maybeSingle(),
-        supabase.from('rooms').select('*').eq('owner_id', user.id).order('created_at', { ascending: false }),
-        supabase.from('saved_rooms').select('rooms(*)').eq('user_id', user.id),
-        supabase.from('properties').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabase
+            .from('profiles')
+            .select('id, full_name, phone, profile_image, role, address')
+            .eq('id', user.id)
+            .maybeSingle(),
+        supabase
+            .from('referrer_profiles')
+            .select('user_id, upi_id, phonepe_number, bank_account_name, whatsapp_number, profession')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+        supabase
+            .from('rooms')
+            .select('id, title, description, rent_monthly, security_deposit, room_type, tenant_type, address, landmark, amenities, images, nearby_places, status, denial_reason, owner_id, created_at')
+            .eq('owner_id', user.id)
+            .order('created_at', { ascending: false }),
+        supabase
+            .from('saved_rooms')
+            .select('rooms(id, title, rent_monthly, room_type, landmark, address, images, status, owner_id)')
+            .eq('user_id', user.id),
+        supabase
+            .from('properties')
+            .select('id, title, description, price, property_type, listing_type, location, address, images, status, views, user_id, created_at')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
         supabase
             .from('inquiries')
-            .select('*, student:profiles!student_id(full_name, phone, profile_image), room:rooms(title)')
+            .select('id, message, status, created_at, room_id, student_id, owner_id, student:profiles!student_id(full_name, phone, profile_image), room:rooms(title)')
             .eq('owner_id', user.id)
             .order('created_at', { ascending: false }),
         supabase
             .from('inquiries')
-            .select('*, room:rooms(title, address, images, owner_id)')
+            .select('id, message, status, created_at, room_id, student_id, owner_id, room:rooms(title, address, images, owner_id)')
             .eq('student_id', user.id)
             .order('created_at', { ascending: false }),
     ])
@@ -57,70 +76,6 @@ export default async function Dashboard({
     const hasListings = rooms.length > 0 || properties.length > 0
     const isOwner = hasListings || profile?.role === 'owner'
     const inquiries: any[] = hasListings ? (receivedInquiries || []) : (sentInquiries || [])
-
-    let analytics: any = null
-
-    try {
-        const roomIds = rooms.map((r: any) => r.id)
-        if (roomIds.length > 0) {
-            const sevenDaysAgo = new Date()
-            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7)
-            const weekStart = sevenDaysAgo.toISOString()
-
-            const [
-                totalViewsRes,
-                weeklyViewsRes,
-                totalSavesRes,
-                weeklySavesRes,
-                perRoomStats,
-            ] = await Promise.all([
-                supabase.from('room_views').select('id', { count: 'exact', head: true }).in('room_id', roomIds),
-                supabase.from('room_views').select('id', { count: 'exact', head: true }).in('room_id', roomIds).gte('created_at', weekStart),
-                supabase.from('saved_rooms').select('id', { count: 'exact', head: true }).in('room_id', roomIds),
-                supabase.from('saved_rooms').select('id', { count: 'exact', head: true }).in('room_id', roomIds).gte('created_at', weekStart),
-                Promise.all(
-                    rooms.slice(0, 20).map(async (room: any) => {
-                        const [{ count: views }, { count: saves }] = await Promise.all([
-                            supabase.from('room_views').select('id', { count: 'exact', head: true }).eq('room_id', room.id),
-                            supabase.from('saved_rooms').select('id', { count: 'exact', head: true }).eq('room_id', room.id),
-                        ])
-                        return {
-                            id: room.id,
-                            title: room.title,
-                            views: views || 0,
-                            saves: saves || 0,
-                            inquiries: (receivedInquiries || []).filter((inq: any) => inq.room?.title === room.title).length,
-                        }
-                    })
-                ),
-            ])
-
-            const weeklyInquiries = (receivedInquiries || []).filter(
-                (inq: any) => new Date(inq.created_at) >= sevenDaysAgo
-            ).length
-
-            analytics = {
-                totalViews: totalViewsRes.count || 0,
-                weeklyViews: weeklyViewsRes.count || 0,
-                totalSaves: totalSavesRes.count || 0,
-                weeklySaves: weeklySavesRes.count || 0,
-                totalInquiries: (receivedInquiries || []).length,
-                weeklyInquiries,
-                perRoomStats,
-            }
-        }
-
-        if (properties.length > 0) {
-            const totalPropertyViews = properties.reduce((acc: number, p: any) => acc + (p.views || 0), 0)
-            if (analytics) {
-                analytics.totalPropertyViews = totalPropertyViews
-            } else {
-                analytics = { totalPropertyViews }
-            }
-        }
-    } catch (err) {
-        console.error('Dashboard analytics fetch error:', err)
-    }
 
     return (
         <div className="bg-[var(--bg-canvas)] text-[var(--text-primary)] min-h-screen">
@@ -141,7 +96,7 @@ export default async function Dashboard({
                         inquiries={inquiries}
                         isOwner={isOwner}
                         message={message}
-                        analytics={analytics}
+                        analytics={null}
                         initialReferrerProfile={referrerProfile}
                     />
                 </Suspense>

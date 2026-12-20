@@ -28,6 +28,7 @@ function loadTsModule(relativePath) {
 const blogs = loadTsModule('src/lib/blogs.ts')
 const waBooking = loadTsModule('src/lib/whatsapp-booking-action.ts')
 const waCommunities = loadTsModule('src/lib/whatsapp-communities.ts')
+const referralConstants = loadTsModule('src/lib/referral-constants.ts')
 
 test('formatTimeAgo handles boundary ages cleanly (no "0 years ago")', () => {
     const daysAgoIso = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -96,6 +97,19 @@ test('normalizeIndianPhone extracts last 10 digits consistently', () => {
     assert.equal(waBooking.normalizeIndianPhone('919179960232'), '9179960232')
     assert.equal(waBooking.normalizeIndianPhone('9179960232'), '9179960232')
     assert.equal(waBooking.normalizeIndianPhone(null), '')
+})
+
+test('referral milestone ladder computes exact ₹5–₹100 incremental credits', () => {
+    const credits = Array.from({ length: 12 }, (_, idx) =>
+        referralConstants.getNextListingCreditAmount(idx)
+    )
+    assert.deepEqual(credits, [5, 5, 2, 0, 13, 0, 0, 0, 0, 75, 0, 0])
+    assert.equal(credits.reduce((a, b) => a + b, 0), 100)
+    assert.equal(referralConstants.getMilestoneCumulativeTotal(1), 5)
+    assert.equal(referralConstants.getMilestoneCumulativeTotal(2), 10)
+    assert.equal(referralConstants.getMilestoneCumulativeTotal(3), 12)
+    assert.equal(referralConstants.getMilestoneCumulativeTotal(5), 25)
+    assert.equal(referralConstants.getMilestoneCumulativeTotal(10), 100)
 })
 
 test('getCommunityJoinLink uses direct invite URLs when configured and wa.me fallback otherwise', () => {

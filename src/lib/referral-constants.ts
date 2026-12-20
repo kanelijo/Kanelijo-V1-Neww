@@ -31,6 +31,24 @@ export function computeMinWithdrawal(withdrawalCount: number): number {
     return 5
 }
 
+export function getMilestoneCumulativeTotal(verifiedCount: number): number {
+    if (!Number.isFinite(verifiedCount) || verifiedCount <= 0) return 0
+    let total = 0
+    for (const milestone of REFERRAL_MILESTONES) {
+        if (verifiedCount >= milestone.rooms) {
+            total = milestone.totalEarned
+        }
+    }
+    return total
+}
+
+export function getNextListingCreditAmount(existingActiveOrPendingRoomsCount: number): number {
+    const safeCount = Math.max(0, Math.floor(existingActiveOrPendingRoomsCount || 0))
+    const before = getMilestoneCumulativeTotal(safeCount)
+    const after = getMilestoneCumulativeTotal(safeCount + 1)
+    return Math.max(0, after - before)
+}
+
 export interface ReferralStats {
     totalListed: number
     pendingVerification: number
