@@ -3,37 +3,56 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react'
 import { 
     ChevronDown, ChevronUp, CheckCircle2, AlertTriangle, 
-    Copy, Check, ExternalLink, RefreshCw, Plus, MapPin, ArrowRight
+    Copy, Check, ExternalLink, RefreshCw, Plus, MapPin, ArrowRight, Edit3
 } from 'lucide-react'
 import { requestWithdrawal } from './actions'
 import { createClient } from '@/utils/supabase/client'
+import PayoutDetailsCard from '@/components/referral/PayoutDetailsCard'
+import { REFERRAL_MILESTONES, computeReferralStats } from '@/lib/referral-constants'
 import Link from 'next/link'
 
 interface ReferralDashboardProps {
     user: any
     profile: any
     setProfile: React.Dispatch<React.SetStateAction<any>>
+    initialRooms?: any[]
+    initialPayouts?: any[]
+    initialLeaderboard?: any[]
+    hasInitialData?: boolean
 }
 
-export default function ReferralDashboard({ user, profile, setProfile }: ReferralDashboardProps) {
+export default function ReferralDashboard({
+    user,
+    profile,
+    setProfile,
+    initialRooms,
+    initialPayouts,
+    initialLeaderboard,
+    hasInitialData = false,
+}: ReferralDashboardProps) {
     const supabase = useMemo(() => createClient(), [])
-    
+
+    const computedInitialStats = useMemo(
+        () => computeReferralStats(initialRooms || [], initialPayouts || []),
+        [initialRooms, initialPayouts]
+    )
+
     // Core metrics
     const [stats, setStats] = useState({
-        totalListed: 0,
-        pendingVerification: 0,
-        verifiedCount: 0,
-        totalEarned: 0,
-        totalWithdrawn: 0,
-        pendingPayouts: 0,
-        withdrawable: 0,
-        pendingWallet: 0
+        totalListed: computedInitialStats.totalListed,
+        pendingVerification: computedInitialStats.pendingVerification,
+        verifiedCount: computedInitialStats.verifiedCount,
+        totalEarned: computedInitialStats.totalEarned,
+        totalWithdrawn: computedInitialStats.totalWithdrawn,
+        pendingPayouts: computedInitialStats.pendingPayouts,
+        withdrawable: computedInitialStats.withdrawable,
+        pendingWallet: computedInitialStats.pendingWallet,
     })
     
-    const [minWithdraw, setMinWithdraw] = useState(5)
-    const [rooms, setRooms] = useState<any[]>([])
-    const [payouts, setPayouts] = useState<any[]>([])
-    const [leaderboard, setLeaderboard] = useState<any[]>([])
+    const [minWithdraw, setMinWithdraw] = useState(computedInitialStats.minWithdraw)
+    const [rooms, setRooms] = useState<any[]>(initialRooms || [])
+    const [payouts, setPayouts] = useState<any[]>(initialPayouts || [])
+    const [leaderboard, setLeaderboard] = useState<any[]>(initialLeaderboard || [])
     
     // UI state
     const [activeTab, setActiveTab] = useState<'listings' | 'wallet' | 'leaderboard' | 'rules'>('listings')
@@ -42,9 +61,10 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
     const [isWithdrawing, setIsWithdrawing] = useState(false)
     const [withdrawMessage, setWithdrawMessage] = useState('')
     const [withdrawError, setWithdrawError] = useState('')
-    const [loading, setLoading] = useState(true)
+    const [loading, setLoading] = useState(!hasInitialData)
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [copiedUpi, setCopiedUpi] = useState(false)
+    const [openEditPayout, setOpenEditPayout] = useState(false)
 
     // Name extraction: clean and direct
     const resolvedName = useMemo(() => {
@@ -74,112 +94,80 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
     const fetchDashboardData = useCallback(async () => {
         if (!userId) return
         try {
-            // 1. Fetch user's listings
-            const { data: userRooms } = await supabase
-                .from('rooms')
-                .select('*')
-                .eq('owner_id', userId)
-                .order('created_at', { ascending: false })
-            
+            // Fetch all datasets in parallel with minimal columns
+            const [
+                { data: userRooms },
+                { data: txs },
+                { data: allReferrers },
+                { data: allCredits },
+                { data: allVerifiedRooms },
+            ] = await Promise.all([
+                supabase
+                    .from('rooms')
+                    .select('id, title, rent_monthly, security_deposit, room_type, landmark, address, description, images, status, denial_reason, created_at')
+                    .eq('owner_id', userId)
+                    .order('created_at', { ascending: false }),
+                supabase
+                    .from('wallet_transactions')
+                    .select('id, type, status, amount, created_at, denial_reason')
+                    .eq('user_id', userId)
+                    .order('created_at', { ascending: false }),
+                supabase
+                    .from('referrer_profiles')
+                    .select('user_id, bank_account_name, profiles(full_name, profile_image)'),
+                supabase
+                    .from('wallet_transactions')
+                    .select('user_id, amount')
+                    .eq('type', 'listing_credit')
+                    .eq('status', 'completed'),
+                supabase
+                    .from('rooms')
+                    .select('owner_id')
+                    .eq('status', 'Available'),
+            ])
+
             const roomsList = userRooms || []
-            setRooms(roomsList)
-
-            // 2. Fetch user's wallet transactions
-            const { data: txs } = await supabase
-                .from('wallet_transactions')
-                .select('*')
-                .eq('user_id', userId)
-                .order('created_at', { ascending: false })
-
             const txList = txs || []
+            setRooms(roomsList)
             setPayouts(txList)
 
-            // Wallet calculations
-            const totalEarned = txList
-                .filter(t => t.type === 'listing_credit' && t.status === 'completed')
-                .reduce((sum, t) => sum + Number(t.amount || 0), 0)
-
-            const totalWithdrawn = txList
-                .filter(t => t.type === 'withdrawal' && t.status === 'completed')
-                .reduce((sum, t) => sum + Number(t.amount || 0), 0)
-
-            const pendingPayouts = txList
-                .filter(t => t.type === 'withdrawal' && t.status === 'pending')
-                .reduce((sum, t) => sum + Number(t.amount || 0), 0)
-
-            const pendingWallet = txList
-                .filter(t => t.type === 'listing_credit' && t.status === 'pending')
-                .reduce((sum, t) => sum + Number(t.amount || 0), 0)
-
-            const withdrawable = Math.max(0, totalEarned - totalWithdrawn - pendingPayouts)
-
-            // Dynamic threshold
-            const completedOrPendingWithdrawalsCount = txList.filter(t => t.type === 'withdrawal').length
-            let calculatedMin = 5
-            if (completedOrPendingWithdrawalsCount === 1) {
-                calculatedMin = 50
-            } else if (completedOrPendingWithdrawalsCount >= 2) {
-                calculatedMin = 100
-            }
-            setMinWithdraw(calculatedMin)
-
-            const totalListed = roomsList.length
-            const pendingVerification = roomsList.filter(r => r.status !== 'Available' && r.status !== 'Rejected').length
-            const verifiedCount = roomsList.filter(r => r.status === 'Available').length
-
+            const nextStats = computeReferralStats(roomsList, txList)
+            setMinWithdraw(nextStats.minWithdraw)
             setStats({
-                totalListed,
-                pendingVerification,
-                verifiedCount,
-                totalEarned,
-                totalWithdrawn,
-                pendingPayouts,
-                withdrawable,
-                pendingWallet
+                totalListed: nextStats.totalListed,
+                pendingVerification: nextStats.pendingVerification,
+                verifiedCount: nextStats.verifiedCount,
+                totalEarned: nextStats.totalEarned,
+                totalWithdrawn: nextStats.totalWithdrawn,
+                pendingPayouts: nextStats.pendingPayouts,
+                withdrawable: nextStats.withdrawable,
+                pendingWallet: nextStats.pendingWallet,
             })
 
-            // 3. Leaderboard
-            const { data: allReferrers } = await supabase
-                .from('referrer_profiles')
-                .select('user_id, bank_account_name, profiles(full_name, profile_image)')
+            const earnedMap = new Map<string, number>()
+            for (const c of allCredits || []) {
+                earnedMap.set(c.user_id, (earnedMap.get(c.user_id) || 0) + Number(c.amount || 0))
+            }
+            const verifiedMap = new Map<string, number>()
+            for (const r of allVerifiedRooms || []) {
+                verifiedMap.set(r.owner_id, (verifiedMap.get(r.owner_id) || 0) + 1)
+            }
 
-            const { data: allCredits } = await supabase
-                .from('wallet_transactions')
-                .select('user_id, amount')
-                .eq('type', 'listing_credit')
-                .eq('status', 'completed')
-
-            const { data: allVerifiedRooms } = await supabase
-                .from('rooms')
-                .select('owner_id')
-                .eq('status', 'Available')
-
-            const board = (allReferrers || []).map((ref: any) => {
-                const userId = ref.user_id
-                const p = Array.isArray(ref.profiles) ? ref.profiles[0] : ref.profiles
-                const name = p?.full_name || ref.bank_account_name || 'Lister'
-                const image = p?.profile_image || ''
-                
-                const earned = (allCredits || [])
-                    .filter(c => c.user_id === userId)
-                    .reduce((sum, c) => sum + Number(c.amount || 0), 0)
-
-                const verifiedRoomsCount = (allVerifiedRooms || [])
-                    .filter(r => r.owner_id === userId).length
-
-                return {
-                    userId,
-                    name,
-                    image,
-                    earned,
-                    roomsCount: verifiedRoomsCount
-                }
-            })
-            .sort((a, b) => b.earned - a.earned || b.roomsCount - a.roomsCount)
-            .slice(0, 10)
+            const board = (allReferrers || [])
+                .map((ref: any) => {
+                    const p = Array.isArray(ref.profiles) ? ref.profiles[0] : ref.profiles
+                    return {
+                        userId: ref.user_id,
+                        name: p?.full_name || ref.bank_account_name || 'Partner',
+                        image: p?.profile_image || '',
+                        earned: earnedMap.get(ref.user_id) || 0,
+                        roomsCount: verifiedMap.get(ref.user_id) || 0,
+                    }
+                })
+                .sort((a, b) => b.earned - a.earned || b.roomsCount - a.roomsCount)
+                .slice(0, 10)
 
             setLeaderboard(board)
-
         } catch (err) {
             console.error('Error loading dashboard stats:', err)
         } finally {
@@ -189,10 +177,10 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
     }, [supabase, userId])
 
     useEffect(() => {
-        if (userId) {
+        if (userId && !hasInitialData) {
             fetchDashboardData()
         }
-    }, [userId, fetchDashboardData])
+    }, [userId, hasInitialData, fetchDashboardData])
 
     const handleRefresh = async () => {
         setIsRefreshing(true)
@@ -225,14 +213,8 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
         }
     }
 
-    // Milestones
-    const milestoneLadder = [
-        { rooms: 1, totalEarned: 5 },
-        { rooms: 2, totalEarned: 10 },
-        { rooms: 3, totalEarned: 12 },
-        { rooms: 5, totalEarned: 25 },
-        { rooms: 10, totalEarned: 100 },
-    ]
+    // Milestones (shared single source of truth)
+    const milestoneLadder = REFERRAL_MILESTONES
 
     const milestoneProgressPercent = Math.min(100, Math.round((stats.verifiedCount / 10) * 100))
 
@@ -321,6 +303,18 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                                         {copiedUpi ? <Check className="w-3 h-3 text-[#30D158]" /> : <Copy className="w-3 h-3 text-[var(--text-secondary)]" />}
                                     </button>
                                 )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setOpenEditPayout(true)
+                                        setActiveTab('wallet')
+                                    }}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--bg-canvas)] hover:border-[#FF9F0A] border border-[var(--border-subtle)] text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[#FF9F0A] transition-colors"
+                                    title="Edit payment details"
+                                >
+                                    <Edit3 className="w-3 h-3" />
+                                    <span>Edit Payout</span>
+                                </button>
                             </div>
                             <div className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.03em] mt-1 tabular-nums">
                                 ₹{stats.withdrawable}
@@ -432,7 +426,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                 {/* ── 4. SEGMENTED TABS (MINIMALIST) ── */}
                 <div className="flex items-center gap-1 p-1 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl text-xs font-medium">
                     <button
-                        onClick={() => setActiveTab('listings')}
+                        onClick={() => { setActiveTab('listings'); setOpenEditPayout(false) }}
                         className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'listings'
                                 ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
@@ -454,7 +448,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                         <span className="text-[10px] opacity-70 tabular-nums">({payouts.length})</span>
                     </button>
                     <button
-                        onClick={() => setActiveTab('leaderboard')}
+                        onClick={() => { setActiveTab('leaderboard'); setOpenEditPayout(false) }}
                         className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'leaderboard'
                                 ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
@@ -464,7 +458,7 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                         <span>Leaderboard</span>
                     </button>
                     <button
-                        onClick={() => setActiveTab('rules')}
+                        onClick={() => { setActiveTab('rules'); setOpenEditPayout(false) }}
                         className={`flex-1 h-8 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                             activeTab === 'rules'
                                 ? 'bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] font-semibold'
@@ -664,25 +658,14 @@ export default function ReferralDashboard({ user, profile, setProfile }: Referra
                 {/* TAB 2: TRANSACTIONS */}
                 {activeTab === 'wallet' && (
                     <div className="space-y-4">
-                        <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-5">
-                            <h3 className="font-semibold text-[11px] uppercase tracking-wider text-[var(--text-secondary)] mb-3">
-                                Payout Account
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                                <div className="bg-[var(--bg-canvas)] p-3 rounded-lg border border-[var(--border-subtle)]">
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">UPI ID</span>
-                                    <span className="font-mono font-semibold text-[var(--text-primary)] truncate block mt-0.5">{profile.upi_id}</span>
-                                </div>
-                                <div className="bg-[var(--bg-canvas)] p-3 rounded-lg border border-[var(--border-subtle)]">
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">PhonePe Number</span>
-                                    <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums truncate block mt-0.5">{profile.phonepe_number || 'N/A'}</span>
-                                </div>
-                                <div className="bg-[var(--bg-canvas)] p-3 rounded-lg border border-[var(--border-subtle)]">
-                                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] block">Account Holder</span>
-                                    <span className="font-semibold text-[var(--text-primary)] truncate block mt-0.5">{profile.bank_account_name}</span>
-                                </div>
-                            </div>
-                        </div>
+                        <PayoutDetailsCard
+                            profile={profile}
+                            defaultEditing={openEditPayout}
+                            onUpdated={(updated) => {
+                                setProfile((prev: any) => ({ ...prev, ...updated }))
+                                setOpenEditPayout(false)
+                            }}
+                        />
 
                         <div className="bg-[var(--bg-surface)] rounded-xl border border-[var(--border-subtle)] p-4 sm:p-5 space-y-3">
                             <h3 className="font-semibold text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">

@@ -5,8 +5,17 @@ import { useRouter } from 'next/navigation'
 import { ShieldCheck, ArrowRight, Upload, FileText, CheckCircle2, User, Landmark, Heart } from 'lucide-react'
 import { registerReferrer } from './actions'
 import { createClient } from '@/utils/supabase/client'
+import { validateUpiId } from '@/lib/referral-constants'
 
-export default function ReferralRegistration({ user, onComplete }: { user: any; onComplete: (profile: any) => void }) {
+export default function ReferralRegistration({
+    user,
+    initialProfile,
+    onComplete,
+}: {
+    user: any
+    initialProfile?: any
+    onComplete: (profile: any) => void
+}) {
     const router = useRouter()
     const supabase = useMemo(() => createClient(), [])
     const userId = user?.id ?? null
@@ -15,43 +24,47 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
     const [errors, setErrors] = useState<string[]>([])
 
     // Onboarding Form State
-    const [fullName, setFullName] = useState('')
+    const [fullName, setFullName] = useState(initialProfile?.full_name || '')
     const [address, setAddress] = useState('')
     const [profession, setProfession] = useState('Student')
-    const [whatsappNumber, setWhatsappNumber] = useState('')
-    const [contactNumber, setContactNumber] = useState('')
+    const [whatsappNumber, setWhatsappNumber] = useState(initialProfile?.phone || '')
+    const [contactNumber, setContactNumber] = useState(initialProfile?.phone || '')
     
     // File upload
     const [avatarFile, setAvatarFile] = useState<File | null>(null)
-    const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+    const [avatarPreview, setAvatarPreview] = useState<string | null>(initialProfile?.profile_image || null)
     const [uploadProgress, setUploadProgress] = useState(0)
     const fileInputRef = useRef<HTMLInputElement>(null)
 
     // Payout details
-    const [bankAccountName, setBankAccountName] = useState('')
-    const [phonepeNumber, setPhonepeNumber] = useState('')
+    const [bankAccountName, setBankAccountName] = useState(initialProfile?.full_name || '')
+    const [phonepeNumber, setPhonepeNumber] = useState(initialProfile?.phone || '')
     const [upiId, setUpiId] = useState('')
 
-    // Fetch existing profile name if available
+    // Only fetch profile client-side if initialProfile wasn't supplied by SSR
     useEffect(() => {
-        if (!userId) return
+        if (!userId || initialProfile) return
         const fetchProfileName = async () => {
             const { data } = await supabase
                 .from('profiles')
                 .select('full_name, phone, profile_image')
                 .eq('id', userId)
-                .single()
+                .maybeSingle()
             if (data) {
-                if (data.full_name) setFullName(data.full_name)
+                if (data.full_name) {
+                    setFullName(data.full_name)
+                    setBankAccountName((prev: string) => prev || data.full_name)
+                }
                 if (data.phone) {
                     setContactNumber(data.phone)
                     setWhatsappNumber(data.phone)
+                    setPhonepeNumber((prev: string) => prev || data.phone)
                 }
                 if (data.profile_image) setAvatarPreview(data.profile_image)
             }
         }
         fetchProfileName()
-    }, [userId, supabase])
+    }, [userId, supabase, initialProfile])
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -91,7 +104,7 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
     const validateStep2 = () => {
         const errs = []
         if (!bankAccountName.trim()) errs.push('Bank Account Name is required.')
-        if (!upiId.trim()) errs.push('UPI ID is required.')
+        if (!validateUpiId(upiId)) errs.push('Please enter a valid UPI ID (for example: name@okhdfcbank).')
         if (phonepeNumber && phonepeNumber.length < 10) errs.push('PhonePe Number must be a valid 10-digit number.')
 
         if (errs.length > 0) {
@@ -163,7 +176,13 @@ export default function ReferralRegistration({ user, onComplete }: { user: any; 
             // 3. Callback to complete registration parent state
             onComplete({
                 user_id: user.id,
-                ...payload,
+                address: payload.address,
+                profession: payload.profession,
+                whatsapp_number: payload.whatsappNumber,
+                contact_number: payload.contactNumber,
+                bank_account_name: payload.bankAccountName,
+                phonepe_number: payload.phonepeNumber,
+                upi_id: payload.upiId.trim(),
                 profiles: {
                     full_name: fullName,
                     profile_image: uploadedImageUrl || ''

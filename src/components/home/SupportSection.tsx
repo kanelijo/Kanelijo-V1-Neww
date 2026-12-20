@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, Coffee, Heart, Loader2 } from "lucide-react";
 import { PillButton, PillLink } from "@/components/ui/PillButton";
+import { loadRazorpayScript } from "@/lib/load-razorpay";
 
 declare global {
     interface Window {
@@ -13,38 +14,72 @@ declare global {
 export default function SupportSection() {
     const [isDonating, setIsDonating] = useState(false);
     const [donateSuccess, setDonateSuccess] = useState(false);
+    const [donateError, setDonateError] = useState("");
 
     const handleDonate = async (amount: number) => {
         setIsDonating(true);
+        setDonateError("");
         try {
+            const loaded = await loadRazorpayScript();
+            if (!loaded || typeof window.Razorpay !== "function") {
+                throw new Error("Could not load Razorpay checkout. Please check your connection and try again.");
+            }
+
             const orderRes = await fetch("/api/razorpay/create-order", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ amount, paymentFor: "donation" }),
             });
-            if (!orderRes.ok) throw new Error("Failed");
-            const { orderId, keyId } = await orderRes.json();
+            const orderData = await orderRes.json().catch(() => ({}));
+            if (!orderRes.ok) {
+                throw new Error(orderData?.error || "Failed to start payment. Please try again.");
+            }
+            const { orderId, amount: orderAmount, currency, keyId } = orderData;
 
             const options = {
                 key: keyId,
-                amount: amount * 100,
-                currency: "INR",
+                amount: orderAmount ?? Math.round(amount * 100),
+                currency: currency || "INR",
                 name: "Kanelijo",
                 description: `Support Kanelijo — ₹${amount}`,
                 order_id: orderId,
-                handler: function () {
-                    setDonateSuccess(true);
-                    setIsDonating(false);
+                handler: async function (response: any) {
+                    try {
+                        const verifyRes = await fetch("/api/razorpay/verify-payment", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                                paymentFor: "donation",
+                                amount,
+                            }),
+                        });
+                        const verifyData = await verifyRes.json().catch(() => ({}));
+                        if (verifyRes.ok && verifyData?.success) {
+                            setDonateSuccess(true);
+                        } else {
+                            setDonateError(verifyData?.error || "Payment received, but verification failed. Please contact support.");
+                        }
+                    } catch {
+                        setDonateError("Payment received, but verification failed. Please contact support.");
+                    } finally {
+                        setIsDonating(false);
+                    }
                 },
                 modal: { ondismiss: () => setIsDonating(false) },
                 theme: { color: "#FF9F0A" },
             };
             const rzp = new window.Razorpay(options);
-            rzp.on("payment.failed", () => setIsDonating(false));
+            rzp.on("payment.failed", (response: any) => {
+                setDonateError(response?.error?.description || "Payment failed. Please try again.");
+                setIsDonating(false);
+            });
             rzp.open();
-        } catch {
+        } catch (err: any) {
             setIsDonating(false);
-            alert("Something went wrong. Try again.");
+            setDonateError(err?.message || "Something went wrong. Please try again.");
         }
     };
 
@@ -72,7 +107,8 @@ export default function SupportSection() {
                             <span>Thank you for fueling Kanelijo!</span>
                         </div>
                     ) : (
-                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
+                        <>
+                            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
                             {[29, 49, 99].map((amt) => (
                                 <PillButton
                                     key={amt}
@@ -94,6 +130,12 @@ export default function SupportSection() {
                                 <span>Support Custom</span>
                             </PillLink>
                         </div>
+                        {donateError && (
+                            <p role="alert" className="mt-3 text-xs font-medium text-[#FF6B4A]">
+                                {donateError}
+                            </p>
+                        )}
+                    </>
                     )}
                 </div>
 

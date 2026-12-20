@@ -14,12 +14,18 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        if (!amount || !paymentFor) {
+        if (!amount || typeof paymentFor !== 'string' || !paymentFor.trim()) {
             return NextResponse.json({ error: 'Missing amount or paymentFor' }, { status: 400 })
         }
 
-        const keyId = process.env.RAZORPAY_KEY_ID
-        const keySecret = process.env.RAZORPAY_KEY_SECRET
+        const parsedAmount = Number(amount)
+        if (!Number.isFinite(parsedAmount) || parsedAmount < 1) {
+            return NextResponse.json({ error: 'Amount must be at least ₹1' }, { status: 400 })
+        }
+        const amountInPaise = Math.round(parsedAmount * 100)
+
+        const keyId = process.env.RAZORPAY_KEY_ID?.trim()
+        const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim()
 
         if (!keyId || !keySecret) {
             console.error('Razorpay keys not configured')
@@ -36,7 +42,7 @@ export async function POST(request: NextRequest) {
                 'Authorization': `Basic ${auth}`,
             },
             body: JSON.stringify({
-                amount: amount * 100,
+                amount: amountInPaise,
                 currency: 'INR',
                 receipt: `knlj_${Date.now()}`,
                 notes: {

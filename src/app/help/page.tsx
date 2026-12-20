@@ -19,6 +19,7 @@ import {
     Search
 } from 'lucide-react'
 import Link from 'next/link'
+import { loadRazorpayScript } from '@/lib/load-razorpay'
 
 declare global {
     interface Window {
@@ -37,6 +38,7 @@ export default function HelpPage() {
     const [customAmount, setCustomAmount] = useState('')
     const [isDonating, setIsDonating] = useState(false)
     const [donateSuccess, setDonateSuccess] = useState(false)
+    const [donateError, setDonateError] = useState('')
 
     const PRESET_AMOUNTS = [29, 49, 99, 199]
 
@@ -78,32 +80,65 @@ export default function HelpPage() {
     }, [faqs, activeTopic, faqSearch])
 
     const handleDonate = async () => {
-        const finalAmount = customAmount ? parseInt(customAmount) : donateAmount
-        if (!finalAmount || finalAmount < 1) return
+        const finalAmount = customAmount ? Math.round(Number(customAmount)) : donateAmount
+        if (!Number.isFinite(finalAmount) || finalAmount < 1) {
+            setDonateError('Please enter an amount of at least ₹1.')
+            return
+        }
 
         setIsDonating(true)
+        setDonateError('')
 
         try {
+            const loaded = await loadRazorpayScript()
+            if (!loaded || typeof window.Razorpay !== 'function') {
+                throw new Error('Could not load Razorpay checkout. Please check your connection and try again.')
+            }
+
             const orderRes = await fetch('/api/razorpay/create-order', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ amount: finalAmount, paymentFor: 'donation' }),
             })
 
-            if (!orderRes.ok) throw new Error('Failed to create order')
+            const orderData = await orderRes.json().catch(() => ({}))
+            if (!orderRes.ok) {
+                throw new Error(orderData?.error || 'Failed to create order')
+            }
 
-            const { orderId, keyId } = await orderRes.json()
+            const { orderId, amount: orderAmount, currency, keyId } = orderData
 
             const options = {
                 key: keyId,
-                amount: finalAmount * 100,
-                currency: 'INR',
+                amount: orderAmount ?? Math.round(finalAmount * 100),
+                currency: currency || 'INR',
                 name: 'Kanelijo',
                 description: `Support Kanelijo — ₹${finalAmount}`,
                 order_id: orderId,
-                handler: function () {
-                    setDonateSuccess(true)
-                    setIsDonating(false)
+                handler: async function (response: any) {
+                    try {
+                        const verifyRes = await fetch('/api/razorpay/verify-payment', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_signature: response.razorpay_signature,
+                                paymentFor: 'donation',
+                                amount: finalAmount,
+                            }),
+                        })
+                        const verifyData = await verifyRes.json().catch(() => ({}))
+                        if (verifyRes.ok && verifyData?.success) {
+                            setDonateSuccess(true)
+                        } else {
+                            setDonateError(verifyData?.error || 'Payment received, but verification failed. Please contact support.')
+                        }
+                    } catch {
+                        setDonateError('Payment received, but verification failed. Please contact support.')
+                    } finally {
+                        setIsDonating(false)
+                    }
                 },
                 modal: {
                     ondismiss: function () {
@@ -116,13 +151,14 @@ export default function HelpPage() {
             }
 
             const rzp = new window.Razorpay(options)
-            rzp.on('payment.failed', function () {
+            rzp.on('payment.failed', function (response: any) {
+                setDonateError(response?.error?.description || 'Payment failed. Please try again.')
                 setIsDonating(false)
             })
             rzp.open()
-        } catch (err) {
+        } catch (err: any) {
             setIsDonating(false)
-            alert('Something went wrong. Please try again.')
+            setDonateError(err?.message || 'Something went wrong. Please try again.')
         }
     }
 
@@ -201,9 +237,11 @@ export default function HelpPage() {
                                     ))}
                                     <input
                                         type="number"
+                                        inputMode="numeric"
+                                        step={1}
                                         placeholder="Custom ₹"
                                         value={customAmount}
-                                        onChange={(e) => setCustomAmount(e.target.value)}
+                                        onChange={(e) => { setCustomAmount(e.target.value); setDonateError('') }}
                                         className="px-4 py-2 rounded-full bg-[#15151A] border border-white/15 text-white font-semibold text-xs sm:text-sm w-28 focus:outline-none focus:border-[#FF9F0A] placeholder:text-[#98989F] tabular-nums"
                                         min={1}
                                     />
@@ -220,6 +258,12 @@ export default function HelpPage() {
                                         <><Coffee className="w-4 h-4" aria-hidden="true" /> Donate ₹{customAmount || donateAmount}</>
                                     )}
                                 </button>
+
+                                {donateError && (
+                                    <p role="alert" className="mt-3 text-xs sm:text-sm font-medium text-[#FF6B4A]">
+                                        {donateError}
+                                    </p>
+                                )}
                             </>
                         )}
                     </div>
