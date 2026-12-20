@@ -1,7 +1,7 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function updateProfile(formData: FormData) {
     const supabase = createClient()
@@ -70,6 +70,7 @@ export async function updateRoomStatus(roomId: string, status: string) {
     revalidatePath('/dashboard')
     revalidatePath('/rooms')
     revalidatePath(`/rooms/${roomId}`)
+    revalidateTag(`room-${roomId}`)
     
     return { success: true }
 }
@@ -91,6 +92,7 @@ export async function updateRoomDetails(roomId: string, data: any) {
     revalidatePath('/dashboard')
     revalidatePath('/rooms')
     revalidatePath(`/rooms/${roomId}`)
+    revalidateTag(`room-${roomId}`)
     
     return { success: true }
 }

@@ -126,6 +126,14 @@ test('getOptimizedImageUrl rewrites Cloudinary transforms cleanly without double
     )
     const external = 'https://example.com/image.jpg'
     assert.equal(cloudinaryUrl.getOptimizedImageUrl(external, 600, 'auto'), external)
+    assert.equal(
+        cloudinaryUrl.getOgImageUrl(src),
+        'https://res.cloudinary.com/dbfhzoeid/image/upload/f_jpg,q_auto:good,w_1200,h_630,c_fill/v1777986892/kanelijo-rooms/test.jpg'
+    )
+    assert.equal(
+        cloudinaryUrl.getOgImageUrl('/images/default_room.png'),
+        'https://www.kanelijo.com/images/default_room.png'
+    )
 })
 
 test('getCommunityJoinLink uses direct invite URLs when configured and wa.me fallback otherwise', () => {

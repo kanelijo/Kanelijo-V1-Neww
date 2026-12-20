@@ -15,9 +15,10 @@ interface ShareButtonProps {
     location?: string
     roomType?: string
     ownerName?: string
+    imageUrl?: string
 }
 
-export default function ShareButton({ title, text, url, className = "", variant = 'icon', rent, deposit, location, roomType, ownerName }: ShareButtonProps) {
+export default function ShareButton({ title, text, url, className = "", variant = 'icon', rent, deposit, location, roomType, ownerName, imageUrl }: ShareButtonProps) {
     const [isSharing, setIsSharing] = useState(false)
     const [copied, setCopied] = useState(false)
     const [showFallback, setShowFallback] = useState(false)
@@ -117,7 +118,26 @@ export default function ShareButton({ title, text, url, className = "", variant 
                         onClick={e => e.stopPropagation()}
                     >
                         <h3 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] mb-1.5">Share this listing</h3>
-                        <p className="text-sm text-[var(--text-secondary)] mb-6">Send this listing link to a friend</p>
+                        <p className="text-sm text-[var(--text-secondary)] mb-4">Send this listing link to a friend</p>
+
+                        {imageUrl && (
+                            <div className="mb-4 flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+                                <img
+                                    src={imageUrl}
+                                    alt={title}
+                                    className="h-14 w-16 rounded-lg object-cover shrink-0 bg-[var(--bg-surface)]"
+                                />
+                                <div className="min-w-0 flex-1 text-left">
+                                    <p className="truncate text-xs font-semibold text-[var(--text-primary)]">{title}</p>
+                                    {rent ? (
+                                        <p className="text-[11px] font-medium text-[#FF6B4A] tabular-nums mt-0.5">₹{rent.toLocaleString('en-IN')}/mo</p>
+                                    ) : null}
+                                    {location && (
+                                        <p className="truncate text-[11px] text-[var(--text-secondary)] mt-0.5">{location}</p>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                         
                         <div className="space-y-3">
                             <button 

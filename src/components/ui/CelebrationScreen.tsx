@@ -1,26 +1,41 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { PartyPopper, CheckCircle2, Sparkles, ArrowRight } from 'lucide-react'
+import { CheckCircle2, ArrowRight, LayoutDashboard, Loader2, Home, Building2, Clock } from 'lucide-react'
 import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
 
 interface CelebrationScreenProps {
     listingId: string
     listingType: 'room' | 'library'
     title: string
+    status?: 'live' | 'pending'
 }
 
-export default function CelebrationScreen({ listingId, listingType, title }: CelebrationScreenProps) {
+export default function CelebrationScreen({
+    listingId,
+    listingType,
+    title,
+    status = 'live',
+}: CelebrationScreenProps) {
+    const router = useRouter()
     const [showContent, setShowContent] = useState(false)
+    const [navigatingTo, setNavigatingTo] = useState<'listing' | 'dashboard' | null>(null)
+
+    const viewUrl = listingType === 'room' ? `/rooms/${listingId}` : `/libraries/${listingId}`
+    const isPending = status === 'pending'
 
     useEffect(() => {
         // Delay to let confetti start first
         const timer = setTimeout(() => setShowContent(true), 300)
+        // Prefetch both destination routes immediately so button clicks feel instant
+        router.prefetch(viewUrl)
+        router.prefetch('/dashboard')
         return () => clearTimeout(timer)
-    }, [])
+    }, [router, viewUrl])
 
-    // Generate confetti particles
+    // Generate confetti particles (untouched crackers spreading effect)
     const confettiPieces = Array.from({ length: 60 }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
@@ -41,10 +56,18 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
         width: 8 + Math.random() * 15,
     }))
 
-    const viewUrl = listingType === 'room' ? `/rooms/${listingId}` : `/libraries/${listingId}`
+    const handleNavigate = (target: 'listing' | 'dashboard', href: string, e: React.MouseEvent) => {
+        if (navigatingTo) {
+            e.preventDefault()
+            return
+        }
+        e.preventDefault()
+        setNavigatingTo(target)
+        router.push(href)
+    }
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0B0F]/70 backdrop-blur-md">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B0B0F]/75 backdrop-blur-md p-4">
             {/* Confetti */}
             {confettiPieces.map((piece) => (
                 <div
@@ -82,74 +105,121 @@ export default function CelebrationScreen({ listingId, listingType, title }: Cel
                 />
             ))}
 
-            {/* Main Card */}
+            {/* Redesigned Minimalist Card */}
             <div
-                className={`relative bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-[24px] shadow-[var(--shadow-glass)] max-w-md w-full mx-4 overflow-hidden transition-all duration-700 ${showContent ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
-                    }`}
+                className={`relative w-full max-w-[420px] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[0_28px_80px_-20px_rgba(0,0,0,0.55)] overflow-hidden transition-all duration-500 ease-out ${
+                    showContent ? 'scale-100 opacity-100 translate-y-0' : 'scale-95 opacity-0 translate-y-3'
+                }`}
             >
-                {/* Top gradient bar */}
-                <div className="h-1.5 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F]" />
+                {/* Thin subtle top sheen */}
+                <div className="h-1 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F]" />
 
-                <div className="p-8 text-center">
-                    {/* Animated icon */}
-                    <div className="relative inline-flex items-center justify-center mb-6">
-                        <div className="absolute w-24 h-24 bg-[#FF9F0A]/12 rounded-full animate-ping" style={{ animationDuration: '2s' }} />
-                        <div className="absolute w-20 h-20 bg-[#FF6B4A]/20 rounded-full animate-pulse" />
-                        <div className="relative w-16 h-16 bg-gradient-to-br from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] rounded-full flex items-center justify-center shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)]">
-                            <PartyPopper className="w-8 h-8 text-white" />
-                        </div>
+                <div className="p-6 sm:p-8 text-center">
+                    {/* Crisp status icon */}
+                    <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#30D158]/12 border border-[#30D158]/25">
+                        <CheckCircle2 className="h-7 w-7 text-[#30D158]" aria-hidden="true" />
                     </div>
 
-                    {/* Success badge */}
-                    <div className="inline-flex items-center gap-1.5 bg-[#30D158]/12 border border-[#30D158]/25 text-[#30D158] px-3 py-1 rounded-full text-xs font-semibold mb-4">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Successfully Published
+                    {/* Status Pill */}
+                    <div
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-wider mb-3 border ${
+                            isPending
+                                ? 'bg-[#FFB340]/12 border-[#FFB340]/25 text-[#FF9F0A]'
+                                : 'bg-[#30D158]/12 border-[#30D158]/25 text-[#30D158]'
+                        }`}
+                    >
+                        {isPending ? (
+                            <>
+                                <Clock className="h-3 w-3" aria-hidden="true" />
+                                <span>Submitted for Review</span>
+                            </>
+                        ) : (
+                            <>
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#30D158]" />
+                                <span>Published Live</span>
+                            </>
+                        )}
                     </div>
 
-                    {/* Title */}
-                    <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-2">
+                    {/* Heading */}
+                    <h1 className="text-2xl sm:text-[26px] font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
                         Congratulations!
                     </h1>
-                    <p className="text-[var(--text-secondary)] text-sm mb-6 leading-relaxed">
-                        Your {listingType === 'room' ? 'room' : 'library'}{' '}
-                        <span className="font-semibold text-[var(--text-primary)]">&ldquo;{title}&rdquo;</span> is now live on Kanelijo!
+                    <p className="mt-1.5 text-sm text-[var(--text-secondary)] leading-relaxed">
+                        {isPending
+                            ? 'Your listing is in queue and will go live right after verification.'
+                            : 'Your listing is live and visible to students searching nearby.'}
                     </p>
 
-                    {/* Stats */}
-                    <div className="bg-[var(--bg-canvas)] rounded-xl p-4 mb-6 border border-[var(--border-subtle)]">
-                        <div className="flex items-center justify-center gap-2 text-xs sm:text-sm">
-                            <Sparkles className="w-4 h-4 text-[#FF9F0A] shrink-0" />
-                            <span className="font-medium text-[var(--text-primary)]">
-                                Students near you will be notified instantly
-                            </span>
+                    {/* Compact Listing Preview */}
+                    <div className="mt-5 flex items-center gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-3 text-left">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FF9F0A]/12 text-[#FF9F0A]">
+                            {listingType === 'room' ? (
+                                <Home className="h-4 w-4" aria-hidden="true" />
+                            ) : (
+                                <Building2 className="h-4 w-4" aria-hidden="true" />
+                            )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                                {listingType === 'room' ? 'Room Listing' : 'Library Listing'}
+                            </p>
+                            <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                                {title || 'Your Listing'}
+                            </p>
                         </div>
                     </div>
 
-                    {/* CTA buttons */}
-                    <div className="flex flex-col gap-3">
+                    {/* Instant-Feedback Action Buttons */}
+                    <div className="mt-6 flex flex-col gap-2.5">
                         <Link
                             href={viewUrl}
-                            className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#FF9F0A] via-[#FF6B4A] to-[#FF375F] hover:brightness-105 text-white font-medium tracking-[-0.01em] rounded-full shadow-[0_10px_28px_-10px_rgba(255,107,74,0.65)] transition-all active:scale-95 text-sm"
+                            prefetch={true}
+                            onClick={(e) => handleNavigate('listing', viewUrl, e)}
+                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#1D1D1F] text-[#F5F5F7] dark:bg-[#F5F5F7] dark:text-[#0B0B0F] hover:opacity-90 text-sm font-semibold tracking-[-0.01em] transition-all active:scale-[0.98]"
                         >
-                            View Your Listing <ArrowRight className="w-4 h-4" />
+                            {navigatingTo === 'listing' ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                                    <span>Opening Listing...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <span>View Your Listing</span>
+                                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                                </>
+                            )}
                         </Link>
+
                         <Link
                             href="/dashboard"
-                            className="w-full px-6 py-3 text-sm font-medium text-[var(--text-primary)] bg-[var(--bg-canvas)] hover:bg-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-full transition-colors"
+                            prefetch={true}
+                            onClick={(e) => handleNavigate('dashboard', '/dashboard', e)}
+                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)] text-sm font-medium text-[var(--text-primary)] transition-all active:scale-[0.98]"
                         >
-                            Go to Dashboard
+                            {navigatingTo === 'dashboard' ? (
+                                <>
+                                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                                    <span>Opening Dashboard...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <LayoutDashboard className="h-4 w-4 text-[var(--text-secondary)]" aria-hidden="true" />
+                                    <span>Go to Dashboard</span>
+                                </>
+                            )}
                         </Link>
                     </div>
 
-                    {/* Kanelijo branding */}
-                    <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-center gap-2 text-xs text-[var(--text-secondary)]">
-                        <span>Powered by</span>
+                    {/* Subtle Footer Brand */}
+                    <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-center gap-2 text-[11px] text-[var(--text-secondary)]">
+                        <span>Listed on</span>
                         <KanelijoLogo size="sm" />
                     </div>
                 </div>
             </div>
 
-            {/* Keyframe animations */}
+            {/* Keyframe animations (untouched) */}
             <style jsx>{`
                 @keyframes confettiFall {
                     0% {

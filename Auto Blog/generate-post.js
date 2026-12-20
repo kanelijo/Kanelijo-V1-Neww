@@ -185,8 +185,8 @@ const sleep = (ms) => new Promise(res => setTimeout(res, ms));
 async function generatePostWithGemini(apiKey, pillar, topic, guidelines) {
     const models = [
         'gemini-2.5-flash',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash'
+        'gemini-2.5-flash-lite',
+        'gemini-2.5-pro'
     ];
 
     // Extract Location Taxonomy highlights
@@ -266,7 +266,7 @@ ${taxonomySummary}
 ${negativeRules}
 
 ### OUTPUT FORMAT:
-Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block):
+Respond with a valid JSON object matching the schema (no markdown code fences, no extra prose outside JSON):
 {
   "title": "${topic.title}",
   "slug": "${slugify(topic.title)}",
@@ -279,6 +279,57 @@ Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block)
 }
 `;
 
+    const responseSchema = {
+        type: 'OBJECT',
+        properties: {
+            title: { type: 'STRING' },
+            slug: { type: 'STRING' },
+            excerpt: { type: 'STRING' },
+            category: { type: 'STRING' },
+            authorName: { type: 'STRING' },
+            authorRole: { type: 'STRING' },
+            tags: { type: 'ARRAY', items: { type: 'STRING' } },
+            content: { type: 'STRING' },
+        },
+        required: ['title', 'slug', 'excerpt', 'category', 'authorName', 'authorRole', 'tags', 'content'],
+    };
+
+    function parseModelJson(rawText) {
+        const cleaned = rawText
+            .replace(/^\uFEFF/, '')
+            .replace(/^```(?:json)?\s*/i, '')
+            .replace(/\s*```$/i, '')
+            .trim();
+
+        const candidates = [cleaned];
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+            candidates.push(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+
+        for (const candidate of candidates) {
+            try {
+                return JSON.parse(candidate);
+            } catch {
+                // Escape raw control characters inside JSON strings safely and retry
+                const sanitized = candidate.replace(/[\u0000-\u001F]+/g, (match) => {
+                    if (match === '\n') return '\\n';
+                    if (match === '\r') return '\\r';
+                    if (match === '\t') return '\\t';
+                    return '';
+                });
+                try {
+                    return JSON.parse(sanitized);
+                } catch {
+                    // try next candidate
+                }
+            }
+        }
+
+        throw new Error(`Invalid JSON returned by model (preview: ${cleaned.slice(0, 180).replace(/\s+/g, ' ')})`);
+    }
+
     let lastError = null;
 
     for (const model of models) {
@@ -287,52 +338,49 @@ Respond with a strict JSON object (enclosed in \`\`\`json ... \`\`\` code block)
                 console.log(`🤖 Attempting content generation with model: ${model} (Attempt ${attempt})...`);
                 const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
+                const generationConfig = {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 8192,
+                    responseMimeType: 'application/json',
+                    responseSchema,
+                };
+                if (model.includes('flash')) {
+                    // Disable internal thinking tokens so the full token budget goes to valid JSON output
+                    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                }
+
                 const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: {
-                            temperature: 0.7,
-                            topK: 40,
-                            topP: 0.95,
-                            maxOutputTokens: 4096,
-                            responseMimeType: "application/json"
-                        }
+                        generationConfig,
                     })
                 });
 
                 if (!response.ok) {
                     const errorText = await response.text();
-                    console.warn(`⚠️ Model ${model} returned HTTP ${response.status}: ${errorText.slice(0, 150)}...`);
+                    console.warn(`⚠️ Model ${model} returned HTTP ${response.status}: ${errorText.slice(0, 180)}...`);
                     lastError = new Error(`HTTP ${response.status}: ${errorText}`);
                     await sleep(2000 * attempt);
                     continue;
                 }
 
                 const data = await response.json();
-                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                if (!rawText) throw new Error('Empty response payload from Gemini');
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const textPart = parts.find(p => !p.thought && typeof p.text === 'string')?.text
+                    || parts[0]?.text;
+                if (!textPart) throw new Error('Empty response payload from Gemini');
 
-                const cleanJson = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-
-                let parsed;
-                try {
-                    parsed = JSON.parse(cleanJson);
-                } catch {
-                    const sanitized = cleanJson.replace(/[\u0000-\u001F]+/g, (match) => {
-                        if (match === '\n') return '\\n';
-                        if (match === '\r') return '\\r';
-                        if (match === '\t') return '\\t';
-                        return '';
-                    });
-                    parsed = JSON.parse(sanitized);
-                }
+                const parsed = parseModelJson(textPart);
 
                 if (parsed && parsed.title && parsed.content) {
                     console.log(`✅ Successfully generated authentic content with ${model}!`);
                     return parsed;
                 }
+                throw new Error('Parsed JSON missing required title/content fields');
             } catch (err) {
                 lastError = err;
                 console.warn(`⚠️ Model ${model} parsing/network error: ${err.message}`);

@@ -671,7 +671,8 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                 <CelebrationScreen 
                     listingId={publishedRoomId} 
                     listingType="room" 
-                    title={title} 
+                    title={title}
+                    status={userRole === 'admin' ? 'live' : 'pending'}
                 />
             )}
 

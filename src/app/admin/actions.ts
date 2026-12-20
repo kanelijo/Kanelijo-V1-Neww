@@ -2,7 +2,7 @@
 
 import { createAdminClient } from '@/utils/supabase/admin'
 import { createClient } from '@/utils/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 
 export async function deleteSystemUser(targetUserId: string) {
     if (!targetUserId) throw new Error('No user ID provided.')
@@ -158,6 +158,7 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
     revalidatePath('/rooms')
     revalidatePath('/dashboard')
     revalidatePath('/')
+    revalidateTag(`room-${roomId}`)
     
     return { success: true }
 }
@@ -211,6 +212,7 @@ export async function denyPendingRoom(roomId: string, ownerId: string, reason: s
     revalidatePath('/admin')
     revalidatePath('/referral')
     revalidatePath('/rooms')
+    revalidateTag(`room-${roomId}`)
     
     return { success: true }
 }

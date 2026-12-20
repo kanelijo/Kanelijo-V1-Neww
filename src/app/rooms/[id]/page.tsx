@@ -1,19 +1,70 @@
 import { createClient } from '@/utils/supabase/server'
+import { createClient as createPublicClient } from '@supabase/supabase-js'
+import { unstable_cache } from 'next/cache'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { cache } from 'react'
+import { getOgImageUrl } from '@/lib/cloudinary-url'
 // Icons powered by Font Awesome Kit
 
 export const revalidate = 60
 
-// Memoized per-request room fetch shared by generateMetadata and page
-const getRoom = cache(async (id: string) => {
-    const supabase = createClient()
-    return await supabase
-        .from('rooms')
-        .select('*, profiles(full_name, phone, profile_image)')
-        .eq('id', id)
-        .single()
+function getPublicSupabase() {
+    return createPublicClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    )
+}
+
+// Cached public room fetch (bypasses cookie/dynamic penalty, shared by generateMetadata & page)
+const getCachedRoomData = (id: string) =>
+    unstable_cache(
+        async () => {
+            const pub = getPublicSupabase()
+            const [roomRes, ratingsRes] = await Promise.all([
+                pub
+                    .from('rooms')
+                    .select('id, owner_id, title, description, rules, room_type, tenant_type, rent_monthly, security_deposit, address, landmark, latitude, longitude, amenities, images, nearby_places, status, profiles(full_name, phone, profile_image)')
+                    .eq('id', id)
+                    .single(),
+                pub
+                    .from('room_ratings')
+                    .select('rating, user_id')
+                    .eq('room_id', id),
+            ])
+            return {
+                room: roomRes.data,
+                error: roomRes.error ? roomRes.error.message : null,
+                ratingsData: ratingsRes.data || [],
+            }
+        },
+        ['room-detail-v1', id],
+        { revalidate: 60, tags: [`room-${id}`] }
+    )()
+
+// Memoized per-request wrapper shared by generateMetadata and RoomDetailsPage
+const getRoomBundle = cache(async (id: string) => {
+    try {
+        return await getCachedRoomData(id)
+    } catch {
+        const supabase = createClient()
+        const [roomRes, ratingsRes] = await Promise.all([
+            supabase
+                .from('rooms')
+                .select('id, owner_id, title, description, rules, room_type, tenant_type, rent_monthly, security_deposit, address, landmark, latitude, longitude, amenities, images, nearby_places, status, profiles(full_name, phone, profile_image)')
+                .eq('id', id)
+                .single(),
+            supabase
+                .from('room_ratings')
+                .select('rating, user_id')
+                .eq('room_id', id),
+        ])
+        return {
+            room: roomRes.data,
+            error: roomRes.error ? roomRes.error.message : null,
+            ratingsData: ratingsRes.data || [],
+        }
+    }
 })
 import LikeButton from '@/components/rooms/LikeButton'
 import PropertyImageSlider from '@/components/properties/PropertyImageSlider'
@@ -29,12 +80,13 @@ export async function generateMetadata(
     { params }: { params: { id: string } },
     parent: ResolvingMetadata
 ): Promise<Metadata> {
-    const { data: room } = await getRoom(params.id)
+    const { room } = await getRoomBundle(params.id)
 
     if (!room) return { title: 'Room Not Found | Kanelijo' }
 
     const previousImages = (await parent).openGraph?.images || []
-    const roomImage = room.images && room.images.length > 0 ? room.images[0] : null
+    const rawRoomImage = room.images && room.images.length > 0 ? room.images[0] : null
+    const ogRoomImage = rawRoomImage ? getOgImageUrl(rawRoomImage) : null
     
     // Extract city from address dynamically
     const knownCities = ['Sehore', 'Bhopal', 'Indore', 'Hoshangabad', 'Raisen', 'Dewas']
@@ -46,22 +98,28 @@ export async function generateMetadata(
         
     const description = `${room.title} — a verified ${room.room_type} near ${room.landmark || room.address} in ${city}. Monthly rent ₹${room.rent_monthly?.toLocaleString('en-IN')}.${amenitiesText} Zero brokerage, book directly on Kanelijo.`
 
+    const ogImages = ogRoomImage
+        ? [{ url: ogRoomImage, width: 1200, height: 630, alt: room.title, type: 'image/jpeg' }]
+        : previousImages
+
     return {
         title: `${room.title} — ${room.room_type} for Rent in ${city}`,
         description,
         keywords: [`${room.room_type?.toLowerCase()} in ${city.toLowerCase()}`, `rooms near ${(room.landmark || '').toLowerCase()}`, `rent room ${city.toLowerCase()}`, `${room.room_type?.toLowerCase()} ${city.toLowerCase()}`, 'kanelijo', 'zero brokerage'],
-        alternates: { canonical: `https://kanelijo.com/rooms/${params.id}` },
+        alternates: { canonical: `https://www.kanelijo.com/rooms/${params.id}` },
         openGraph: {
             title: `${room.title} — ₹${room.rent_monthly?.toLocaleString('en-IN')}/mo in ${city}`,
             description,
-            images: roomImage ? [roomImage, ...previousImages] : previousImages,
+            url: `https://www.kanelijo.com/rooms/${params.id}`,
+            siteName: 'Kanelijo',
+            images: ogImages,
             type: 'article',
         },
         twitter: {
             card: 'summary_large_image',
             title: `${room.title} — ${room.room_type} in ${city}`,
             description,
-            images: roomImage ? [roomImage] : [],
+            images: ogRoomImage ? [ogRoomImage] : [],
         },
     }
 }
@@ -69,31 +127,32 @@ export async function generateMetadata(
 export default async function RoomDetailsPage({ params }: { params: { id: string } }) {
     const supabase = createClient()
 
-    // Run independent queries in parallel
-    const [roomRes, userRes, ratingsRes] = await Promise.all([
-        getRoom(params.id),
-        supabase.auth.getUser(),
-        supabase.from('room_ratings').select('rating, user_id').eq('room_id', params.id),
+    // Start room bundle + user check (+ saved state immediately once user resolves) in parallel
+    const userAndSavePromise = supabase.auth.getUser().then(async (res) => {
+        const authUser = res.data.user
+        if (!authUser) return { user: null, isSaved: false }
+        const { data: saveState } = await supabase
+            .from('saved_rooms')
+            .select('id')
+            .eq('user_id', authUser.id)
+            .eq('room_id', params.id)
+            .maybeSingle()
+        return { user: authUser, isSaved: !!saveState }
+    })
+
+    const [roomBundle, authState] = await Promise.all([
+        getRoomBundle(params.id),
+        userAndSavePromise,
     ])
 
-    const { data: room, error } = roomRes
+    const { room, error, ratingsData } = roomBundle
     if (error || !room) {
         notFound()
     }
 
-    const user = userRes.data.user
-    const ratingsData = ratingsRes.data
-
-    let initialIsSaved = false
-    if (user) {
-        const { data: saveState } = await supabase
-            .from('saved_rooms')
-            .select('id')
-            .eq('user_id', user.id)
-            .eq('room_id', room.id)
-            .maybeSingle()
-        if (saveState) initialIsSaved = true
-    }
+    const user = authState.user
+    const initialIsSaved = authState.isSaved
+    const ownerProfile = Array.isArray(room.profiles) ? room.profiles[0] : room.profiles
 
     // Log room view for owner analytics (fire-and-forget, non-blocking)
     if (!user || user.id !== room.owner_id) {
@@ -274,7 +333,8 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                              deposit={room.security_deposit}
                                              location={room.landmark ? `${room.landmark}, ${room.address}` : room.address}
                                              roomType={room.room_type}
-                                             ownerName={isGuestListing ? guestName || undefined : room.profiles?.full_name || undefined}
+                                             ownerName={isGuestListing ? guestName || undefined : ownerProfile?.full_name || undefined}
+                                             imageUrl={images[0]}
                                          />
                                          <LikeButton roomId={room.id} initialIsSaved={initialIsSaved} className="relative transition-transform hover:scale-105" />
                                     </div>
@@ -468,14 +528,14 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     <div className="w-12 h-12 bg-[#FF9F0A]/15 rounded-full flex items-center justify-center overflow-hidden flex-shrink-0 border border-[#FF9F0A]/25">
                                         {isGuestListing ? (
                                             <div className="text-[#FF6B4A] font-semibold text-xl">{guestName?.charAt(0).toUpperCase()}</div>
-                                        ) : room.profiles?.profile_image ? (
-                                            <img src={room.profiles.profile_image} alt="" className="w-full h-full object-cover" />
+                                        ) : ownerProfile?.profile_image ? (
+                                            <img src={ownerProfile.profile_image} alt="" className="w-full h-full object-cover" />
                                         ) : (
                                             <i className="fa-solid fa-user text-lg text-[#FF6B4A]" />
                                         )}
                                     </div>
                                     <div className="min-w-0">
-                                        <p className="font-semibold text-[var(--text-primary)] truncate text-sm">{guestName || room.profiles?.full_name || 'Verified Owner'}</p>
+                                        <p className="font-semibold text-[var(--text-primary)] truncate text-sm">{guestName || ownerProfile?.full_name || 'Verified Owner'}</p>
                                         <p className="text-xs text-[var(--text-secondary)] font-medium flex items-center gap-1 mt-0.5">
                                             {isGuestListing ? (
                                                 <><i className="fa-solid fa-user text-[11px] text-[#FF9F0A] mr-0.5" /> Guest Owner</>
@@ -490,9 +550,9 @@ export default async function RoomDetailsPage({ params }: { params: { id: string
                                     roomId={room.id}
                                     ownerId={room.owner_id}
                                     isLoggedIn={!!user}
-                                    ownerName={guestName || room.profiles?.full_name || "Owner"}
-                                    ownerPhone={guestPhone || room.profiles?.phone || ""}
-                                    ownerImage={isGuestListing ? undefined : room.profiles?.profile_image}
+                                    ownerName={guestName || ownerProfile?.full_name || "Owner"}
+                                    ownerPhone={guestPhone || ownerProfile?.phone || ""}
+                                    ownerImage={isGuestListing ? undefined : ownerProfile?.profile_image}
                                 />
 
                                 <BookWithDeposit

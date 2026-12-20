@@ -62,6 +62,7 @@ export default function RoomCard({
                             title={title} 
                             text={`Check out this ${type.toLowerCase()} in ${location} on Kanelijo for ₹${price.toLocaleString('en-IN')}/month!`} 
                             url={`/rooms/${id}`}
+                            imageUrl={galleryImages[0]}
                         />
                     </div>
 
