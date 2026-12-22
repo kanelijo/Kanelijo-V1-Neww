@@ -14,7 +14,6 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
         const isActionRoute = 
             pathname.startsWith('/dashboard') || 
             pathname.startsWith('/list-') || 
-            pathname.startsWith('/become-a-host') ||
             pathname.startsWith('/booking')
 
         if (!isActionRoute) return
@@ -70,7 +69,6 @@ export default function ProfileCompletionGate({ children }: { children: React.Re
                 const isActionRoute = 
                     pathname.startsWith('/dashboard') || 
                     pathname.startsWith('/list-') || 
-                    pathname.startsWith('/become-a-host') ||
                     pathname.startsWith('/booking')
 
                 if (isActionRoute) {
