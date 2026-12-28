@@ -1,4 +1,5 @@
-import { createClient } from '@/utils/supabase/server';
+import { unstable_cache } from 'next/cache';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { Metadata } from 'next';
 import LibraryCard from '@/components/libraries/LibraryCard';
 import { BookOpen } from 'lucide-react';
@@ -17,45 +18,60 @@ export const metadata: Metadata = {
     }
 }
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+function getPublicSupabase() {
+    return createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    );
+}
+
+const getCachedLibraries = unstable_cache(
+    async () => {
+        const supabase = getPublicSupabase();
+
+        const [{ data: rawLibraries, error }, { data: ratingsData }] = await Promise.all([
+            supabase.from('libraries').select('*, profiles!owner_id(is_premium_library)'),
+            supabase.from('library_ratings').select('library_id, rating'),
+        ]);
+
+        if (error) throw error;
+
+        return (rawLibraries || []).map(lib => {
+            const matchingRatings = (ratingsData || []).filter(r => r.library_id === lib.id);
+            return {
+                ...lib,
+                total_reviews: matchingRatings.length,
+                average_rating: matchingRatings.length > 0
+                    ? matchingRatings.reduce((sum, r) => sum + r.rating, 0) / matchingRatings.length
+                    : 0
+            };
+        }).sort((a, b) => {
+            const aPremium = a.profiles?.is_premium_library ? 1 : 0;
+            const bPremium = b.profiles?.is_premium_library ? 1 : 0;
+            if (aPremium !== bPremium) return bPremium - aPremium;
+
+            if (a.average_rating !== b.average_rating) {
+                return b.average_rating - a.average_rating;
+            }
+
+            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        });
+    },
+    ['libraries-list'],
+    { revalidate: 300, tags: ['libraries'] }
+);
 
 export default async function LibrariesPage() {
-    const supabase = createClient();
-
-    // Fetch libraries with owner premium status
-    const { data: rawLibraries, error } = await supabase
-        .from('libraries')
-        .select('*, profiles!owner_id(is_premium_library)');
-
-    // Safely fetch ratings directly to avoid dependency on Postgres Views breaking foreign keys
-    const { data: ratingsData } = await supabase
-        .from('library_ratings')
-        .select('library_id, rating')
-        
-    // Sort libraries: Premium first, then by the Ranking Algorithm (Rating Math), then by newest
-    const libraries = rawLibraries?.map(lib => {
-        const matchingRatings = (ratingsData || []).filter(r => r.library_id === lib.id) || [];
-        return {
-            ...lib,
-            total_reviews: matchingRatings.length,
-            average_rating: matchingRatings.length > 0 
-                ? matchingRatings.reduce((sum, r) => sum + r.rating, 0) / matchingRatings.length 
-                : 0
-        }
-    }).sort((a, b) => {
-        // 1. Sponsorship Status Overrides Everything
-        const aPremium = a.profiles?.is_premium_library ? 1 : 0;
-        const bPremium = b.profiles?.is_premium_library ? 1 : 0;
-        if (aPremium !== bPremium) return bPremium - aPremium;
-        
-        // 2. High Ratings Priority
-        if (a.average_rating !== b.average_rating) {
-            return b.average_rating - a.average_rating;
-        }
-
-        // 3. Recency fallback
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
+    let libraries: any[] = [];
+    let error: { message: string } | null = null;
+    try {
+        libraries = await getCachedLibraries();
+    } catch (err: any) {
+        error = { message: err?.message || 'Unable to load libraries.' };
+    }
     // ItemList JSON-LD for Google to index all library deep links
     const libListJsonLd = {
         '@context': 'https://schema.org',

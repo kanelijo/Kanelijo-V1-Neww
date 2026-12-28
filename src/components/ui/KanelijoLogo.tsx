@@ -22,26 +22,15 @@ export function KanelijoLogo({
   const { box, px, text } = SIZE_MAP[size];
 
   return (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <span
-        className={cn(
-          "relative inline-flex shrink-0 items-center justify-center rounded-xl p-[2px] overflow-hidden",
-          box
-        )}
-        style={{
-          background:
-            "linear-gradient(135deg, #FFB340 0%, #FF9F0A 32%, #FF6B4A 68%, #FF375F 100%)",
-          boxShadow: "0 6px 18px -6px rgba(255, 107, 74, 0.55)",
-        }}
-      >
-        <Image
-          src="/main-logo.jpeg"
-          alt="Kanelijo Logo"
-          width={px}
-          height={px}
-          className="h-full w-full rounded-[10px] object-cover"
-        />
-      </span>
+    <span className={cn("inline-flex items-center gap-2 select-none", className)}>
+      <Image
+        src="/kanelijo-logo-transparent.png"
+        alt="Kanelijo Logo"
+        width={px}
+        height={px}
+        priority
+        className={cn("shrink-0 object-contain", box)}
+      />
       {showWordmark && (
         <span
           className={cn(

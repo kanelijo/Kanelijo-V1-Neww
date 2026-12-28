@@ -2,6 +2,7 @@ import { createClient } from '@/utils/supabase/server'
 import { redirect } from 'next/navigation'
 import { Lock, ShieldAlert } from 'lucide-react'
 import AdminShell from '@/components/admin/AdminShell'
+import { getNewListingEmailsSetting } from '@/lib/site-settings'
 
 export default async function AdminDashboard() {
     const supabase = createClient()
@@ -58,6 +59,7 @@ export default async function AdminDashboard() {
         { data: pendingProperties },
         { data: roomOwners },
         { data: propertyOwners },
+        initialEmailSetting,
     ] = await Promise.all([
         supabase.from('profiles').select('*', { count: 'exact', head: true }).neq('role', 'admin'),
         supabase.from('rooms').select('*', { count: 'exact', head: true }),
@@ -73,6 +75,7 @@ export default async function AdminDashboard() {
         supabase.from('properties').select('id, title, description, property_type, listing_type, price, address, city, images, contact_name, contact_phone, contact_whatsapp, created_at, user_id, profiles:profiles!user_id(full_name, phone, email)').in('status', ['Pending', 'pending', 'Pending Review', 'pending_review']).order('created_at', { ascending: false }),
         supabase.from('rooms').select('owner_id'),
         supabase.from('properties').select('user_id'),
+        getNewListingEmailsSetting(),
     ])
 
     // Compute distinct active hosts (users who have listed at least 1 room or property)
@@ -128,6 +131,7 @@ export default async function AdminDashboard() {
             pendingRooms={(pendingRooms || []) as any[]}
             pendingProperties={(pendingProperties || []) as any[]}
             adminUser={{ email: user.email, id: user.id }}
+            initialEmailSetting={initialEmailSetting}
         />
     )
 }

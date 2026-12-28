@@ -1,7 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import BackButton from '@/components/ui/BackButton';
-import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 
 export default async function PostJobPage() {
     const supabase = createClient();
@@ -25,15 +25,22 @@ export default async function PostJobPage() {
         const { data: { user } } = await supabaseServer.auth.getUser();
         if (!user) return;
 
-        const { data: newJob, error } = await supabaseServer.from('jobs').insert({
+        const { error } = await supabaseServer.from('jobs').insert({
             employer_id: user.id,
             title,
             description,
             job_type,
             salary_info,
             contact_phone
-        }).select().single();
+        });
 
+        if (error) {
+            console.error('Post job insert error:', error);
+            throw new Error(`Failed to post job: ${error.message}`);
+        }
+
+        revalidateTag('jobs');
+        revalidatePath('/jobs');
         redirect('/jobs');
     }
 

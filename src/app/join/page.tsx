@@ -15,15 +15,15 @@ const roles = [
     },
     {
         title: "Frontend & Full-Stack Engineer",
-        desc: "Help us build scalable features across Kanelijo Real Estate, Stay Discovery, Personal Financing tools, and community workflows using Next.js, TypeScript, and Tailwind CSS.",
+        desc: "Help us build fast, clean features across rooms, stays, properties, libraries, and student community workflows using Next.js, TypeScript, and Tailwind CSS.",
         tags: ["Next.js", "TypeScript", "Tailwind", "Remote"],
         icon: Briefcase,
         accent: "#FF6B4A",
     },
     {
-        title: "Real Estate & Finance Growth Associate",
-        desc: "Onboard property owners, coordinate verified real estate listings, and help expand Kanelijo's Personal Financing and student ecosystem across cities.",
-        tags: ["Real Estate", "Personal Finance", "Partnerships"],
+        title: "City Growth & Partnerships Associate",
+        desc: "Onboard local room and property owners, coordinate verified listings, and help grow Kanelijo communities across campuses and cities.",
+        tags: ["Partnerships", "Local Growth", "Outreach"],
         icon: Megaphone,
         accent: "#AF52DE",
     },
@@ -88,11 +88,11 @@ export default function JoinTeamPage() {
                     <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] mb-4 leading-[1.08]">
                         Build the future of <br />
                         <span className="mango-text-gradient">
-                            Real Estate, Stay &amp; Finance.
+                            Stays, Properties &amp; Student Life.
                         </span>
                     </h1>
                     <p className="text-sm sm:text-lg text-[var(--text-secondary)] max-w-2xl mx-auto font-normal leading-relaxed mb-5">
-                        Starting from student room finding, Kanelijo is scaling into Properties, Stay, Personal Financing, and student communities. Scroll down the roadmap &mdash; pick your role.
+                        From zero-brokerage rooms and PGs to local properties, study spaces, and student communities. Scroll down the roadmap &mdash; pick your role.
                     </p>
                     <div className="flex justify-center items-center gap-1.5 text-[var(--text-secondary)] text-xs sm:text-sm animate-bounce mt-2">
                         <span>Scroll to walk the road</span>
@@ -302,15 +302,15 @@ export default function JoinTeamPage() {
                             Why build with <span className="mango-text-gradient">Kanelijo</span>
                         </h2>
                         <p className="text-[#A1A1A6] text-sm mb-10 relative z-10 max-w-md mx-auto leading-relaxed">
-                            No corporate fluff. High ownership across Real Estate, Stay, Personal Financing, and Student Services.
+                            No corporate fluff. High ownership across rooms, stays, properties, libraries, and student communities.
                         </p>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
                             {[
-                                { title: "Real experience", body: "Work on live products across Real Estate, Verified Stays, and Personal Financing used across India." },
+                                { title: "Real experience", body: "Work on live products across rooms, stays, properties, and student communities used across India." },
                                 { title: "Student Community", body: "Lead student initiatives and build meaningful networks across colleges and local communities." },
                                 { title: "Flexible hours", body: "No fixed schedule. Outcomes and impact matter far more than clock hours." },
-                                { title: "Growth with Kanelijo", body: "Early builders and campus leaders get priority as Kanelijo scales into Real Estate and Finance." }
+                                { title: "Growth with Kanelijo", body: "Early builders and campus leaders get priority as Kanelijo grows across campuses and cities." }
                             ].map((perk, i) => (
                                 <div key={i} className="bg-[#15151A]/90 border border-white/10 rounded-[20px] p-5 text-left hover:border-[#FF9F0A]/30 transition-colors">
                                     <CheckCircle2 className="w-4 h-4 text-[#FF9F0A] mb-2.5" aria-hidden="true" />

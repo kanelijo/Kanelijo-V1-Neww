@@ -2,13 +2,18 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
+import { newListingEmailHtml } from '@/lib/emails/new-listing'
 
-// Use Service Role to bypass RLS for guest listings
-const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-)
+function getAdminSupabase() {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+    if (!url || !key) {
+        throw new Error('Supabase server credentials are not configured.')
+    }
+    return createClient(url, key)
+}
 
 export async function submitGuestLibraryListing(formData: {
     title: string
@@ -20,6 +25,8 @@ export async function submitGuestLibraryListing(formData: {
     longitude: number
     images: string[]
 }) {
+    const supabase = getAdminSupabase()
+
     // 1. Fetch Fallback Admin Profile (First user created)
     const { data: fallbackProfile } = await supabase
         .from('profiles')
@@ -48,7 +55,7 @@ export async function submitGuestLibraryListing(formData: {
                 images: formData.images,
             }
         ])
-        .select()
+        .select('id')
         .single()
 
     if (error) {
@@ -56,9 +63,27 @@ export async function submitGuestLibraryListing(formData: {
         return { error: `Failed to publish listing: ${error.message}` }
     }
 
-    // Force Next.js to purge the edge cache
-    revalidatePath('/libraries')
+    // 3. Alert Kanelijo team via email for review
+    if (process.env.RESEND_API_KEY) {
+        resend.emails.send({
+            from: FROM_EMAIL,
+            to: [TEAM_EMAIL],
+            subject: `[Approval Required] Guest Library "${formData.title}" submitted on Kanelijo`,
+            html: newListingEmailHtml({
+                type: 'library',
+                title: formData.title,
+                ownerName: 'Guest Owner (Quick List)',
+                ownerEmail: 'No account (Quick List)',
+                listingId: data.id,
+                location: formData.address,
+                price: `₹${formData.monthly_fee}/month`,
+                adminReview: true,
+            }),
+        }).catch(console.error)
+    }
 
-    // 3. Redirect to the newly created library
-    redirect(`/libraries/${data.id}?success=unclaimed`)
+    revalidateTag('libraries')
+    revalidatePath('/libraries')
+    revalidatePath('/admin')
+    redirect(`/libraries/${data.id}`)
 }

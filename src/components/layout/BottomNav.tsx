@@ -83,6 +83,7 @@ export default function BottomNav() {
             <Link
               key={tab.key}
               href={tab.href}
+              prefetch={true}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors relative ${
                 isAddButton
                   ? ""

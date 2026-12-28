@@ -3,6 +3,11 @@
 import { createAdminClient } from '@/utils/supabase/admin'
 import { createClient } from '@/utils/supabase/server'
 import { revalidatePath, revalidateTag } from 'next/cache'
+import {
+    isNewListingEmailsEnabled,
+    isMissingSiteSettingsTableError,
+    NEW_LISTING_EMAILS_KEY,
+} from '@/lib/site-settings'
 
 export async function deleteSystemUser(targetUserId: string) {
     if (!targetUserId) throw new Error('No user ID provided.')
@@ -63,6 +68,10 @@ export async function deleteSystemEntity(entityId: string, table: 'rooms' | 'pro
     }
 
     revalidatePath('/admin')
+    revalidatePath(`/${table}`)
+    if (table === 'libraries' || table === 'shops') {
+        revalidateTag(table)
+    }
     return { success: true }
 }
 
@@ -138,8 +147,8 @@ export async function approvePendingRoom(roomId: string, ownerId: string) {
         }
     }
 
-    // Fire instant alert to subscribed users now that the room is approved & live
-    if (approvedRoom) {
+    // Fire instant alert to subscribed users only if enabled in Admin Settings
+    if (approvedRoom && (await isNewListingEmailsEnabled())) {
         fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -298,7 +307,7 @@ export async function approvePendingProperty(propertyId: string) {
         return { error: error.message }
     }
 
-    if (approvedProperty) {
+    if (approvedProperty && (await isNewListingEmailsEnabled())) {
         fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -352,4 +361,47 @@ export async function denyPendingProperty(propertyId: string, reason: string) {
     revalidatePath('/')
 
     return { success: true }
+}
+
+export async function updateNewListingEmailsSetting(enabled: boolean): Promise<{
+    success?: boolean
+    enabled?: boolean
+    updatedAt?: string
+    error?: string
+    needsMigration?: boolean
+}> {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return { error: 'Unauthorized' }
+
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    if (profile?.role !== 'admin') return { error: 'Unauthorized: Admin only' }
+
+    const admin = createAdminClient()
+    const now = new Date().toISOString()
+    const { error } = await admin
+        .from('site_settings')
+        .upsert(
+            {
+                key: NEW_LISTING_EMAILS_KEY,
+                value: { enabled: Boolean(enabled) },
+                updated_at: now,
+                updated_by: user.id,
+            },
+            { onConflict: 'key' }
+        )
+
+    if (error) {
+        if (isMissingSiteSettingsTableError(error)) {
+            return {
+                error: 'The site_settings table is missing in Supabase. Run the SQL snippet below once to enable saving.',
+                needsMigration: true,
+            }
+        }
+        console.error('Error updating new listing emails setting:', error)
+        return { error: error.message || 'Failed to update setting.' }
+    }
+
+    revalidatePath('/admin')
+    return { success: true, enabled: Boolean(enabled), updatedAt: now }
 }

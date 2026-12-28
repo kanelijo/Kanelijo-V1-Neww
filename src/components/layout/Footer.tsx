@@ -17,7 +17,7 @@ export default function Footer() {
                 <KanelijoLogo size="sm" />
               </Link>
               <p className="text-[var(--text-secondary)] text-xs sm:text-sm leading-relaxed max-w-md">
-                Starting with zero-brokerage room finding, Kanelijo has expanded into Real Estate &amp; Properties, Verified Stay, Personal Financing, and Student Services across India.
+                Zero-brokerage verified rooms, PGs, properties, study libraries, and student communities across India — connecting seekers directly with owners.
               </p>
             </div>
 
@@ -139,7 +139,7 @@ export default function Footer() {
             {/* Block 3: Financing & Partners */}
             <div>
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-4">
-                Financing &amp; Partners
+                Company &amp; Partners
               </h3>
               <ul className="space-y-3">
                 <li>
@@ -243,7 +243,7 @@ export default function Footer() {
           </p>
 
           <p className="font-medium">
-            Real Estate · Stay · Personal Financing ·{" "}
+            Rooms · Properties · Student Living ·{" "}
             <span className="mango-text-gradient font-semibold">
               #kanelijocommunity
             </span>

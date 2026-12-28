@@ -1,4 +1,5 @@
-import { createClient } from '@/utils/supabase/server';
+import { unstable_cache } from 'next/cache';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import JobCard from '@/components/jobs/JobCard';
 import { Briefcase } from 'lucide-react';
 import Link from 'next/link';
@@ -15,17 +16,40 @@ export const metadata: Metadata = {
     }
 }
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+function getPublicSupabase() {
+    return createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    );
+}
+
+const getCachedJobs = unstable_cache(
+    async () => {
+        const supabase = getPublicSupabase();
+        const { data, error } = await supabase
+            .from('jobs')
+            .select('*')
+            .eq('is_active', true)
+            .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        return data || [];
+    },
+    ['jobs-list'],
+    { revalidate: 300, tags: ['jobs'] }
+);
 
 export default async function JobsPage() {
-    const supabase = createClient();
-
-    // Fetch active jobs
-    const { data: jobs, error } = await supabase
-        .from('jobs')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
+    let jobs: any[] = [];
+    let error: { message: string } | null = null;
+    try {
+        jobs = await getCachedJobs();
+    } catch (err: any) {
+        error = { message: err?.message || 'Unable to load jobs.' };
+    }
 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24">

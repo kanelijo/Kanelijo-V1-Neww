@@ -1,33 +1,33 @@
 "use client";
 
-import { Building2, BedDouble, Wallet, Users } from "lucide-react";
+import { Building2, BedDouble, BookOpen, Users } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 
 export default function FeaturesHighlight() {
     const features = [
         {
-            icon: Building2,
-            color: "#FF9F0A",
-            title: "Real Estate & Properties",
-            desc: "Buy, sell, or rent verified homes and plots with zero brokerage.",
-        },
-        {
             icon: BedDouble,
-            color: "#FF6B4A",
-            title: "Verified Stay",
-            desc: "Owner-verified student rooms and PGs with direct phone contact.",
+            color: "#FF9F0A",
+            title: "Verified Rooms & PGs",
+            desc: "Owner-verified rooms, hostels, and flats with direct phone contact and zero brokerage.",
         },
         {
-            icon: Wallet,
+            icon: Building2,
+            color: "#FF6B4A",
+            title: "Properties & Flats",
+            desc: "Discover homes, plots, and rental properties directly from owners without middlemen.",
+        },
+        {
+            icon: BookOpen,
             color: "#FF375F",
-            title: "Personal Financing",
-            desc: "Simple personal financing built for students and property buyers.",
+            title: "Libraries & Education",
+            desc: "Quiet study libraries, coaching institutes, and everyday essentials near your campus.",
         },
         {
             icon: Users,
             color: "#AF52DE",
-            title: "Students & Communities",
-            desc: "Libraries, coachings, study essentials, and student referral rewards.",
+            title: "Student Communities",
+            desc: "Area-wise WhatsApp groups, local updates, and direct UPI referral rewards.",
         },
     ];
 
@@ -35,14 +35,14 @@ export default function FeaturesHighlight() {
         <section className="text-left">
             <div className="mb-8">
                 <p className="text-xs font-semibold tracking-wider text-[#FF9F0A] uppercase">
-                    Beyond Room Finding
+                    Built Around You
                 </p>
                 <h2 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-                    One ecosystem.{" "}
-                    <span className="mango-text-gradient">Four core pillars.</span>
+                    One calm platform.{" "}
+                    <span className="mango-text-gradient">Everything for student living.</span>
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-                    Starting with rooms, now powering properties, stays, financing, and student services across India.
+                    Starting with zero-brokerage rooms, connecting stays, properties, study spaces, and local communities across India.
                 </p>
             </div>
 

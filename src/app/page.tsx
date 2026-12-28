@@ -35,8 +35,8 @@ const getHomeCounts = unstable_cache(
 );
 
 export const metadata: Metadata = {
-    title: "Kanelijo — Real Estate, Stay, Personal Financing & Student Services",
-    description: "Starting with room finding services, Kanelijo has opened wide into Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities across India.",
+    title: "Kanelijo — Verified Rooms, PGs, Properties & Student Living",
+    description: "Zero-brokerage verified rooms, PGs, hostels, properties, study libraries, and student communities across India — connecting seekers directly with owners.",
     alternates: { canonical: 'https://kanelijo.com' },
 };
 
@@ -52,7 +52,7 @@ export default async function Home() {
         '@type': 'LocalBusiness',
         '@id': 'https://kanelijo.com/#localbusiness',
         name: 'Kanelijo',
-        description: 'More than room finding — Kanelijo spans Real Estate & Properties, Verified Stay, Personal Financing, and Student Essentials across India.',
+        description: 'Zero-brokerage verified rooms, PGs, properties, study libraries, and student essentials across India.',
         url: 'https://kanelijo.com',
         logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
         image: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
@@ -70,7 +70,7 @@ export default async function Home() {
             longitude: 77.0835,
         },
         areaServed: ['India'],
-        serviceType: ['Real Estate', 'Properties', 'Plots', 'Personal Financing', 'Stay', 'Rooms', 'PG Rooms', 'Flats', 'Student Communities', 'Libraries'],
+        serviceType: ['Rooms', 'PG Rooms', 'Hostels', 'Flats', 'Properties', 'Student Communities', 'Libraries', 'Coaching'],
         openingHoursSpecification: {
             '@type': 'OpeningHoursSpecification',
             dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
@@ -84,7 +84,7 @@ export default async function Home() {
         '@type': 'WebPage',
         '@id': 'https://kanelijo.com/referral#webpage',
         name: '#kanelijocommunity & Kanelijo Referral Program (KRP)',
-        description: 'Join #kanelijocommunity across India to connect students, earn direct UPI rewards, and power zero-brokerage stays & real estate.',
+        description: 'Join #kanelijocommunity across India to connect students, earn direct UPI rewards, and power zero-brokerage stays & properties.',
         url: 'https://kanelijo.com/referral',
         isPartOf: {
             '@type': 'WebSite',

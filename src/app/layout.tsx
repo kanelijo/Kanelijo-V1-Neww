@@ -33,15 +33,15 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
     title: {
-        default: "Kanelijo — Real Estate, Verified Stay, Personal Financing & Student Services",
+        default: "Kanelijo — Verified Rooms, PGs, Properties & Student Living",
         template: "%s | Kanelijo"
     },
-    description: "Starting with zero-brokerage room finding, Kanelijo is now a complete platform for Real Estate & Properties, Stay, Personal Financing, and Student Communities across India.",
+    description: "Zero-brokerage verified rooms, PGs, hostels, flats, properties, study libraries, and student communities across India — connecting you directly with owners.",
     keywords: [
-        "kanelijo", "kanelijocommunity", "real estate india", "properties for sale", "plots near me",
-        "personal financing", "student financing", "stay rooms india", "rooms for rent", "pg near me",
-        "hostel near me", "verified rooms", "zero brokerage rooms", "library near me",
-        "study library", "coaching classes", "student communities", "single room", "flat for rent", "1bhk",
+        "kanelijo", "kanelijocommunity", "rooms for rent", "pg near me", "hostel near me",
+        "student accommodation", "verified rooms", "zero brokerage rooms", "flat for rent", "1bhk",
+        "properties for sale", "plots near me", "library near me", "study library",
+        "coaching classes", "student communities", "single room",
     ],
     metadataBase: new URL('https://www.kanelijo.com'),
     alternates: {
@@ -63,8 +63,8 @@ export const metadata: Metadata = {
         ],
     },
     openGraph: {
-        title: "Kanelijo — Real Estate, Stay, Personal Financing & Student Services",
-        description: "More than room finding: Kanelijo connects India across Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities.",
+        title: "Kanelijo — Verified Rooms, PGs, Properties & Student Living",
+        description: "Find zero-brokerage rooms, PGs, verified properties, study libraries, and local student communities across India.",
         url: 'https://kanelijo.com',
         siteName: 'Kanelijo',
         locale: 'en_IN',
@@ -73,13 +73,13 @@ export const metadata: Metadata = {
             url: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
             width: 512,
             height: 512,
-            alt: 'Kanelijo — Properties, Stay, Personal Financing & Student Services',
+            alt: 'Kanelijo — Rooms, PGs, Properties & Student Living',
         }],
     },
     twitter: {
         card: 'summary_large_image',
-        title: "Kanelijo — Real Estate, Stay & Personal Financing in India",
-        description: "Properties, Verified Stay, Personal Financing, and Student Essentials across India.",
+        title: "Kanelijo — Verified Rooms, PGs & Student Living in India",
+        description: "Zero-brokerage rooms, PGs, properties, libraries, and student essentials across India.",
     },
     appleWebApp: {
         capable: true,
@@ -149,10 +149,10 @@ export default function RootLayout({
                                     '@type': 'Organization',
                                     '@id': 'https://kanelijo.com/#organization',
                                     name: 'Kanelijo',
-                                    alternateName: ['Kanelijo Real Estate & Stay', '#kanelijocommunity'],
+                                    alternateName: ['Kanelijo Rooms & Stays', '#kanelijocommunity'],
                                     url: 'https://kanelijo.com',
                                     logo: 'https://res.cloudinary.com/dbfhzoeid/image/upload/v1714494191/kanelijo/logo_uvjzzp.png',
-                                    description: 'Beginning with zero-brokerage room finding services, Kanelijo has expanded into Real Estate & Properties, Verified Stay, Personal Financing, and Student Communities across India.',
+                                    description: 'Zero-brokerage verified rooms, PGs, hostels, properties, study libraries, and student communities across India.',
                                     foundingDate: '2026',
                                     areaServed: [
                                         { '@type': 'Country', name: 'India' },
@@ -166,7 +166,7 @@ export default function RootLayout({
                                     '@id': 'https://kanelijo.com/#website',
                                     url: 'https://kanelijo.com',
                                     name: 'Kanelijo',
-                                    alternateName: ['Kanelijo Real Estate & Stay'],
+                                    alternateName: ['Kanelijo Rooms & Stays'],
                                     publisher: { '@id': 'https://kanelijo.com/#organization' },
                                     potentialAction: {
                                         '@type': 'SearchAction',
@@ -184,9 +184,9 @@ export default function RootLayout({
                                     hasPart: [
                                         {
                                             '@type': 'WebPage',
-                                            name: 'Real Estate & Properties',
+                                            name: 'Properties & Flats',
                                             url: 'https://kanelijo.com/properties',
-                                            description: 'Buy, sell, or rent homes, plots, and commercial properties with zero brokerage.'
+                                            description: 'Browse verified flats, homes, plots, and local properties with direct owner contact.'
                                         },
                                         {
                                             '@type': 'WebPage',

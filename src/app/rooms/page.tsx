@@ -29,6 +29,7 @@ const getCachedFeaturedRooms = unstable_cache(
             .from('rooms')
             .select('id')
             .eq('is_featured', true)
+            .eq('status', 'Available')
             .order('created_at', { ascending: false })
             .limit(10)
 
@@ -64,6 +65,7 @@ const getCachedRooms = unstable_cache(
             let query = supabase
                 .from('rooms_with_ratings')
                 .select('id, title, room_type, landmark, address, rent_monthly, average_rating, images, amenities, latitude, longitude')
+                .eq('status', 'Available')
                 .order('created_at', { ascending: false })
                 .limit(60)
             if (q) query = query.or(`title.ilike.%${q}%,address.ilike.%${q}%,landmark.ilike.%${q}%`)

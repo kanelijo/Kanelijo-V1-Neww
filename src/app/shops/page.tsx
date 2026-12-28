@@ -1,4 +1,5 @@
-import { createClient } from '@/utils/supabase/server';
+import { unstable_cache } from 'next/cache';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { Store } from 'lucide-react';
@@ -17,42 +18,60 @@ export const metadata: Metadata = {
 }
 import BackButton from '@/components/ui/BackButton';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
+
+function getPublicSupabase() {
+    return createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    );
+}
+
+const getCachedShops = unstable_cache(
+    async () => {
+        const supabase = getPublicSupabase();
+
+        const [{ data: rawShops, error }, { data: ratingsData }] = await Promise.all([
+            supabase.from('shops').select('*, profiles!owner_id(is_premium_shop)'),
+            supabase.from('shop_ratings').select('shop_id, rating'),
+        ]);
+
+        if (error) throw error;
+
+        return (rawShops || []).map(shop => {
+            const matchingRatings = (ratingsData || []).filter(r => r.shop_id === shop.id);
+            return {
+                ...shop,
+                total_reviews: matchingRatings.length,
+                average_rating: matchingRatings.length > 0
+                    ? matchingRatings.reduce((sum, r) => sum + r.rating, 0) / matchingRatings.length
+                    : 0
+            };
+        }).sort((a, b) => {
+            const aPremium = a.profiles?.is_premium_shop ? 1 : 0;
+            const bPremium = b.profiles?.is_premium_shop ? 1 : 0;
+            if (aPremium !== bPremium) return bPremium - aPremium;
+
+            if (a.average_rating !== b.average_rating) {
+                return b.average_rating - a.average_rating;
+            }
+
+            return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        });
+    },
+    ['shops-list'],
+    { revalidate: 300, tags: ['shops'] }
+);
 
 export default async function ShopsPage() {
-    const supabase = createClient();
-
-    // Fetch shops with owner premium status
-    const { data: rawShops, error } = await supabase
-        .from('shops')
-        .select('*, profiles!owner_id(is_premium_shop)');
-
-    // Safely fetch ratings directly
-    const { data: ratingsData } = await supabase
-        .from('shop_ratings')
-        .select('shop_id, rating')
-
-    // Sort shops: Premium first, then ranking, then newest
-    const shops = rawShops?.map(shop => {
-        const matchingRatings = (ratingsData || []).filter(r => r.shop_id === shop.id) || [];
-        return {
-            ...shop,
-            total_reviews: matchingRatings.length,
-            average_rating: matchingRatings.length > 0 
-                ? matchingRatings.reduce((sum, r) => sum + r.rating, 0) / matchingRatings.length 
-                : 0
-        }
-    }).sort((a, b) => {
-        const aPremium = a.profiles?.is_premium_shop ? 1 : 0;
-        const bPremium = b.profiles?.is_premium_shop ? 1 : 0;
-        if (aPremium !== bPremium) return bPremium - aPremium;
-        
-        if (a.average_rating !== b.average_rating) {
-            return b.average_rating - a.average_rating;
-        }
-
-        return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
+    let shops: any[] = [];
+    let error: { message: string } | null = null;
+    try {
+        shops = await getCachedShops();
+    } catch (err: any) {
+        error = { message: err?.message || 'Unable to load shops.' };
+    }
     // ItemList JSON-LD
     const shopListJsonLd = {
         '@context': 'https://schema.org',

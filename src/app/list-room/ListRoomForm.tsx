@@ -559,11 +559,18 @@ export default function ListRoomForm({ isGuestMode = false }: { isGuestMode?: bo
                     uploadData.append('signature', signature);
                     uploadData.append('folder', folder);
 
-                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-                        method: 'POST',
-                        body: uploadData,
-                        signal: AbortSignal.timeout(600000) // 10 minute timeout per image for extremely slow networks (2 KB/s)
-                    });
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 90000);
+                    let res: Response;
+                    try {
+                        res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+                            method: 'POST',
+                            body: uploadData,
+                            signal: controller.signal,
+                        });
+                    } finally {
+                        clearTimeout(timeoutId);
+                    }
 
                     const uploadResult = await res.json();
 

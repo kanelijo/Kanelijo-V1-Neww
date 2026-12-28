@@ -1,4 +1,5 @@
-import { createClient } from '@/utils/supabase/server';
+import { unstable_cache } from 'next/cache';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { Metadata } from 'next';
 import { BookOpen, Book, GraduationCap, PenTool, ShoppingBag, MapPin } from 'lucide-react';
 import Link from 'next/link';
@@ -48,7 +49,33 @@ export async function generateMetadata({ searchParams }: { searchParams: { categ
     }
 }
 
-export const dynamic = 'force-dynamic';
+function getPublicSupabase() {
+    return createSupabaseClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        { auth: { persistSession: false } }
+    );
+}
+
+const getCachedEducationServices = unstable_cache(
+    async (category: string) => {
+        const supabase = getPublicSupabase();
+        let query = supabase
+            .from('education_services')
+            .select('*')
+            .eq('status', 'active');
+
+        if (category !== 'all') {
+            query = query.eq('category', category);
+        }
+
+        const { data, error } = await query.order('created_at', { ascending: false });
+        if (error) throw error;
+        return data || [];
+    },
+    ['education-services'],
+    { revalidate: 300, tags: ['education'] }
+);
 
 const CATEGORIES = [
     { id: 'library', label: 'Libraries', icon: BookOpen },
@@ -59,21 +86,16 @@ const CATEGORIES = [
 ];
 
 export default async function EducationPage({ searchParams }: { searchParams: { category?: string; submitted?: string } }) {
-    const supabase = createClient();
     const activeCategory = searchParams.category || 'library';
     const submitted = searchParams.submitted === 'true';
 
-    // Fetch education services
-    let query = supabase
-        .from('education_services')
-        .select('*')
-        .eq('status', 'active');
-        
-    if (activeCategory !== 'all') {
-        query = query.eq('category', activeCategory);
+    let services: any[] = [];
+    let error: { message: string } | null = null;
+    try {
+        services = await getCachedEducationServices(activeCategory);
+    } catch (err: any) {
+        error = { message: err?.message || 'Unable to load services.' };
     }
-
-    const { data: services, error } = await query.order('created_at', { ascending: false });
 
     return (
         <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] pb-24">

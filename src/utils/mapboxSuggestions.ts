@@ -106,7 +106,7 @@ export async function searchMapboxAddresses(
             const nomRes = await fetch(
                 `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&q=${nomQuery}&viewbox=${minLng},${maxLat},${maxLng},${minLat}&bounded=1&limit=6`,
                 {
-                    headers: { 'Accept-Language': 'en', 'User-Agent': 'Kanelijo-App/1.0' }
+                    headers: { 'Accept-Language': 'en' }
                 }
             )
             const nomData = await nomRes.json()

@@ -26,7 +26,7 @@ async function geocodeAddress(address: string): Promise<[number, number] | null>
     try {
         const query = encodeURIComponent(address.toLowerCase().includes('sehore') ? address + ', India' : address + ', Sehore, Madhya Pradesh, India')
         const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${query}&limit=1`, {
-            headers: { 'Accept-Language': 'en', 'User-Agent': 'Kanelijo/1.0' }
+            headers: { 'Accept-Language': 'en' }
         })
         const data = await res.json()
         if (data && data.length > 0) {
@@ -93,8 +93,10 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                     setMapCenter([valid[0]._lat, valid[0]._lng])
                     setMapZoom(15)
                 } else if (valid.length > 1) {
-                    // Force map focal point on Sehore city center to gracefully handle any wildly distant legacy coordinates
-                    setMapCenter([23.2032, 77.0844])
+                    const avgLat = valid.reduce((sum, r) => sum + r._lat, 0) / valid.length
+                    const avgLng = valid.reduce((sum, r) => sum + r._lng, 0) / valid.length
+                    setMapCenter([avgLat, avgLng])
+                    setMapZoom(12)
                 }
                 setLoading(false)
             }
@@ -426,6 +428,42 @@ export default function InnerMap({ rooms, center = [23.2032, 77.0844], zoom = 13
                 )}
             </Map>
 
+
+            {/* In-Map Directions Button & Route Summary */}
+            {showDirectionsButton && (
+                <div className="absolute top-3 left-3 z-20 flex flex-col gap-2">
+                    {!isNavigating ? (
+                        <button
+                            type="button"
+                            onClick={handleGetDirections}
+                            disabled={navLoading}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--bg-surface-elevated)] backdrop-blur-xl border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] shadow-md hover:border-[#FF9F0A] transition-all disabled:opacity-60"
+                        >
+                            {navLoading ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FF9F0A]" />
+                            ) : (
+                                <Navigation className="w-3.5 h-3.5 text-[#FF9F0A]" />
+                            )}
+                            <span>{navLoading ? 'Finding route...' : 'Show Route'}</span>
+                        </button>
+                    ) : (
+                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#15151A]/90 backdrop-blur-xl border border-white/15 text-xs text-white shadow-md">
+                            <Navigation className="w-3.5 h-3.5 text-[#0A84FF]" />
+                            <span className="font-semibold tabular-nums">{routeInfo?.distance}</span>
+                            <span className="text-white/50">•</span>
+                            <span className="tabular-nums">{routeInfo?.duration}</span>
+                            <button
+                                type="button"
+                                onClick={handleClearRoute}
+                                aria-label="Clear route"
+                                className="ml-1 text-white/70 hover:text-white"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Navigation error */}
             {navError && (

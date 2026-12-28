@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import imageCompression from 'browser-image-compression'
 import { submitPropertyListing } from './actions'
+import { uploadImagesToCloudinary } from '@/lib/cloudinary-upload'
 import dynamic from 'next/dynamic'
 
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
@@ -232,30 +233,13 @@ export default function ListPropertyForm() {
             let imageUrls: string[] = []
 
             if (imageFiles.length > 0) {
-                const signRes = await fetch('/api/cloudinary-sign?folder=kanelijo-properties')
-                if (!signRes.ok) throw new Error('Could not authorize photo upload server.')
-                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json()
-
-                const uploadPromises = imageFiles.map(async (file, idx) => {
-                    const uploadData = new FormData()
-                    uploadData.append('file', file)
-                    uploadData.append('api_key', apiKey)
-                    uploadData.append('timestamp', timestamp)
-                    uploadData.append('signature', signature)
-                    uploadData.append('folder', folder)
-
-                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-                        method: 'POST',
-                        body: uploadData
-                    })
-                    const data = await res.json()
-                    if (!res.ok) throw new Error(data.error?.message || 'Upload failed')
-
-                    setUploadProgress(Math.round(((idx + 1) / imageFiles.length) * 100))
-                    return data.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/')
+                setUploadProgress(0)
+                imageUrls = await uploadImagesToCloudinary(imageFiles, {
+                    folder: 'kanelijo-properties',
+                    maxSizeMB: 0.6,
+                    maxWidthOrHeight: 1200,
+                    onProgress: setUploadProgress,
                 })
-
-                imageUrls = await Promise.all(uploadPromises)
             }
 
             const formData = new FormData()

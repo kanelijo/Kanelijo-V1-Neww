@@ -9,6 +9,7 @@ import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
 import { newListingEmailHtml } from '@/lib/emails/new-listing'
 import { sendAdminListingAlert } from '@/lib/emails/admin-notifications'
 import { getNextListingCreditAmount } from '@/lib/referral-constants'
+import { isNewListingEmailsEnabled } from '@/lib/site-settings'
 
 /**
  * Check if the current user needs to pay to list another room.
@@ -195,8 +196,8 @@ export async function submitRoomListing(formData: {
         }
     }
 
-    if (roomStatus === 'Available') {
-        // Fire instant alert to all subscribed users only when published directly
+    if (roomStatus === 'Available' && (await isNewListingEmailsEnabled())) {
+        // Fire instant alert to all subscribed users only when published directly and enabled in Admin Settings
         fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL ? 'https://kanelijo.com' : 'http://localhost:3000'}/api/email/instant-alert`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },

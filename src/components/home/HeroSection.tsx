@@ -64,7 +64,7 @@ export default function HeroSection({
                     transition={{ duration: 0.45, delay: 0.04 }}
                     className="text-[11px] font-semibold tracking-wider uppercase text-[var(--text-secondary)] mb-3"
                 >
-                    Real Estate · Stay · Personal Financing · Students
+                    Rooms · PGs · Properties · Student Living
                 </motion.p>
 
                 {/* Apple-scale Editorial Heading */}
@@ -89,7 +89,7 @@ export default function HeroSection({
                     transition={{ duration: 0.55, delay: 0.12 }}
                     className="mx-auto mt-5 max-w-2xl text-lg leading-snug font-medium text-[var(--text-secondary)] sm:text-2xl"
                 >
-                    Zero-brokerage stays, verified properties, personal financing, and student essentials in one calm platform.
+                    Zero-brokerage rooms, PGs, verified properties, study libraries, and student communities in one calm platform.
                 </motion.p>
 
                 {/* Apple Pill CTA Strip */}
@@ -99,17 +99,17 @@ export default function HeroSection({
                     transition={{ duration: 0.5, delay: 0.18 }}
                     className="mt-8 flex flex-wrap items-center justify-center gap-3"
                 >
-                    <PillLink href="/properties" variant="mango" size="lg">
+                    <PillLink href="/rooms" variant="mango" size="lg">
+                        <span>Find Rooms &amp; PGs</span>
+                    </PillLink>
+
+                    <PillLink href="/properties" variant="outline" size="lg">
                         <Building2 className="h-4 w-4" aria-hidden="true" />
                         <span>Explore Properties</span>
                     </PillLink>
 
-                    <PillLink href="/rooms" variant="outline" size="lg">
-                        <span>Find Stay &amp; Rooms</span>
-                    </PillLink>
-
                     <PillLink
-                        href={isLoggedIn ? "/list-property" : "/list-room"}
+                        href="/list-room"
                         variant="glass"
                         size="lg"
                     >
@@ -167,10 +167,10 @@ export default function HeroSection({
                                 <span>Built for India</span>
                             </div>
                             <p className="mt-2 text-lg font-semibold tracking-tight text-[var(--text-primary)] tabular-nums">
-                                4 Core Pillars
+                                Student-First
                             </p>
                             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                                Real Estate, Stay, Financing &amp; Student Tools
+                                Rooms, Stays, Properties &amp; Libraries
                             </p>
                         </div>
                     </motion.div>
@@ -185,7 +185,7 @@ export default function HeroSection({
                         <div className="relative w-full h-56 sm:h-72 md:h-80">
                             <Image
                                 src="/hero-banner.webp"
-                                alt="Kanelijo — Real Estate, Stay, Personal Financing & Student Services"
+                                alt="Kanelijo — Verified Rooms, PGs, Properties & Student Living"
                                 fill
                                 className="object-cover object-center"
                                 priority
@@ -220,11 +220,11 @@ export default function HeroSection({
                             </p>
                             <div className="mt-3 flex flex-wrap gap-1.5">
                                 {[
-                                    { href: "/rooms", label: "Stay & Rooms" },
-                                    { href: "/properties", label: "Real Estate" },
+                                    { href: "/rooms", label: "Rooms & PGs" },
+                                    { href: "/properties", label: "Properties" },
                                     { href: "/libraries", label: "Libraries" },
                                     { href: "/education", label: "Students" },
-                                    { href: "/contact?subject=Personal+Financing", label: "Financing" },
+                                    { href: "/communities", label: "Communities" },
                                 ].map((pill) => (
                                     <Link
                                         key={pill.label}

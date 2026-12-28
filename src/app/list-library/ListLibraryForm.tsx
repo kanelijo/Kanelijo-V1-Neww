@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import { uploadImagesToCloudinary } from '@/lib/cloudinary-upload';
 import { submitLibraryListing } from './actions';
 import dynamic from 'next/dynamic';
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
@@ -143,55 +144,18 @@ export default function ListLibraryForm({ isGuestMode = false }: { isGuestMode?:
 
             if (imageFiles.length > 0) {
                 setUploadProgress(0)
-
-                const signRes = await fetch('/api/cloudinary-sign');
-                if (!signRes.ok) {
-                    setError('Failed to securely contact image server. Check configuration.');
-                    setIsSubmitting(false);
-                    return;
-                }
-                
-                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
-
-                if (!cloudName || !apiKey || !signature || !timestamp) {
-                    setError('Server Configuration Error: Missing Cloudinary keys.');
-                    setIsSubmitting(false);
-                    return;
-                }
-
-                for (let i = 0; i < imageFiles.length; i++) {
-                    const file = imageFiles[i]
-                    
-                    const uploadData = new FormData();
-                    uploadData.append('file', file);
-                    uploadData.append('api_key', apiKey);
-                    uploadData.append('timestamp', timestamp);
-                    uploadData.append('signature', signature);
-                    uploadData.append('folder', folder);
-
-                    try {
-                        const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-                            method: 'POST',
-                            body: uploadData,
-                        });
-
-                        const uploadResult = await res.json();
-
-                        if (!res.ok) {
-                            throw new Error(uploadResult.error?.message || 'Upload failed');
-                        }
-
-                        // Optimize URL to serve WEBP format and limit dimensions for performance
-                        const optimizedUrl = uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
-                        
-                        imageUrls.push(optimizedUrl)
-                        setUploadProgress(Math.round(((i + 1) / imageFiles.length) * 100))
-                    } catch (err: any) {
-                        console.error('Cloudinary Upload error:', err)
-                        setError(`Failed to upload image ${i + 1}: ${err.message}`)
-                        setIsSubmitting(false)
-                        return
-                    }
+                try {
+                    imageUrls = await uploadImagesToCloudinary(imageFiles, {
+                        folder: 'kanelijo-libraries',
+                        maxSizeMB: 0.6,
+                        maxWidthOrHeight: 1200,
+                        onProgress: setUploadProgress,
+                    })
+                } catch (err: any) {
+                    console.error('Cloudinary Upload error:', err)
+                    setError(`Failed to upload images: ${err?.message || 'Upload failed'}`)
+                    setIsSubmitting(false)
+                    return
                 }
             }
 

@@ -1,7 +1,7 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { sendListingPublishedEmail } from '@/utils/sendListingEmail';
 import { sendWhatsAppMessage } from '@/utils/sendWhatsApp';
 import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend';
@@ -50,23 +50,27 @@ export async function submitLibraryListing(formData: {
     const firstName = profile?.full_name?.split(' ')[0] || user.user_metadata?.full_name?.split(' ')[0] || 'Owner';
 
     // Notify Kanelijo team about the new library listing
-    resend.emails.send({
-        from: FROM_EMAIL,
-        to: [TEAM_EMAIL],
-        subject: `[New Library] "${formData.title}" just listed on Kanelijo`,
-        html: newListingEmailHtml({
-            type: 'library',
-            title: formData.title,
-            ownerName: profile?.full_name || firstName,
-            ownerEmail: user.email || '',
-            listingId: newLibrary.id,
-            location: formData.address,
-            price: `₹${formData.monthly_fee}/month`,
-        }),
-    }).catch(console.error)
+    if (process.env.RESEND_API_KEY) {
+        resend.emails.send({
+            from: FROM_EMAIL,
+            to: [TEAM_EMAIL],
+            subject: `[New Library] "${formData.title}" just listed on Kanelijo`,
+            html: newListingEmailHtml({
+                type: 'library',
+                title: formData.title,
+                ownerName: profile?.full_name || firstName,
+                ownerEmail: user.email || '',
+                listingId: newLibrary.id,
+                location: formData.address,
+                price: `₹${formData.monthly_fee}/month`,
+            }),
+        }).catch(console.error)
+    }
 
     // Force Next.js to purge the edge cache and instantly show the new library
+    revalidateTag('libraries');
     revalidatePath('/libraries');
+    revalidatePath('/');
 
     // Return success with library ID (client shows celebration screen)
     return { success: true, libraryId: newLibrary.id };

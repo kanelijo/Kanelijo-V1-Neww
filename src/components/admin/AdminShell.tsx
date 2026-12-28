@@ -8,13 +8,15 @@ import {
     CreditCard, ShieldAlert, Activity, Database, Flame,
     IndianRupee, Globe, LogOut, ChevronRight, Star,
     CheckCircle2, XCircle, Trash2, Zap, BarChart3,
-    Clock, TrendingUp, Package, Menu, X, Edit3
+    Clock, TrendingUp, Package, Menu, X, Edit3, Settings
 } from 'lucide-react'
 import DeleteUserButton from './DeleteUserButton'
 import DeleteEntityButton from './DeleteEntityButton'
 import ToggleFeaturedButton from './ToggleFeaturedButton'
 import AdminRoomApproval from './AdminRoomApproval'
 import AdminPropertyApproval from './AdminPropertyApproval'
+import AdminSettingsPanel from './AdminSettingsPanel'
+import type { EmailSettingState } from '@/lib/site-settings-constants'
 import ThemeToggle from '@/components/layout/ThemeToggle'
 import { KanelijoLogo } from '@/components/ui/KanelijoLogo'
 import WebsiteInsightsPanel from '@/components/analytics/WebsiteInsightsPanel'
@@ -39,6 +41,7 @@ interface AdminShellProps {
     pendingRooms: any[]
     pendingProperties?: any[]
     adminUser: { email?: string; id: string }
+    initialEmailSetting?: EmailSettingState
 }
 
 // ─── Sidebar Nav Items ────────────────────────────────────────────────────────
@@ -49,6 +52,7 @@ const NAV_ITEMS = [
     { id: 'listings',     label: 'All Listings',     icon: Home,             badge: null },
     { id: 'users',        label: 'User Directory',   icon: Users,            badge: null },
     { id: 'transactions', label: 'Transactions',     icon: CreditCard,       badge: null },
+    { id: 'settings',     label: 'Settings',         icon: Settings,         badge: null },
 ]
 
 // ─── Quick Action Cards for Overview ─────────────────────────────────────────
@@ -117,7 +121,7 @@ function SectionHeader({ icon: Icon, title, count }: { icon: any; title: string;
 }
 
 // ─── Main Shell ───────────────────────────────────────────────────────────────
-export default function AdminShell({ stats, allTransactions, allListings, recentUsers, pendingRooms, pendingProperties = [], adminUser }: AdminShellProps) {
+export default function AdminShell({ stats, allTransactions, allListings, recentUsers, pendingRooms, pendingProperties = [], adminUser, initialEmailSetting }: AdminShellProps) {
     const [activeView, setActiveView] = useState('overview')
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -335,7 +339,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                         </div>
                         <div className="overflow-hidden flex-1 min-w-0">
                             <p className="text-[var(--text-primary)] text-xs font-semibold truncate">Admin</p>
-                            <p className="text-[var(--text-secondary)] text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
+                            <p className="text-[var(--text-secondary)] text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'admin@kanelijo.com'}</p>
                         </div>
                         <div className="flex items-center gap-1 flex-shrink-0">
                             <ThemeToggle variant="compact" />
@@ -449,7 +453,7 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                             <>
                                 <div className="overflow-hidden flex-1 min-w-0">
                                     <p className="text-[var(--text-primary)] text-xs font-semibold truncate">Admin</p>
-                                    <p className="text-[var(--text-secondary)] text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'founder@kanelijo.com'}</p>
+                                    <p className="text-[var(--text-secondary)] text-[10px] truncate" title={adminUser?.email}>{adminUser?.email || 'admin@kanelijo.com'}</p>
                                 </div>
                                 <div className="flex items-center gap-1 flex-shrink-0">
                                     <ThemeToggle variant="compact" />
@@ -872,6 +876,18 @@ export default function AdminShell({ stats, allTransactions, allListings, recent
                                     )}
                                 </div>
                             </div>
+                        </div>
+                    )}
+
+                    {/* ═══ SETTINGS ════════════════════════════════════════ */}
+                    {activeView === 'settings' && (
+                        <div className="space-y-5">
+                            <SectionHeader icon={Settings} title="Platform Settings" />
+                            <AdminSettingsPanel
+                                initialEmailSetting={
+                                    initialEmailSetting || { enabled: true, tableReady: false, updatedAt: null }
+                                }
+                            />
                         </div>
                     )}
                 </div>

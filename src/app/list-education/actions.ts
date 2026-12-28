@@ -1,6 +1,9 @@
 'use server'
 
 import { createClient } from '@/utils/supabase/server'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { resend, FROM_EMAIL, TEAM_EMAIL } from '@/lib/resend'
+import { newListingEmailHtml } from '@/lib/emails/new-listing'
 
 export async function submitEducationListing(formData: FormData) {
     const supabase = createClient()
@@ -11,26 +14,29 @@ export async function submitEducationListing(formData: FormData) {
     }
 
     // Extract basic details
-    const category = formData.get('category') as string
-    const name = formData.get('name') as string
-    const description = formData.get('description') as string
-    const contact_number = formData.get('contact_number') as string
-    const whatsapp_number = formData.get('whatsapp_number') as string
-    const address = formData.get('address') as string
-    const latitude = parseFloat(formData.get('latitude') as string)
-    const longitude = parseFloat(formData.get('longitude') as string)
-    const timings = formData.get('timings') as string
-    const instagram_handle = formData.get('instagram_handle') as string
-    const youtube_handle = formData.get('youtube_handle') as string
+    const category = String(formData.get('category') || '').trim()
+    const name = String(formData.get('name') || '').trim()
+    const description = String(formData.get('description') || '').trim()
+    const contact_number = String(formData.get('contact_number') || '').trim()
+    const whatsapp_number = String(formData.get('whatsapp_number') || '').trim()
+    const address = String(formData.get('address') || '').trim()
+    const latitude = parseFloat(String(formData.get('latitude') || ''))
+    const longitude = parseFloat(String(formData.get('longitude') || ''))
+    const timings = String(formData.get('timings') || '').trim()
+    const instagram_handle = String(formData.get('instagram_handle') || '').trim()
+    const youtube_handle = String(formData.get('youtube_handle') || '').trim()
     const has_cctv = formData.get('has_cctv') === 'true'
-    
-    const services_tags = JSON.parse(formData.get('services_tags') as string || '[]')
-    const images = JSON.parse(formData.get('images') as string || '[]')
-    const specific_details = JSON.parse(formData.get('specific_details') as string || '{}')
 
-    // Basic validation
-    if (!category || !name || !contact_number || !address || !latitude || !longitude) {
-        throw new Error('Missing required fields.')
+    const services_tags = JSON.parse(String(formData.get('services_tags') || '[]'))
+    const images = JSON.parse(String(formData.get('images') || '[]'))
+    const specific_details = JSON.parse(String(formData.get('specific_details') || '{}'))
+
+    // Explicit validation including finite lat/lng
+    if (!category || !name || !contact_number || !address) {
+        throw new Error('Please fill in category, name, contact number, and address.')
+    }
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        throw new Error('Please pin the exact location on the map before submitting.')
     }
 
     // Insert into database
@@ -60,8 +66,30 @@ export async function submitEducationListing(formData: FormData) {
 
     if (error) {
         console.error('Error inserting education service:', error)
-        throw new Error('Failed to save listing. Please try again.')
+        throw new Error(error.message || 'Failed to save listing. Please try again.')
     }
+
+    // Notify admin team for review
+    if (process.env.RESEND_API_KEY) {
+        resend.emails.send({
+            from: FROM_EMAIL,
+            to: [TEAM_EMAIL],
+            subject: `[Approval Required] New Education Service "${name}" submitted on Kanelijo`,
+            html: newListingEmailHtml({
+                type: 'library',
+                title: `${name} (${category})`,
+                ownerName: user.user_metadata?.full_name || 'User',
+                ownerEmail: user.email || '',
+                listingId: data.id,
+                location: address,
+                adminReview: true,
+            }),
+        }).catch(console.error)
+    }
+
+    revalidateTag('education')
+    revalidatePath('/education')
+    revalidatePath('/admin')
 
     return { success: true, id: data.id, category: data.category }
 }

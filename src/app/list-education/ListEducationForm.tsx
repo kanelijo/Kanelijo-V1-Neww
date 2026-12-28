@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { MapPin, CheckCircle2, ChevronRight, ChevronLeft, Upload, Camera, X, GraduationCap, BookOpen, Book, PenTool, ShoppingBag } from 'lucide-react'
 import dynamic from 'next/dynamic'
 import imageCompression from 'browser-image-compression'
+import { uploadImagesToCloudinary } from '@/lib/cloudinary-upload'
 import { submitEducationListing } from './actions'
 
 const LocationPickerMap = dynamic(() => import('@/components/maps/LocationPickerMap'), {
@@ -169,41 +170,12 @@ export default function ListEducationForm() {
 
             if (imageFiles.length > 0) {
                 setUploadProgress(0)
-                const signRes = await fetch('/api/cloudinary-sign');
-                if (!signRes.ok) throw new Error('Failed to securely contact image server.')
-                
-                const { timestamp, signature, folder, apiKey, cloudName } = await signRes.json();
-
-                const uploadPromises = imageFiles.map(async (file) => {
-                    const compressedFile = await imageCompression(file, {
-                        maxSizeMB: 0.8,
-                        maxWidthOrHeight: 1200,
-                        useWebWorker: true,
-                        fileType: 'image/jpeg'
-                    });
-                    
-                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 50));
-
-                    const uploadData = new FormData();
-                    uploadData.append('file', compressedFile);
-                    uploadData.append('api_key', apiKey);
-                    uploadData.append('timestamp', timestamp);
-                    uploadData.append('signature', signature);
-                    uploadData.append('folder', folder);
-
-                    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-                        method: 'POST',
-                        body: uploadData,
-                    });
-
-                    if (!res.ok) throw new Error('Image Upload failed');
-                    const uploadResult = await res.json();
-                    
-                    setUploadProgress(prev => Math.min(prev + (50 / imageFiles.length), 100));
-                    return uploadResult.secure_url.replace('/upload/', '/upload/f_auto,q_auto,w_1200/');
-                });
-
-                imageUrls = await Promise.all(uploadPromises);
+                imageUrls = await uploadImagesToCloudinary(imageFiles, {
+                    folder: 'kanelijo-education',
+                    maxSizeMB: 0.6,
+                    maxWidthOrHeight: 1200,
+                    onProgress: setUploadProgress,
+                })
             }
 
             // Prepare Data

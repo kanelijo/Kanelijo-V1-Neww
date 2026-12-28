@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { resend, FROM_EMAIL } from '@/lib/resend'
+import { isNewListingEmailsEnabled } from '@/lib/site-settings'
 
 // Service role client since this runs from server action context
 function getAdminClient() {
@@ -15,6 +16,15 @@ export async function POST(req: NextRequest) {
 
         if (!roomId || !roomTitle || !area) {
             return NextResponse.json({ error: 'Missing fields' }, { status: 400 })
+        }
+
+        if (!(await isNewListingEmailsEnabled())) {
+            return NextResponse.json({
+                success: true,
+                sent: 0,
+                skipped: true,
+                message: 'New listing alert emails are disabled in Admin Settings.',
+            })
         }
 
         const supabase = getAdminClient()

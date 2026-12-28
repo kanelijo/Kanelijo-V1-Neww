@@ -28,12 +28,12 @@ export default function ExpansionPlan() {
                 </p>
 
                 <h2 className="text-3xl sm:text-4xl md:text-5xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] mb-4">
-                    Properties, Stay &amp; Financing across{" "}
+                    Verified Stays &amp; Student Living across{" "}
                     <span className="mango-text-gradient">India.</span>
                 </h2>
 
                 <p className="text-base sm:text-lg text-[var(--text-secondary)] font-normal leading-relaxed mb-6">
-                    From our initial room-finding foundation to nationwide Real Estate, Personal Financing, and Student Services — Kanelijo connects every city, campus, and neighborhood.
+                    From zero-brokerage rooms and PGs to local properties, study libraries, and area-wise student communities — Kanelijo connects every campus and neighborhood.
                 </p>
 
                 <div className="inline-flex items-center gap-2 bg-[var(--bg-canvas)] border border-[var(--border-subtle)] px-5 py-2 rounded-full text-[var(--text-primary)] font-medium text-xs tracking-wide shadow-2xs">

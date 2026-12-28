@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, BedDouble, Wallet, Users, ShieldCheck, ArrowRight } from "lucide-react";
+import { Building2, BedDouble, BookOpen, Users, ShieldCheck, ArrowRight } from "lucide-react";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { PillLink } from "@/components/ui/PillButton";
 import Footer from "@/components/layout/Footer";
@@ -9,27 +9,27 @@ export default function AboutPage() {
     const pillars = [
         {
             icon: BedDouble,
-            tag: "Initial Stage",
-            title: "Verified Stay & Room Finding",
-            desc: "Kanelijo started at the ground level with zero-brokerage room finding services — helping students and relocating seekers connect directly with verified room, PG, and flat owners.",
+            tag: "Core",
+            title: "Verified Rooms & PGs",
+            desc: "Zero-brokerage room finding that helps students and relocating seekers connect directly with verified room, PG, and hostel owners.",
         },
         {
             icon: Building2,
-            tag: "Expanded Wide",
-            title: "Real Estate & Properties",
-            desc: "Today we are open wide across Real Estate — enabling buyers, sellers, and tenants to discover residential homes, residential & highway plots, and commercial halls directly.",
+            tag: "Listings",
+            title: "Properties & Flats",
+            desc: "Browse residential homes, flats, plots, and local rental spaces directly from owners with clear details and no middlemen.",
         },
         {
-            icon: Wallet,
-            tag: "Financial Empowerment",
-            title: "Personal Financing",
-            desc: "We are expanding into Personal Financing solutions designed for everyday real-life goals — supporting students, renters, families, and property seekers.",
+            icon: BookOpen,
+            tag: "Campus",
+            title: "Libraries & Education",
+            desc: "Discover quiet study libraries, coaching institutes, schools, and everyday student essentials close to where you live.",
         },
         {
             icon: Users,
             tag: "Community",
             title: "Students & #kanelijocommunity",
-            desc: "At our heart, Kanelijo is oriented around students and student communities across India — connecting study libraries, coachings, gigs, and referral rewards.",
+            desc: "Area-wise WhatsApp communities, local student updates, part-time gigs, and direct UPI referral rewards.",
         },
     ];
 
@@ -52,11 +52,11 @@ export default function AboutPage() {
                         About Kanelijo
                     </span>
                     <h1 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-[var(--text-primary)] leading-[1.08] mb-5">
-                        Beyond room finding &mdash; built for{" "}
-                        <span className="mango-text-gradient">Real Estate, Stay &amp; Personal Financing</span>.
+                        Built for simpler{" "}
+                        <span className="mango-text-gradient">rooms, stays &amp; student living</span>.
                     </h1>
                     <p className="text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed">
-                        Kanelijo began with room finding services at its initial stage. Today, we have opened wide into Real Estate, Personal Financing, Verified Stay, and our growing student community.
+                        Kanelijo connects students, renters, and families directly with verified rooms, PGs, properties, study libraries, and local communities — with zero brokerage and growing support services across India.
                     </p>
                 </div>
 
@@ -72,7 +72,7 @@ export default function AboutPage() {
                             Our Vision
                         </p>
                         <p className="text-xl sm:text-3xl font-semibold tracking-[-0.025em] max-w-2xl leading-snug">
-                            Properties, Stay, Personal Financing, and Student Communities — connected directly with zero middlemen.
+                            Verified stays, local properties, study spaces, and student communities — connected directly with zero middlemen.
                         </p>
                     </div>
                 </div>
@@ -149,22 +149,22 @@ export default function AboutPage() {
                             <span className="mango-text-gradient">today</span>
                         </h2>
                         <p className="text-[#A1A1A6] max-w-2xl mx-auto mb-8 text-sm sm:text-base leading-relaxed">
-                            Discover verified Properties, Stays, Study Libraries, and Personal Financing support across India.
+                            Explore verified rooms, PGs, properties, study libraries, and local student communities across India.
                         </p>
                         <div className="flex flex-col sm:flex-row justify-center gap-3">
-                            <PillLink href="/properties" variant="mango" size="lg">
-                                Explore Properties
+                            <PillLink href="/rooms" variant="mango" size="lg">
+                                Explore Rooms &amp; PGs
                             </PillLink>
                             <PillLink
-                                href="/rooms"
+                                href="/properties"
                                 variant="primary"
                                 size="lg"
                                 className="bg-[#F5F5F7] text-[#0B0B0F] hover:bg-white dark:bg-[#F5F5F7] dark:text-[#0B0B0F]"
                             >
-                                Explore Stay &amp; Rooms
+                                Explore Properties
                             </PillLink>
                             <PillLink
-                                href="/referral"
+                                href="/communities"
                                 variant="outline"
                                 size="lg"
                                 className="border-white/20 text-white hover:bg-white/10"

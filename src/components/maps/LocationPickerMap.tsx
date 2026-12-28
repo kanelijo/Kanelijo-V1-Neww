@@ -186,7 +186,6 @@ export default function LocationPickerMap({
         longitude: lng,
         zoom: latitude ? 15.5 : activeCityConfig.zoom
     })
-    const [hasAttemptedGeolocate, setHasAttemptedGeolocate] = useState(false)
     const [hasLocationSet, setHasLocationSet] = useState(!!latitude)
     const [isFullscreen, setIsFullscreen] = useState(false)
     const [existingLocations, setExistingLocations] = useState<any[]>([])
@@ -263,8 +262,10 @@ export default function LocationPickerMap({
     useEffect(() => {
         const fetchLocations = async () => {
             const supabase = createClient()
-            const { data: rooms } = await supabase.from('rooms').select('id, title, latitude, longitude').eq('status', 'active')
-            const { data: libraries } = await supabase.from('libraries').select('id, title, latitude, longitude')
+            const [{ data: rooms }, { data: libraries }] = await Promise.all([
+                supabase.from('rooms').select('id, title, latitude, longitude').eq('status', 'Available'),
+                supabase.from('libraries').select('id, title, latitude, longitude'),
+            ])
             const locs: any[] = []
             if (rooms) rooms.forEach(r => {
                 const rlat = parseFloat(r.latitude), rlng = parseFloat(r.longitude)
@@ -295,13 +296,15 @@ export default function LocationPickerMap({
         if (map) {
             drawCityBoundary(map, activeCityConfig)
         }
+    }, [drawCityBoundary, activeCityConfig])
 
-        // Auto-geolocate if no coords set yet
-        if (!latitude && !hasAttemptedGeolocate) {
-            setHasAttemptedGeolocate(true)
-            setTimeout(() => { try { geoControlRef.current?.trigger() } catch {} }, 600)
-        }
-    }, [latitude, hasAttemptedGeolocate, drawCityBoundary, activeCityConfig])
+    // Resize single Mapbox instance cleanly when toggling fullscreen
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            try { mapRef.current?.getMap()?.resize() } catch {}
+        }, 120)
+        return () => clearTimeout(timer)
+    }, [isFullscreen])
 
     const handleManualLocate = useCallback(() => {
         if (!navigator.geolocation) { setLocateError('Geolocation not supported by your browser.'); return }
@@ -338,8 +341,10 @@ export default function LocationPickerMap({
         const map = mapRef.current?.getMap()
         if (map) {
             const center = map.getCenter()
-            onLocationSelect(center.lat.toString(), center.lng.toString())
-            setHasLocationSet(true)
+            if (Number.isFinite(center.lat) && Number.isFinite(center.lng)) {
+                onLocationSelect(center.lat.toString(), center.lng.toString())
+                setHasLocationSet(true)
+            }
         }
     }, [onLocationSelect])
 
@@ -360,23 +365,27 @@ export default function LocationPickerMap({
         isFullscreen, setIsFullscreen, activeCityConfig
     }
 
-    return (
-        <>
-            {/* Inline map */}
-            <div className={`relative rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] z-0 ${className} ${isFullscreen ? 'invisible' : ''}`}>
-                <MapCore {...sharedProps} isFullscreen={false} />
-            </div>
-
-            {/* Fullscreen Portal */}
-            {isFullscreen && mounted && createPortal(
-                <div
-                    className="fixed inset-0 z-[9999] overflow-hidden"
-                    style={{ contain: 'strict' }}
-                >
-                    <MapCore {...sharedProps} />
-                </div>,
-                document.body
-            )}
-        </>
+    // Single live Mapbox instance (never mount two maps sharing the same mapRef)
+    const mapElement = (
+        <div
+            className={
+                isFullscreen
+                    ? 'fixed inset-0 z-[9999] overflow-hidden bg-[#0B0B0F]'
+                    : `relative rounded-xl overflow-hidden border border-[var(--border-subtle)] shadow-[var(--shadow-bento)] z-0 ${className}`
+            }
+        >
+            <MapCore {...sharedProps} />
+        </div>
     )
+
+    if (isFullscreen && mounted) {
+        return (
+            <>
+                <div className={`rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] ${className}`} />
+                {createPortal(mapElement, document.body)}
+            </>
+        )
+    }
+
+    return mapElement
 }
